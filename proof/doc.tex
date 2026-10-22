@@ -67,6 +67,9 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Var}{\mathcal{V}}
 \newcommand{\Terms}{\Lambda}
 \newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
+\newcommand{\pair}[2]{\langle #1, #2\rangle}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\tunit}{\star}
 
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
@@ -77,15 +80,15 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \date{}
 \author{}
-\title{\sffamily Confluence of $\beta$-reduction and $\eta$-expansion\\ in the simply typed $\lambda$-calculus}
+\title{\sffamily Confluence of $\beta$-reduction and $\eta$-expansion\\ in the simply typed $\lambda$-calculus with products and unit}
 
 \maketitle
 
 \begin{abstract}
-  We give a syntactic proof that $\beta$-reduction together with unrestricted $\eta$-expansion is confluent on the terms of the simply typed $\lambda$-calculus.
-  Because all terms are typed, the $\eta$-rule can be oriented as an expansion $t \red \lambda z.\,t\,z$, applicable to any subterm $t$ of arrow type.
+  We give a syntactic proof that $\beta$-reduction together with unrestricted $\eta$-expansion is confluent on the terms of the simply typed $\lambda$-calculus with products and unit.
+  Because all terms are typed, the $\eta$-rules can be oriented as expansions $t \red \lambda z.\,t\,z$, $t \red \pair{\pi_1\,t}{\pi_2\,t}$ and $t \red \tunit$, applicable to any subterm $t$ of arrow, product or unit type, respectively.
   The proof follows the Hindley--Rosen method: both $\beta$-reduction and $\eta$-expansion are confluent, and we show that they commute by showing that their parallel versions commute.
-  The two non-trivial cases of this commutation, abstractions and $\beta$-redexes, are handled by an inversion lemma for parallel $\eta$-expansion on abstractions and by a lemma stating that parallel $\beta$-reduction absorbs head reduction steps whose arguments are variables.
+  The non-trivial cases of this commutation, introduction forms and $\beta$-redexes, are handled by an inversion lemma for parallel $\eta$-expansion on introduction forms, and by a lemma stating that parallel $\beta$-reduction absorbs root reduction steps that cannot create redexes.
   The proof does not rely on normalisation.
 \end{abstract}
 
@@ -94,9 +97,13 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \section{Syntax and statement of the result}
 
 \begin{definition}[Types and terms]
-  Types are given by $A, B ::= \iota \mid A \to B$, where $\iota$ ranges over a set of base types.
+  Types are given by $A, B ::= \iota \mid A \to B \mid A \times B \mid \Unit$, where $\iota$ ranges over a set of base types.
   For each type $A$ we fix a countably infinite set of variables $\Var_A$, these sets being pairwise disjoint; the letters $x,y,z,w$ range over variables.
-  Raw terms are given by $t, u, s, r ::= x \mid \lambda x.t \mid t\,u$, and the typing judgement $t : A$ is defined by the following rules.
+  Raw terms are given by
+  \[
+    t, u, s, r ::= x \mid \lambda x.t \mid t\,u \mid \pair{t}{u} \mid \pi_1\,t \mid \pi_2\,t \mid \tunit
+  \]
+  and the typing judgement $t : A$ is defined by the following rules, where $i \in \{1,2\}$.
   \begin{mathpar}
     \inferrule
     {x \in \Var_A}
@@ -109,10 +116,24 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
     \inferrule
     {t : A \to B \\ u : A}
     {t\,u : B}
+    \and
+    \inferrule
+    {t_1 : A_1 \\ t_2 : A_2}
+    {\pair{t_1}{t_2} : A_1 \times A_2}
+    \and
+    \inferrule
+    {t : A_1 \times A_2}
+    {\pi_i\,t : A_i}
+    \and
+    \inferrule
+    { }
+    {\tunit : \Unit}
   \end{mathpar}
   We write $\Terms$ for the set of typable terms. Every $t\in\Terms$ has a unique type.
 \end{definition}
 
+In the following, $i$ always ranges over $\{1,2\}$.
+We call abstractions, pairs and $\tunit$ \emph{introductions}, and applications and projections \emph{eliminations}; the unit type has no elimination.
 Terms are considered up to $\alpha$-equivalence, where a bound variable may only be renamed into a variable of the same type, and we follow Barendregt's variable convention: bound variables are always chosen distinct from the free variables of the terms under consideration and from each other.
 We write $\FV(t)$ for the set of free variables of $t$, and $t[u/x]$ for capture-avoiding substitution, which we only use when $u$ has the same type as $x$.
 We will use the following standard facts without further mention.
@@ -126,36 +147,59 @@ We will use the following standard facts without further mention.
 \end{lemma}
 
 \begin{definition}[$\eta$-expansion of a term]
-  For $t : A \to B$, we write $\eta(t)$ for the term $\lambda z.\,t\,z$, where $z \in \Var_A \setminus \FV(t)$. This is well defined up to $\alpha$-equivalence.
-  We define $\eta^0(t) := t$ and $\eta^{n+1}(t) := \eta(\eta^n(t))$; for $n > 0$, $\eta^n(t)$ is defined exactly when $t$ has an arrow type.
+  For $t$ of arrow, product or unit type, we define the term $\eta(t)$ by
+  \begin{align*}
+    \eta(t) &:= \lambda z.\,t\,z \quad \text{if } t : A \to B, \text{ where } z \in \Var_A \setminus \FV(t) \\
+    \eta(t) &:= \pair{\pi_1\,t}{\pi_2\,t} \quad \text{if } t : A \times B \\
+    \eta(t) &:= \tunit \quad \text{if } t : \Unit
+  \end{align*}
+  This is well defined up to $\alpha$-equivalence.
+  We define $\eta^0(t) := t$ and $\eta^{n+1}(t) := \eta(\eta^n(t))$; for $n > 0$, $\eta^n(t)$ is defined exactly when $t$ has an arrow, product or unit type.
   Whenever we write $\eta^n(t)$, we implicitly assume it is defined.
 \end{definition}
 
-Clearly $\eta^n(t)$ has the same type and the same free variables as $t$, and $\eta^m(\eta^n(t)) = \eta^{m+n}(t)$.
+Clearly $\eta^n(t)$ has the same type as $t$, $\FV(\eta^n(t)) \subseteq \FV(t)$, and $\eta^m(\eta^n(t)) = \eta^{m+n}(t)$.
+In particular, all the expansions in $\eta^n(t)$ are of the same kind: they are all functional if $t$ has an arrow type, and all pairings if $t$ has a product type. If $t$ has the unit type and $n > 0$, then $\eta^n(t) = \tunit$.
+Note that the inclusion $\FV(\eta^n(t)) \subseteq \FV(t)$ can only be strict in the unit case, as $\eta(t) = \tunit$ erases $t$.
 
 \begin{definition}[Reduction]
-  A relation $R$ on $\Terms$ is \emph{compatible} if $t \mathrel{R} t'$ implies $\lambda x.t \mathrel{R} \lambda x.t'$, $t\,u \mathrel{R} t'\,u$ and $u\,t \mathrel{R} u\,t'$ (whenever these terms are typable).
+  A relation $R$ on $\Terms$ is \emph{compatible} if $t \mathrel{R} t'$ implies $\lambda x.t \mathrel{R} \lambda x.t'$, $t\,u \mathrel{R} t'\,u$, $u\,t \mathrel{R} u\,t'$, $\pair{t}{u} \mathrel{R} \pair{t'}{u}$, $\pair{u}{t} \mathrel{R} \pair{u}{t'}$ and $\pi_i\,t \mathrel{R} \pi_i\,t'$ (whenever these terms are typable).
   We define $\redb$ and $\rede$ as the least compatible relations on $\Terms$ containing, respectively, the following rules.
   \begin{align*}
-    (\lambda x.t)\,u &\redb t[u/x] \\
-    t &\rede \eta(t) = \lambda z.\,t\,z \qquad \text{if } t : A \to B \text{ and } z \in \Var_A\setminus\FV(t)
+    (\lambda x.t)\,u &\redb t[u/x] &
+    \pi_i\,\pair{t_1}{t_2} &\redb t_i \\
+    t &\rede \lambda z.\,t\,z \quad \text{if } t : A \to B \text{ and } z \in \Var_A\setminus\FV(t) &
+    t &\rede \pair{\pi_1\,t}{\pi_2\,t} \quad \text{if } t : A \times B \\
+    t &\rede \tunit \quad \text{if } t : \Unit
   \end{align*}
+  In other words, $t \rede \eta(t)$ at the root.
+  For simplicity we also allow the trivial step $\tunit \rede \tunit$, which does not affect confluence.
   We write $\redbe$ for ${\redb} \cup {\rede}$.
 \end{definition}
 
 By \cref{lem:subst}, all these relations relate only terms of the same type.
-Note that $\eta$-expansion is unrestricted: it can be applied to abstractions and to terms in function position, in which case it creates new $\beta$-redexes:
-\[
-  \lambda x.t \rede \lambda z.(\lambda x.t)\,z
-  \qquad\qquad
-  t\,u \rede (\lambda z.\,t\,z)\,u
-\]
+Note that $\eta$-expansion is unrestricted: it can be applied to introductions and to the principal argument of eliminations, in which case it creates new $\beta$-redexes:
+\begin{align*}
+  \lambda x.t &\rede \lambda z.(\lambda x.t)\,z
+  &
+  t\,u &\rede (\lambda z.\,t\,z)\,u
+  \\
+  \pair{t}{u} &\rede \pair{\pi_1\,\pair{t}{u}}{\pi_2\,\pair{t}{u}}
+  &
+  \pi_i\,t &\rede \pi_i\,\pair{\pi_1\,t}{\pi_2\,t}
+\end{align*}
 In particular, $\rede$ is not terminating, and neither is $\redbe$.
+The unit expansion $t \rede \tunit$ creates no redexes, but it can erase them, together with free variables.
 Our goal is the following result, proven in \cref{sec:confluence}.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   If $t \reddbe t_1$ and $t \reddbe t_2$, then $t_1 \reddbe t_3$ and $t_2 \reddbe t_3$ for some $t_3$.
 \end{theorem}
+
+\begin{remark}
+  Typing is essential for this result.
+  In the untyped $\lambda$-calculus with pairs, $\eta$ for products can only be oriented as the contraction $\pair{\pi_1\,t}{\pi_2\,t} \red t$ (surjective pairing), and Klop showed that the resulting system is not confluent.
+\end{remark}
 
 \section{Abstract rewriting}
 
@@ -209,7 +253,23 @@ This requires showing that $\Redb$ and $\Rede$ each have the diamond property (\
     \and
     \inferrule
     {t \Redb t' \\ u \Redb u'}
+    {\pair{t}{u} \Redb \pair{t'}{u'}}
+    \and
+    \inferrule
+    {t \Redb t'}
+    {\pi_i\,t \Redb \pi_i\,t'}
+    \and
+    \inferrule
+    { }
+    {\tunit \Redb \tunit}
+    \\
+    \inferrule
+    {t \Redb t' \\ u \Redb u'}
     {(\lambda x.t)\,u \Redb t'[u'/x]}
+    \and
+    \inferrule
+    {t_i \Redb t_i'}
+    {\pi_i\,\pair{t_1}{t_2} \Redb t_i'}
   \end{mathpar}
 \end{definition}
 
@@ -222,17 +282,19 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
     \item If $t \Redb t'$, then $t'$ has the same type as $t$, and $\FV(t') \subseteq \FV(t)$.
     \item ${\redb} \subseteq {\Redb} \subseteq {\reddb}$.
     \item If $\lambda x.t \Redb v$, then $v = \lambda x.t'$ for some $t'$ with $t \Redb t'$.
+    If $\pair{t_1}{t_2} \Redb v$, then $v = \pair{t_1'}{t_2'}$ for some $t_1',t_2'$ with $t_1 \Redb t_1'$ and $t_2 \Redb t_2'$.
+    If $\tunit \Redb v$, then $v = \tunit$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By induction on the term. (2) By induction on the derivation, using \cref{lem:subst}. (3) The first inclusion is shown by induction on the context of the contracted redex, using (1). The second is shown by induction on the derivation; in the case of the last rule, we have $(\lambda x.t)\,u \reddb (\lambda x.t')\,u' \redb t'[u'/x]$. (4) The only rule whose source is an abstraction is the second one.
+  (1) By induction on the term. (2) By induction on the derivation, using \cref{lem:subst}. (3) The first inclusion is shown by induction on the context of the contracted redex, using (1). The second is shown by induction on the derivation; in the case of the last two rules, we have $(\lambda x.t)\,u \reddb (\lambda x.t')\,u' \redb t'[u'/x]$ and $\pi_i\,\pair{t_1}{t_2} \reddb \pi_i\,\pair{t_1'}{t_2} \redb t_1'$ (for $i=1$, and similarly for $i=2$). (4) For each kind of introduction, there is only one rule whose source has this form.
 \end{proof}
 
 \begin{lemma}[Substitution for $\Redb$]\label{lem:subst-beta}
   If $t \Redb t'$ and $u \Redb u'$, then $t[u/x] \Redb t'[u'/x]$.
 \end{lemma}
 \begin{proof}
-  By induction on the derivation of $t \Redb t'$. The only non-immediate case is the last rule, where $t = (\lambda y.s)\,r$ and $t' = s'[r'/y]$ with $s \Redb s'$ and $r \Redb r'$. By the induction hypothesis, we have $s[u/x] \Redb s'[u'/x]$ and $r[u/x] \Redb r'[u'/x]$, so
+  By induction on the derivation of $t \Redb t'$. The only non-immediate case is the one of the rule for functional redexes, where $t = (\lambda y.s)\,r$ and $t' = s'[r'/y]$ with $s \Redb s'$ and $r \Redb r'$. By the induction hypothesis, we have $s[u/x] \Redb s'[u'/x]$ and $r[u/x] \Redb r'[u'/x]$, so
   \[
     t[u/x] = (\lambda y.s[u/x])\,r[u/x] \Redb s'[u'/x][r'[u'/x]/y] = s'[r'/y][u'/x] = t'[u'/x]
   \]
@@ -244,17 +306,25 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
 \end{proposition}
 \begin{proof}
   We follow Takahashi~\cite{takahashi1995parallel}. Define the complete development $\cd{t}$ of $t$ by
-  \[
-    \cd{x} := x \qquad
-    \cd{(\lambda x.t)} := \lambda x.\cd{t} \qquad
-    \cd{((\lambda x.t)\,u)} := \cd{t}[\cd{u}/x] \qquad
-    \cd{(t\,u)} := \cd{t}\,\cd{u} \quad \text{if $t$ is not an abstraction}
-  \]
+  \begin{align*}
+    \cd{x} &:= x &
+    \cd{(\lambda x.t)} &:= \lambda x.\cd{t} &
+    \cd{\pair{t}{u}} &:= \pair{\cd{t}}{\cd{u}} &
+    \cd{\tunit} &:= \tunit \\
+    \cd{((\lambda x.t)\,u)} &:= \cd{t}[\cd{u}/x] &
+    \cd{(t\,u)} &:= \cd{t}\,\cd{u} \quad \text{if $t$ is not an abstraction} \\
+    \cd{(\pi_i\,\pair{t_1}{t_2})} &:= \cd{t_i} &
+    \cd{(\pi_i\,t)} &:= \pi_i\,\cd{t} \quad \text{if $t$ is not a pair}
+  \end{align*}
   It suffices to show that $t \Redb t'$ implies $t' \Redb \cd{t}$, since we can then take $t_3 := \cd{t}$.
   We proceed by induction on the derivation of $t \Redb t'$.
-  The cases of variables and abstractions are immediate.
-  In the case $t\,u \Redb t'\,u'$ with $t\Redb t'$ and $u \Redb u'$, if $t$ is not an abstraction then we conclude directly from the induction hypotheses. If $t = \lambda x.s$, then the derivation of $t \Redb t'$ ends with the abstraction rule, so $t' = \lambda x.s'$ with $s \Redb s'$; the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $(\lambda x.s')\,u' \Redb \cd{s}[\cd{u}/x] = \cd{((\lambda x.s)\,u)}$.
-  In the case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$, the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, and we conclude with \cref{lem:subst-beta}.
+  The cases of variables and introductions are immediate.
+  \begin{itemize}
+    \item Case $t\,u \Redb t'\,u'$ with $t\Redb t'$ and $u \Redb u'$. If $t$ is not an abstraction, then we conclude directly from the induction hypotheses. If $t = \lambda x.s$, then the derivation of $t \Redb t'$ ends with the abstraction rule, so $t' = \lambda x.s'$ with $s \Redb s'$; the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $(\lambda x.s')\,u' \Redb \cd{s}[\cd{u}/x] = \cd{((\lambda x.s)\,u)}$.
+    \item Case $\pi_i\,t \Redb \pi_i\,t'$ with $t \Redb t'$. If $t$ is not a pair, then we conclude directly from the induction hypothesis. If $t = \pair{t_1}{t_2}$, then the derivation of $t \Redb t'$ ends with the pair rule, so $t' = \pair{t_1'}{t_2'}$ with $t_j \Redb t_j'$; the induction hypothesis gives $t_i' \Redb \cd{t_i}$, so $\pi_i\,\pair{t_1'}{t_2'} \Redb \cd{t_i} = \cd{(\pi_i\,\pair{t_1}{t_2})}$.
+    \item Case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$. The induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, and we conclude with \cref{lem:subst-beta}.
+    \item Case $\pi_i\,\pair{t_1}{t_2} \Redb t_i'$ with $t_i \Redb t_i'$. The induction hypothesis gives $t_i' \Redb \cd{t_i} = \cd{(\pi_i\,\pair{t_1}{t_2})}$. \qedhere
+  \end{itemize}
 \end{proof}
 
 The following lemma states that substituting a variable for a variable neither creates nor destroys redexes.
@@ -264,20 +334,28 @@ It is the heart of \cref{lem:absorption} below.
   Let $w$ be a variable of the same type as $y$. If $s[w/y] \Redb p$, then $p = s'[w/y]$ for some $s'$ with $s \Redb s'$.
 \end{lemma}
 \begin{proof}
-  By induction on $s$.
+  By induction on $s$. Because $w$ is a variable, $s[w/y]$ is a variable, an abstraction, an application, a pair, a projection or $\tunit$ if and only if $s$ is.
   \begin{itemize}
     \item Case $s$ is a variable. Then $s[w/y]$ is a variable, so $p = s[w/y]$ and we take $s' := s$.
-    \item Case $s = \lambda x.r$. Then $s[w/y] = \lambda x.r[w/y]$, so by \cref{lem:beta-basic} we have $p = \lambda x.p_1$ with $r[w/y] \Redb p_1$. By the induction hypothesis, $p_1 = r'[w/y]$ with $r \Redb r'$, and we take $s' := \lambda x.r'$.
+    \item Case $s$ is an introduction. Then we conclude directly with \cref{lem:beta-basic}(4) and the induction hypothesis. For instance, if $s = \lambda x.r$, then $s[w/y] = \lambda x.r[w/y]$, so $p = \lambda x.p_1$ with $r[w/y] \Redb p_1$. By the induction hypothesis, $p_1 = r'[w/y]$ with $r \Redb r'$, and we take $s' := \lambda x.r'$.
     \item Case $s = r\,q$. Then $s[w/y] = r[w/y]\,q[w/y]$, and we have two subcases.
     \begin{itemize}
       \item The derivation of $s[w/y] \Redb p$ ends with the application rule. Then $p = p_1\,p_2$ with $r[w/y] \Redb p_1$ and $q[w/y] \Redb p_2$, and we conclude directly with the induction hypothesis.
-      \item The derivation of $s[w/y] \Redb p$ ends with the $\beta$ rule. Then $r[w/y] = \lambda x.m$ and $p = m'[p_2/x]$ with $m \Redb m'$ and $q[w/y] \Redb p_2$.
-      Because $w$ is a variable, $r$ cannot be a variable, as otherwise $r[w/y]$ would be a variable. Therefore $r = \lambda x.m_0$ with $m = m_0[w/y]$.
+      \item The derivation of $s[w/y] \Redb p$ ends with the functional $\beta$ rule. Then $r[w/y] = \lambda x.m$ and $p = m'[p_2/x]$ with $m \Redb m'$ and $q[w/y] \Redb p_2$.
+      Because $r[w/y]$ is an abstraction, so is $r$; therefore $r = \lambda x.m_0$ with $m = m_0[w/y]$.
       By the induction hypothesis applied to $m_0$ and to $q$, we get $m' = m_0'[w/y]$ and $p_2 = q'[w/y]$ with $m_0 \Redb m_0'$ and $q \Redb q'$.
       We take $s' := m_0'[q'/x]$. Then $s = (\lambda x.m_0)\,q \Redb s'$, and, by \cref{lem:subst},
       \[
-        s'[w/y] = m_0'[q'/x][w/y] = m_0'[w/y][q'[w/y]/x] = m'[p_2/x] = p. \qedhere
+        s'[w/y] = m_0'[q'/x][w/y] = m_0'[w/y][q'[w/y]/x] = m'[p_2/x] = p.
       \]
+    \end{itemize}
+    \item Case $s = \pi_i\,r$. Then $s[w/y] = \pi_i\,r[w/y]$, and we have two subcases.
+    \begin{itemize}
+      \item The derivation of $s[w/y] \Redb p$ ends with the projection rule. Then $p = \pi_i\,p_1$ with $r[w/y] \Redb p_1$, and we conclude directly with the induction hypothesis.
+      \item The derivation of $s[w/y] \Redb p$ ends with the product $\beta$ rule. Then $r[w/y] = \pair{m_1}{m_2}$ and $p = m_i'$ with $m_i \Redb m_i'$.
+      Because $r[w/y]$ is a pair, so is $r$; therefore $r = \pair{m_1^0}{m_2^0}$ with $m_j = m_j^0[w/y]$.
+      By the induction hypothesis applied to $m_i^0$, we get $m_i' = m_i^{0\prime}[w/y]$ with $m_i^0 \Redb m_i^{0\prime}$.
+      We take $s' := m_i^{0\prime}$. Then $s = \pi_i\,\pair{m_1^0}{m_2^0} \Redb s'$ and $s'[w/y] = p$. \qedhere
     \end{itemize}
   \end{itemize}
 \end{proof}
@@ -300,23 +378,40 @@ It is the heart of \cref{lem:absorption} below.
     {t\,u \Rede t'\,u'}
     \and
     \inferrule
-    {t \Rede t' \\ t : A \to B}
+    {t \Rede t' \\ u \Rede u'}
+    {\pair{t}{u} \Rede \pair{t'}{u'}}
+    \and
+    \inferrule
+    {t \Rede t'}
+    {\pi_i\,t \Rede \pi_i\,t'}
+    \and
+    \inferrule
+    { }
+    {\tunit \Rede \tunit}
+    \and
+    \inferrule
+    {t \Rede t'}
     {t \Rede \eta(t')}
   \end{mathpar}
+  where in the last rule $t$ (and thus $t'$) has an arrow, product or unit type. Explicitly, the last rule gives $t \Rede \lambda z.\,t'\,z$ if $t : A \to B$, $t \Rede \pair{\pi_1\,t'}{\pi_2\,t'}$ if $t : A \times B$, and $t \Rede \tunit$ if $t : \Unit$.
 \end{definition}
 
 Note that the last rule can be applied several times in a row, so $\Rede$ allows nested expansions at the same position: for instance, $t \Rede \eta^n(t)$ for every $n$.
-This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u \Rede \eta(u)$, but $\eta(x)[\eta(u)/x] = \lambda z.\,\eta(u)\,z = \eta^2(u)$, so we need $u \Rede \eta^2(u)$. Nested expansions are also needed for \cref{lem:inversion-lambda}.
+This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u \Rede \eta(u)$, but $\eta(x)[\eta(u)/x] = \eta^2(u)$, so we need $u \Rede \eta^2(u)$. Nested expansions are also needed for \cref{lem:inversion-intro}.
+
+Note also that the expansion of a term $t$ of product type duplicates it, and the last rule requires both copies to be expanded in the same way.
+This is not a restriction: the copies can evolve independently in subsequent steps, and all we need is that $\Rede$ lies between $\rede$ and $\redde$ (\cref{lem:eta-basic}).
+Dually, the expansion of a term of unit type erases it, so $\Rede$ does not preserve free variables. The proof only relies on free variables not being created.
 
 \begin{lemma}\label{lem:eta-basic}~
   \begin{enumerate}
     \item $\Rede$ is reflexive.
-    \item If $t \Rede t'$, then $t'$ has the same type as $t$, and $\FV(t') = \FV(t)$.
+    \item If $t \Rede t'$, then $t'$ has the same type as $t$, and $\FV(t') \subseteq \FV(t)$.
     \item ${\rede} \subseteq {\Rede} \subseteq {\redde}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) and (2) are shown by induction. (3) The first inclusion is shown by induction on the context of the expanded subterm: if the expansion is at the root, we have $t \Rede t$ by (1) and thus $t \Rede \eta(t)$ by the last rule; the other cases follow from the congruence rules and (1). The second inclusion is shown by induction on the derivation; in the case of the last rule, we have $t \redde t' \rede \eta(t')$.
+  (1) and (2) are shown by induction. (3) The first inclusion is shown by induction on the context of the expanded subterm: if the expansion is at the root, we have $t \Rede t$ by (1) and thus $t \Rede \eta(t)$ by the last rule; the other cases follow from the congruence rules and (1). The second inclusion is shown by induction on the derivation; in the case of the last rule, we have $t \redde t' \rede \eta(t')$ if $t$ has an arrow or unit type, and $t \rede \pair{\pi_1\,t}{\pi_2\,t} \redde \pair{\pi_1\,t'}{\pi_2\,t'}$ if $t$ has a product type.
 \end{proof}
 
 \begin{lemma}[Stacking expansions]\label{lem:stacking}~
@@ -328,7 +423,7 @@ This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u 
 \end{lemma}
 \begin{proof}
   (1) By applying $n$ times the last rule of $\Rede$.
-  (2) and (3) By induction on $n$, using the congruence rules and reflexivity on variables: if $\eta^{n}(t) \mathrel{R} \eta^{n}(t')$ then $\lambda z.\,\eta^{n}(t)\,z \mathrel{R} \lambda z.\,\eta^{n}(t')\,z$. Here we can use the same fresh variable $z$ on both sides because $\FV(t') \subseteq \FV(t)$ by \cref{lem:beta-basic,lem:eta-basic}.
+  (2) and (3) By induction on $n$, using the congruence rules and reflexivity on variables: if $\eta^{n}(t) \mathrel{R} \eta^{n}(t')$, then $\lambda z.\,\eta^{n}(t)\,z \mathrel{R} \lambda z.\,\eta^{n}(t')\,z$ and $\pair{\pi_1\,\eta^{n}(t)}{\pi_2\,\eta^{n}(t)} \mathrel{R} \pair{\pi_1\,\eta^{n}(t')}{\pi_2\,\eta^{n}(t')}$ and $\tunit \mathrel{R} \tunit$. In the first case, we can use the same fresh variable $z$ on both sides because $\FV(t') \subseteq \FV(t)$ by \cref{lem:beta-basic,lem:eta-basic}.
 \end{proof}
 
 \begin{lemma}[Inversion for $\Rede$]\label{lem:inversion-eta}
@@ -336,11 +431,14 @@ This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u 
   \begin{itemize}
     \item if $t = x$, then $c = x$;
     \item if $t = \lambda x.s$, then $c = \lambda x.s_1$ for some $s_1$ with $s \Rede s_1$;
-    \item if $t = s\,u$, then $c = s_1\,u_1$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$.
+    \item if $t = s\,u$, then $c = s_1\,u_1$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$;
+    \item if $t = \pair{s}{u}$, then $c = \pair{s_1}{u_1}$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$;
+    \item if $t = \pi_i\,s$, then $c = \pi_i\,s_1$ for some $s_1$ with $s \Rede s_1$;
+    \item if $t = \tunit$, then $c = \tunit$.
   \end{itemize}
 \end{lemma}
 \begin{proof}
-  By induction on the derivation of $t \Rede v$. If it ends with one of the first three rules, we take $n := 0$ and $c := v$.
+  By induction on the derivation of $t \Rede v$. If it ends with one of the congruence rules, we take $n := 0$ and $c := v$.
   If it ends with the last rule, then $v = \eta(t')$ with $t \Rede t'$. By the induction hypothesis, $t' = \eta^n(c)$ with $c$ as required, so $v = \eta^{n+1}(c)$.
 \end{proof}
 
@@ -351,10 +449,8 @@ This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u 
   By induction on the derivation of $t \Rede t'$.
   In the case of the variable rule, if $t = t' = x$ then $t[u/x] = u \Rede u' = t'[u'/x]$, and otherwise $t[u/x] = t = t'[u'/x]$.
   The cases of the congruence rules follow directly from the induction hypothesis.
-  In the case of the last rule, $t' = \eta(t_0) = \lambda z.\,t_0\,z$ with $t \Rede t_0$, where we may assume $z \neq x$ and $z \notin \FV(u')$. The induction hypothesis gives $t[u/x] \Rede t_0[u'/x]$, so by the last rule we get
-  \[
-    t[u/x] \Rede \eta(t_0[u'/x]) = \lambda z.\,t_0[u'/x]\,z = t'[u'/x]. \qedhere
-  \]
+  In the case of the last rule, $t' = \eta(t_0)$ with $t \Rede t_0$. The induction hypothesis gives $t[u/x] \Rede t_0[u'/x]$, so by the last rule we get $t[u/x] \Rede \eta(t_0[u'/x])$.
+  We conclude since $\eta(t_0[u'/x]) = \eta(t_0)[u'/x]$; in the functional case, this holds because we may assume that the variable $z$ of $\eta(t_0) = \lambda z.\,t_0\,z$ satisfies $z \neq x$ and $z \notin \FV(u')$.
 \end{proof}
 
 \begin{proposition}[Diamond property for $\Rede$]\label{prop:diamond-eta}
@@ -364,43 +460,55 @@ This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u 
   By induction on $t$.
   By \cref{lem:inversion-eta}, we have $t_1 = \eta^n(c_1)$ and $t_2 = \eta^m(c_2)$ for some $n,m$, with $c_1,c_2$ as in the statement of the lemma.
   We first show that $c_1 \Rede c_3$ and $c_2 \Rede c_3$ for some $c_3$.
-  If $t = x$, then $c_1 = c_2 = x$ and we take $c_3 := x$.
-  If $t = \lambda x.s$, then $c_i = \lambda x.s_i$ with $s \Rede s_i$, so the induction hypothesis gives $s_1 \Rede s_3$ and $s_2 \Rede s_3$ for some $s_3$, and we take $c_3 := \lambda x.s_3$.
-  The case $t = s\,u$ is similar.
+  If $t$ is a variable or $\tunit$, then $c_1 = c_2 = t$ and we take $c_3 := t$.
+  If $t = \lambda x.s$, then $c_j = \lambda x.s_j$ with $s \Rede s_j$, so the induction hypothesis gives $s_1 \Rede s_3$ and $s_2 \Rede s_3$ for some $s_3$, and we take $c_3 := \lambda x.s_3$.
+  The other cases are similar.
 
   We now take $t_3 := \eta^{m+n}(c_3)$. From $c_1 \Rede c_3$ we get $\eta^n(c_1) \Rede \eta^n(c_3)$ by \cref{lem:stacking}(2), and then $t_1 = \eta^n(c_1) \Rede \eta^m(\eta^n(c_3)) = t_3$ by \cref{lem:stacking}(1).
   From $c_2 \Rede c_3$ we get $c_2 \Rede \eta^n(c_3)$ by \cref{lem:stacking}(1), and then $t_2 = \eta^m(c_2) \Rede \eta^m(\eta^n(c_3)) = t_3$ by \cref{lem:stacking}(2).
 \end{proof}
 
-\section{Head reduction with variable arguments}
+\section{Head reduction}
 
-The two non-trivial cases of the commutation proof are the ones of abstractions and of $\beta$-redexes.
-Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an abstraction $\lambda x.s$ has the form $\eta^n(\lambda x.s_1)$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
+The non-trivial cases of the commutation proof are the ones of introductions and of $\beta$-redexes.
+Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an introduction $c$ has the form $\eta^n(c_1)$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
 The following notion allows us to keep track of these redexes.
 
 \begin{definition}[Head reduction]
   We define the relation $\redh$ by
   \[
-    (\lambda y.r)\,w \redh r[w/y] \qquad \text{if $w$ is a variable}
+    (\lambda y.r)\,w \redh r[w/y] \quad \text{if $w$ is a variable}
+    \qquad\qquad
+    \pi_i\,\pair{r_1}{r_2} \redh r_i
   \]
   without closing it under any context: steps of $\redh$ only take place at the root of the term.
   We write $\reddh$ for its reflexive-transitive closure.
 \end{definition}
 
-\begin{lemma}[Inversion for $\Rede$ on abstractions]\label{lem:inversion-lambda}
-  If $\lambda x.s \Rede v$, then $v = \lambda x.s''$ for some $s''$ such that $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+\begin{lemma}[Inversion for $\Rede$ on introductions]\label{lem:inversion-intro}~
+  \begin{enumerate}
+    \item If $\lambda x.s \Rede v$, then $v = \lambda x.s''$ for some $s''$ such that $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+    \item If $\pair{s}{u} \Rede v$, then $v = \pair{s''}{u''}$ for some $s'',u''$ such that $s \Rede s_1$, $s'' \reddh s_1$, $u \Rede u_1$ and $u'' \reddh u_1$ for some $s_1, u_1$.
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
-  First note that, because $\FV(v) = \FV(\lambda x.s)$ by \cref{lem:eta-basic}, we have $x \notin \FV(v)$, so whenever $v$ is an abstraction we can $\alpha$-rename its bound variable to $x$.
+  (1) First note that, because $\FV(v) \subseteq \FV(\lambda x.s)$ by \cref{lem:eta-basic}, we have $x \notin \FV(v)$, so whenever $v$ is an abstraction we can $\alpha$-rename its bound variable to $x$.
   We proceed by induction on the derivation of $\lambda x.s \Rede v$, which ends either with the abstraction rule or with the last rule.
   \begin{itemize}
     \item Case of the abstraction rule. Then $v = \lambda x.s_1$ with $s \Rede s_1$, and we take $s'' := s_1$.
-    \item Case of the last rule. Then $v = \eta(w) = \lambda z.\,w\,z$ with $\lambda x.s \Rede w$. By the induction hypothesis, $w = \lambda x.r''$ with $s \Rede s_1$ and $r'' \reddh s_1$ for some $s_1$.
-    Because $x \notin \FV(w)$, we can rename $z$ into $x$ (both have the type of the domain of $\lambda x.s$), so $v = \lambda x.\,w\,x$. We take $s'' := w\,x = (\lambda x.r'')\,x$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$. \qedhere
+    \item Case of the last rule. Because $\lambda x.s$ has an arrow type, $v = \eta(w) = \lambda z.\,w\,z$ with $\lambda x.s \Rede w$. By the induction hypothesis, $w = \lambda x.r''$ with $s \Rede s_1$ and $r'' \reddh s_1$ for some $s_1$.
+    Because $x \notin \FV(w)$, we can rename $z$ into $x$ (both have the type of the domain of $\lambda x.s$), so $v = \lambda x.\,w\,x$. We take $s'' := w\,x = (\lambda x.r'')\,x$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$.
+  \end{itemize}
+  (2) By induction on the derivation of $\pair{s}{u} \Rede v$, which ends either with the pair rule or with the last rule.
+  \begin{itemize}
+    \item Case of the pair rule. Then $v = \pair{s_1}{u_1}$ with $s \Rede s_1$ and $u \Rede u_1$, and we take $s'' := s_1$ and $u'' := u_1$.
+    \item Case of the last rule. Because $\pair{s}{u}$ has a product type, $v = \eta(w) = \pair{\pi_1\,w}{\pi_2\,w}$ with $\pair{s}{u} \Rede w$. By the induction hypothesis, $w = \pair{r''}{q''}$ with $s \Rede s_1$, $r'' \reddh s_1$, $u \Rede u_1$ and $q'' \reddh u_1$ for some $s_1, u_1$.
+    We take $s'' := \pi_1\,w = \pi_1\,\pair{r''}{q''}$ and $u'' := \pi_2\,w = \pi_2\,\pair{r''}{q''}$, so that $s'' \redh r'' \reddh s_1$ and $u'' \redh q'' \reddh u_1$. \qedhere
   \end{itemize}
 \end{proof}
 
 For instance, $\eta^2(\lambda x.s) = \lambda x.\,(\lambda x.\,(\lambda x.s)\,x)\,x$ and we have $(\lambda x.\,(\lambda x.s)\,x)\,x \redh (\lambda x.s)\,x \redh s$.
+Similarly, $\eta^2(\pair{s}{u}) = \pair{\pi_1\,w}{\pi_2\,w}$ with $w = \pair{\pi_1\,\pair{s}{u}}{\pi_2\,\pair{s}{u}}$, and we have $\pi_1\,w \redh \pi_1\,\pair{s}{u} \redh s$.
 Note how each step contracts a redex that only appears at the root after the previous step.
 
 \begin{lemma}[$\Redb$ absorbs head reduction]\label{lem:absorption}
@@ -408,19 +516,23 @@ Note how each step contracts a redex that only appears at the root after the pre
 \end{lemma}
 \begin{proof}
   By induction on the length of $s \reddh r$, it suffices to show that $s \redh r$ and $r \Redb p$ imply $s \Redb p$.
-  In this case, $s = (\lambda y.m)\,w$ and $r = m[w/y]$, with $w$ a variable. By \cref{lem:reflect}, we have $p = m'[w/y]$ for some $m'$ with $m \Redb m'$. Hence, $s = (\lambda y.m)\,w \Redb m'[w/y] = p$ by the $\beta$ rule of $\Redb$, using $w \Redb w$.
+  \begin{itemize}
+    \item Case $s = (\lambda y.m)\,w$ and $r = m[w/y]$, with $w$ a variable. By \cref{lem:reflect}, we have $p = m'[w/y]$ for some $m'$ with $m \Redb m'$. Hence, $s = (\lambda y.m)\,w \Redb m'[w/y] = p$ by the functional $\beta$ rule of $\Redb$, using $w \Redb w$.
+    \item Case $s = \pi_i\,\pair{r_1}{r_2}$ and $r = r_i$. Then $s \Redb p$ by the product $\beta$ rule of $\Redb$. \qedhere
+  \end{itemize}
 \end{proof}
 
 \begin{remark}
   The restriction of $\redh$ to the root is essential for \cref{lem:absorption}.
-  If we allowed head reduction steps under applications, then we would have
+  If we allowed head reduction steps under eliminations, then we would have
   \[
     (\lambda x.\lambda w.w)\,y\,v \redh (\lambda w.w)\,v \redh v
   \]
   for variables $y, v$, but $(\lambda x.\lambda w.w)\,y\,v \Redb v$ does not hold, as every $\Redb$-reduct of $(\lambda x.\lambda w.w)\,y\,v$ is an application.
   The problem is that the second redex is created by the first step, and $\Redb$ cannot contract created redexes.
-  With root-only steps and variable arguments, no redex is ever created, because substituting a variable for a variable never produces an abstraction (\cref{lem:reflect}).
-  The restriction to variable arguments is likewise essential: without it, in \cref{lem:reflect} a variable $y$ in function position could become an abstraction, creating a redex.
+  The same phenomenon occurs with projections, for instance with $\pi_1\,(\pi_1\,\pair{\pair{v}{y}}{y}) \redh \pi_1\,\pair{v}{y} \redh v$.
+  With root-only steps and variable arguments, no redex is ever created: a step $\pi_i\,\pair{r_1}{r_2} \redh r_i$ does not modify $r_i$, and substituting a variable for a variable never produces an introduction (\cref{lem:reflect}).
+  The restriction to variable arguments is likewise essential: without it, in \cref{lem:reflect} a variable $y$ in the principal position of an elimination could become an introduction, creating a redex.
 \end{remark}
 
 \section{Commutation}
@@ -437,10 +549,10 @@ Note how each step contracts a redex that only appears at the root after the pre
 \begin{proof}
   By induction on the derivation of $t \Redb t'$, generalising over $t''$.
   \begin{itemize}
-    \item Case $x \Redb x$. We take $t''' := t''$. Then $t' = x \Rede t''$, and $t'' \Redb t''$ by reflexivity.
+    \item Case $x \Redb x$ or $\tunit \Redb \tunit$. Then $t' = t$, and we take $t''' := t''$. We have $t' = t \Rede t''$, and $t'' \Redb t''$ by reflexivity.
 
     \item Case $\lambda x.s \Redb \lambda x.s'$ with $s \Redb s'$.
-    By \cref{lem:inversion-lambda}, $t'' = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+    By \cref{lem:inversion-intro}, $t'' = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
     By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$.
     By \cref{lem:absorption} applied to $s'' \reddh s_1 \Redb s_2$, we get $s'' \Redb s_2$.
     We take $t''' := \lambda x.s_2$. Then $t' = \lambda x.s' \Rede \lambda x.s_2$ and $t'' = \lambda x.s'' \Redb \lambda x.s_2$.
@@ -451,6 +563,11 @@ Note how each step contracts a redex that only appears at the root after the pre
       \end{tikzcd}
     \]
 
+    \item Case $\pair{s}{u} \Redb \pair{s'}{u'}$ with $s \Redb s'$ and $u \Redb u'$.
+    By \cref{lem:inversion-intro}, $t'' = \pair{s''}{u''}$ with $s \Rede s_1$, $s'' \reddh s_1$, $u \Rede u_1$ and $u'' \reddh u_1$ for some $s_1, u_1$.
+    As in the previous case, the induction hypothesis and \cref{lem:absorption} give $s' \Rede s_2$, $s'' \Redb s_2$, $u' \Rede u_2$ and $u'' \Redb u_2$ for some $s_2, u_2$.
+    We take $t''' := \pair{s_2}{u_2}$.
+
     \item Case $s\,u \Redb s'\,u'$ with $s \Redb s'$ and $u \Redb u'$.
     By \cref{lem:inversion-eta}, $t'' = \eta^n(s_1\,u_1)$ with $s \Rede s_1$ and $u \Rede u_1$.
     By the induction hypothesis, $s' \Rede s_2$, $s_1 \Redb s_2$, $u' \Rede u_2$ and $u_1 \Redb u_2$ for some $s_2, u_2$.
@@ -459,14 +576,27 @@ Note how each step contracts a redex that only appears at the root after the pre
     Moreover, $s_1\,u_1 \Redb s_2\,u_2$, so $t'' = \eta^n(s_1\,u_1) \Redb \eta^n(s_2\,u_2)$ by \cref{lem:stacking}(3).
     In other words, on the $\beta$ side we do not contract the redexes created by the $n$ expansions.
 
+    \item Case $\pi_i\,s \Redb \pi_i\,s'$ with $s \Redb s'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(\pi_i\,s_1)$ with $s \Rede s_1$.
+    By the induction hypothesis, $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$.
+    We take $t''' := \eta^n(\pi_i\,s_2)$, and conclude as in the previous case.
+
     \item Case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$.
     By \cref{lem:inversion-eta}, $t'' = \eta^n(v\,u_1)$ with $\lambda x.s \Rede v$ and $u \Rede u_1$.
-    By \cref{lem:inversion-lambda}, $v = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+    By \cref{lem:inversion-intro}, $v = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
     By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$, and by \cref{lem:absorption} we get $s'' \Redb s_2$.
     By the induction hypothesis applied to $u \Redb u'$ and $u \Rede u_1$, we get $u' \Rede u_2$ and $u_1 \Redb u_2$ for some $u_2$.
     We take $t''' := \eta^n(s_2[u_2/x])$.
-    By the $\beta$ rule of $\Redb$, we have $v\,u_1 = (\lambda x.s'')\,u_1 \Redb s_2[u_2/x]$, so $t'' = \eta^n(v\,u_1) \Redb \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(3).
-    By \cref{lem:subst-eta}, we have $t' = s'[u'/x] \Rede s_2[u_2/x]$, so $t' \Rede \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(1). \qedhere
+    By the functional $\beta$ rule of $\Redb$, we have $v\,u_1 = (\lambda x.s'')\,u_1 \Redb s_2[u_2/x]$, so $t'' = \eta^n(v\,u_1) \Redb \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(3).
+    By \cref{lem:subst-eta}, we have $t' = s'[u'/x] \Rede s_2[u_2/x]$, so $t' \Rede \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(1).
+
+    \item Case $\pi_i\,\pair{s_1}{s_2} \Redb s_i'$ with $s_i \Redb s_i'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(\pi_i\,v)$ with $\pair{s_1}{s_2} \Rede v$.
+    By \cref{lem:inversion-intro}, $v = \pair{s_1''}{s_2''}$ with $s_i \Rede r_i$ and $s_i'' \reddh r_i$ for some $r_i$.
+    By the induction hypothesis applied to $s_i \Redb s_i'$ and $s_i \Rede r_i$, we get $s_i' \Rede q_i$ and $r_i \Redb q_i$ for some $q_i$, and by \cref{lem:absorption} we get $s_i'' \Redb q_i$.
+    We take $t''' := \eta^n(q_i)$.
+    By the product $\beta$ rule of $\Redb$, we have $\pi_i\,v = \pi_i\,\pair{s_1''}{s_2''} \Redb q_i$, so $t'' = \eta^n(\pi_i\,v) \Redb \eta^n(q_i)$ by \cref{lem:stacking}(3).
+    Moreover, $t' = s_i' \Rede q_i$, so $t' \Rede \eta^n(q_i)$ by \cref{lem:stacking}(1). \qedhere
   \end{itemize}
 \end{proof}
 
@@ -492,6 +622,71 @@ We can now prove \cref{thm:confluence}.
   In the simply typed setting, \cref{thm:confluence} can also be obtained semantically: every term reduces to its $\eta$-long $\beta$-normal form, by first $\beta$-normalising it and then $\eta$-expanding it, and this form is unique in each $\beta\eta$-equivalence class.
   The syntactic proof given here is more informative, as it does not rely on normalisation.
   It should therefore carry over to extensions of the calculus in which normalisation fails or is hard to prove, as long as $\eta$-expansion remains type-directed.
+\end{remark}
+
+\section{$\eta$-postponement}\label{sec:postponement}
+
+In this section, we show that an $\eta$-expansion step followed by a $\beta$-reduction step can be replaced by a $\beta$-reduction step followed by $\eta$-expansion steps, or by no step at all.
+This only holds in the absence of products (\cref{rem:postponement-products}), so we restrict to the fragment of the calculus whose types are given by $A, B ::= \iota \mid A \to B \mid \Unit$, and whose terms are thus given by $t, u ::= x \mid \lambda x.t \mid t\,u \mid \tunit$.
+We first need two properties of $\eta$-expansion with respect to substitution, which hold for the whole calculus.
+
+\begin{lemma}\label{lem:eta-subst-steps}~
+  \begin{enumerate}
+    \item If $s \rede s'$, then $s[q/x] \rede s'[q/x]$.
+    \item If $q \rede q'$, then $s[q/x] \redde s[q'/x]$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the context of the expanded subterm. If the expansion is at the root, then $s' = \eta(s)$, and $s'[q/x] = \eta(s[q/x])$, where in the functional case we choose the variable $z$ of $\eta(s) = \lambda z.\,s\,z$ with $z \neq x$ and $z \notin \FV(q)$. The other cases follow directly from the induction hypothesis.
+  (2) By induction on $s$. If $s = x$, then $s[q/x] = q \rede q' = s[q'/x]$. If $s$ is another variable or $\tunit$, then $s[q/x] = s = s[q'/x]$. The other cases follow directly from the induction hypothesis, since $\redde$ is compatible and transitive.
+\end{proof}
+
+\begin{theorem}[$\eta$-postponement]\label{thm:postponement}
+  In the fragment without products, if $t \rede t_1 \redb u$, then either $t = u$, or $t \redb t_2 \redde u$ for some $t_2$.
+\end{theorem}
+\begin{proof}
+  By induction on the context of the expanded subterm in $t \rede t_1$, with a case analysis on the position of the contracted redex in $t_1 \redb u$.
+  \begin{itemize}
+    \item Case of an expansion at the root, so $t_1 = \eta(t)$.
+    If $t$ has the unit type, then $t_1 = \tunit$, which has no redex, so this case is impossible.
+    Otherwise, $t$ has an arrow type and $t_1 = \lambda z.\,t\,z$. The redex contracted in $t_1$ lies either in $t$ or at $t\,z$.
+    \begin{itemize}
+      \item If it lies in $t$, then $t \redb t'$ and $u = \lambda z.\,t'\,z = \eta(t')$, so $t \redb t' \rede u$.
+      \item If it is $t\,z$, then $t = \lambda x.p$ and $u = \lambda z.\,p[z/x]$. Because $z \notin \FV(\lambda x.p)$, we have $u = \lambda x.p = t$ by $\alpha$-equivalence.
+    \end{itemize}
+
+    \item Case $t = \lambda x.s$ and $t_1 = \lambda x.s_1$ with $s \rede s_1$. Then the contracted redex lies in $s_1$, so $u = \lambda x.u_1$ with $s_1 \redb u_1$. By the induction hypothesis, either $s = u_1$, and then $t = u$, or $s \redb s_2 \redde u_1$, and then $t \redb \lambda x.s_2 \redde u$.
+
+    \item Case $t = s\,q$ and $t_1 = s_1\,q$ with $s \rede s_1$. The contracted redex lies in $s_1$, in $q$, or at the root of $t_1$.
+    \begin{itemize}
+      \item If it lies in $s_1$, then we conclude by the induction hypothesis, as in the previous case.
+      \item If it lies in $q$, then $q \redb q'$ and $u = s_1\,q'$, so $t \redb s\,q' \rede s_1\,q' = u$.
+      \item If it is at the root, then $s_1 = \lambda x.p_1$ and $u = p_1[q/x]$. Because $s_1$ is an abstraction, either the expansion $s \rede s_1$ took place under the abstraction $s = \lambda x.p$, with $p \rede p_1$, or at the root of $s$.
+      In the first case, $t = (\lambda x.p)\,q \redb p[q/x] \rede p_1[q/x] = u$ by \cref{lem:eta-subst-steps}(1).
+      In the second case, $s_1 = \eta(s) = \lambda z.\,s\,z$, so $u = (s\,z)[q/z] = s\,q = t$, because $z \notin \FV(s)$.
+    \end{itemize}
+
+    \item Case $t = s\,q$ and $t_1 = s\,q_1$ with $q \rede q_1$. The contracted redex lies in $s$, in $q_1$, or at the root of $t_1$.
+    \begin{itemize}
+      \item If it lies in $s$, then $s \redb s'$ and $u = s'\,q_1$, so $t \redb s'\,q \rede s'\,q_1 = u$.
+      \item If it lies in $q_1$, then $u = s\,u_1$ with $q_1 \redb u_1$. By the induction hypothesis, either $q = u_1$, and then $t = u$, or $q \redb q_2 \redde u_1$, and then $t \redb s\,q_2 \redde u$.
+      \item If it is at the root, then $s = \lambda x.p$ and $u = p[q_1/x]$, so $t \redb p[q/x] \redde p[q_1/x] = u$ by \cref{lem:eta-subst-steps}(2). \qedhere
+    \end{itemize}
+  \end{itemize}
+\end{proof}
+
+Note that the cases where $t = u$ are exactly the ones where the contracted redex was created by the expansion, as in $\lambda x.p \rede \lambda z.(\lambda x.p)\,z \redb \lambda x.p$ and $s\,q \rede (\lambda z.\,s\,z)\,q \redb s\,q$.
+Several $\eta$-expansion steps are needed when the expanded subterm is the argument of the contracted redex, which gets duplicated or erased by the substitution.
+
+\begin{remark}\label{rem:postponement-products}
+  \Cref{thm:postponement} does not hold in the presence of products.
+  Indeed, let $y_1, y_2$ be variables and $t := \pair{y_1}{y_2}$. Then
+  \[
+    t \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}} =: u
+  \]
+  but $t \neq u$, and $t$ has no $\beta$-reduct, so we cannot have $t \redb t_2 \redde u$.
+  The problem is that the expansion $s \rede \pair{\pi_1\,s}{\pi_2\,s}$ duplicates $s$, and the $\beta$-step then acts on only one of the copies.
+  In the functional and unit cases, the expansion does not duplicate the expanded term, which is why the proof above goes through.
 \end{remark}
 
 \bibliographystyle{alpha}
