@@ -1,0 +1,499 @@
+
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{libertine} % text font
+\usepackage[libertine]{newtxmath} % math font
+\usepackage{zi4} % improves texttt
+\usepackage{geometry}
+\usepackage{mathpartir}
+\usepackage{tikz-cd}
+\usepackage{xcolor}
+
+\usepackage[hypertexnames=false]{hyperref} % unique anchors for theorems sharing a counter
+
+
+% from acmsmall template
+\geometry{twoside=true,
+includeheadfoot, head=13pt, foot=2pc,
+paperwidth=6.75in, paperheight=10in,
+top=58pt, bottom=44pt, inner=46pt, outer=46pt
+}
+
+\usepackage{sectsty} % to change style of headers
+\allsectionsfont{\sffamily}
+
+
+\usepackage[capitalise,nameinlink]{cleveref}
+\usepackage{thmtools} % makes cleveref aware of theorems sharing a counter
+\declaretheorem[name=Theorem, numberwithin=section]{theorem}
+\declaretheorem[name=Proposition, sibling=theorem]{proposition}
+\declaretheorem[name=Lemma, sibling=theorem]{lemma}
+\declaretheorem[name=Corollary, sibling=theorem]{corollary}
+
+\declaretheorem[name=Definition, sibling=theorem, style=definition]{definition}
+\declaretheorem[name=Remark, sibling=theorem, style=definition]{remark}
+
+% hyperlink colors
+\hypersetup{
+  colorlinks   = true, %Colours links instead of ugly boxes
+  urlcolor     = violet, %Colour for external hyperlinks
+  linkcolor    = violet, %Colour of internal links
+  citecolor   = violet %Colour of citations
+}
+
+
+% REWRITING
+
+\newcommand{\red}{\longrightarrow}
+\newcommand\redd{\mathrel{{\red}{}^*}}
+
+\newcommand{\redb}{\mathrel{\red_\beta}}
+\newcommand{\rede}{\mathrel{\red_\eta}}
+\newcommand{\redbe}{\mathrel{\red_{\beta\eta}}}
+\newcommand{\reddb}{\mathrel{\red_\beta^*}}
+\newcommand{\redde}{\mathrel{\red_\eta^*}}
+\newcommand{\reddbe}{\mathrel{\red_{\beta\eta}^*}}
+
+\newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
+\newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
+
+\newcommand{\Red}{\Rrightarrow}
+\newcommand{\Redb}{\mathrel{\Red_\beta}}
+\newcommand{\Rede}{\mathrel{\Red_\eta}}
+
+\newcommand{\FV}{\mathrm{FV}}
+\newcommand{\Var}{\mathcal{V}}
+\newcommand{\Terms}{\Lambda}
+\newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
+
+% Meta comment
+\newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
+\newcommand{\tf}[1]{\comm{orange}{TF}{#1}}
+
+
+\begin{document}
+
+\date{}
+\author{}
+\title{\sffamily Confluence of $\beta$-reduction and $\eta$-expansion\\ in the simply typed $\lambda$-calculus}
+
+\maketitle
+
+\begin{abstract}
+  We give a syntactic proof that $\beta$-reduction together with unrestricted $\eta$-expansion is confluent on the terms of the simply typed $\lambda$-calculus.
+  Because all terms are typed, the $\eta$-rule can be oriented as an expansion $t \red \lambda z.\,t\,z$, applicable to any subterm $t$ of arrow type.
+  The proof follows the Hindley--Rosen method: both $\beta$-reduction and $\eta$-expansion are confluent, and we show that they commute by showing that their parallel versions commute.
+  The two non-trivial cases of this commutation, abstractions and $\beta$-redexes, are handled by an inversion lemma for parallel $\eta$-expansion on abstractions and by a lemma stating that parallel $\beta$-reduction absorbs head reduction steps whose arguments are variables.
+  The proof does not rely on normalisation.
+\end{abstract}
+
+\tableofcontents
+
+\section{Syntax and statement of the result}
+
+\begin{definition}[Types and terms]
+  Types are given by $A, B ::= \iota \mid A \to B$, where $\iota$ ranges over a set of base types.
+  For each type $A$ we fix a countably infinite set of variables $\Var_A$, these sets being pairwise disjoint; the letters $x,y,z,w$ range over variables.
+  Raw terms are given by $t, u, s, r ::= x \mid \lambda x.t \mid t\,u$, and the typing judgement $t : A$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    {x \in \Var_A}
+    {x : A}
+    \and
+    \inferrule
+    {x \in \Var_A \\ t : B}
+    {\lambda x.t : A \to B}
+    \and
+    \inferrule
+    {t : A \to B \\ u : A}
+    {t\,u : B}
+  \end{mathpar}
+  We write $\Terms$ for the set of typable terms. Every $t\in\Terms$ has a unique type.
+\end{definition}
+
+Terms are considered up to $\alpha$-equivalence, where a bound variable may only be renamed into a variable of the same type, and we follow Barendregt's variable convention: bound variables are always chosen distinct from the free variables of the terms under consideration and from each other.
+We write $\FV(t)$ for the set of free variables of $t$, and $t[u/x]$ for capture-avoiding substitution, which we only use when $u$ has the same type as $x$.
+We will use the following standard facts without further mention.
+
+\begin{lemma}[Substitution]\label{lem:subst}~
+  \begin{enumerate}
+    \item If $t : B$ and $u : A$ and $x \in \Var_A$, then $t[u/x] : B$.
+    \item If $x \neq y$ and $x \notin \FV(v)$, then $t[u/x][v/y] = t[v/y][u[v/y]/x]$.
+    \item $t[x/x] = t$, and if $x \notin \FV(t)$ then $t[u/x] = t$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{definition}[$\eta$-expansion of a term]
+  For $t : A \to B$, we write $\eta(t)$ for the term $\lambda z.\,t\,z$, where $z \in \Var_A \setminus \FV(t)$. This is well defined up to $\alpha$-equivalence.
+  We define $\eta^0(t) := t$ and $\eta^{n+1}(t) := \eta(\eta^n(t))$; for $n > 0$, $\eta^n(t)$ is defined exactly when $t$ has an arrow type.
+  Whenever we write $\eta^n(t)$, we implicitly assume it is defined.
+\end{definition}
+
+Clearly $\eta^n(t)$ has the same type and the same free variables as $t$, and $\eta^m(\eta^n(t)) = \eta^{m+n}(t)$.
+
+\begin{definition}[Reduction]
+  A relation $R$ on $\Terms$ is \emph{compatible} if $t \mathrel{R} t'$ implies $\lambda x.t \mathrel{R} \lambda x.t'$, $t\,u \mathrel{R} t'\,u$ and $u\,t \mathrel{R} u\,t'$ (whenever these terms are typable).
+  We define $\redb$ and $\rede$ as the least compatible relations on $\Terms$ containing, respectively, the following rules.
+  \begin{align*}
+    (\lambda x.t)\,u &\redb t[u/x] \\
+    t &\rede \eta(t) = \lambda z.\,t\,z \qquad \text{if } t : A \to B \text{ and } z \in \Var_A\setminus\FV(t)
+  \end{align*}
+  We write $\redbe$ for ${\redb} \cup {\rede}$.
+\end{definition}
+
+By \cref{lem:subst}, all these relations relate only terms of the same type.
+Note that $\eta$-expansion is unrestricted: it can be applied to abstractions and to terms in function position, in which case it creates new $\beta$-redexes:
+\[
+  \lambda x.t \rede \lambda z.(\lambda x.t)\,z
+  \qquad\qquad
+  t\,u \rede (\lambda z.\,t\,z)\,u
+\]
+In particular, $\rede$ is not terminating, and neither is $\redbe$.
+Our goal is the following result, proven in \cref{sec:confluence}.
+
+\begin{theorem}[Confluence]\label{thm:confluence}
+  If $t \reddbe t_1$ and $t \reddbe t_2$, then $t_1 \reddbe t_3$ and $t_2 \reddbe t_3$ for some $t_3$.
+\end{theorem}
+
+\section{Abstract rewriting}
+
+We recall some standard notions from abstract rewriting~\cite{bezem2003term}.
+For a relation $R$, we write $R^*$ for its reflexive-transitive closure and $R^n$ for its $n$-fold composition.
+
+\begin{definition}
+  A relation $R$ has the \emph{diamond property} if $a \mathrel{R} b$ and $a \mathrel{R} c$ imply $b \mathrel{R} d$ and $c \mathrel{R} d$ for some $d$.
+  A relation $R$ is \emph{confluent} if $R^*$ has the diamond property.
+\end{definition}
+
+\begin{lemma}[Tiling]\label{lem:tiling}
+  If $R$ has the diamond property, then so does $R^*$.
+\end{lemma}
+\begin{proof}
+  We first show that $a \mathrel{R} b$ and $a \mathrel{R^n} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R} d$ for some $d$, by induction on $n$.
+  If $n = 0$ then $c = a$, and we take $d := b$.
+  Otherwise, $a \mathrel{R} c_1 \mathrel{R^{n-1}} c$. By the diamond property, $b \mathrel{R} d_1$ and $c_1 \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $c_1 \mathrel{R} d_1$ and $c_1 \mathrel{R^{n-1}} c$, we get $d_1 \mathrel{R^*} d$ and $c \mathrel{R} d$ for some $d$, and we conclude since $b \mathrel{R} d_1 \mathrel{R^*} d$.
+
+  We now show that $a \mathrel{R^m} b$ and $a \mathrel{R^*} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R^*} d$ for some $d$, by induction on $m$.
+  If $m = 0$ we take $d := c$.
+  Otherwise, $a \mathrel{R} b_1 \mathrel{R^{m-1}} b$. By the previous point, $b_1 \mathrel{R^*} d_1$ and $c \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $b_1 \mathrel{R^{m-1}} b$ and $b_1 \mathrel{R^*} d_1$, we get $b \mathrel{R^*} d$ and $d_1 \mathrel{R^*} d$ for some $d$, and we conclude since $c \mathrel{R} d_1 \mathrel{R^*} d$.
+\end{proof}
+
+\begin{corollary}\label{cor:diamond-confluence}
+  Let $\red$ be a relation. If ${\red} \subseteq R \subseteq {\redd}$ and $R$ has the diamond property, then $\red$ is confluent.
+\end{corollary}
+\begin{proof}
+  The inclusions give $R^* = {\redd}$, and $R^*$ has the diamond property by \cref{lem:tiling}.
+\end{proof}
+
+Our strategy is to apply \cref{cor:diamond-confluence} with $R := {\Redb} \cup {\Rede}$, where $\Redb$ and $\Rede$ are the parallel versions of $\redb$ and $\rede$ defined in the next two sections.
+This requires showing that $\Redb$ and $\Rede$ each have the diamond property (\cref{prop:diamond-beta,prop:diamond-eta}), and that they commute (\cref{thm:commutation}).
+
+\section{Parallel $\beta$-reduction}
+
+\begin{definition}
+  Parallel $\beta$-reduction $\Redb$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {x \Redb x}
+    \and
+    \inferrule
+    {t \Redb t'}
+    {\lambda x.t \Redb \lambda x.t'}
+    \and
+    \inferrule
+    {t \Redb t' \\ u \Redb u'}
+    {t\,u \Redb t'\,u'}
+    \and
+    \inferrule
+    {t \Redb t' \\ u \Redb u'}
+    {(\lambda x.t)\,u \Redb t'[u'/x]}
+  \end{mathpar}
+\end{definition}
+
+This is the parallel reduction of Tait and Martin-Löf: it contracts an arbitrary set of redexes of the source term, possibly empty, but none of the redexes created by these contractions.
+It is important for us that $\Redb$ is reflexive, so we cannot use instead complete developments, which contract all redexes of the source term.
+
+\begin{lemma}\label{lem:beta-basic}~
+  \begin{enumerate}
+    \item $\Redb$ is reflexive.
+    \item If $t \Redb t'$, then $t'$ has the same type as $t$, and $\FV(t') \subseteq \FV(t)$.
+    \item ${\redb} \subseteq {\Redb} \subseteq {\reddb}$.
+    \item If $\lambda x.t \Redb v$, then $v = \lambda x.t'$ for some $t'$ with $t \Redb t'$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the term. (2) By induction on the derivation, using \cref{lem:subst}. (3) The first inclusion is shown by induction on the context of the contracted redex, using (1). The second is shown by induction on the derivation; in the case of the last rule, we have $(\lambda x.t)\,u \reddb (\lambda x.t')\,u' \redb t'[u'/x]$. (4) The only rule whose source is an abstraction is the second one.
+\end{proof}
+
+\begin{lemma}[Substitution for $\Redb$]\label{lem:subst-beta}
+  If $t \Redb t'$ and $u \Redb u'$, then $t[u/x] \Redb t'[u'/x]$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $t \Redb t'$. The only non-immediate case is the last rule, where $t = (\lambda y.s)\,r$ and $t' = s'[r'/y]$ with $s \Redb s'$ and $r \Redb r'$. By the induction hypothesis, we have $s[u/x] \Redb s'[u'/x]$ and $r[u/x] \Redb r'[u'/x]$, so
+  \[
+    t[u/x] = (\lambda y.s[u/x])\,r[u/x] \Redb s'[u'/x][r'[u'/x]/y] = s'[r'/y][u'/x] = t'[u'/x]
+  \]
+  where the second equality is given by \cref{lem:subst}, because $y \neq x$ and $y \notin \FV(u')$.
+\end{proof}
+
+\begin{proposition}[Diamond property for $\Redb$]\label{prop:diamond-beta}
+  If $t \Redb t_1$ and $t \Redb t_2$, then $t_1 \Redb t_3$ and $t_2 \Redb t_3$ for some $t_3$.
+\end{proposition}
+\begin{proof}
+  We follow Takahashi~\cite{takahashi1995parallel}. Define the complete development $\cd{t}$ of $t$ by
+  \[
+    \cd{x} := x \qquad
+    \cd{(\lambda x.t)} := \lambda x.\cd{t} \qquad
+    \cd{((\lambda x.t)\,u)} := \cd{t}[\cd{u}/x] \qquad
+    \cd{(t\,u)} := \cd{t}\,\cd{u} \quad \text{if $t$ is not an abstraction}
+  \]
+  It suffices to show that $t \Redb t'$ implies $t' \Redb \cd{t}$, since we can then take $t_3 := \cd{t}$.
+  We proceed by induction on the derivation of $t \Redb t'$.
+  The cases of variables and abstractions are immediate.
+  In the case $t\,u \Redb t'\,u'$ with $t\Redb t'$ and $u \Redb u'$, if $t$ is not an abstraction then we conclude directly from the induction hypotheses. If $t = \lambda x.s$, then the derivation of $t \Redb t'$ ends with the abstraction rule, so $t' = \lambda x.s'$ with $s \Redb s'$; the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $(\lambda x.s')\,u' \Redb \cd{s}[\cd{u}/x] = \cd{((\lambda x.s)\,u)}$.
+  In the case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$, the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, and we conclude with \cref{lem:subst-beta}.
+\end{proof}
+
+The following lemma states that substituting a variable for a variable neither creates nor destroys redexes.
+It is the heart of \cref{lem:absorption} below.
+
+\begin{lemma}[Variable substitution reflects $\Redb$]\label{lem:reflect}
+  Let $w$ be a variable of the same type as $y$. If $s[w/y] \Redb p$, then $p = s'[w/y]$ for some $s'$ with $s \Redb s'$.
+\end{lemma}
+\begin{proof}
+  By induction on $s$.
+  \begin{itemize}
+    \item Case $s$ is a variable. Then $s[w/y]$ is a variable, so $p = s[w/y]$ and we take $s' := s$.
+    \item Case $s = \lambda x.r$. Then $s[w/y] = \lambda x.r[w/y]$, so by \cref{lem:beta-basic} we have $p = \lambda x.p_1$ with $r[w/y] \Redb p_1$. By the induction hypothesis, $p_1 = r'[w/y]$ with $r \Redb r'$, and we take $s' := \lambda x.r'$.
+    \item Case $s = r\,q$. Then $s[w/y] = r[w/y]\,q[w/y]$, and we have two subcases.
+    \begin{itemize}
+      \item The derivation of $s[w/y] \Redb p$ ends with the application rule. Then $p = p_1\,p_2$ with $r[w/y] \Redb p_1$ and $q[w/y] \Redb p_2$, and we conclude directly with the induction hypothesis.
+      \item The derivation of $s[w/y] \Redb p$ ends with the $\beta$ rule. Then $r[w/y] = \lambda x.m$ and $p = m'[p_2/x]$ with $m \Redb m'$ and $q[w/y] \Redb p_2$.
+      Because $w$ is a variable, $r$ cannot be a variable, as otherwise $r[w/y]$ would be a variable. Therefore $r = \lambda x.m_0$ with $m = m_0[w/y]$.
+      By the induction hypothesis applied to $m_0$ and to $q$, we get $m' = m_0'[w/y]$ and $p_2 = q'[w/y]$ with $m_0 \Redb m_0'$ and $q \Redb q'$.
+      We take $s' := m_0'[q'/x]$. Then $s = (\lambda x.m_0)\,q \Redb s'$, and, by \cref{lem:subst},
+      \[
+        s'[w/y] = m_0'[q'/x][w/y] = m_0'[w/y][q'[w/y]/x] = m'[p_2/x] = p. \qedhere
+      \]
+    \end{itemize}
+  \end{itemize}
+\end{proof}
+
+\section{Parallel $\eta$-expansion}
+
+\begin{definition}
+  Parallel $\eta$-expansion $\Rede$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {x \Rede x}
+    \and
+    \inferrule
+    {t \Rede t'}
+    {\lambda x.t \Rede \lambda x.t'}
+    \and
+    \inferrule
+    {t \Rede t' \\ u \Rede u'}
+    {t\,u \Rede t'\,u'}
+    \and
+    \inferrule
+    {t \Rede t' \\ t : A \to B}
+    {t \Rede \eta(t')}
+  \end{mathpar}
+\end{definition}
+
+Note that the last rule can be applied several times in a row, so $\Rede$ allows nested expansions at the same position: for instance, $t \Rede \eta^n(t)$ for every $n$.
+This is needed for \cref{lem:subst-eta} below. Indeed, $x \Rede \eta(x)$ and $u \Rede \eta(u)$, but $\eta(x)[\eta(u)/x] = \lambda z.\,\eta(u)\,z = \eta^2(u)$, so we need $u \Rede \eta^2(u)$. Nested expansions are also needed for \cref{lem:inversion-lambda}.
+
+\begin{lemma}\label{lem:eta-basic}~
+  \begin{enumerate}
+    \item $\Rede$ is reflexive.
+    \item If $t \Rede t'$, then $t'$ has the same type as $t$, and $\FV(t') = \FV(t)$.
+    \item ${\rede} \subseteq {\Rede} \subseteq {\redde}$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) and (2) are shown by induction. (3) The first inclusion is shown by induction on the context of the expanded subterm: if the expansion is at the root, we have $t \Rede t$ by (1) and thus $t \Rede \eta(t)$ by the last rule; the other cases follow from the congruence rules and (1). The second inclusion is shown by induction on the derivation; in the case of the last rule, we have $t \redde t' \rede \eta(t')$.
+\end{proof}
+
+\begin{lemma}[Stacking expansions]\label{lem:stacking}~
+  \begin{enumerate}
+    \item If $t \Rede t'$, then $t \Rede \eta^n(t')$.
+    \item If $t \Rede t'$, then $\eta^n(t) \Rede \eta^n(t')$.
+    \item If $t \Redb t'$, then $\eta^n(t) \Redb \eta^n(t')$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By applying $n$ times the last rule of $\Rede$.
+  (2) and (3) By induction on $n$, using the congruence rules and reflexivity on variables: if $\eta^{n}(t) \mathrel{R} \eta^{n}(t')$ then $\lambda z.\,\eta^{n}(t)\,z \mathrel{R} \lambda z.\,\eta^{n}(t')\,z$. Here we can use the same fresh variable $z$ on both sides because $\FV(t') \subseteq \FV(t)$ by \cref{lem:beta-basic,lem:eta-basic}.
+\end{proof}
+
+\begin{lemma}[Inversion for $\Rede$]\label{lem:inversion-eta}
+  If $t \Rede v$, then $v = \eta^n(c)$ for some $n \geq 0$ and some term $c$ such that:
+  \begin{itemize}
+    \item if $t = x$, then $c = x$;
+    \item if $t = \lambda x.s$, then $c = \lambda x.s_1$ for some $s_1$ with $s \Rede s_1$;
+    \item if $t = s\,u$, then $c = s_1\,u_1$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$.
+  \end{itemize}
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $t \Rede v$. If it ends with one of the first three rules, we take $n := 0$ and $c := v$.
+  If it ends with the last rule, then $v = \eta(t')$ with $t \Rede t'$. By the induction hypothesis, $t' = \eta^n(c)$ with $c$ as required, so $v = \eta^{n+1}(c)$.
+\end{proof}
+
+\begin{lemma}[Substitution for $\Rede$]\label{lem:subst-eta}
+  If $t \Rede t'$ and $u \Rede u'$, then $t[u/x] \Rede t'[u'/x]$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $t \Rede t'$.
+  In the case of the variable rule, if $t = t' = x$ then $t[u/x] = u \Rede u' = t'[u'/x]$, and otherwise $t[u/x] = t = t'[u'/x]$.
+  The cases of the congruence rules follow directly from the induction hypothesis.
+  In the case of the last rule, $t' = \eta(t_0) = \lambda z.\,t_0\,z$ with $t \Rede t_0$, where we may assume $z \neq x$ and $z \notin \FV(u')$. The induction hypothesis gives $t[u/x] \Rede t_0[u'/x]$, so by the last rule we get
+  \[
+    t[u/x] \Rede \eta(t_0[u'/x]) = \lambda z.\,t_0[u'/x]\,z = t'[u'/x]. \qedhere
+  \]
+\end{proof}
+
+\begin{proposition}[Diamond property for $\Rede$]\label{prop:diamond-eta}
+  If $t \Rede t_1$ and $t \Rede t_2$, then $t_1 \Rede t_3$ and $t_2 \Rede t_3$ for some $t_3$.
+\end{proposition}
+\begin{proof}
+  By induction on $t$.
+  By \cref{lem:inversion-eta}, we have $t_1 = \eta^n(c_1)$ and $t_2 = \eta^m(c_2)$ for some $n,m$, with $c_1,c_2$ as in the statement of the lemma.
+  We first show that $c_1 \Rede c_3$ and $c_2 \Rede c_3$ for some $c_3$.
+  If $t = x$, then $c_1 = c_2 = x$ and we take $c_3 := x$.
+  If $t = \lambda x.s$, then $c_i = \lambda x.s_i$ with $s \Rede s_i$, so the induction hypothesis gives $s_1 \Rede s_3$ and $s_2 \Rede s_3$ for some $s_3$, and we take $c_3 := \lambda x.s_3$.
+  The case $t = s\,u$ is similar.
+
+  We now take $t_3 := \eta^{m+n}(c_3)$. From $c_1 \Rede c_3$ we get $\eta^n(c_1) \Rede \eta^n(c_3)$ by \cref{lem:stacking}(2), and then $t_1 = \eta^n(c_1) \Rede \eta^m(\eta^n(c_3)) = t_3$ by \cref{lem:stacking}(1).
+  From $c_2 \Rede c_3$ we get $c_2 \Rede \eta^n(c_3)$ by \cref{lem:stacking}(1), and then $t_2 = \eta^m(c_2) \Rede \eta^m(\eta^n(c_3)) = t_3$ by \cref{lem:stacking}(2).
+\end{proof}
+
+\section{Head reduction with variable arguments}
+
+The two non-trivial cases of the commutation proof are the ones of abstractions and of $\beta$-redexes.
+Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an abstraction $\lambda x.s$ has the form $\eta^n(\lambda x.s_1)$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
+The following notion allows us to keep track of these redexes.
+
+\begin{definition}[Head reduction]
+  We define the relation $\redh$ by
+  \[
+    (\lambda y.r)\,w \redh r[w/y] \qquad \text{if $w$ is a variable}
+  \]
+  without closing it under any context: steps of $\redh$ only take place at the root of the term.
+  We write $\reddh$ for its reflexive-transitive closure.
+\end{definition}
+
+\begin{lemma}[Inversion for $\Rede$ on abstractions]\label{lem:inversion-lambda}
+  If $\lambda x.s \Rede v$, then $v = \lambda x.s''$ for some $s''$ such that $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+\end{lemma}
+\begin{proof}
+  First note that, because $\FV(v) = \FV(\lambda x.s)$ by \cref{lem:eta-basic}, we have $x \notin \FV(v)$, so whenever $v$ is an abstraction we can $\alpha$-rename its bound variable to $x$.
+  We proceed by induction on the derivation of $\lambda x.s \Rede v$, which ends either with the abstraction rule or with the last rule.
+  \begin{itemize}
+    \item Case of the abstraction rule. Then $v = \lambda x.s_1$ with $s \Rede s_1$, and we take $s'' := s_1$.
+    \item Case of the last rule. Then $v = \eta(w) = \lambda z.\,w\,z$ with $\lambda x.s \Rede w$. By the induction hypothesis, $w = \lambda x.r''$ with $s \Rede s_1$ and $r'' \reddh s_1$ for some $s_1$.
+    Because $x \notin \FV(w)$, we can rename $z$ into $x$ (both have the type of the domain of $\lambda x.s$), so $v = \lambda x.\,w\,x$. We take $s'' := w\,x = (\lambda x.r'')\,x$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$. \qedhere
+  \end{itemize}
+\end{proof}
+
+For instance, $\eta^2(\lambda x.s) = \lambda x.\,(\lambda x.\,(\lambda x.s)\,x)\,x$ and we have $(\lambda x.\,(\lambda x.s)\,x)\,x \redh (\lambda x.s)\,x \redh s$.
+Note how each step contracts a redex that only appears at the root after the previous step.
+
+\begin{lemma}[$\Redb$ absorbs head reduction]\label{lem:absorption}
+  If $s \reddh r$ and $r \Redb p$, then $s \Redb p$.
+\end{lemma}
+\begin{proof}
+  By induction on the length of $s \reddh r$, it suffices to show that $s \redh r$ and $r \Redb p$ imply $s \Redb p$.
+  In this case, $s = (\lambda y.m)\,w$ and $r = m[w/y]$, with $w$ a variable. By \cref{lem:reflect}, we have $p = m'[w/y]$ for some $m'$ with $m \Redb m'$. Hence, $s = (\lambda y.m)\,w \Redb m'[w/y] = p$ by the $\beta$ rule of $\Redb$, using $w \Redb w$.
+\end{proof}
+
+\begin{remark}
+  The restriction of $\redh$ to the root is essential for \cref{lem:absorption}.
+  If we allowed head reduction steps under applications, then we would have
+  \[
+    (\lambda x.\lambda w.w)\,y\,v \redh (\lambda w.w)\,v \redh v
+  \]
+  for variables $y, v$, but $(\lambda x.\lambda w.w)\,y\,v \Redb v$ does not hold, as every $\Redb$-reduct of $(\lambda x.\lambda w.w)\,y\,v$ is an application.
+  The problem is that the second redex is created by the first step, and $\Redb$ cannot contract created redexes.
+  With root-only steps and variable arguments, no redex is ever created, because substituting a variable for a variable never produces an abstraction (\cref{lem:reflect}).
+  The restriction to variable arguments is likewise essential: without it, in \cref{lem:reflect} a variable $y$ in function position could become an abstraction, creating a redex.
+\end{remark}
+
+\section{Commutation}
+
+\begin{theorem}[Commutation]\label{thm:commutation}
+  If $t \Redb t'$ and $t \Rede t''$, then $t' \Rede t'''$ and $t'' \Redb t'''$ for some $t'''$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & t'' \arrow[d, Rightarrow, dashed, "\beta"] \\
+      t' \arrow[r, Rightarrow, dashed, "\eta"'] & t'''
+    \end{tikzcd}
+  \]
+\end{theorem}
+\begin{proof}
+  By induction on the derivation of $t \Redb t'$, generalising over $t''$.
+  \begin{itemize}
+    \item Case $x \Redb x$. We take $t''' := t''$. Then $t' = x \Rede t''$, and $t'' \Redb t''$ by reflexivity.
+
+    \item Case $\lambda x.s \Redb \lambda x.s'$ with $s \Redb s'$.
+    By \cref{lem:inversion-lambda}, $t'' = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$.
+    By \cref{lem:absorption} applied to $s'' \reddh s_1 \Redb s_2$, we get $s'' \Redb s_2$.
+    We take $t''' := \lambda x.s_2$. Then $t' = \lambda x.s' \Rede \lambda x.s_2$ and $t'' = \lambda x.s'' \Redb \lambda x.s_2$.
+    \[
+      \begin{tikzcd}
+        s \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & s_1 \arrow[d, Rightarrow, "\beta"] & s'' \arrow[l, "\mathsf{h}"', "*"] \arrow[dl, Rightarrow, "\beta"] \\
+        s' \arrow[r, Rightarrow, "\eta"'] & s_2 &
+      \end{tikzcd}
+    \]
+
+    \item Case $s\,u \Redb s'\,u'$ with $s \Redb s'$ and $u \Redb u'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(s_1\,u_1)$ with $s \Rede s_1$ and $u \Rede u_1$.
+    By the induction hypothesis, $s' \Rede s_2$, $s_1 \Redb s_2$, $u' \Rede u_2$ and $u_1 \Redb u_2$ for some $s_2, u_2$.
+    We take $t''' := \eta^n(s_2\,u_2)$.
+    Then $t' = s'\,u' \Rede s_2\,u_2$, so $t' \Rede \eta^n(s_2\,u_2)$ by \cref{lem:stacking}(1).
+    Moreover, $s_1\,u_1 \Redb s_2\,u_2$, so $t'' = \eta^n(s_1\,u_1) \Redb \eta^n(s_2\,u_2)$ by \cref{lem:stacking}(3).
+    In other words, on the $\beta$ side we do not contract the redexes created by the $n$ expansions.
+
+    \item Case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(v\,u_1)$ with $\lambda x.s \Rede v$ and $u \Rede u_1$.
+    By \cref{lem:inversion-lambda}, $v = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
+    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$, and by \cref{lem:absorption} we get $s'' \Redb s_2$.
+    By the induction hypothesis applied to $u \Redb u'$ and $u \Rede u_1$, we get $u' \Rede u_2$ and $u_1 \Redb u_2$ for some $u_2$.
+    We take $t''' := \eta^n(s_2[u_2/x])$.
+    By the $\beta$ rule of $\Redb$, we have $v\,u_1 = (\lambda x.s'')\,u_1 \Redb s_2[u_2/x]$, so $t'' = \eta^n(v\,u_1) \Redb \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(3).
+    By \cref{lem:subst-eta}, we have $t' = s'[u'/x] \Rede s_2[u_2/x]$, so $t' \Rede \eta^n(s_2[u_2/x])$ by \cref{lem:stacking}(1). \qedhere
+  \end{itemize}
+\end{proof}
+
+\section{Confluence}\label{sec:confluence}
+
+We can now prove \cref{thm:confluence}.
+
+\begin{proof}[Proof of \cref{thm:confluence}]
+  Let $R := {\Redb} \cup {\Rede}$.
+  By \cref{lem:beta-basic,lem:eta-basic}, we have ${\redbe} \subseteq R \subseteq {\reddbe}$, so by \cref{cor:diamond-confluence} it suffices to show that $R$ has the diamond property.
+  Let $t \mathrel{R} t_1$ and $t \mathrel{R} t_2$.
+  If $t \Redb t_1$ and $t \Redb t_2$, we conclude by \cref{prop:diamond-beta}.
+  If $t \Rede t_1$ and $t \Rede t_2$, we conclude by \cref{prop:diamond-eta}.
+  If $t \Redb t_1$ and $t \Rede t_2$, then by \cref{thm:commutation} we have $t_1 \Rede t_3$ and $t_2 \Redb t_3$ for some $t_3$, so $t_1 \mathrel{R} t_3$ and $t_2 \mathrel{R} t_3$.
+  The case $t \Rede t_1$ and $t \Redb t_2$ is symmetric.
+\end{proof}
+
+\begin{remark}
+  The proof above shows in particular that $\redb$ and $\rede$ are both confluent, and that $\reddb$ and $\redde$ commute; \cref{thm:confluence} is then an instance of the Hindley--Rosen lemma~\cite{bezem2003term}.
+\end{remark}
+
+\begin{remark}
+  In the simply typed setting, \cref{thm:confluence} can also be obtained semantically: every term reduces to its $\eta$-long $\beta$-normal form, by first $\beta$-normalising it and then $\eta$-expanding it, and this form is unique in each $\beta\eta$-equivalence class.
+  The syntactic proof given here is more informative, as it does not rely on normalisation.
+  It should therefore carry over to extensions of the calculus in which normalisation fails or is hard to prove, as long as $\eta$-expansion remains type-directed.
+\end{remark}
+
+\bibliographystyle{alpha}
+\bibliography{ref}
+\end{document}
