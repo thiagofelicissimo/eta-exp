@@ -70,6 +70,10 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\pair}[2]{\langle #1, #2\rangle}
 \newcommand{\Unit}{\mathbf{1}}
 \newcommand{\tunit}{\star}
+\newcommand{\Nat}{\mathsf{N}}
+\newcommand{\zero}{\mathsf{0}}
+\newcommand{\suc}{\mathsf{S}}
+\newcommand{\rec}[3]{\mathsf{rec}(#1, #2, #3)}
 
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
@@ -80,13 +84,13 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \date{}
 \author{}
-\title{\sffamily Confluence of $\beta$-reduction and $\eta$-expansion\\ in the simply typed $\lambda$-calculus with products and unit}
+\title{\sffamily Confluence of $\beta$-reduction and $\eta$-expansion\\ in the simply typed $\lambda$-calculus\\ with products, unit and natural numbers}
 
 \maketitle
 
 \begin{abstract}
-  We give a syntactic proof that $\beta$-reduction together with unrestricted $\eta$-expansion is confluent on the terms of the simply typed $\lambda$-calculus with products and unit.
-  Because all terms are typed, the $\eta$-rules can be oriented as expansions $t \red \lambda z.\,t\,z$, $t \red \pair{\pi_1\,t}{\pi_2\,t}$ and $t \red \tunit$, applicable to any subterm $t$ of arrow, product or unit type, respectively.
+  We give a syntactic proof that $\beta$-reduction together with unrestricted $\eta$-expansion is confluent on the terms of the simply typed $\lambda$-calculus with products, unit and natural numbers with a recursor, that is, Gödel's System~T extended with products and unit.
+  Because all terms are typed, the $\eta$-rules can be oriented as expansions $t \red \lambda z.\,t\,z$, $t \red \pair{\pi_1\,t}{\pi_2\,t}$ and $t \red \tunit$, applicable to any subterm $t$ of arrow, product or unit type, respectively; natural numbers have no $\eta$-rule.
   The proof follows the Hindley--Rosen method: both $\beta$-reduction and $\eta$-expansion are confluent, and we show that they commute by showing that their parallel versions commute.
   The non-trivial cases of this commutation, introduction forms and $\beta$-redexes, are handled by an inversion lemma for parallel $\eta$-expansion on introduction forms, and by a lemma stating that parallel $\beta$-reduction absorbs root reduction steps that cannot create redexes.
   The proof does not rely on normalisation.
@@ -97,11 +101,11 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \section{Syntax and statement of the result}
 
 \begin{definition}[Types and terms]
-  Types are given by $A, B ::= \iota \mid A \to B \mid A \times B \mid \Unit$, where $\iota$ ranges over a set of base types.
+  Types are given by $A, B ::= \iota \mid \Nat \mid A \to B \mid A \times B \mid \Unit$, where $\iota$ ranges over a set of base types and $\Nat$ is the type of natural numbers.
   For each type $A$ we fix a countably infinite set of variables $\Var_A$, these sets being pairwise disjoint; the letters $x,y,z,w$ range over variables.
   Raw terms are given by
   \[
-    t, u, s, r ::= x \mid \lambda x.t \mid t\,u \mid \pair{t}{u} \mid \pi_1\,t \mid \pi_2\,t \mid \tunit
+    t, u, s, r ::= x \mid \lambda x.t \mid t\,u \mid \pair{t}{u} \mid \pi_1\,t \mid \pi_2\,t \mid \tunit \mid \zero \mid \suc\,t \mid \rec{t}{u}{s}
   \]
   and the typing judgement $t : A$ is defined by the following rules, where $i \in \{1,2\}$.
   \begin{mathpar}
@@ -128,12 +132,26 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
     \inferrule
     { }
     {\tunit : \Unit}
+    \and
+    \inferrule
+    { }
+    {\zero : \Nat}
+    \and
+    \inferrule
+    {t : \Nat}
+    {\suc\,t : \Nat}
+    \and
+    \inferrule
+    {n : \Nat \\ a : A \\ b : \Nat \to A \to A}
+    {\rec{n}{a}{b} : A}
   \end{mathpar}
   We write $\Terms$ for the set of typable terms. Every $t\in\Terms$ has a unique type.
 \end{definition}
 
 In the following, $i$ always ranges over $\{1,2\}$.
-We call abstractions, pairs and $\tunit$ \emph{introductions}, and applications and projections \emph{eliminations}; the unit type has no elimination.
+We call abstractions, pairs, $\tunit$, $\zero$ and $\suc\,t$ \emph{introductions}, and applications, projections and recursors \emph{eliminations}; the unit type has no elimination.
+The \emph{principal argument} of an elimination $t\,u$, $\pi_i\,t$ or $\rec{t}{a}{b}$ is $t$. Note that we write the principal argument of a recursor first.
+We call arrow, product and unit types \emph{negative}: these are the types with an $\eta$-rule.
 Terms are considered up to $\alpha$-equivalence, where a bound variable may only be renamed into a variable of the same type, and we follow Barendregt's variable convention: bound variables are always chosen distinct from the free variables of the terms under consideration and from each other.
 We write $\FV(t)$ for the set of free variables of $t$, and $t[u/x]$ for capture-avoiding substitution, which we only use when $u$ has the same type as $x$.
 We will use the following standard facts without further mention.
@@ -163,11 +181,13 @@ In particular, all the expansions in $\eta^n(t)$ are of the same kind: they are 
 Note that the inclusion $\FV(\eta^n(t)) \subseteq \FV(t)$ can only be strict in the unit case, as $\eta(t) = \tunit$ erases $t$.
 
 \begin{definition}[Reduction]
-  A relation $R$ on $\Terms$ is \emph{compatible} if $t \mathrel{R} t'$ implies $\lambda x.t \mathrel{R} \lambda x.t'$, $t\,u \mathrel{R} t'\,u$, $u\,t \mathrel{R} u\,t'$, $\pair{t}{u} \mathrel{R} \pair{t'}{u}$, $\pair{u}{t} \mathrel{R} \pair{u}{t'}$ and $\pi_i\,t \mathrel{R} \pi_i\,t'$ (whenever these terms are typable).
+  A relation $R$ on $\Terms$ is \emph{compatible} if $t \mathrel{R} t'$ implies $\lambda x.t \mathrel{R} \lambda x.t'$, $t\,u \mathrel{R} t'\,u$, $u\,t \mathrel{R} u\,t'$, $\pair{t}{u} \mathrel{R} \pair{t'}{u}$, $\pair{u}{t} \mathrel{R} \pair{u}{t'}$, $\pi_i\,t \mathrel{R} \pi_i\,t'$, $\suc\,t \mathrel{R} \suc\,t'$, and $\rec{t}{a}{b} \mathrel{R} \rec{t'}{a}{b}$, $\rec{a}{t}{b} \mathrel{R} \rec{a}{t'}{b}$ and $\rec{a}{b}{t} \mathrel{R} \rec{a}{b}{t'}$ (whenever these terms are typable).
   We define $\redb$ and $\rede$ as the least compatible relations on $\Terms$ containing, respectively, the following rules.
   \begin{align*}
     (\lambda x.t)\,u &\redb t[u/x] &
     \pi_i\,\pair{t_1}{t_2} &\redb t_i \\
+    \rec{\zero}{a}{b} &\redb a &
+    \rec{\suc\,n}{a}{b} &\redb b\,n\,\rec{n}{a}{b} \\
     t &\rede \lambda z.\,t\,z \quad \text{if } t : A \to B \text{ and } z \in \Var_A\setminus\FV(t) &
     t &\rede \pair{\pi_1\,t}{\pi_2\,t} \quad \text{if } t : A \times B \\
     t &\rede \tunit \quad \text{if } t : \Unit
@@ -190,6 +210,7 @@ Note that $\eta$-expansion is unrestricted: it can be applied to introductions a
 \end{align*}
 In particular, $\rede$ is not terminating, and neither is $\redbe$.
 The unit expansion $t \rede \tunit$ creates no redexes, but it can erase them, together with free variables.
+Because $\Nat$ has no $\eta$-rule, the principal argument of a recursor is never expanded at its root, so $\eta$-expansion creates no recursor redexes.
 Our goal is the following result, proven in \cref{sec:confluence}.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
@@ -209,19 +230,25 @@ For a relation $R$, we write $R^*$ for its reflexive-transitive closure and $R^n
 \begin{definition}
   A relation $R$ has the \emph{diamond property} if $a \mathrel{R} b$ and $a \mathrel{R} c$ imply $b \mathrel{R} d$ and $c \mathrel{R} d$ for some $d$.
   A relation $R$ is \emph{confluent} if $R^*$ has the diamond property.
+  Two relations $R$ and $S$ \emph{commute} if $a \mathrel{R} b$ and $a \mathrel{S} c$ imply $b \mathrel{S} d$ and $c \mathrel{R} d$ for some $d$. This notion is symmetric in $R$ and $S$, and $R$ has the diamond property if and only if it commutes with itself.
 \end{definition}
+
+\begin{lemma}[Strip]\label{lem:strip}
+  If $R$ and $S$ commute, then $a \mathrel{R} b$ and $a \mathrel{S^n} c$ imply $b \mathrel{S^n} d$ and $c \mathrel{R} d$ for some $d$.
+\end{lemma}
+\begin{proof}
+  By induction on $n$.
+  If $n = 0$ then $c = a$, and we take $d := b$.
+  Otherwise, $a \mathrel{S} c_1 \mathrel{S^{n-1}} c$. Because $R$ and $S$ commute, $b \mathrel{S} d_1$ and $c_1 \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $c_1 \mathrel{R} d_1$ and $c_1 \mathrel{S^{n-1}} c$, we get $d_1 \mathrel{S^{n-1}} d$ and $c \mathrel{R} d$ for some $d$, and we conclude since $b \mathrel{S} d_1 \mathrel{S^{n-1}} d$.
+\end{proof}
 
 \begin{lemma}[Tiling]\label{lem:tiling}
   If $R$ has the diamond property, then so does $R^*$.
 \end{lemma}
 \begin{proof}
-  We first show that $a \mathrel{R} b$ and $a \mathrel{R^n} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R} d$ for some $d$, by induction on $n$.
-  If $n = 0$ then $c = a$, and we take $d := b$.
-  Otherwise, $a \mathrel{R} c_1 \mathrel{R^{n-1}} c$. By the diamond property, $b \mathrel{R} d_1$ and $c_1 \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $c_1 \mathrel{R} d_1$ and $c_1 \mathrel{R^{n-1}} c$, we get $d_1 \mathrel{R^*} d$ and $c \mathrel{R} d$ for some $d$, and we conclude since $b \mathrel{R} d_1 \mathrel{R^*} d$.
-
-  We now show that $a \mathrel{R^m} b$ and $a \mathrel{R^*} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R^*} d$ for some $d$, by induction on $m$.
+  We show that $a \mathrel{R^m} b$ and $a \mathrel{R^*} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R^*} d$ for some $d$, by induction on $m$.
   If $m = 0$ we take $d := c$.
-  Otherwise, $a \mathrel{R} b_1 \mathrel{R^{m-1}} b$. By the previous point, $b_1 \mathrel{R^*} d_1$ and $c \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $b_1 \mathrel{R^{m-1}} b$ and $b_1 \mathrel{R^*} d_1$, we get $b \mathrel{R^*} d$ and $d_1 \mathrel{R^*} d$ for some $d$, and we conclude since $c \mathrel{R} d_1 \mathrel{R^*} d$.
+  Otherwise, $a \mathrel{R} b_1 \mathrel{R^{m-1}} b$. By \cref{lem:strip} with $S := R$, we have $b_1 \mathrel{R^*} d_1$ and $c \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $b_1 \mathrel{R^{m-1}} b$ and $b_1 \mathrel{R^*} d_1$, we get $b \mathrel{R^*} d$ and $d_1 \mathrel{R^*} d$ for some $d$, and we conclude since $c \mathrel{R} d_1 \mathrel{R^*} d$.
 \end{proof}
 
 \begin{corollary}\label{cor:diamond-confluence}
@@ -262,6 +289,18 @@ This requires showing that $\Redb$ and $\Rede$ each have the diamond property (\
     \inferrule
     { }
     {\tunit \Redb \tunit}
+    \and
+    \inferrule
+    { }
+    {\zero \Redb \zero}
+    \and
+    \inferrule
+    {t \Redb t'}
+    {\suc\,t \Redb \suc\,t'}
+    \and
+    \inferrule
+    {n \Redb n' \\ a \Redb a' \\ b \Redb b'}
+    {\rec{n}{a}{b} \Redb \rec{n'}{a'}{b'}}
     \\
     \inferrule
     {t \Redb t' \\ u \Redb u'}
@@ -270,7 +309,16 @@ This requires showing that $\Redb$ and $\Rede$ each have the diamond property (\
     \inferrule
     {t_i \Redb t_i'}
     {\pi_i\,\pair{t_1}{t_2} \Redb t_i'}
+    \\
+    \inferrule
+    {a \Redb a'}
+    {\rec{\zero}{a}{b} \Redb a'}
+    \and
+    \inferrule
+    {n \Redb n' \\ a \Redb a' \\ b \Redb b'}
+    {\rec{\suc\,n}{a}{b} \Redb b'\,n'\,\rec{n'}{a'}{b'}}
   \end{mathpar}
+  We call the last four rules the \emph{$\beta$ rules}, and the other ones the \emph{congruence rules}.
 \end{definition}
 
 This is the parallel reduction of Tait and Martin-Löf: it contracts an arbitrary set of redexes of the source term, possibly empty, but none of the redexes created by these contractions.
@@ -283,11 +331,12 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
     \item ${\redb} \subseteq {\Redb} \subseteq {\reddb}$.
     \item If $\lambda x.t \Redb v$, then $v = \lambda x.t'$ for some $t'$ with $t \Redb t'$.
     If $\pair{t_1}{t_2} \Redb v$, then $v = \pair{t_1'}{t_2'}$ for some $t_1',t_2'$ with $t_1 \Redb t_1'$ and $t_2 \Redb t_2'$.
-    If $\tunit \Redb v$, then $v = \tunit$.
+    If $\tunit \Redb v$, then $v = \tunit$, and if $\zero \Redb v$, then $v = \zero$.
+    If $\suc\,t \Redb v$, then $v = \suc\,t'$ for some $t'$ with $t \Redb t'$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By induction on the term. (2) By induction on the derivation, using \cref{lem:subst}. (3) The first inclusion is shown by induction on the context of the contracted redex, using (1). The second is shown by induction on the derivation; in the case of the last two rules, we have $(\lambda x.t)\,u \reddb (\lambda x.t')\,u' \redb t'[u'/x]$ and $\pi_i\,\pair{t_1}{t_2} \reddb \pi_i\,\pair{t_1'}{t_2} \redb t_1'$ (for $i=1$, and similarly for $i=2$). (4) For each kind of introduction, there is only one rule whose source has this form.
+  (1) By induction on the term. (2) By induction on the derivation, using \cref{lem:subst}. (3) The first inclusion is shown by induction on the context of the contracted redex, using (1). The second is shown by induction on the derivation; in the case of the $\beta$ rules, we first reduce the premises and then contract the redex, as in $(\lambda x.t)\,u \reddb (\lambda x.t')\,u' \redb t'[u'/x]$ and $\pi_i\,\pair{t_1}{t_2} \reddb \pi_i\,\pair{t_1'}{t_2} \redb t_1'$ (for $i=1$, and similarly for $i=2$). (4) For each kind of introduction, there is only one rule whose source has this form.
 \end{proof}
 
 \begin{lemma}[Substitution for $\Redb$]\label{lem:subst-beta}
@@ -301,11 +350,10 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
   where the second equality is given by \cref{lem:subst}, because $y \neq x$ and $y \notin \FV(u')$.
 \end{proof}
 
-\begin{proposition}[Diamond property for $\Redb$]\label{prop:diamond-beta}
-  If $t \Redb t_1$ and $t \Redb t_2$, then $t_1 \Redb t_3$ and $t_2 \Redb t_3$ for some $t_3$.
-\end{proposition}
-\begin{proof}
-  We follow Takahashi~\cite{takahashi1995parallel}. Define the complete development $\cd{t}$ of $t$ by
+We follow Takahashi~\cite{takahashi1995parallel} to show that $\Redb$ has the diamond property.
+
+\begin{definition}[Complete development]
+  The complete development $\cd{t}$ of $t$ is defined by
   \begin{align*}
     \cd{x} &:= x &
     \cd{(\lambda x.t)} &:= \lambda x.\cd{t} &
@@ -314,17 +362,38 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
     \cd{((\lambda x.t)\,u)} &:= \cd{t}[\cd{u}/x] &
     \cd{(t\,u)} &:= \cd{t}\,\cd{u} \quad \text{if $t$ is not an abstraction} \\
     \cd{(\pi_i\,\pair{t_1}{t_2})} &:= \cd{t_i} &
-    \cd{(\pi_i\,t)} &:= \pi_i\,\cd{t} \quad \text{if $t$ is not a pair}
+    \cd{(\pi_i\,t)} &:= \pi_i\,\cd{t} \quad \text{if $t$ is not a pair} \\
+    \cd{\zero} &:= \zero &
+    \cd{(\suc\,t)} &:= \suc\,\cd{t} \\
+    \cd{\rec{\zero}{a}{b}} &:= \cd{a} &
+    \cd{\rec{\suc\,n}{a}{b}} &:= \cd{b}\,\cd{n}\,\rec{\cd{n}}{\cd{a}}{\cd{b}} \\
+    \cd{\rec{n}{a}{b}} &:= \rec{\cd{n}}{\cd{a}}{\cd{b}} \quad \text{if $n$ is neither $\zero$ nor of the form $\suc\,m$} \span\span
   \end{align*}
-  It suffices to show that $t \Redb t'$ implies $t' \Redb \cd{t}$, since we can then take $t_3 := \cd{t}$.
-  We proceed by induction on the derivation of $t \Redb t'$.
+\end{definition}
+
+\begin{lemma}[Triangle property]\label{lem:triangle}
+  If $t \Redb t'$, then $t' \Redb \cd{t}$. In particular, $t \Redb \cd{t}$ and $\FV(\cd{t}) \subseteq \FV(t)$.
+\end{lemma}
+\begin{proof}
+  The second part follows from the first, by reflexivity of $\Redb$ and \cref{lem:beta-basic}.
+  We show the first part by induction on the derivation of $t \Redb t'$.
   The cases of variables and introductions are immediate.
   \begin{itemize}
     \item Case $t\,u \Redb t'\,u'$ with $t\Redb t'$ and $u \Redb u'$. If $t$ is not an abstraction, then we conclude directly from the induction hypotheses. If $t = \lambda x.s$, then the derivation of $t \Redb t'$ ends with the abstraction rule, so $t' = \lambda x.s'$ with $s \Redb s'$; the induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $(\lambda x.s')\,u' \Redb \cd{s}[\cd{u}/x] = \cd{((\lambda x.s)\,u)}$.
     \item Case $\pi_i\,t \Redb \pi_i\,t'$ with $t \Redb t'$. If $t$ is not a pair, then we conclude directly from the induction hypothesis. If $t = \pair{t_1}{t_2}$, then the derivation of $t \Redb t'$ ends with the pair rule, so $t' = \pair{t_1'}{t_2'}$ with $t_j \Redb t_j'$; the induction hypothesis gives $t_i' \Redb \cd{t_i}$, so $\pi_i\,\pair{t_1'}{t_2'} \Redb \cd{t_i} = \cd{(\pi_i\,\pair{t_1}{t_2})}$.
     \item Case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$. The induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, and we conclude with \cref{lem:subst-beta}.
-    \item Case $\pi_i\,\pair{t_1}{t_2} \Redb t_i'$ with $t_i \Redb t_i'$. The induction hypothesis gives $t_i' \Redb \cd{t_i} = \cd{(\pi_i\,\pair{t_1}{t_2})}$. \qedhere
+    \item Case $\pi_i\,\pair{t_1}{t_2} \Redb t_i'$ with $t_i \Redb t_i'$. The induction hypothesis gives $t_i' \Redb \cd{t_i} = \cd{(\pi_i\,\pair{t_1}{t_2})}$.
+    \item Case $\rec{n}{a}{b} \Redb \rec{n'}{a'}{b'}$ with $n \Redb n'$, $a \Redb a'$ and $b \Redb b'$. The induction hypothesis gives $n' \Redb \cd{n}$, $a' \Redb \cd{a}$ and $b' \Redb \cd{b}$. If $n$ is neither $\zero$ nor of the form $\suc\,m$, we conclude directly. If $n = \zero$, then $n' = \zero$, so $\rec{\zero}{a'}{b'} \Redb \cd{a} = \cd{\rec{\zero}{a}{b}}$. If $n = \suc\,m$, then $n' = \suc\,m'$ with $m \Redb m'$, and the induction hypothesis gives $m' \Redb \cd{m}$, so $\rec{\suc\,m'}{a'}{b'} \Redb \cd{b}\,\cd{m}\,\rec{\cd{m}}{\cd{a}}{\cd{b}} = \cd{\rec{\suc\,m}{a}{b}}$.
+    \item Case $\rec{\zero}{a}{b} \Redb a'$ with $a \Redb a'$. The induction hypothesis gives $a' \Redb \cd{a} = \cd{\rec{\zero}{a}{b}}$.
+    \item Case $\rec{\suc\,n}{a}{b} \Redb b'\,n'\,\rec{n'}{a'}{b'}$ with $n \Redb n'$, $a \Redb a'$ and $b \Redb b'$. The induction hypothesis and the congruence rules give $b'\,n'\,\rec{n'}{a'}{b'} \Redb \cd{b}\,\cd{n}\,\rec{\cd{n}}{\cd{a}}{\cd{b}} = \cd{\rec{\suc\,n}{a}{b}}$. \qedhere
   \end{itemize}
+\end{proof}
+
+\begin{proposition}[Diamond property for $\Redb$]\label{prop:diamond-beta}
+  If $t \Redb t_1$ and $t \Redb t_2$, then $t_1 \Redb t_3$ and $t_2 \Redb t_3$ for some $t_3$.
+\end{proposition}
+\begin{proof}
+  Take $t_3 := \cd{t}$ and apply \cref{lem:triangle}.
 \end{proof}
 
 The following lemma states that substituting a variable for a variable neither creates nor destroys redexes.
@@ -334,7 +403,7 @@ It is the heart of \cref{lem:absorption} below.
   Let $w$ be a variable of the same type as $y$. If $s[w/y] \Redb p$, then $p = s'[w/y]$ for some $s'$ with $s \Redb s'$.
 \end{lemma}
 \begin{proof}
-  By induction on $s$. Because $w$ is a variable, $s[w/y]$ is a variable, an abstraction, an application, a pair, a projection or $\tunit$ if and only if $s$ is.
+  By induction on $s$. Because $w$ is a variable, $s[w/y]$ is a variable, or has a given top-level constructor, if and only if $s$ is, or has, respectively.
   \begin{itemize}
     \item Case $s$ is a variable. Then $s[w/y]$ is a variable, so $p = s[w/y]$ and we take $s' := s$.
     \item Case $s$ is an introduction. Then we conclude directly with \cref{lem:beta-basic}(4) and the induction hypothesis. For instance, if $s = \lambda x.r$, then $s[w/y] = \lambda x.r[w/y]$, so $p = \lambda x.p_1$ with $r[w/y] \Redb p_1$. By the induction hypothesis, $p_1 = r'[w/y]$ with $r \Redb r'$, and we take $s' := \lambda x.r'$.
@@ -355,8 +424,9 @@ It is the heart of \cref{lem:absorption} below.
       \item The derivation of $s[w/y] \Redb p$ ends with the product $\beta$ rule. Then $r[w/y] = \pair{m_1}{m_2}$ and $p = m_i'$ with $m_i \Redb m_i'$.
       Because $r[w/y]$ is a pair, so is $r$; therefore $r = \pair{m_1^0}{m_2^0}$ with $m_j = m_j^0[w/y]$.
       By the induction hypothesis applied to $m_i^0$, we get $m_i' = m_i^{0\prime}[w/y]$ with $m_i^0 \Redb m_i^{0\prime}$.
-      We take $s' := m_i^{0\prime}$. Then $s = \pi_i\,\pair{m_1^0}{m_2^0} \Redb s'$ and $s'[w/y] = p$. \qedhere
+      We take $s' := m_i^{0\prime}$. Then $s = \pi_i\,\pair{m_1^0}{m_2^0} \Redb s'$ and $s'[w/y] = p$.
     \end{itemize}
+    \item Case $s = \rec{r}{a}{b}$. If the derivation of $s[w/y] \Redb p$ ends with the congruence rule, we conclude directly with the induction hypothesis. Otherwise, it ends with one of the recursor $\beta$ rules, so $r[w/y]$ is $\zero$ or of the form $\suc\,m$, and thus $r$ is $\zero$ or of the form $\suc\,m_0$ with $m = m_0[w/y]$. We then conclude by the induction hypothesis, as in the case of projections. For instance, in the second case, $p = b''\,m'\,\rec{m'}{a''}{b''}$ with $m \Redb m'$, $a[w/y] \Redb a''$ and $b[w/y] \Redb b''$, and the induction hypothesis gives $m' = m_0'[w/y]$, $a'' = a'[w/y]$ and $b'' = b'[w/y]$ with $m_0 \Redb m_0'$, $a \Redb a'$ and $b \Redb b'$, so we take $s' := b'\,m_0'\,\rec{m_0'}{a'}{b'}$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -388,6 +458,18 @@ It is the heart of \cref{lem:absorption} below.
     \inferrule
     { }
     {\tunit \Rede \tunit}
+    \and
+    \inferrule
+    { }
+    {\zero \Rede \zero}
+    \and
+    \inferrule
+    {t \Rede t'}
+    {\suc\,t \Rede \suc\,t'}
+    \and
+    \inferrule
+    {n \Rede n' \\ a \Rede a' \\ b \Rede b'}
+    {\rec{n}{a}{b} \Rede \rec{n'}{a'}{b'}}
     \and
     \inferrule
     {t \Rede t'}
@@ -434,8 +516,11 @@ Dually, the expansion of a term of unit type erases it, so $\Rede$ does not pres
     \item if $t = s\,u$, then $c = s_1\,u_1$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$;
     \item if $t = \pair{s}{u}$, then $c = \pair{s_1}{u_1}$ for some $s_1,u_1$ with $s \Rede s_1$ and $u \Rede u_1$;
     \item if $t = \pi_i\,s$, then $c = \pi_i\,s_1$ for some $s_1$ with $s \Rede s_1$;
-    \item if $t = \tunit$, then $c = \tunit$.
+    \item if $t = \tunit$, then $c = \tunit$, and if $t = \zero$, then $c = \zero$;
+    \item if $t = \suc\,s$, then $c = \suc\,s_1$ for some $s_1$ with $s \Rede s_1$;
+    \item if $t = \rec{s}{a}{b}$, then $c = \rec{s_1}{a_1}{b_1}$ for some $s_1,a_1,b_1$ with $s \Rede s_1$, $a \Rede a_1$ and $b \Rede b_1$.
   \end{itemize}
+  Moreover, if $t$ has a base type or type $\Nat$, then $n = 0$.
 \end{lemma}
 \begin{proof}
   By induction on the derivation of $t \Rede v$. If it ends with one of the congruence rules, we take $n := 0$ and $c := v$.
@@ -460,7 +545,7 @@ Dually, the expansion of a term of unit type erases it, so $\Rede$ does not pres
   By induction on $t$.
   By \cref{lem:inversion-eta}, we have $t_1 = \eta^n(c_1)$ and $t_2 = \eta^m(c_2)$ for some $n,m$, with $c_1,c_2$ as in the statement of the lemma.
   We first show that $c_1 \Rede c_3$ and $c_2 \Rede c_3$ for some $c_3$.
-  If $t$ is a variable or $\tunit$, then $c_1 = c_2 = t$ and we take $c_3 := t$.
+  If $t$ is a variable, $\tunit$ or $\zero$, then $c_1 = c_2 = t$ and we take $c_3 := t$.
   If $t = \lambda x.s$, then $c_j = \lambda x.s_j$ with $s \Rede s_j$, so the induction hypothesis gives $s_1 \Rede s_3$ and $s_2 \Rede s_3$ for some $s_3$, and we take $c_3 := \lambda x.s_3$.
   The other cases are similar.
 
@@ -470,8 +555,8 @@ Dually, the expansion of a term of unit type erases it, so $\Rede$ does not pres
 
 \section{Head reduction}
 
-The non-trivial cases of the commutation proof are the ones of introductions and of $\beta$-redexes.
-Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an introduction $c$ has the form $\eta^n(c_1)$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
+The non-trivial cases of the commutation proof are the ones of abstractions and pairs, and of functional and product $\beta$-redexes.
+Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an abstraction or pair $c$ has the form $\eta^n(c_1)$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
 The following notion allows us to keep track of these redexes.
 
 \begin{definition}[Head reduction]
@@ -538,7 +623,7 @@ Note how each step contracts a redex that only appears at the root after the pre
 \section{Commutation}
 
 \begin{theorem}[Commutation]\label{thm:commutation}
-  If $t \Redb t'$ and $t \Rede t''$, then $t' \Rede t'''$ and $t'' \Redb t'''$ for some $t'''$.
+  If $t \Redb t'$ and $t \Rede t''$, then $t' \Rede t'''$ and $t'' \Redb t'''$ for some $t'''$. In other words, $\Redb$ and $\Rede$ commute.
   \[
     \begin{tikzcd}
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & t'' \arrow[d, Rightarrow, dashed, "\beta"] \\
@@ -549,7 +634,7 @@ Note how each step contracts a redex that only appears at the root after the pre
 \begin{proof}
   By induction on the derivation of $t \Redb t'$, generalising over $t''$.
   \begin{itemize}
-    \item Case $x \Redb x$ or $\tunit \Redb \tunit$. Then $t' = t$, and we take $t''' := t''$. We have $t' = t \Rede t''$, and $t'' \Redb t''$ by reflexivity.
+    \item Case $x \Redb x$, $\tunit \Redb \tunit$ or $\zero \Redb \zero$. Then $t' = t$, and we take $t''' := t''$. We have $t' = t \Rede t''$, and $t'' \Redb t''$ by reflexivity.
 
     \item Case $\lambda x.s \Redb \lambda x.s'$ with $s \Redb s'$.
     By \cref{lem:inversion-intro}, $t'' = \lambda x.s''$ with $s \Rede s_1$ and $s'' \reddh s_1$ for some $s_1$.
@@ -568,6 +653,10 @@ Note how each step contracts a redex that only appears at the root after the pre
     As in the previous case, the induction hypothesis and \cref{lem:absorption} give $s' \Rede s_2$, $s'' \Redb s_2$, $u' \Rede u_2$ and $u'' \Redb u_2$ for some $s_2, u_2$.
     We take $t''' := \pair{s_2}{u_2}$.
 
+    \item Case $\suc\,s \Redb \suc\,s'$ with $s \Redb s'$.
+    Because $\suc\,s$ has type $\Nat$, \cref{lem:inversion-eta} gives $t'' = \suc\,s_1$ with $s \Rede s_1$.
+    By the induction hypothesis, $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$, and we take $t''' := \suc\,s_2$.
+
     \item Case $s\,u \Redb s'\,u'$ with $s \Redb s'$ and $u \Redb u'$.
     By \cref{lem:inversion-eta}, $t'' = \eta^n(s_1\,u_1)$ with $s \Rede s_1$ and $u \Rede u_1$.
     By the induction hypothesis, $s' \Rede s_2$, $s_1 \Redb s_2$, $u' \Rede u_2$ and $u_1 \Redb u_2$ for some $s_2, u_2$.
@@ -580,6 +669,10 @@ Note how each step contracts a redex that only appears at the root after the pre
     By \cref{lem:inversion-eta}, $t'' = \eta^n(\pi_i\,s_1)$ with $s \Rede s_1$.
     By the induction hypothesis, $s' \Rede s_2$ and $s_1 \Redb s_2$ for some $s_2$.
     We take $t''' := \eta^n(\pi_i\,s_2)$, and conclude as in the previous case.
+
+    \item Case $\rec{m}{a}{b} \Redb \rec{m'}{a'}{b'}$ with $m \Redb m'$, $a \Redb a'$ and $b \Redb b'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(\rec{m_1}{a_1}{b_1})$ with $m \Rede m_1$, $a \Rede a_1$ and $b \Rede b_1$.
+    By the induction hypothesis, we get $m_2, a_2, b_2$ joining these reductions, and we take $t''' := \eta^n(\rec{m_2}{a_2}{b_2})$, concluding as in the case of applications.
 
     \item Case $(\lambda x.s)\,u \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$.
     By \cref{lem:inversion-eta}, $t'' = \eta^n(v\,u_1)$ with $\lambda x.s \Rede v$ and $u \Rede u_1$.
@@ -596,7 +689,21 @@ Note how each step contracts a redex that only appears at the root after the pre
     By the induction hypothesis applied to $s_i \Redb s_i'$ and $s_i \Rede r_i$, we get $s_i' \Rede q_i$ and $r_i \Redb q_i$ for some $q_i$, and by \cref{lem:absorption} we get $s_i'' \Redb q_i$.
     We take $t''' := \eta^n(q_i)$.
     By the product $\beta$ rule of $\Redb$, we have $\pi_i\,v = \pi_i\,\pair{s_1''}{s_2''} \Redb q_i$, so $t'' = \eta^n(\pi_i\,v) \Redb \eta^n(q_i)$ by \cref{lem:stacking}(3).
-    Moreover, $t' = s_i' \Rede q_i$, so $t' \Rede \eta^n(q_i)$ by \cref{lem:stacking}(1). \qedhere
+    Moreover, $t' = s_i' \Rede q_i$, so $t' \Rede \eta^n(q_i)$ by \cref{lem:stacking}(1).
+
+    \item Case $\rec{\zero}{a}{b} \Redb a'$ with $a \Redb a'$.
+    By \cref{lem:inversion-eta}, $t'' = \eta^n(\rec{c}{a_1}{b_1})$ with $\zero \Rede c$, $a \Rede a_1$ and $b \Rede b_1$, and again by \cref{lem:inversion-eta}, $c = \zero$ because $\Nat$ has no $\eta$-rule.
+    By the induction hypothesis, $a' \Rede a_2$ and $a_1 \Redb a_2$ for some $a_2$.
+    We take $t''' := \eta^n(a_2)$.
+    By the first recursor $\beta$ rule, $\rec{\zero}{a_1}{b_1} \Redb a_2$, so $t'' \Redb t'''$ by \cref{lem:stacking}(3), and $t' = a' \Rede t'''$ by \cref{lem:stacking}(1).
+
+    \item Case $\rec{\suc\,m}{a}{b} \Redb b'\,m'\,\rec{m'}{a'}{b'}$ with $m \Redb m'$, $a \Redb a'$ and $b \Redb b'$.
+    As in the previous case, $t'' = \eta^n(\rec{\suc\,m_1}{a_1}{b_1})$ with $m \Rede m_1$, $a \Rede a_1$ and $b \Rede b_1$.
+    By the induction hypothesis, we get $m_2, a_2, b_2$ with $m' \Rede m_2$, $m_1 \Redb m_2$, and similarly for $a$ and $b$.
+    We take $t''' := \eta^n(b_2\,m_2\,\rec{m_2}{a_2}{b_2})$.
+    By the second recursor $\beta$ rule, $\rec{\suc\,m_1}{a_1}{b_1} \Redb b_2\,m_2\,\rec{m_2}{a_2}{b_2}$, so $t'' \Redb t'''$ by \cref{lem:stacking}(3).
+    Moreover, $t' \Rede b_2\,m_2\,\rec{m_2}{a_2}{b_2}$ by the congruence rules, so $t' \Rede t'''$ by \cref{lem:stacking}(1).
+    Unlike in the functional and product cases, no created redex needs to be absorbed here, because the principal argument $\suc\,m$ has type $\Nat$ and is thus never expanded. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -627,7 +734,11 @@ We can now prove \cref{thm:confluence}.
 \section{$\eta$-postponement}\label{sec:postponement}
 
 In this section, we show that an $\eta$-expansion step followed by a $\beta$-reduction step can be replaced by a $\beta$-reduction step followed by $\eta$-expansion steps, or by no step at all.
-This only holds in the absence of products (\cref{rem:postponement-products}), so we restrict to the fragment of the calculus whose types are given by $A, B ::= \iota \mid A \to B \mid \Unit$, and whose terms are thus given by $t, u ::= x \mid \lambda x.t \mid t\,u \mid \tunit$.
+This only holds in the absence of products (\cref{rem:postponement-products}). However, a variant for parallel reductions, in which a final $\beta$-step is allowed on the other side, holds for the whole calculus (\cref{thm:parallel-postponement}).
+
+\subsection{Postponement without products}
+
+In this subsection, we restrict to the fragment of the calculus whose types are given by $A, B ::= \iota \mid \Nat \mid A \to B \mid \Unit$, and whose terms are thus given by $t, u ::= x \mid \lambda x.t \mid t\,u \mid \tunit \mid \zero \mid \suc\,t \mid \rec{t}{u}{s}$.
 We first need two properties of $\eta$-expansion with respect to substitution, which hold for the whole calculus.
 
 \begin{lemma}\label{lem:eta-subst-steps}~
@@ -638,7 +749,7 @@ We first need two properties of $\eta$-expansion with respect to substitution, w
 \end{lemma}
 \begin{proof}
   (1) By induction on the context of the expanded subterm. If the expansion is at the root, then $s' = \eta(s)$, and $s'[q/x] = \eta(s[q/x])$, where in the functional case we choose the variable $z$ of $\eta(s) = \lambda z.\,s\,z$ with $z \neq x$ and $z \notin \FV(q)$. The other cases follow directly from the induction hypothesis.
-  (2) By induction on $s$. If $s = x$, then $s[q/x] = q \rede q' = s[q'/x]$. If $s$ is another variable or $\tunit$, then $s[q/x] = s = s[q'/x]$. The other cases follow directly from the induction hypothesis, since $\redde$ is compatible and transitive.
+  (2) By induction on $s$. If $s = x$, then $s[q/x] = q \rede q' = s[q'/x]$. If $s$ is another variable, $\tunit$ or $\zero$, then $s[q/x] = s = s[q'/x]$. The other cases follow directly from the induction hypothesis, since $\redde$ is compatible and transitive.
 \end{proof}
 
 \begin{theorem}[$\eta$-postponement]\label{thm:postponement}
@@ -670,7 +781,18 @@ We first need two properties of $\eta$-expansion with respect to substitution, w
     \begin{itemize}
       \item If it lies in $s$, then $s \redb s'$ and $u = s'\,q_1$, so $t \redb s'\,q \rede s'\,q_1 = u$.
       \item If it lies in $q_1$, then $u = s\,u_1$ with $q_1 \redb u_1$. By the induction hypothesis, either $q = u_1$, and then $t = u$, or $q \redb q_2 \redde u_1$, and then $t \redb s\,q_2 \redde u$.
-      \item If it is at the root, then $s = \lambda x.p$ and $u = p[q_1/x]$, so $t \redb p[q/x] \redde p[q_1/x] = u$ by \cref{lem:eta-subst-steps}(2). \qedhere
+      \item If it is at the root, then $s = \lambda x.p$ and $u = p[q_1/x]$, so $t \redb p[q/x] \redde p[q_1/x] = u$ by \cref{lem:eta-subst-steps}(2).
+    \end{itemize}
+
+    \item Case $t = \suc\,s$ and $t_1 = \suc\,s_1$ with $s \rede s_1$. Similar to the case of abstractions.
+
+    \item Case $t = \rec{n}{a}{b}$, with the expansion taking place in $n$, $a$ or $b$.
+    If the contracted redex lies in one of the arguments of the recursor, we conclude as in the case of applications: by the induction hypothesis if it is the argument where the expansion took place, and by swapping the two steps otherwise.
+    Otherwise, the contracted redex is at the root of $t_1$, whose principal argument is thus $\zero$ or of the form $\suc\,m_1$.
+    \begin{itemize}
+      \item If the expansion took place in $n$, then, because $\Nat$ has no $\eta$-rule and $\zero$ has no $\eta$-step, $n = \suc\,m$ with $m \rede m_1$, and $u = b\,m_1\,\rec{m_1}{a}{b}$. Hence $t \redb b\,m\,\rec{m}{a}{b} \redde u$, using two expansion steps.
+      \item If the expansion took place in $a$, with $a \rede a_1$, then either $n = \zero$ and $u = a_1$, so $t \redb a \rede u$, or $n = \suc\,m$ and $u = b\,m\,\rec{m}{a_1}{b}$, so $t \redb b\,m\,\rec{m}{a}{b} \rede u$.
+      \item If the expansion took place in $b$, with $b \rede b_1$, then either $n = \zero$ and $u = a$, so $t \redb u$, or $n = \suc\,m$ and $u = b_1\,m\,\rec{m}{a}{b_1}$, so $t \redb b\,m\,\rec{m}{a}{b} \redde u$, using two expansion steps. \qedhere
     \end{itemize}
   \end{itemize}
 \end{proof}
@@ -688,6 +810,634 @@ Several $\eta$-expansion steps are needed when the expanded subterm is the argum
   The problem is that the expansion $s \rede \pair{\pi_1\,s}{\pi_2\,s}$ duplicates $s$, and the $\beta$-step then acts on only one of the copies.
   In the functional and unit cases, the expansion does not duplicate the expanded term, which is why the proof above goes through.
 \end{remark}
+
+\subsection{Postponement for parallel reductions}
+
+In the counterexample of \cref{rem:postponement-products}, we have $u \Redb t$, by contracting the redex left in the second copy.
+This suggests allowing a final $\beta$-step on the right, which gives a form of postponement that holds for the whole calculus, products included.
+The witnesses are given by complete developments, which absorb $\eta$-expansions in the following sense.
+
+\begin{lemma}[Complete developments absorb expansions]\label{lem:cd-eta}~
+  \begin{enumerate}
+    \item If $m$ is an introduction, then $\cd{\eta(m)} = \cd{m}$. Otherwise, $\cd{\eta(m)} = \eta(\cd{m})$.
+    \item If $n = 0$ or $c$ is an introduction, then $\cd{\eta^n(c)} = \cd{c}$. Otherwise, $\cd{\eta^n(c)} = \eta(\cd{c})$.
+    \item $\cd{(\eta^n(m)\,q)} = \cd{(m\,q)}$ and $\cd{(\pi_i\,\eta^n(m))} = \cd{(\pi_i\,m)}$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  Recall that $\FV(\cd{m}) \subseteq \FV(m)$ by \cref{lem:triangle}.
+  (1) By cases on the type of $m$.
+  \begin{itemize}
+    \item If $m : A \to B$, then $\eta(m) = \lambda z.\,m\,z$ with $z \notin \FV(m)$, so $\cd{\eta(m)} = \lambda z.\,\cd{(m\,z)}$.
+    If $m = \lambda y.r$, then $\cd{(m\,z)} = \cd{r}[z/y]$, so $\cd{\eta(m)} = \lambda z.\,\cd{r}[z/y] = \lambda y.\cd{r} = \cd{m}$ by $\alpha$-equivalence, because $z \notin \FV(\lambda y.\cd{r})$.
+    Otherwise, $\cd{(m\,z)} = \cd{m}\,z$, so $\cd{\eta(m)} = \lambda z.\,\cd{m}\,z = \eta(\cd{m})$, because $z \notin \FV(\cd{m})$.
+    \item If $m : A \times B$, then $\cd{\eta(m)} = \pair{\cd{(\pi_1\,m)}}{\cd{(\pi_2\,m)}}$.
+    If $m = \pair{m_1}{m_2}$, this is $\pair{\cd{m_1}}{\cd{m_2}} = \cd{m}$. Otherwise, this is $\pair{\pi_1\,\cd{m}}{\pi_2\,\cd{m}} = \eta(\cd{m})$.
+    \item If $m : \Unit$, then $\cd{\eta(m)} = \tunit = \eta(\cd{m})$, and if moreover $m = \tunit$, then $\tunit = \cd{m}$.
+  \end{itemize}
+  (2) By induction on $n$. The case $n = 0$ is immediate, and the case $n = 1$ is given by (1). If $n \geq 2$, then $\eta^{n-1}(c)$ is an introduction, so $\cd{\eta^n(c)} = \cd{\eta(\eta^{n-1}(c))} = \cd{\eta^{n-1}(c)}$ by (1), and we conclude by the induction hypothesis.
+
+  (3) By induction on $n$, it suffices to consider the case $n = 1$.
+  For applications, $\eta(m) = \lambda z.\,m\,z$ with $z \notin \FV(m)$, so $\cd{(\eta(m)\,q)} = \cd{(m\,z)}[\cd{q}/z]$.
+  If $m = \lambda y.r$, this is $\cd{r}[z/y][\cd{q}/z] = \cd{r}[\cd{q}/y] = \cd{(m\,q)}$.
+  Otherwise, this is $(\cd{m}\,z)[\cd{q}/z] = \cd{m}\,\cd{q} = \cd{(m\,q)}$.
+  For projections, $\pi_i\,\eta(m) = \pi_i\,\pair{\pi_1\,m}{\pi_2\,m}$, whose complete development is $\cd{(\pi_i\,m)}$ by definition.
+\end{proof}
+
+\begin{proposition}\label{prop:cd-eta}
+  If $t \Rede t_1$, then $\cd{t} \Rede \cd{t_1}$.
+\end{proposition}
+\begin{proof}
+  By induction on $t$.
+  By \cref{lem:inversion-eta}, we have $t_1 = \eta^n(c)$ for some $n$ and $c$, and by \cref{lem:cd-eta}(2), $\cd{t_1}$ is either $\cd{c}$ or $\eta(\cd{c})$.
+  Hence, by \cref{lem:stacking}(1), it suffices to show $\cd{t} \Rede \cd{c}$.
+  We proceed by cases on $t$.
+  \begin{itemize}
+    \item Case $t$ is a variable, $\tunit$ or $\zero$. Then $c = t$, and we conclude by reflexivity.
+    \item Case $t = \lambda x.s$. Then $c = \lambda x.s_1$ with $s \Rede s_1$. By the induction hypothesis, $\cd{s} \Rede \cd{s_1}$, so $\cd{t} = \lambda x.\cd{s} \Rede \lambda x.\cd{s_1} = \cd{c}$. The cases of pairs and of $\suc\,s$ are similar.
+    \item Case $t = s\,q$. Then $c = s_1\,q_1$ with $s \Rede s_1$ and $q \Rede q_1$. By \cref{lem:inversion-eta}, $s_1 = \eta^k(d)$ for some $k$ and some $d$ as in the statement of the lemma, and in particular $s \Rede d$ by the congruence rules. By \cref{lem:cd-eta}(3), $\cd{c} = \cd{(d\,q_1)}$.
+    \begin{itemize}
+      \item If $s = \lambda x.p$, then $d = \lambda x.p_1$ with $p \Rede p_1$. By the induction hypothesis, $\cd{p} \Rede \cd{p_1}$ and $\cd{q} \Rede \cd{q_1}$, so by \cref{lem:subst-eta},
+      \[
+        \cd{t} = \cd{p}[\cd{q}/x] \Rede \cd{p_1}[\cd{q_1}/x] = \cd{((\lambda x.p_1)\,q_1)} = \cd{c}.
+      \]
+      \item Otherwise, $s$ is not an abstraction, and thus neither is $d$. By the induction hypothesis, $\cd{s} \Rede \cd{d}$ and $\cd{q} \Rede \cd{q_1}$, so $\cd{t} = \cd{s}\,\cd{q} \Rede \cd{d}\,\cd{q_1} = \cd{c}$.
+    \end{itemize}
+    \item Case $t = \pi_i\,s$. Then $c = \pi_i\,s_1$ with $s \Rede s_1$. By \cref{lem:inversion-eta}, $s_1 = \eta^k(d)$ with $s \Rede d$ as in the previous case, and by \cref{lem:cd-eta}(3), $\cd{c} = \cd{(\pi_i\,d)}$.
+    \begin{itemize}
+      \item If $s = \pair{a_1}{a_2}$, then $d = \pair{a_1'}{a_2'}$ with $a_j \Rede a_j'$. By the induction hypothesis, $\cd{a_i} \Rede \cd{a_i'}$, so $\cd{t} = \cd{a_i} \Rede \cd{a_i'} = \cd{c}$.
+      \item Otherwise, $s$ is not a pair, and thus neither is $d$. By the induction hypothesis, $\cd{s} \Rede \cd{d}$, so $\cd{t} = \pi_i\,\cd{s} \Rede \pi_i\,\cd{d} = \cd{c}$.
+    \end{itemize}
+    \item Case $t = \rec{n}{a}{b}$. Then $c = \rec{n_1}{a_1}{b_1}$ with $n \Rede n_1$, $a \Rede a_1$ and $b \Rede b_1$. Because $n$ has type $\Nat$, \cref{lem:inversion-eta} shows that $n_1$ has the same top-level constructor as $n$.
+    \begin{itemize}
+      \item If $n = \zero$, then $n_1 = \zero$, and by the induction hypothesis $\cd{t} = \cd{a} \Rede \cd{a_1} = \cd{c}$.
+      \item If $n = \suc\,m$, then $n_1 = \suc\,m_1$ with $m \Rede m_1$, and by the induction hypothesis
+      \[
+        \cd{t} = \cd{b}\,\cd{m}\,\rec{\cd{m}}{\cd{a}}{\cd{b}} \Rede \cd{b_1}\,\cd{m_1}\,\rec{\cd{m_1}}{\cd{a_1}}{\cd{b_1}} = \cd{c}.
+      \]
+      \item Otherwise, neither $n$ nor $n_1$ is $\zero$ or of the form $\suc\,m$, and by the induction hypothesis $\cd{t} = \rec{\cd{n}}{\cd{a}}{\cd{b}} \Rede \rec{\cd{n_1}}{\cd{a_1}}{\cd{b_1}} = \cd{c}$. \qedhere
+    \end{itemize}
+  \end{itemize}
+\end{proof}
+
+\begin{theorem}[Parallel $\eta$-postponement]\label{thm:parallel-postponement}
+  If $t \Rede t_1 \Redb u$, then $t \Redb \cd{t} \Rede \cd{t_1}$ and $u \Redb \cd{t_1}$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+      \cd{t} \arrow[rr, Rightarrow, dashed, "\eta"'] & & \cd{t_1}
+    \end{tikzcd}
+  \]
+\end{theorem}
+\begin{proof}
+  We have $t \Redb \cd{t}$ and $u \Redb \cd{t_1}$ by \cref{lem:triangle}, and $\cd{t} \Rede \cd{t_1}$ by \cref{prop:cd-eta}.
+\end{proof}
+
+In particular, by \cref{lem:beta-basic,lem:eta-basic}, if $t \rede t_1 \redb u$ then $t \reddb t_2 \redde t_3$ and $u \reddb t_3$ for some $t_2, t_3$.
+In the counterexample of \cref{rem:postponement-products}, we get $\cd{t} = \cd{t_1} = \pair{y_1}{y_2} = t$, and the final step $u \Redb t$ contracts the redex left in the second copy.
+
+\subsection{Reductions to $\beta$-normal forms}
+
+As an application of \cref{thm:parallel-postponement}, we show that a reduction to a $\beta$-normal form can always be rearranged so that all $\beta$-steps come first.
+Unlike \cref{thm:postponement}, this holds for the whole calculus.
+Recall that a term is \emph{$\beta$-normal} if it contains no subterm of the form $(\lambda x.t)\,u$, $\pi_i\,\pair{t_1}{t_2}$, $\rec{\zero}{a}{b}$ or $\rec{\suc\,n}{a}{b}$.
+
+\begin{lemma}\label{lem:normal-beta}
+  If $u$ is $\beta$-normal and $u \Redb w$, then $w = u$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $u \Redb w$. Because $u$ contains no redex, the derivation cannot end with one of the $\beta$ rules, so it ends with a congruence rule. We conclude by the induction hypothesis, because the subterms of $u$ are also $\beta$-normal.
+\end{proof}
+
+\begin{lemma}\label{lem:postpone-normal}
+  If $t \Rede t_1 \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u$ and $u$ is $\beta$-normal, then $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u$ for some $v$.
+\end{lemma}
+\begin{proof}
+  By induction on $n$, generalising over $t$, $t_1$, $b$ and $m$.
+  If $n = 0$, then we take $v := t$, since $t \Rede t_1 = b \mathrel{\Red_\eta^m} u$.
+  Otherwise, $t_1 \Redb c \mathrel{\Red_\beta^{n-1}} b$ for some $c$.
+  \begin{itemize}
+    \item By \cref{thm:parallel-postponement} applied to $t \Rede t_1 \Redb c$, we have $t \Redb \cd{t} \Rede \cd{t_1}$ and $c \Redb \cd{t_1}$.
+    \item By \cref{lem:strip} applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{prop:diamond-beta}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
+    \item By \cref{lem:strip} applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. Since $u$ is $\beta$-normal, $e = u$ by \cref{lem:normal-beta}.
+  \end{itemize}
+  We thus have $\cd{t} \Rede \cd{t_1} \mathrel{\Red_\beta^{n-1}} d \mathrel{\Red_\eta^m} u$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u$ for some $v$. We conclude since $t \Redb \cd{t}$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta", "n-1"'] \arrow[dl, Rightarrow, "\beta"] & b \arrow[r, Rightarrow, "\eta", "m"'] \arrow[d, Rightarrow, "\beta"] & u \arrow[d, equal] \\
+      \cd{t} \arrow[r, Rightarrow, "\eta"'] & \cd{t_1} \arrow[rr, Rightarrow, "\beta", "n-1"'] & & d \arrow[r, Rightarrow, "\eta", "m"'] & u
+    \end{tikzcd}
+  \]
+\end{proof}
+
+Note that the intermediate terms $b$ and $d$ need not be $\beta$-normal, even though $u$ is: an expansion $s \rede \tunit$ can erase redexes, as in $(\lambda x.\tunit)\,y \rede \tunit$.
+This is why the proof keeps track of the whole reduction $b \mathrel{\Red_\eta^m} u$, and only uses normality at its end.
+
+\begin{theorem}\label{thm:normal-postponement}
+  If $t \reddbe u$ and $u$ is $\beta$-normal, then $t \reddb v \redde u$ for some $v$.
+\end{theorem}
+\begin{proof}
+  Let $R := {\Redb} \cup {\Rede}$.
+  By \cref{lem:beta-basic,lem:eta-basic}, we have $t \mathrel{R^*} u$, and ${\Red_\beta^*} = {\reddb}$ and ${\Red_\eta^*} = {\redde}$.
+  Therefore, it suffices to show that $t \mathrel{R^\ell} u$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u$ for some $v$, which we do by induction on $\ell$.
+  If $\ell = 0$, we take $v := t$.
+  Otherwise, $t \mathrel{R} a \mathrel{R^{\ell-1}} u$, and by the induction hypothesis $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u$ for some $b$, $n$ and $m$.
+  If $t \Redb a$, then we conclude with $v := b$.
+  If $t \Rede a$, then we conclude by \cref{lem:postpone-normal}.
+\end{proof}
+
+\begin{remark}
+  The assumption that $u$ is $\beta$-normal cannot be dropped.
+  Consider again the reduction of \cref{rem:postponement-products}, with $y_1, y_2$ of base type:
+  \[
+    t := \pair{y_1}{y_2} \rede \pair{\pi_1\,t}{\pi_2\,t} \redb \pair{y_1}{\pi_2\,t} =: u
+  \]
+  Because $t$ is $\beta$-normal, a reduction $t \reddb v \redde u$ would need $v = t$ and $t \redde u$.
+  However, this is impossible. Because $y_1$ and $y_2$ have base types, the only position of $t$ that can be expanded is the root. As long as the root is not expanded, the term remains $t$, which is different from $u$. Once it is expanded, the first component of the root pair is a projection of base type, which can never become a variable again through further expansions. Hence, no $\eta$-expansion of $t$ has first component $y_1$ except $t$ itself.
+\end{remark}
+
+\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
+
+In this section, we show that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it.
+
+\begin{definition}[$\eta$-long $\beta$-normal forms]
+  \emph{Long normal forms} $v$ and \emph{neutral forms} $n$ are the typable terms generated by the following grammar:
+  \[
+    v ::= \lambda x.v \mid \pair{v_1}{v_2} \mid \tunit \mid \zero \mid \suc\,v \mid n \quad \text{(with $n$ of base type or of type $\Nat$)}
+    \qquad
+    n ::= x \mid n\,v \mid \pi_i\,n \mid \rec{n}{v_1}{v_2}
+  \]
+\end{definition}
+
+Long normal forms and neutral forms are $\beta$-normal, because a neutral form is never an introduction.
+In a long normal form, neutral forms of negative type only occur as principal arguments of eliminations.
+
+\begin{remark}
+  The result of this section does not hold for all $\beta$-normal forms.
+  For instance, if $x$ has an arrow type, then $x \rede \lambda z.\,x\,z$, and the latter is $\beta$-normal and different from $x$, so it does not $\beta$-reduce to $x$.
+\end{remark}
+
+\begin{lemma}[Complete developments undo expansions of long normal forms]\label{lem:long-cd}~
+  \begin{enumerate}
+    \item If $v$ is a long normal form and $v \Rede u$, then $\cd{u} = v$.
+    \item If $n$ is a neutral form and $n \Rede u$, then $u = \eta^k(c)$ for some $k$ and some $c$ which is not an introduction and satisfies $\cd{c} = n$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By simultaneous induction on $v$ and $n$.
+  In both cases, \cref{lem:inversion-eta} gives $u = \eta^k(c)$ for some $k$ and $c$ as in the statement of that lemma.
+
+  (2) Because $n$ is not an introduction, neither is $c$. We show $\cd{c} = n$ by cases on $n$.
+  \begin{itemize}
+    \item Case $n = x$. Then $c = x = \cd{c}$.
+    \item Case $n = m\,v$. Then $c = m_1\,v_1$ with $m \Rede m_1$ and $v \Rede v_1$. By the induction hypothesis, $m_1 = \eta^j(d)$ with $d$ not an introduction and $\cd{d} = m$, and $\cd{v_1} = v$. Hence, by \cref{lem:cd-eta}(3), $\cd{c} = \cd{(d\,v_1)} = \cd{d}\,\cd{v_1} = m\,v = n$, where the second equality holds because $d$ is not an abstraction.
+    \item Case $n = \pi_i\,m$. Then $c = \pi_i\,m_1$ with $m \Rede m_1$. By the induction hypothesis, $m_1 = \eta^j(d)$ with $d$ not an introduction and $\cd{d} = m$. Hence, by \cref{lem:cd-eta}(3), $\cd{c} = \cd{(\pi_i\,d)} = \pi_i\,\cd{d} = \pi_i\,m = n$, where the second equality holds because $d$ is not a pair.
+    \item Case $n = \rec{m}{v_1}{v_2}$. Then $c = \rec{m_1}{v_1'}{v_2'}$ with $m \Rede m_1$ and $v_j \Rede v_j'$. By the induction hypothesis, $m_1 = \eta^j(d)$ with $d$ not an introduction and $\cd{d} = m$, and $\cd{v_j'} = v_j$. Because $m$ has type $\Nat$, we have $j = 0$, so $m_1 = d$ is neither $\zero$ nor of the form $\suc\,m'$. Hence $\cd{c} = \rec{\cd{m_1}}{\cd{v_1'}}{\cd{v_2'}} = \rec{m}{v_1}{v_2} = n$.
+  \end{itemize}
+
+  (1) We proceed by cases on $v$.
+  \begin{itemize}
+    \item Case $v = \lambda x.w$. Then $c = \lambda x.w_1$ with $w \Rede w_1$. Because $c$ is an introduction, \cref{lem:cd-eta}(2) and the induction hypothesis give $\cd{u} = \cd{c} = \lambda x.\cd{w_1} = \lambda x.w = v$.
+    \item Case $v = \pair{v_1}{v_2}$. Similar to the previous case.
+    \item Case $v = \tunit$ or $v = \zero$. Then $u = v$.
+    \item Case $v = \suc\,w$. Because $v$ has type $\Nat$, $u = c = \suc\,w_1$ with $w \Rede w_1$, and by the induction hypothesis $\cd{u} = \suc\,\cd{w_1} = \suc\,w = v$.
+    \item Case $v = n$ with $n$ of base type or of type $\Nat$. By (2), $u = \eta^k(c)$ with $\cd{c} = n$. Because these types have no $\eta$-rule, we must have $k = 0$, so $\cd{u} = \cd{c} = n$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:long-back}
+  Let $R := {\Redb} \cup {\Rede}$. If $t$ is a long normal form and $t \mathrel{R^*} u$, then $u \mathrel{\Red_\beta^*} t$.
+\end{lemma}
+\begin{proof}
+  We show that $t \mathrel{R^\ell} u$ implies $u \mathrel{\Red_\beta^*} t$, by induction on $\ell$.
+  If $\ell = 0$, then $u = t$.
+  Otherwise, $t \mathrel{R^{\ell-1}} a \mathrel{R} u$, and by the induction hypothesis $a \mathrel{\Red_\beta^n} t$ for some $n$.
+  \begin{itemize}
+    \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t$, using \cref{prop:diamond-beta}, we have $u \mathrel{\Red_\beta^n} d$ and $t \Redb d$ for some $d$. Because $t$ is $\beta$-normal, $d = t$ by \cref{lem:normal-beta}, so $u \mathrel{\Red_\beta^n} t$.
+    \item If $a \Rede u$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $t \Rede d$ for some $d$. By \cref{lem:long-cd}(1), $\cd{d} = t$, so $u \mathrel{\Red_\beta^n} d \Redb \cd{d} = t$ by \cref{lem:triangle}. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{theorem}\label{thm:long-back}
+  If $t$ is an $\eta$-long $\beta$-normal form and $t \reddbe u$, then $u \reddb t$.
+\end{theorem}
+\begin{proof}
+  By \cref{lem:beta-basic,lem:eta-basic}, we have $t \mathrel{R^*} u$ for $R := {\Redb} \cup {\Rede}$, and ${\Red_\beta^*} = {\reddb}$. We conclude by \cref{lem:long-back}.
+\end{proof}
+
+We write $=_{\beta\eta}$ for $\beta\eta$-convertibility, the reflexive, symmetric and transitive closure of $\redbe$.
+Putting together the results of the previous sections, we can now show that a term convertible to an $\eta$-long $\beta$-normal form reaches it by first $\beta$-reducing and then $\eta$-expanding.
+
+\begin{theorem}\label{thm:long-factorisation}
+  If $t =_{\beta\eta} u$ and $u$ is an $\eta$-long $\beta$-normal form, then $t \reddb v \redde u$ for some $v$.
+\end{theorem}
+\begin{proof}
+  We first show that $t \reddbe w$ and $u \reddbe w$ for some $w$, by induction on the length of the conversion between $t$ and $u$.
+  If it is zero, we take $w := t$.
+  Otherwise, the conversion has the form $t =_{\beta\eta} u'$ followed by either $u' \redbe u$ or $u \redbe u'$, and by the induction hypothesis $t \reddbe w'$ and $u' \reddbe w'$ for some $w'$.
+  If $u \redbe u'$, then $u \reddbe w'$ and we take $w := w'$.
+  If $u' \redbe u$, then by \cref{thm:confluence} applied to $u' \reddbe w'$ and $u' \redbe u$, we have $w' \reddbe w$ and $u \reddbe w$ for some $w$, and we conclude since $t \reddbe w' \reddbe w$.
+
+  By \cref{thm:long-back} applied to $u \reddbe w$, we get $w \reddb u$, so $t \reddbe w \reddb u$.
+  Because $u$ is $\beta$-normal, \cref{thm:normal-postponement} gives $t \reddb v \redde u$ for some $v$.
+\end{proof}
+
+\section{Normalisation of leftmost-outermost reduction}\label{sec:lo}
+
+In this section, which only concerns $\beta$-reduction, we show the classical result that leftmost-outermost reduction reaches the $\beta$-normal form of a term whenever it exists.
+We adapt the parallel-reduction method of Takahashi~\cite{takahashi1995parallel}: we first show that every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, and then conclude by induction on the normal form.
+
+\begin{definition}[Leftmost-outermost reduction]
+  The relation $\red_{\mathsf{lo}}$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {(\lambda x.t)\,u \red_{\mathsf{lo}} t[u/x]}
+    \and
+    \inferrule
+    { }
+    {\pi_i\,\pair{t_1}{t_2} \red_{\mathsf{lo}} t_i}
+    \and
+    \inferrule
+    {t \red_{\mathsf{lo}} t'}
+    {\lambda x.t \red_{\mathsf{lo}} \lambda x.t'}
+    \\
+    \inferrule
+    {t \red_{\mathsf{lo}} t' \\ t \text{ not an abstraction}}
+    {t\,u \red_{\mathsf{lo}} t'\,u}
+    \and
+    \inferrule
+    {u \red_{\mathsf{lo}} u' \\ t \text{ $\beta$-normal and not an abstraction}}
+    {t\,u \red_{\mathsf{lo}} t\,u'}
+    \and
+    \inferrule
+    {t \red_{\mathsf{lo}} t' \\ t \text{ not a pair}}
+    {\pi_i\,t \red_{\mathsf{lo}} \pi_i\,t'}
+    \\
+    \inferrule
+    {t \red_{\mathsf{lo}} t'}
+    {\pair{t}{u} \red_{\mathsf{lo}} \pair{t'}{u}}
+    \and
+    \inferrule
+    {u \red_{\mathsf{lo}} u' \\ t \text{ $\beta$-normal}}
+    {\pair{t}{u} \red_{\mathsf{lo}} \pair{t}{u'}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{lo}} t'}
+    {\suc\,t \red_{\mathsf{lo}} \suc\,t'}
+    \\
+    \inferrule
+    { }
+    {\rec{\zero}{a}{b} \red_{\mathsf{lo}} a}
+    \and
+    \inferrule
+    { }
+    {\rec{\suc\,n}{a}{b} \red_{\mathsf{lo}} b\,n\,\rec{n}{a}{b}}
+    \and
+    \inferrule
+    {n \red_{\mathsf{lo}} n' \\ n \text{ not a numeral constructor}}
+    {\rec{n}{a}{b} \red_{\mathsf{lo}} \rec{n'}{a}{b}}
+    \\
+    \inferrule
+    {a \red_{\mathsf{lo}} a' \\ n \text{ $\beta$-normal and not a numeral constructor}}
+    {\rec{n}{a}{b} \red_{\mathsf{lo}} \rec{n}{a'}{b}}
+    \and
+    \inferrule
+    {b \red_{\mathsf{lo}} b' \\ n, a \text{ $\beta$-normal} \\ n \text{ not a numeral constructor}}
+    {\rec{n}{a}{b} \red_{\mathsf{lo}} \rec{n}{a}{b'}}
+  \end{mathpar}
+  Here, a \emph{numeral constructor} is a term of the form $\zero$ or $\suc\,m$.
+  We write $\red_{\mathsf{lo}}^*$ for its reflexive-transitive closure.
+\end{definition}
+
+Clearly ${\red_{\mathsf{lo}}} \subseteq {\redb}$. Moreover, a term has a $\red_{\mathsf{lo}}$-step if and only if it is not $\beta$-normal, in which case this step is unique and contracts the leftmost-outermost redex of the term.
+Because the principal argument of a recursor is written first, the leftmost-outermost strategy reduces it before the other two arguments, which is essential for normalisation.
+
+\subsection{Weak head reduction and internal parallel reduction}
+
+\begin{definition}[Weak head reduction]
+  The relation $\red_{\mathsf{w}}$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {(\lambda x.t)\,u \red_{\mathsf{w}} t[u/x]}
+    \and
+    \inferrule
+    { }
+    {\pi_i\,\pair{t_1}{t_2} \red_{\mathsf{w}} t_i}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}} t'}
+    {t\,u \red_{\mathsf{w}} t'\,u}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}} t'}
+    {\pi_i\,t \red_{\mathsf{w}} \pi_i\,t'}
+    \\
+    \inferrule
+    { }
+    {\rec{\zero}{a}{b} \red_{\mathsf{w}} a}
+    \and
+    \inferrule
+    { }
+    {\rec{\suc\,n}{a}{b} \red_{\mathsf{w}} b\,n\,\rec{n}{a}{b}}
+    \and
+    \inferrule
+    {n \red_{\mathsf{w}} n'}
+    {\rec{n}{a}{b} \red_{\mathsf{w}} \rec{n'}{a}{b}}
+  \end{mathpar}
+  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
+\end{definition}
+
+\begin{lemma}\label{lem:w-lo}
+  ${\red_{\mathsf{w}}} \subseteq {\red_{\mathsf{lo}}}$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $t \red_{\mathsf{w}} t'$. In the case $t\,u \red_{\mathsf{w}} t'\,u$, the term $t$ is not an abstraction, because abstractions have no $\red_{\mathsf{w}}$-step, so we can apply the corresponding rule of $\red_{\mathsf{lo}}$. Similarly, in the case $\pi_i\,t \red_{\mathsf{w}} \pi_i\,t'$, the term $t$ is not a pair, and in the case $\rec{n}{a}{b} \red_{\mathsf{w}} \rec{n'}{a}{b}$, the term $n$ is not a numeral constructor.
+\end{proof}
+
+\begin{definition}[Internal parallel reduction]
+  The relation $\mathrel{\Red_\iota}$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {x \mathrel{\Red_\iota} x}
+    \and
+    \inferrule
+    { }
+    {\tunit \mathrel{\Red_\iota} \tunit}
+    \and
+    \inferrule
+    {t \Redb t'}
+    {\lambda x.t \mathrel{\Red_\iota} \lambda x.t'}
+    \and
+    \inferrule
+    {t \Redb t' \\ u \Redb u'}
+    {\pair{t}{u} \mathrel{\Red_\iota} \pair{t'}{u'}}
+    \and
+    \inferrule
+    {t \mathrel{\Red_\iota} t' \\ u \Redb u'}
+    {t\,u \mathrel{\Red_\iota} t'\,u'}
+    \and
+    \inferrule
+    {t \mathrel{\Red_\iota} t'}
+    {\pi_i\,t \mathrel{\Red_\iota} \pi_i\,t'}
+    \\
+    \inferrule
+    { }
+    {\zero \mathrel{\Red_\iota} \zero}
+    \and
+    \inferrule
+    {t \Redb t'}
+    {\suc\,t \mathrel{\Red_\iota} \suc\,t'}
+    \and
+    \inferrule
+    {n \mathrel{\Red_\iota} n' \\ a \Redb a' \\ b \Redb b'}
+    {\rec{n}{a}{b} \mathrel{\Red_\iota} \rec{n'}{a'}{b'}}
+  \end{mathpar}
+  We write $\mathrel{\Red_\iota^*}$ for its reflexive-transitive closure.
+\end{definition}
+
+In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted.
+Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-level constructor, so the rules can be inverted from both sides.
+In particular, we get the following lemma by induction on the number of steps.
+
+\begin{lemma}\label{lem:iota-basic}~
+  \begin{enumerate}
+    \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
+    \item If $s \mathrel{\Red_\iota^*} u$, then $s$ and $u$ have the same top-level constructor. Moreover:
+    \begin{itemize}
+      \item if $u$ is a variable, $\tunit$ or $\zero$, then $s = u$;
+      \item if $u = \lambda x.u'$, then $s = \lambda x.s'$ with $s' \mathrel{\Red_\beta^*} u'$;
+      \item if $u = \pair{u_1}{u_2}$, then $s = \pair{s_1}{s_2}$ with $s_j \mathrel{\Red_\beta^*} u_j$;
+      \item if $u = \suc\,u'$, then $s = \suc\,s'$ with $s' \mathrel{\Red_\beta^*} u'$;
+      \item if $u = n\,v$, then $s = m\,q$ with $m \mathrel{\Red_\iota^*} n$ and $q \mathrel{\Red_\beta^*} v$;
+      \item if $u = \pi_i\,n$, then $s = \pi_i\,m$ with $m \mathrel{\Red_\iota^*} n$;
+      \item if $u = \rec{n}{a}{b}$, then $s = \rec{m}{a_0}{b_0}$ with $m \mathrel{\Red_\iota^*} n$, $a_0 \mathrel{\Red_\beta^*} a$ and $b_0 \mathrel{\Red_\beta^*} b$.
+    \end{itemize}
+  \end{enumerate}
+\end{lemma}
+
+\subsection{Factorisation}
+
+To handle the substitutions performed by the $\beta$ rules, we measure derivations of $\Redb$ as follows.
+We write $\#_x(t)$ for the number of free occurrences of $x$ in $t$.
+For a derivation $D$ of $t \Redb t'$, we define its \emph{size} $|D| \in \mathbb{N}$ by induction on $D$: it is $0$ for the rules of variables, $\tunit$ and $\zero$; it is the size of the premise for the rules of abstractions, projections and successors; it is the sum of the sizes of the premises for the rules of applications, pairs and recursors; and
+\begin{gather*}
+  \left|\inferrule{D_1 : t \Redb t' \\ D_2 : u \Redb u'}{(\lambda x.t)\,u \Redb t'[u'/x]}\right| := |D_1| + \#_x(t')\cdot|D_2| + 1
+  \qquad
+  \left|\inferrule{D_1 : t_i \Redb t_i'}{\pi_i\,\pair{t_1}{t_2} \Redb t_i'}\right| := |D_1| + 1
+  \\[1ex]
+  \left|\inferrule{D_1 : a \Redb a'}{\rec{\zero}{a}{b} \Redb a'}\right| := |D_1| + 1
+  \\[1ex]
+  \left|\inferrule{D_1 : n \Redb n' \\ D_2 : a \Redb a' \\ D_3 : b \Redb b'}{\rec{\suc\,n}{a}{b} \Redb b'\,n'\,\rec{n'}{a'}{b'}}\right| := 2|D_1| + |D_2| + 2|D_3| + 1
+\end{gather*}
+The weights in the last rule account for the duplication of $n$ and $b$ in the reduct.
+
+\begin{lemma}[Substitution with size]\label{lem:subst-size}
+  If $D : t \Redb t'$ and $E : u \Redb u'$, then there is a derivation $D' : t[u/x] \Redb t'[u'/x]$ with $|D'| \leq |D| + \#_x(t')\cdot|E|$.
+\end{lemma}
+\begin{proof}
+  By induction on $D$, following the proof of \cref{lem:subst-beta}.
+  \begin{itemize}
+    \item Case of the rule for variables. If $t = t' = x$, we take $D' := E$. Otherwise, $t[u/x] = t = t'[u'/x]$ and we take $D' := D$, of size $0$. The cases of $\tunit$ and $\zero$ are similar.
+    \item Cases of the congruence rules. We apply the induction hypothesis to the premises and the same rule; the bound follows because $\#_x$ is additive. For instance, for applications, $\#_x(s'\,q') = \#_x(s') + \#_x(q')$.
+    \item Case of the functional $\beta$ rule, with $D_1 : s \Redb s'$ and $D_2 : q \Redb q'$, so that $t = (\lambda y.s)\,q$ and $t' = s'[q'/y]$. By the induction hypothesis, we have $D_1' : s[u/x] \Redb s'[u'/x]$ and $D_2' : q[u/x] \Redb q'[u'/x]$ with $|D_1'| \leq |D_1| + \#_x(s')\cdot|E|$ and $|D_2'| \leq |D_2| + \#_x(q')\cdot|E|$. Applying the $\beta$ rule to them, we get a derivation $D'$ of $t[u/x] \Redb s'[u'/x][q'[u'/x]/y] = t'[u'/x]$. Because $y \neq x$ and $y \notin \FV(u')$, we have $\#_y(s'[u'/x]) = \#_y(s')$, so
+    \begin{align*}
+      |D'| &= |D_1'| + \#_y(s')\cdot|D_2'| + 1 \\
+      &\leq |D_1| + \#_y(s')\cdot|D_2| + 1 + \big(\#_x(s') + \#_y(s')\cdot\#_x(q')\big)\cdot|E|
+      = |D| + \#_x(t')\cdot|E|.
+    \end{align*}
+    \item Case of the product $\beta$ rule, with $D_1 : t_i \Redb t_i'$. By the induction hypothesis, we have $D_1' : t_i[u/x] \Redb t_i'[u'/x]$ with $|D_1'| \leq |D_1| + \#_x(t_i')\cdot|E|$, and applying the product $\beta$ rule gives $D'$ with $|D'| = |D_1'| + 1 \leq |D| + \#_x(t_i')\cdot|E|$. The case of the first recursor $\beta$ rule is similar.
+    \item Case of the second recursor $\beta$ rule, with $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, so that $t' = b'\,n'\,\rec{n'}{a'}{b'}$. The induction hypothesis gives derivations $D_1', D_2', D_3'$ for the substituted premises, and applying the same rule gives $D'$ with
+    \[
+      |D'| = 2|D_1'| + |D_2'| + 2|D_3'| + 1 \leq |D| + \big(2\#_x(n') + \#_x(a') + 2\#_x(b')\big)\cdot|E| = |D| + \#_x(t')\cdot|E|. \qedhere
+    \]
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}[Weak head factorisation of $\Redb$]\label{lem:w-factorisation}
+  If $t \Redb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u$ for some $s$.
+\end{lemma}
+\begin{proof}
+  Let $D$ be a derivation of $t \Redb u$. We proceed by induction on the pair formed by $|D|$ and the height of $D$, ordered lexicographically.
+  \begin{itemize}
+    \item Cases of variables, $\tunit$, $\zero$, abstractions, pairs and successors. We take $s := t$, and $t \mathrel{\Red_\iota} u$ by the corresponding rule of $\mathrel{\Red_\iota}$.
+    \item Case $t_1\,t_2 \Redb u_1\,u_2$ with $D_1 : t_1 \Redb u_1$ and $D_2 : t_2 \Redb u_2$. Because $|D_1| \leq |D|$ and $D_1$ is smaller than $D$, the induction hypothesis gives $t_1 \red_{\mathsf{w}}^* s_1 \mathrel{\Red_\iota} u_1$. Hence $t_1\,t_2 \red_{\mathsf{w}}^* s_1\,t_2 \mathrel{\Red_\iota} u_1\,u_2$.
+    \item Cases $\pi_i\,t_1 \Redb \pi_i\,u_1$ and $\rec{t_1}{a}{b} \Redb \rec{u_1}{a'}{b'}$. Similar to the previous case, using the induction hypothesis for the principal argument.
+    \item Case $(\lambda x.t_1)\,t_2 \Redb u_1[u_2/x]$ with $D_1 : t_1 \Redb u_1$ and $D_2 : t_2 \Redb u_2$. We have $(\lambda x.t_1)\,t_2 \red_{\mathsf{w}} t_1[t_2/x]$, and by \cref{lem:subst-size} there is $D' : t_1[t_2/x] \Redb u_1[u_2/x]$ with $|D'| \leq |D_1| + \#_x(u_1)\cdot|D_2| < |D|$. By the induction hypothesis applied to $D'$, we get $t_1[t_2/x] \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u_1[u_2/x]$, and we conclude since $t \red_{\mathsf{w}} t_1[t_2/x]$.
+    \item Case $\pi_i\,\pair{t_1}{t_2} \Redb u$ with $D_1 : t_i \Redb u$. We have $\pi_i\,\pair{t_1}{t_2} \red_{\mathsf{w}} t_i$ and $|D_1| < |D|$, so by the induction hypothesis $t_i \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u$. The case of the first recursor $\beta$ rule is similar.
+    \item Case $\rec{\suc\,n}{a}{b} \Redb b'\,n'\,\rec{n'}{a'}{b'}$ with $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$. We have $\rec{\suc\,n}{a}{b} \red_{\mathsf{w}} b\,n\,\rec{n}{a}{b}$, and the congruence rules give a derivation $D'$ of $b\,n\,\rec{n}{a}{b} \Redb b'\,n'\,\rec{n'}{a'}{b'}$ with $|D'| = 2|D_1| + |D_2| + 2|D_3| < |D|$. We conclude by the induction hypothesis applied to $D'$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:iota-w}
+  If $t \mathrel{\Red_\iota} s \red_{\mathsf{w}} s'$, then $t \Redb s'$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $s \red_{\mathsf{w}} s'$.
+  \begin{itemize}
+    \item Case $(\lambda x.p)\,q \red_{\mathsf{w}} p[q/x]$. By inversion, $t = m\,n$ with $m \mathrel{\Red_\iota} \lambda x.p$ and $n \Redb q$, and again by inversion $m = \lambda x.p_0$ with $p_0 \Redb p$. Hence $t = (\lambda x.p_0)\,n \Redb p[q/x]$ by the functional $\beta$ rule.
+    \item Case $\pi_i\,\pair{a_1}{a_2} \red_{\mathsf{w}} a_i$. By inversion, $t = \pi_i\,\pair{a_1^0}{a_2^0}$ with $a_j^0 \Redb a_j$, so $t \Redb a_i$ by the product $\beta$ rule.
+    \item Case $s_1\,q \red_{\mathsf{w}} s_1'\,q$ with $s_1 \red_{\mathsf{w}} s_1'$. By inversion, $t = m\,n$ with $m \mathrel{\Red_\iota} s_1$ and $n \Redb q$. By the induction hypothesis, $m \Redb s_1'$, so $t \Redb s_1'\,q$.
+    \item Cases $\pi_i\,s_1 \red_{\mathsf{w}} \pi_i\,s_1'$ and $\rec{s_1}{a}{b} \red_{\mathsf{w}} \rec{s_1'}{a}{b}$. Similar to the previous case.
+    \item Case $\rec{\zero}{a}{b} \red_{\mathsf{w}} a$. By inversion, $t = \rec{n_0}{a_0}{b_0}$ with $n_0 \mathrel{\Red_\iota} \zero$ and $a_0 \Redb a$, and $n_0 = \zero$. Hence $t \Redb a$ by the first recursor $\beta$ rule.
+    \item Case $\rec{\suc\,m}{a}{b} \red_{\mathsf{w}} b\,m\,\rec{m}{a}{b}$. By inversion, $t = \rec{n_0}{a_0}{b_0}$ with $n_0 \mathrel{\Red_\iota} \suc\,m$, $a_0 \Redb a$ and $b_0 \Redb b$, and $n_0 = \suc\,m_0$ with $m_0 \Redb m$. Hence $t \Redb b\,m\,\rec{m}{a}{b}$ by the second recursor $\beta$ rule. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:iota-w-star}
+  If $t \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
+\end{lemma}
+\begin{proof}
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$. If it is zero, we take $t' := t$.
+  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* a'$. By \cref{lem:iota-w}, $t \Redb a_1$, so by \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_1 \mathrel{\Red_\iota} a_1$ for some $t_1$. By the induction hypothesis applied to $t_1 \mathrel{\Red_\iota} a_1 \red_{\mathsf{w}}^* a'$, we get $t_1 \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$, and we conclude since $t \red_{\mathsf{w}}^* t_1$.
+\end{proof}
+
+\begin{theorem}[Weak head factorisation]\label{thm:w-factorisation}
+  If $t \reddb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$.
+\end{theorem}
+\begin{proof}
+  By \cref{lem:beta-basic}, $t \mathrel{\Red_\beta^n} u$ for some $n$. We proceed by induction on $n$. If $n = 0$, we take $s := t$.
+  Otherwise, $t \Redb a \mathrel{\Red_\beta^{n-1}} u$, and by the induction hypothesis $a \red_{\mathsf{w}}^* a' \mathrel{\Red_\iota^*} u$ for some $a'$.
+  By \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a$ for some $t'$, and by \cref{lem:iota-w-star} applied to $t' \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, we get $t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a'$ for some $s$.
+  Hence $t \red_{\mathsf{w}}^* t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a' \mathrel{\Red_\iota^*} u$.
+\end{proof}
+
+\subsection{Normalisation}
+
+\begin{theorem}[Normalisation of leftmost-outermost reduction]\label{thm:lo}
+  If $t \reddb u$ and $u$ is $\beta$-normal, then $t \red_{\mathsf{lo}}^* u$.
+\end{theorem}
+\begin{proof}
+  By induction on $u$, generalising over $t$.
+  By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$, and $t \red_{\mathsf{lo}}^* s$ by \cref{lem:w-lo}. It thus suffices to show $s \red_{\mathsf{lo}}^* u$. Recall that ${\mathrel{\Red_\iota}} \subseteq {\Redb} \subseteq {\reddb}$ by \cref{lem:iota-basic,lem:beta-basic}. We proceed by cases on $u$, using \cref{lem:iota-basic}.
+  \begin{itemize}
+    \item Case $u$ is a variable, $\tunit$ or $\zero$. Then $s = u$.
+    \item Case $u = \lambda x.u'$. Then $s = \lambda x.s'$ with $s' \reddb u'$. By the induction hypothesis, $s' \red_{\mathsf{lo}}^* u'$, so $s \red_{\mathsf{lo}}^* u$. The case $u = \suc\,u'$ is similar.
+    \item Case $u = \pair{u_1}{u_2}$. Then $s = \pair{s_1}{s_2}$ with $s_j \reddb u_j$. By the induction hypothesis, $s_j \red_{\mathsf{lo}}^* u_j$. Hence $\pair{s_1}{s_2} \red_{\mathsf{lo}}^* \pair{u_1}{s_2} \red_{\mathsf{lo}}^* \pair{u_1}{u_2}$, where the second part uses that $u_1$ is $\beta$-normal.
+    \item Case $u = n\,v$. Because $u$ is $\beta$-normal, $n$ and $v$ are $\beta$-normal and $n$ is not an abstraction. We have $s = m\,q$ with $m \reddb n$ and $q \reddb v$, so by the induction hypothesis $m \red_{\mathsf{lo}}^* n$ and $q \red_{\mathsf{lo}}^* v$.
+    Because $\beta$-reduction maps abstractions to abstractions and $n$ is not an abstraction, no term in the reduction $m \red_{\mathsf{lo}}^* n$ is an abstraction, so $m\,q \red_{\mathsf{lo}}^* n\,q$. Moreover, $n\,q \red_{\mathsf{lo}}^* n\,v$ because $n$ is $\beta$-normal and not an abstraction.
+    \item Case $u = \pi_i\,n$. Because $u$ is $\beta$-normal, $n$ is $\beta$-normal and not a pair. We have $s = \pi_i\,m$ with $m \reddb n$, so by the induction hypothesis $m \red_{\mathsf{lo}}^* n$. Because $\beta$-reduction maps pairs to pairs, no term in this reduction is a pair, so $\pi_i\,m \red_{\mathsf{lo}}^* \pi_i\,n$.
+    \item Case $u = \rec{n}{u_1}{u_2}$. Because $u$ is $\beta$-normal, $n$, $u_1$ and $u_2$ are $\beta$-normal and $n$ is not a numeral constructor. We have $s = \rec{m}{s_1}{s_2}$ with $m \reddb n$ and $s_j \reddb u_j$, so by the induction hypothesis $m \red_{\mathsf{lo}}^* n$ and $s_j \red_{\mathsf{lo}}^* u_j$. Because $\beta$-reduction maps numeral constructors to numeral constructors, no term in the reduction $m \red_{\mathsf{lo}}^* n$ is a numeral constructor. Hence
+    \[
+      \rec{m}{s_1}{s_2} \red_{\mathsf{lo}}^* \rec{n}{s_1}{s_2} \red_{\mathsf{lo}}^* \rec{n}{u_1}{s_2} \red_{\mathsf{lo}}^* \rec{n}{u_1}{u_2}. \qedhere
+    \]
+  \end{itemize}
+\end{proof}
+
+\section{Completeness of type-directed normalisation}\label{sec:algorithm}
+
+We finally put together the previous results to study a normalisation algorithm similar to the ones used in proof assistants.
+It is type-directed: at negative types it $\eta$-expands the term, and at base types and $\Nat$ it computes a weak head normal form, which must then be $\zero$, a successor, or a variable applied to a sequence of eliminations (arguments, projections and recursors), and recursively normalises the remaining subterms.
+
+\begin{definition}[Normalisation algorithm]
+  We define the judgements $t \Downarrow v$ (\emph{$t$ normalises to $v$}) and $m \Downarrow_{\mathsf{ne}} n$ (\emph{the spine $m$ normalises to $n$}) by the following rules.
+  \begin{mathpar}
+    \inferrule
+    {t : A \to B \\ x \in \Var_A \setminus \FV(t) \\ t\,x \Downarrow v}
+    {t \Downarrow \lambda x.v}
+    \and
+    \inferrule
+    {t : A \times B \\ \pi_1\,t \Downarrow v_1 \\ \pi_2\,t \Downarrow v_2}
+    {t \Downarrow \pair{v_1}{v_2}}
+    \and
+    \inferrule
+    {t : \Unit}
+    {t \Downarrow \tunit}
+    \and
+    \\
+    \inferrule
+    {t : \Nat \\ t \red_{\mathsf{w}}^* \zero}
+    {t \Downarrow \zero}
+    \and
+    \inferrule
+    {t : \Nat \\ t \red_{\mathsf{w}}^* \suc\,m \\ m \Downarrow v}
+    {t \Downarrow \suc\,v}
+    \and
+    \inferrule
+    {t : \iota \text{ or } t : \Nat \\ t \red_{\mathsf{w}}^* h \\ h \Downarrow_{\mathsf{ne}} n}
+    {t \Downarrow n}
+    \\
+    \inferrule
+    { }
+    {x \Downarrow_{\mathsf{ne}} x}
+    \and
+    \inferrule
+    {m \Downarrow_{\mathsf{ne}} n \\ q \Downarrow v}
+    {m\,q \Downarrow_{\mathsf{ne}} n\,v}
+    \and
+    \inferrule
+    {m \Downarrow_{\mathsf{ne}} n}
+    {\pi_i\,m \Downarrow_{\mathsf{ne}} \pi_i\,n}
+    \and
+    \inferrule
+    {m \Downarrow_{\mathsf{ne}} n \\ a \Downarrow v_1 \\ b \Downarrow v_2}
+    {\rec{m}{a}{b} \Downarrow_{\mathsf{ne}} \rec{n}{v_1}{v_2}}
+  \end{mathpar}
+\end{definition}
+
+A derivation of $t \Downarrow v$ corresponds to a terminating run of the algorithm on $t$, returning $v$.
+The rules are syntax-directed: for $t \Downarrow v$ the rule is determined by the type of $t$ and, at type $\Nat$, by the shape of the weak head normal form of $t$; for $m \Downarrow_{\mathsf{ne}} n$ it is determined by the top-level constructor of $m$.
+Indeed, if $h \Downarrow_{\mathsf{ne}} n$ then $h$ is a variable applied to a sequence of eliminations, so $h$ has no $\red_{\mathsf{w}}$-step, and neither have $\zero$ and $\suc\,m$. Because $\red_{\mathsf{w}}$ is deterministic, the terms $\zero$, $\suc\,m$ and $h$ in the rules for base types and $\Nat$ are therefore the unique $\red_{\mathsf{w}}$-normal form of $t$.
+Hence, the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
+Note that we do not assume normalisation: termination of the algorithm is part of the result below.
+
+We need one more inversion property for $\eta$-expansion.
+
+\begin{lemma}[Inversion of $\redde$]\label{lem:eta-inv-elim}
+  Let $v \redde w$.
+  \begin{enumerate}
+    \item If $w$ is a variable or $\zero$, then $v = w$.
+    \item If $w = \suc\,w_1$, then $v = \suc\,v_1$ with $v_1 \redde w_1$.
+    \item If $w = w_1\,w_2$, then $v = v_1\,v_2$ with $v_1 \redde w_1$ and $v_2 \redde w_2$.
+    \item If $w = \pi_i\,w_1$, then $v = \pi_i\,v_1$ with $v_1 \redde w_1$.
+    \item If $w = \rec{w_1}{w_2}{w_3}$, then $v = \rec{v_1}{v_2}{v_3}$ with $v_j \redde w_j$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  First note that $\eta$-expansion steps map abstractions, pairs and $\tunit$ to terms of the same form: an expansion inside such a term does not change its top-level constructor, and an expansion at the root produces such a term.
+  We proceed by induction on the length of $v \redde w$. If it is zero, the result is immediate.
+  Otherwise, $v \rede v' \redde w$, and by the induction hypothesis $v'$ has the same top-level constructor as $w$, with components reducing to those of $w$ as in the statement. In particular, $v'$ is not an abstraction, a pair or $\tunit$, so the step $v \rede v'$ is not at the root, as otherwise $v' = \eta(v)$ would be of this form.
+  Hence, $v$ has the same top-level constructor as $v'$, and its components reduce in zero or one step to those of $v'$. We conclude by composing these reductions with the ones given by the induction hypothesis. Note that $v'$ cannot be a variable or $\zero$, as no step $v \rede v'$ produces a variable or $\zero$.
+\end{proof}
+
+\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm}
+  If $t =_{\beta\eta} u$ and $u$ is an $\eta$-long $\beta$-normal form, then $t \Downarrow u$.
+\end{theorem}
+\begin{proof}
+  We simultaneously show the following two statements.
+  \begin{enumerate}
+    \item[(P)] For every long normal form $u$ and every $t$ with $t =_{\beta\eta} u$, we have $t \Downarrow u$.
+    \item[(Q)] For every neutral form $n$ and every $m, w$ with $m \mathrel{\Red_\iota^*} w \redde n$, we have $m \Downarrow_{\mathsf{ne}} n$.
+  \end{enumerate}
+  We proceed by induction on the size of $u$ and $n$, where for terms of the same size we show (Q) before (P). Note that the proof of (Q) for $n$ only uses the induction hypotheses for proper subterms of $n$.
+  Recall that $=_{\beta\eta}$ is compatible, because $\redbe$ is.
+
+  (Q) We proceed by cases on $n$.
+  \begin{itemize}
+    \item Case $n = x$. By \cref{lem:eta-inv-elim}, $w = x$, and by \cref{lem:iota-basic}, $m = x$. We conclude with the variable rule.
+    \item Case $n = n_1\,v_1$. By \cref{lem:eta-inv-elim}, $w = w_1\,w_2$ with $w_1 \redde n_1$ and $w_2 \redde v_1$. By \cref{lem:iota-basic}, $m = m_1\,q$ with $m_1 \mathrel{\Red_\iota^*} w_1$ and $q \mathrel{\Red_\beta^*} w_2$. By (Q) for $n_1$, we get $m_1 \Downarrow_{\mathsf{ne}} n_1$. Moreover, $q \reddb w_2 \redde v_1$ by \cref{lem:beta-basic}, so $q =_{\beta\eta} v_1$, and by (P) for the long normal form $v_1$, we get $q \Downarrow v_1$. We conclude with the application rule.
+    \item Case $n = \pi_i\,n_1$. By \cref{lem:eta-inv-elim}, $w = \pi_i\,w_1$ with $w_1 \redde n_1$. By \cref{lem:iota-basic}, $m = \pi_i\,m_1$ with $m_1 \mathrel{\Red_\iota^*} w_1$. By (Q) for $n_1$, we get $m_1 \Downarrow_{\mathsf{ne}} n_1$, and we conclude with the projection rule.
+    \item Case $n = \rec{n_1}{v_1}{v_2}$. By \cref{lem:eta-inv-elim}, $w = \rec{w_1}{w_2}{w_3}$ with $w_1 \redde n_1$, $w_2 \redde v_1$ and $w_3 \redde v_2$. By \cref{lem:iota-basic}, $m = \rec{m_1}{q_1}{q_2}$ with $m_1 \mathrel{\Red_\iota^*} w_1$, $q_1 \mathrel{\Red_\beta^*} w_2$ and $q_2 \mathrel{\Red_\beta^*} w_3$. By (Q) for $n_1$, we get $m_1 \Downarrow_{\mathsf{ne}} n_1$, and as in the case of applications, (P) for $v_1$ and $v_2$ gives $q_1 \Downarrow v_1$ and $q_2 \Downarrow v_2$. We conclude with the recursor rule.
+  \end{itemize}
+
+  (P) We proceed by cases on the type of $u$. Note that long normal forms of arrow, product, unit and base type are, respectively, abstractions, pairs, $\tunit$ and neutral forms, and that long normal forms of type $\Nat$ are $\zero$, successors and neutral forms.
+  \begin{itemize}
+    \item Case $u : A \to B$. Then $u = \lambda x.u'$, where we may assume $x \notin \FV(t)$. By compatibility, $t\,x =_{\beta\eta} (\lambda x.u')\,x \redb u'$, so $t\,x =_{\beta\eta} u'$. By (P) for $u'$, we get $t\,x \Downarrow u'$, and we conclude with the arrow rule.
+    \item Case $u : A \times B$. Then $u = \pair{u_1}{u_2}$. By compatibility, $\pi_i\,t =_{\beta\eta} \pi_i\,\pair{u_1}{u_2} \redb u_i$, so $\pi_i\,t =_{\beta\eta} u_i$. By (P) for $u_1$ and $u_2$, we get $\pi_i\,t \Downarrow u_i$, and we conclude with the product rule.
+    \item Case $u : \Unit$. Then $u = \tunit$, and we conclude with the unit rule.
+    \item Case $u : \iota$. Then $u = n$ is a neutral form. By \cref{thm:long-factorisation}, $t \reddb v \redde n$ for some $v$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ for some $s$. By (Q) for $n$, applied to $s \mathrel{\Red_\iota^*} v \redde n$, we get $s \Downarrow_{\mathsf{ne}} n$, and we conclude with the rule for base types and $\Nat$.
+    \item Case $u : \Nat$. As in the previous case, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v \redde u$ for some $s$ and $v$.
+    \begin{itemize}
+      \item If $u = \zero$, then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}. We conclude with the rule for $\zero$.
+      \item If $u = \suc\,u'$, then $v = \suc\,v'$ with $v' \redde u'$ by \cref{lem:eta-inv-elim}, and $s = \suc\,s'$ with $s' \mathrel{\Red_\beta^*} v'$ by \cref{lem:iota-basic}. Hence $s' \reddb v' \redde u'$, so $s' =_{\beta\eta} u'$, and by (P) for $u'$, we get $s' \Downarrow u'$. We conclude with the rule for successors.
+      \item If $u = n$ is a neutral form, we conclude as in the previous case. \qedhere
+    \end{itemize}
+  \end{itemize}
+\end{proof}
+
+In other words, if a term has an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
