@@ -15,6 +15,7 @@ theories/ParallelEta.v
 theories/HeadReduction.v
 theories/Commutation.v
 theories/Confluence.v
+theories/Conversion.v
 theories/Postponement.v
 theories/LongNormalForms.v
 theories/LeftmostOutermost.v

@@ -2,7 +2,7 @@ From Stdlib Require Import Utf8 List Relation_Definitions Relation_Operators Ope
 From EtaExp Require Import
   core unscoped Types Ast SubstNotations RAsimpl Ast_rasimpl
   Typing Reduction AbstractRewriting ParallelBeta ParallelEta HeadReduction
-  Confluence Postponement LongNormalForms LeftmostOutermost.
+  Confluence Conversion Postponement LongNormalForms LeftmostOutermost.
 
 Import ListNotations.
 
@@ -87,181 +87,6 @@ Scheme algo_mut := Induction for algo Sort Prop
 with algo_ne_mut := Induction for algo_ne Sort Prop.
 
 Combined Scheme algo_algo_ne_mut from algo_mut, algo_ne_mut.
-
-(** ** Conversion *)
-
-Lemma red_beta_eta_star_conv Γ A t u :
-  Γ ⊢ t →βη* u : A →
-  Γ ⊢ t =βη u : A.
-Proof.
-  apply clos_rt_clos_rst.
-Qed.
-
-Lemma conv_typing Γ A t u :
-  Γ ⊢ t =βη u : A →
-  Γ ⊢ t : A ↔ Γ ⊢ u : A.
-Proof.
-  intros h. induction h as [t u h | | | ].
-  - apply red_beta_eta_typing in h. intuition auto.
-  - reflexivity.
-  - symmetry. assumption.
-  - etransitivity. all: eassumption.
-Qed.
-
-Lemma conv_ctx (f : term → term) Γ A Δ B t u :
-  (∀ x y, Γ ⊢ x →βη y : A → Δ ⊢ f x →βη f y : B) →
-  Γ ⊢ t =βη u : A →
-  Δ ⊢ f t =βη f u : B.
-Proof.
-  intros hf h. induction h.
-  - apply rst_step. auto.
-  - apply rst_refl.
-  - apply rst_sym. assumption.
-  - eapply rst_trans. all: eassumption.
-Qed.
-
-Lemma red_eta_ren Γ Δ ρ t u A :
-  Γ ⊢ t →η u : A →
-  ren_typing Δ ρ Γ →
-  Δ ⊢ ρ ⋅ t →η ρ ⋅ u : A.
-Proof.
-  intros h. induction h in Δ, ρ |- *.
-  all: intros hρ.
-  all: try solve [
-    cbn ; econstructor ; eauto using typing_ren, ren_typing_up
-  ].
-  rewrite eta_exp_ren. constructor. 1: assumption.
-  eapply typing_ren. all: eassumption.
-Qed.
-
-Ltac typ :=
-  solve [ eauto using typing, typing_red_beta, typing_shift, typing_subst_one,
-    red_eta_typing_l, red_eta_typing_r ].
-
-Ltac conv_step :=
-  intros ? ? [? ? ? ? | ? ? ?] ;
-  [ apply be_beta ; [ typ | constructor ; assumption ]
-  | apply be_eta ; econstructor ; solve [ eassumption | typ ] ].
-
-Lemma conv_lam Γ A B t u :
-  Γ ,, A ⊢ t =βη u : B →
-  Γ ⊢ lam A t =βη lam A u : A ⇒ B.
-Proof.
-  apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_app_l Γ A B t u q :
-  Γ ⊢ q : A →
-  Γ ⊢ t =βη u : A ⇒ B →
-  Γ ⊢ app t q =βη app u q : B.
-Proof.
-  intros hq. apply (conv_ctx (λ t, app t q)). conv_step.
-Qed.
-
-Lemma conv_app_r Γ A B t q q' :
-  Γ ⊢ t : A ⇒ B →
-  Γ ⊢ q =βη q' : A →
-  Γ ⊢ app t q =βη app t q' : B.
-Proof.
-  intros ht. apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_pair_l Γ A B t t' u :
-  Γ ⊢ u : B →
-  Γ ⊢ t =βη t' : A →
-  Γ ⊢ pair t u =βη pair t' u : A ⊗ B.
-Proof.
-  intros hu. apply (conv_ctx (λ t, pair t u)). conv_step.
-Qed.
-
-Lemma conv_pair_r Γ A B t u u' :
-  Γ ⊢ t : A →
-  Γ ⊢ u =βη u' : B →
-  Γ ⊢ pair t u =βη pair t u' : A ⊗ B.
-Proof.
-  intros ht. apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_pi1 Γ A B t u :
-  Γ ⊢ t =βη u : A ⊗ B →
-  Γ ⊢ pi1 t =βη pi1 u : A.
-Proof.
-  apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_pi2 Γ A B t u :
-  Γ ⊢ t =βη u : A ⊗ B →
-  Γ ⊢ pi2 t =βη pi2 u : B.
-Proof.
-  apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_succ Γ t u :
-  Γ ⊢ t =βη u : tNat →
-  Γ ⊢ succ t =βη succ u : tNat.
-Proof.
-  apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_rec_n Γ A n n' a b :
-  Γ ⊢ a : A →
-  Γ ,, tNat ,, A ⊢ b : A →
-  Γ ⊢ n =βη n' : tNat →
-  Γ ⊢ rec A n a b =βη rec A n' a b : A.
-Proof.
-  intros ha hb. apply (conv_ctx (λ n, rec A n a b)). conv_step.
-Qed.
-
-Lemma conv_rec_a Γ A n a a' b :
-  Γ ⊢ n : tNat →
-  Γ ,, tNat ,, A ⊢ b : A →
-  Γ ⊢ a =βη a' : A →
-  Γ ⊢ rec A n a b =βη rec A n a' b : A.
-Proof.
-  intros hn hb. apply (conv_ctx (λ a, rec A n a b)). conv_step.
-Qed.
-
-Lemma conv_rec_b Γ A n a b b' :
-  Γ ⊢ n : tNat →
-  Γ ⊢ a : A →
-  Γ ,, tNat ,, A ⊢ b =βη b' : A →
-  Γ ⊢ rec A n a b =βη rec A n a b' : A.
-Proof.
-  intros hn ha. apply conv_ctx. conv_step.
-Qed.
-
-Lemma conv_eta_arg Γ A B t u :
-  Γ ⊢ t =βη u : A ⇒ B →
-  Γ ,, A ⊢ app (S ⋅ t) (var 0) =βη app (S ⋅ u) (var 0) : B.
-Proof.
-  apply (conv_ctx (λ t, app (S ⋅ t) (var 0))).
-  intros x y [? ? hx hβ | ? ? hη].
-  - apply be_beta.
-    + econstructor. 1: apply typing_shift ; eassumption.
-      constructor. reflexivity.
-    + constructor. apply red_beta_ren. assumption.
-  - apply be_eta. econstructor.
-    + eapply red_eta_ren. 1: eassumption. apply ren_typing_shift.
-    + constructor. reflexivity.
-Qed.
-
-Lemma red_beta_star_conv Γ A t u :
-  Γ ⊢ t : A →
-  t →β* u →
-  Γ ⊢ t =βη u : A.
-Proof.
-  intros ht h. apply red_beta_eta_star_conv.
-  apply red_beta_star_red_beta_eta_star. all: assumption.
-Qed.
-
-Lemma red_eta_star_conv Γ A t u :
-  Γ ⊢ t →η* u : A →
-  Γ ⊢ t =βη u : A.
-Proof.
-  intros h. apply red_beta_eta_star_conv.
-  eapply star_incl. 2: eassumption.
-  intros x y hxy. apply be_eta. assumption.
-Qed.
 
 Lemma red_w_star_red_beta_star t u :
   t →w* u →
@@ -473,13 +298,15 @@ Qed.
 
 (** From [t =βη u] with [u] a long normal form to [t →w* s ⇛ι* v →η* u]. *)
 
-Lemma conv_long_nf_factorise Γ A t u :
+Lemma eqbe_long_nf_factorise Γ A t u :
   Γ ⊢ t =βη u : A →
   Γ ⊢nf u : A →
   ∃ s v, t →w* s ∧ s ⇛ι* v ∧ Γ ⊢ v →η* u : A.
 Proof.
   intros h hu.
-  destruct (long_factorisation Γ A t u h hu) as (v & hv & hv').
+  assert (ht : Γ ⊢ t : A).
+  { apply (eqbe_typing _ _ _ _ h). apply long_nf_typing. assumption. }
+  destruct (long_factorisation Γ A t u (eqbe_conv _ _ _ _ h ht) hu) as (v & hv & hv').
   destruct (w_factorisation t v hv) as (s & hs & hs').
   eauto.
 Qed.
@@ -494,10 +321,10 @@ Proof.
   - (* abstraction *)
     intros Γ A B v hv IH t h.
     assert (ht : Γ ⊢ t : A ⇒ B).
-    { apply (conv_typing _ _ _ _ h). constructor. apply long_nf_typing. assumption. }
+    { apply (eqbe_typing _ _ _ _ h). constructor. apply long_nf_typing. assumption. }
     constructor.
     apply IH.
-    eapply rst_trans. 1: apply conv_eta_arg ; eassumption.
+    eapply rst_trans. 1: apply eqbe_eta_arg ; eassumption.
     apply rst_step. apply be_beta.
     + econstructor. 2: constructor ; reflexivity.
       apply typing_shift. constructor. apply long_nf_typing. assumption.
@@ -507,12 +334,12 @@ Proof.
   - (* pair *)
     intros Γ A B v1 v2 hv1 IH1 hv2 IH2 t h.
     assert (ht : Γ ⊢ t : A ⊗ B).
-    { apply (conv_typing _ _ _ _ h). constructor. all: apply long_nf_typing. all: assumption. }
+    { apply (eqbe_typing _ _ _ _ h). constructor. all: apply long_nf_typing. all: assumption. }
     constructor.
-    + apply IH1. eapply rst_trans. 1: eapply conv_pi1 ; eassumption.
+    + apply IH1. eapply rst_trans. 1: eapply eqbe_pi1 ; eassumption.
       apply rst_step. apply be_beta. 2: constructor.
       econstructor. constructor. all: apply long_nf_typing. all: eassumption.
-    + apply IH2. eapply rst_trans. 1: eapply conv_pi2 ; eassumption.
+    + apply IH2. eapply rst_trans. 1: eapply eqbe_pi2 ; eassumption.
       apply rst_step. apply be_beta. 2: constructor.
       econstructor. constructor. all: apply long_nf_typing. all: eassumption.
   - (* unit *)
@@ -520,8 +347,8 @@ Proof.
   - (* zero *)
     intros Γ t h.
     assert (ht : Γ ⊢ t : tNat).
-    { apply (conv_typing _ _ _ _ h). constructor. }
-    destruct (conv_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
+    { apply (eqbe_typing _ _ _ _ h). constructor. }
+    destruct (eqbe_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
     1: constructor.
     apply red_eta_star_inv_zero in hv as ->.
     apply pred_iota_star_inv_zero in hsv as ->.
@@ -529,8 +356,8 @@ Proof.
   - (* successor *)
     intros Γ u hu IH t h.
     assert (ht : Γ ⊢ t : tNat).
-    { apply (conv_typing _ _ _ _ h). constructor. apply long_nf_typing. assumption. }
-    destruct (conv_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
+    { apply (eqbe_typing _ _ _ _ h). constructor. apply long_nf_typing. assumption. }
+    destruct (eqbe_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
     1: constructor ; assumption.
     apply red_eta_star_inv_succ in hv as (v' & -> & hv').
     apply pred_iota_star_inv_succ in hsv as (s' & -> & hs').
@@ -540,13 +367,13 @@ Proof.
     inversion hst. subst.
     econstructor. 1: eassumption.
     apply IH. eapply rst_trans.
-    + apply red_beta_star_conv. all: eassumption.
-    + apply red_eta_star_conv. assumption.
+    + apply red_beta_star_eqbe. all: eassumption.
+    + apply red_eta_star_eqbe. assumption.
   - (* neutral *)
     intros Γ A n hn IH hA t h.
     assert (ht : Γ ⊢ t : A).
-    { apply (conv_typing _ _ _ _ h). apply neutral_typing. assumption. }
-    destruct (conv_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
+    { apply (eqbe_typing _ _ _ _ h). apply neutral_typing. assumption. }
+    destruct (eqbe_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
     1: constructor ; assumption.
     econstructor. 1-2: eassumption.
     eapply IH. 2,3: eassumption.
@@ -576,8 +403,8 @@ Proof.
     econstructor.
     + eapply IHn. all: eassumption.
     + apply IHv. eapply rst_trans.
-      * apply red_beta_star_conv. all: eassumption.
-      * apply red_eta_star_conv. assumption.
+      * apply red_beta_star_eqbe. all: eassumption.
+      * apply red_eta_star_eqbe. assumption.
   - (* first projection *)
     intros Γ A B n hn IH m w hm hmw hw.
     apply red_eta_star_inv_pi1 in hw as (C & w1 & -> & hw1 & hn').
@@ -620,19 +447,20 @@ Proof.
     econstructor.
     + eapply IHn. all: eassumption.
     + apply IH1. eapply rst_trans.
-      * apply red_beta_star_conv. all: eassumption.
-      * apply red_eta_star_conv. assumption.
+      * apply red_beta_star_eqbe. all: eassumption.
+      * apply red_eta_star_eqbe. assumption.
     + apply IH2. eapply rst_trans.
-      * apply red_beta_star_conv. all: eassumption.
-      * apply red_eta_star_conv. assumption.
+      * apply red_beta_star_eqbe. all: eassumption.
+      * apply red_eta_star_eqbe. assumption.
 Qed.
 
 Theorem algo_complete Γ t u A :
-  Γ ⊢ t =βη u : A →
+  Γ ⊢ t ≡ u : A →
   Γ ⊢nf u : A →
   Γ ⊢ t ↘ u : A.
 Proof.
-  intros h hu. eapply algo_complete_mut. all: eassumption.
+  intros h hu. eapply algo_complete_mut. 1: eassumption.
+  apply conv_eqbe. assumption.
 Qed.
 
 (** ** Soundness (Lemma 12.3) *)
@@ -674,7 +502,7 @@ Proof.
     + eapply rst_trans.
       * apply rst_step. apply be_eta.
         apply (eta_root Γ (A ⇒ B)). 1: constructor. assumption.
-      * cbn. apply conv_lam. assumption.
+      * cbn. apply eqbe_lam. assumption.
   - (* product *)
     intros Γ A B t v1 v2 h1 IH1 h2 IH2 ht.
     destruct IH1 as (hv1 & IH1). 1: econstructor ; eassumption.
@@ -685,8 +513,8 @@ Proof.
       * apply rst_step. apply be_eta.
         apply (eta_root Γ (A ⊗ B)). 1: constructor. assumption.
       * cbn. eapply rst_trans.
-        -- apply conv_pair_l. 2: eassumption. econstructor. eassumption.
-        -- apply conv_pair_r. 2: eassumption. apply long_nf_typing. assumption.
+        -- apply eqbe_pair_l. 2: eassumption. econstructor. eassumption.
+        -- apply eqbe_pair_r. 2: eassumption. apply long_nf_typing. assumption.
   - (* unit *)
     intros Γ t ht. split.
     + constructor.
@@ -695,7 +523,7 @@ Proof.
   - (* zero *)
     intros Γ t hw ht. split.
     + constructor.
-    + apply red_beta_star_conv. 1: assumption.
+    + apply red_beta_star_eqbe. 1: assumption.
       apply red_w_star_red_beta_star. assumption.
   - (* successor *)
     intros Γ t m v hw h IH ht.
@@ -707,9 +535,9 @@ Proof.
     split.
     + constructor. assumption.
     + eapply rst_trans.
-      * apply red_beta_star_conv. 1: eassumption.
+      * apply red_beta_star_eqbe. 1: eassumption.
         apply red_w_star_red_beta_star. eassumption.
-      * apply conv_succ. assumption.
+      * apply eqbe_succ. assumption.
   - (* neutral *)
     intros Γ A t h n hA hw hh IH ht.
     destruct IH as (hn & IH).
@@ -718,7 +546,7 @@ Proof.
     split.
     + constructor. all: assumption.
     + eapply rst_trans. 2: eassumption.
-      apply red_beta_star_conv. 1: assumption.
+      apply red_beta_star_eqbe. 1: assumption.
       apply red_w_star_red_beta_star. assumption.
   - (* variable *)
     intros Γ x A hx _. split.
@@ -736,8 +564,8 @@ Proof.
     split.
     + econstructor. all: eassumption.
     + eapply rst_trans.
-      * eapply conv_app_l. all: eassumption.
-      * eapply conv_app_r. 2: eassumption.
+      * eapply eqbe_app_l. all: eassumption.
+      * eapply eqbe_app_r. 2: eassumption.
         apply neutral_typing. assumption.
   - (* first projection *)
     intros Γ A B m n hm IH ht.
@@ -749,7 +577,7 @@ Proof.
     destruct IH as (hn & IH). 1: assumption.
     split.
     + econstructor. eassumption.
-    + eapply conv_pi1. eassumption.
+    + eapply eqbe_pi1. eassumption.
   - (* second projection *)
     intros Γ A B m n hm IH ht.
     inversion ht. subst.
@@ -760,7 +588,7 @@ Proof.
     destruct IH as (hn & IH). 1: assumption.
     split.
     + econstructor. eassumption.
-    + eapply conv_pi2. eassumption.
+    + eapply eqbe_pi2. eassumption.
   - (* recursor *)
     intros Γ A m n a v1 b v2 hm IHm ha IHa hb IHb ht.
     inversion ht. subst.
@@ -770,10 +598,10 @@ Proof.
     split.
     + constructor. all: assumption.
     + eapply rst_trans. 2: eapply rst_trans.
-      * apply conv_rec_n. all: eassumption.
-      * apply conv_rec_a. 3: eassumption. 2: assumption.
+      * apply eqbe_rec_n. all: eassumption.
+      * apply eqbe_rec_a. 3: eassumption. 2: assumption.
         apply neutral_typing. assumption.
-      * apply conv_rec_b. 3: eassumption.
+      * apply eqbe_rec_b. 3: eassumption.
         -- apply neutral_typing. assumption.
         -- apply long_nf_typing. assumption.
 Qed.
@@ -781,30 +609,33 @@ Qed.
 Corollary algo_sound Γ t v A :
   Γ ⊢ t : A →
   Γ ⊢ t ↘ v : A →
-  Γ ⊢nf v : A ∧ Γ ⊢ t =βη v : A.
+  Γ ⊢nf v : A ∧ Γ ⊢ t ≡ v : A.
 Proof.
-  intros ht h. eapply algo_sound_mut. all: eassumption.
+  intros ht h. destruct (algo_sound_mut) as [hs _].
+  destruct (hs _ _ _ _ h ht) as [hv hc].
+  split. 1: assumption.
+  apply eqbe_conv. all: assumption.
 Qed.
 
-(** ** Algebraic normalisation implies algorithmic normalisation
+(** ** Reduction-free normalisation implies algorithmic normalisation
     (Corollary 12.4) *)
 
 Corollary algo_total :
-  (∀ Γ t A, Γ ⊢ t : A → ∃ u, Γ ⊢nf u : A ∧ Γ ⊢ t =βη u : A) →
+  (∀ Γ t A, Γ ⊢ t : A → ∃ u, Γ ⊢nf u : A ∧ Γ ⊢ t ≡ u : A) →
   ∀ Γ t A,
     Γ ⊢ t : A →
     ∃ v,
       Γ ⊢ t ↘ v : A ∧
       (∀ v', Γ ⊢ t ↘ v' : A → v' = v) ∧
-      Γ ⊢nf v : A ∧ Γ ⊢ t =βη v : A ∧
-      (∀ u, Γ ⊢nf u : A → Γ ⊢ t =βη u : A → u = v).
+      Γ ⊢nf v : A ∧ Γ ⊢ t ≡ v : A ∧
+      (∀ u, Γ ⊢nf u : A → Γ ⊢ t ≡ u : A → u = v).
 Proof.
   intros hnorm Γ t A ht.
   destruct (hnorm Γ t A ht) as (u & hu & htu).
-  assert (huniq : ∀ u', Γ ⊢nf u' : A → Γ ⊢ t =βη u' : A → u' = u).
+  assert (huniq : ∀ u', Γ ⊢nf u' : A → Γ ⊢ t ≡ u' : A → u' = u).
   { intros u' hu' htu'. eapply long_nf_unique. 1,2: eassumption.
-    eapply rst_trans.
-    - apply rst_sym. eassumption.
+    eapply conv_trans.
+    - apply conv_sym. eassumption.
     - assumption. }
   exists u. split. 2: split. 3: split. 4: split.
   - apply algo_complete. all: assumption.

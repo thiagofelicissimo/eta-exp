@@ -2,7 +2,7 @@ From Stdlib Require Import Utf8 List Relation_Definitions Relation_Operators Ope
 From EtaExp Require Import
   core unscoped Types Ast SubstNotations RAsimpl Ast_rasimpl
   Typing Reduction AbstractRewriting ParallelBeta ParallelEta
-  Commutation Confluence Postponement.
+  Commutation Confluence Conversion Postponement.
 
 Import ListNotations.
 
@@ -292,7 +292,7 @@ Qed.
 
 (** Church–Rosser (Lemma 10.5) *)
 
-Lemma church_rosser t u :
+Lemma church_rosser_eqbe t u :
   Γ ⊢ t =βη u : A →
   ∃ w, Γ ⊢ t →βη* w : A ∧ Γ ⊢ u →βη* w : A.
 Proof.
@@ -308,12 +308,19 @@ Proof.
     + eapply rt_trans. all: eassumption.
 Qed.
 
+Lemma church_rosser t u :
+  Γ ⊢ t ≡ u : A →
+  ∃ w, Γ ⊢ t →βη* w : A ∧ Γ ⊢ u →βη* w : A.
+Proof.
+  intros h. apply church_rosser_eqbe, conv_eqbe. assumption.
+Qed.
+
 (** Uniqueness of η-long β-normal forms (Corollary 10.6) *)
 
 Corollary long_nf_unique v v' :
   Γ ⊢nf v : A →
   Γ ⊢nf v' : A →
-  Γ ⊢ v =βη v' : A →
+  Γ ⊢ v ≡ v' : A →
   v = v'.
 Proof.
   intros hv hv' h.
@@ -329,7 +336,7 @@ Qed.
 (** Long factorisation (Theorem 10.7) *)
 
 Theorem long_factorisation t u :
-  Γ ⊢ t =βη u : A →
+  Γ ⊢ t ≡ u : A →
   Γ ⊢nf u : A →
   ∃ v, t →β* v ∧ Γ ⊢ v →η* u : A.
 Proof.
