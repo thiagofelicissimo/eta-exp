@@ -17,3 +17,4 @@ theories/Commutation.v
 theories/Confluence.v
 theories/Postponement.v
 theories/LongNormalForms.v
+theories/LeftmostOutermost.v
