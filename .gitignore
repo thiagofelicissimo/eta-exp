@@ -39,6 +39,7 @@ time-of-build*.log
 rocq/Makefile.coq
 rocq/Makefile.coq.conf
 rocq/.Makefile.coq.d
+*.pdf
 
 # Old formalization, kept locally for reference only
 rocq/old/
