@@ -645,3 +645,8 @@ Proof.
   - assumption.
   - assumption.
 Qed.
+
+(** Both main theorems are closed under the global context: no axioms. *)
+
+Print Assumptions algo_complete.
+Print Assumptions algo_total.
