@@ -184,7 +184,7 @@ Inductive red_eta : ctx → term → term → ty → Prop :=
 where "Γ ⊢ t →η u : A" := (red_eta Γ t u A).
 
 Notation "Γ ⊢ t →η* u : A" :=
-  (clos_refl_trans term (λ t u, Γ ⊢ t →η u : A) t u)
+  (clos_refl_trans term (λ x y, Γ ⊢ x →η y : A) t u)
   (at level 70, t at level 60, u at level 60, A at level 60).
 
 (** * βη-reduction and conversion

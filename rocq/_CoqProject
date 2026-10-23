@@ -11,3 +11,7 @@ theories/Typing.v
 theories/Reduction.v
 theories/AbstractRewriting.v
 theories/ParallelBeta.v
+theories/ParallelEta.v
+theories/HeadReduction.v
+theories/Commutation.v
+theories/Confluence.v
