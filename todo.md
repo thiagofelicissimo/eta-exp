@@ -3,7 +3,7 @@
 
 - change the definition of beta+eta convertibility. I don't want it to be defined in terms of reduction. I want it as a typed equational theory, defined in the typing file, like we would do for a dependent type theory. Then update the paper to reflect this change
 
-- change the title of the paper to "From Reduction-Free Normalisation to Normalisation Algorithms, in Simply Typed Theories". remove the subtitle. add as a small subtitle that this is a technical report. add a star or another symbol linked to a footnote stating that this document has been written by claude opus 5.5 following my guidance and a proof strategy devised by me (Thiago Felicissimo, University of Gothenburg, thiagof@chalmers.se)
+- change the title of the paper to "From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Simply Typed Theories". remove the subtitle. add as a small subtitle that this is a technical report. add a star or another symbol linked to a footnote stating that this document has been written by claude opus 5.5 following my guidance and a proof strategy devised by me (Thiago Felicissimo, University of Gothenburg, thiagof@chalmers.se)
 
 - replace "algebraic normalization" by "reduction-free normalization"
 
