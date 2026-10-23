@@ -115,6 +115,15 @@ New files, in build order:
 
 Not formalized: the free-variable parts of Lemmas 4.2 and 5.2 (not needed with de Bruijn indices); the remarks of §10 and §9.3; and the hypothesis of Corollary 12.4 (strong normalisation of System T).
 
+## 3c. Revision requested by the user (done in the formalization, not yet in the paper)
+
+- The recursor is `rec A n a b`, annotated with its result type (Church style, like λ), and its step case `b` is a term in `Γ, ℕ, A` (`Ast.sig`: `rec : ty -> term -> term -> (bind term, term in term) -> term`). β: `rec A (succ n) a b →β b <[ scons (rec A n a b) (n ..) ]`.
+  The autosubst tool is not available in the cloud container, so `Ast.v` was extended by hand (each `up` lemma is applied twice for the double binder). `asimpl` handles these goals where `rasimpl` does not.
+  In the size measure of §11, the second recursor rule now has size `|D_b| + occ2 (|D_n|+|D_a|+|D_b|) |D_n| b' + 1` (occurrences weighted, like the functional β rule).
+- The algorithm `↘` has no typing premises. Soundness assumes `Γ ⊢ t : A`, and uses `algo_ne_unique_ty` (a spine derivation determines the type of the spine, thanks to the annotation).
+  Without the annotation, soundness is false: with `Γ = x:ℕ, y:ι`, the term `rec(x, λz:1.y, b) ⋆ : ι` normalises to a long normal form whose spine is typed at `(ℕ→1)→ι` and which is not convertible to it.
+- §9.1 (postponement without products, its lemma, Theorem 9.2 and Remark 9.3) was removed from the formalization.
+
 ## 4. Next steps (original plan, now done up to §12)
 - **§5 Parallel η** (`ParallelEta.v`), typed `Γ ⊢ t ⇛η u : A`:
   - rules: congruences, plus `Γ ⊢ t ⇛η t' : A → negative A → Γ ⊢ t ⇛η eta_exp A t' : A`;
