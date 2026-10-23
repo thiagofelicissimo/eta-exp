@@ -229,10 +229,9 @@ Qed.
 
 (** *** Complete developments preserve parallel expansion (Proposition 10.3)
 
-  The paper proceeds by induction on [t], but applies the induction
-  hypothesis to subterms of subterms (the body of the abstraction in a
-  β-redex, and the predecessor in [rec (succ m) a b]). We use induction on
-  the size of [t]. *)
+  As in the paper, we proceed by induction on the size of [t], because the
+  induction hypothesis is applied to subterms of subterms (the body of the
+  abstraction in a β-redex, and the predecessor in [rec (succ m) a b]). *)
 
 Fixpoint size (t : term) : nat :=
   match t with

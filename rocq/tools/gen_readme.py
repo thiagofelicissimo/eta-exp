@@ -75,7 +75,7 @@ TABLE = [
   ('Theorem 12.11 (normalisation of leftmost-outermost reduction)', None, [('LeftmostOutermost.v', 'lo_normalisation')]),
   ('Section 13: completeness of type-directed normalisation', None, None),
   ('Definition 13.1 (normalisation algorithm)', None, [('Algorithm.v', 'algo')]),
-  ('Lemma 13.2 (inversion of →η*)', None, [('Algorithm.v', 'red_eta_star_inv_var'), ('Algorithm.v', 'red_eta_star_inv_succ'), ('Algorithm.v', 'red_eta_star_inv_app'), ('Algorithm.v', 'red_eta_star_inv_pi1'), ('Algorithm.v', 'red_eta_star_inv_rec')]),
+  ('Lemma 13.2 (inversion of →η*)', None, [('Algorithm.v', 'red_eta_star_inv_var'), ('Algorithm.v', 'red_eta_star_inv_zero'), ('Algorithm.v', 'red_eta_star_inv_succ'), ('Algorithm.v', 'red_eta_star_inv_app'), ('Algorithm.v', 'red_eta_star_inv_pi1'), ('Algorithm.v', 'red_eta_star_inv_pi2'), ('Algorithm.v', 'red_eta_star_inv_rec')]),
   ('Theorem 13.3 (completeness)', None, [('Algorithm.v', 'algo_complete_mut'), ('Algorithm.v', 'algo_complete')]),
   ('Lemma 13.4 (soundness)', None, [('Algorithm.v', 'algo_ne_unique_ty'), ('Algorithm.v', 'algo_sound_mut'), ('Algorithm.v', 'algo_sound')]),
   ('Corollary 13.6 (reduction-free normalisation implies algorithmic normalisation)', None, [('Algorithm.v', 'algo_total')]),
