@@ -10,7 +10,7 @@ This repository contains a technical report (`proof/doc.tex`) and its Rocq forma
 
 ## Developer notes
 
-- **`Ast.v` was extended by hand.** When the recursor's step case became a term with two bound variables, Autosubst was not available, so the double binder was added to `Ast.v` by hand, applying each `up` lemma twice. Regenerate the three files from `Ast.sig` (`make autosubst AUTOSUBST=<path to autosubst>`) and check that `make` still succeeds; if it does not, the likely culprits are the hand-written `up` lemmas for `rec`.
+- **Regenerating `Ast.v`.** Use the `rocq-9.0` branch of [autosubst-ocaml](https://github.com/uds-psl/autosubst-ocaml): build it with `dune build -p rocq-autosubst-ocaml` (dependencies: `angstrom`, `ocamlgraph`, `ppx_deriving`, from the default opam repository), then run `make autosubst AUTOSUBST=<path>/_build/default/bin/main.exe` in `rocq/`. When installing the dependencies, check that opam does not upgrade `rocq-core` past 9.0.
 - **Substitution tactics.** `rasimpl` fails on goals involving the double binder of `rec`; use `asimpl` there.
 - **Complete developments.** `Postponement.v` declares `Arguments cd t : simpl nomatch`, since `cbn` otherwise unfolds its nested matches into unreadable terms.
 - **Memory.** A looping `rewrite ?` or `erewrite` can exhaust memory; compiling under `ulimit -v 8000000` makes such loops fail quickly.
