@@ -1,20 +1,44 @@
-*.fdb_latexmk
-bidirectional-typing-indices/toplas/doc.pdf
-*.fls
+# macOS
+.DS_Store
+
+# LaTeX
 *.aux
 *.bbl
 *.blg
+*.dvi
+*.fdb_latexmk
+*.fls
 *.log
-*.out
-*.toc
 *.nav
-*.vrb
+*.out
 *.snm
 *.synctex.gz
+*.toc
+*.vrb
 *.auctex-auto
-.DS_Store
-*.dvi
-candidatures/cnrs-copy
-*.fls
-*.fdb_latexmk
-*.agdai
+
+# Rocq build artifacts
+*.vo
+*.vok
+*.vos
+*.glob
+*.v.d
+*.aux
+.*.aux
+.*.d
+*.cache
+.coq-native/
+.lia.cache
+.nia.cache
+.nra.cache
+*.timing
+*.v.timing
+*.v.before-timing
+*.v.after-timing
+time-of-build*.log
+rocq/Makefile.coq
+rocq/Makefile.coq.conf
+rocq/.Makefile.coq.d
+
+# Old formalization, kept locally for reference only
+rocq/old/

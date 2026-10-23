@@ -1,0 +1,13 @@
+-R theories EtaExp
+
+theories/Types.v
+theories/autosubst/core.v
+theories/autosubst/unscoped.v
+theories/autosubst/Ast.v
+theories/autosubst/RAsimpl.v
+theories/autosubst/SubstNotations.v
+theories/autosubst/Ast_rasimpl.v
+theories/Typing.v
+theories/Reduction.v
+theories/AbstractRewriting.v
+theories/ParallelBeta.v
