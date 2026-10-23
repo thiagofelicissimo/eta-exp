@@ -196,3 +196,202 @@ Proof.
   intros ht hu hv. eapply typing_subst. 1: eassumption.
   apply subst_typing_two. all: assumption.
 Qed.
+
+(** * Conversion
+
+  βη-conversion [Γ ⊢ t ≡ u : A] is a typed equational theory, defined
+  independently of any notion of reduction, as is usual for (dependent)
+  type theories. It is related to reduction in [Conversion.v]. *)
+
+Reserved Notation "Γ ⊢ t ≡ u : A"
+  (at level 70, t at level 60, u at level 60, A at level 60).
+
+Inductive conv : ctx → term → term → ty → Prop :=
+
+(** Equivalence *)
+
+| conv_refl Γ A t :
+    Γ ⊢ t : A →
+    Γ ⊢ t ≡ t : A
+
+| conv_sym Γ A t u :
+    Γ ⊢ t ≡ u : A →
+    Γ ⊢ u ≡ t : A
+
+| conv_trans Γ A t u v :
+    Γ ⊢ t ≡ u : A →
+    Γ ⊢ u ≡ v : A →
+    Γ ⊢ t ≡ v : A
+
+(** Congruence *)
+
+| conv_lam Γ A B t t' :
+    Γ ,, A ⊢ t ≡ t' : B →
+    Γ ⊢ lam A t ≡ lam A t' : A ⇒ B
+
+| conv_app Γ A B t t' u u' :
+    Γ ⊢ t ≡ t' : A ⇒ B →
+    Γ ⊢ u ≡ u' : A →
+    Γ ⊢ app t u ≡ app t' u' : B
+
+| conv_pair Γ A B t t' u u' :
+    Γ ⊢ t ≡ t' : A →
+    Γ ⊢ u ≡ u' : B →
+    Γ ⊢ pair t u ≡ pair t' u' : A ⊗ B
+
+| conv_pi1 Γ A B t t' :
+    Γ ⊢ t ≡ t' : A ⊗ B →
+    Γ ⊢ pi1 t ≡ pi1 t' : A
+
+| conv_pi2 Γ A B t t' :
+    Γ ⊢ t ≡ t' : A ⊗ B →
+    Γ ⊢ pi2 t ≡ pi2 t' : B
+
+| conv_succ Γ t t' :
+    Γ ⊢ t ≡ t' : tNat →
+    Γ ⊢ succ t ≡ succ t' : tNat
+
+| conv_rec Γ A n n' a a' b b' :
+    Γ ⊢ n ≡ n' : tNat →
+    Γ ⊢ a ≡ a' : A →
+    Γ ,, tNat ,, A ⊢ b ≡ b' : A →
+    Γ ⊢ rec A n a b ≡ rec A n' a' b' : A
+
+(** β-rules *)
+
+| conv_beta_app Γ A B t u :
+    Γ ,, A ⊢ t : B →
+    Γ ⊢ u : A →
+    Γ ⊢ app (lam A t) u ≡ t <[ u .. ] : B
+
+| conv_beta_pi1 Γ A B t u :
+    Γ ⊢ t : A →
+    Γ ⊢ u : B →
+    Γ ⊢ pi1 (pair t u) ≡ t : A
+
+| conv_beta_pi2 Γ A B t u :
+    Γ ⊢ t : A →
+    Γ ⊢ u : B →
+    Γ ⊢ pi2 (pair t u) ≡ u : B
+
+| conv_beta_rec_zero Γ A a b :
+    Γ ⊢ a : A →
+    Γ ,, tNat ,, A ⊢ b : A →
+    Γ ⊢ rec A zero a b ≡ a : A
+
+| conv_beta_rec_succ Γ A n a b :
+    Γ ⊢ n : tNat →
+    Γ ⊢ a : A →
+    Γ ,, tNat ,, A ⊢ b : A →
+    Γ ⊢ rec A (succ n) a b ≡ b <[ scons (rec A n a b) (n ..) ] : A
+
+(** η-rules *)
+
+| conv_eta_arr Γ A B t :
+    Γ ⊢ t : A ⇒ B →
+    Γ ⊢ t ≡ lam A (app (S ⋅ t) (var 0)) : A ⇒ B
+
+| conv_eta_prod Γ A B t :
+    Γ ⊢ t : A ⊗ B →
+    Γ ⊢ t ≡ pair (pi1 t) (pi2 t) : A ⊗ B
+
+| conv_eta_unit Γ t :
+    Γ ⊢ t : tUnit →
+    Γ ⊢ t ≡ star : tUnit
+
+where "Γ ⊢ t ≡ u : A" := (conv Γ t u A).
+
+Lemma conv_typing Γ t u A :
+  Γ ⊢ t ≡ u : A →
+  Γ ⊢ t : A ∧ Γ ⊢ u : A.
+Proof.
+  intros h. induction h.
+  all: try solve [ intuition (econstructor ; eauto) ].
+  all: split.
+  all: try assumption.
+  all: try solve [ constructor ].
+  all: try solve [ eapply typing_subst_one ; eassumption ].
+  all: try solve [
+    eapply typing_subst_two ; [ eassumption .. | constructor ; assumption ]
+  ].
+  all: try solve [ econstructor ; econstructor ; eassumption ].
+  all: try solve [ constructor ; [ constructor | .. ] ; assumption ].
+  all: try solve [ econstructor ; [ constructor ; eassumption | eassumption ] ].
+  all: try solve [
+    constructor ; econstructor ;
+    [ apply typing_shift ; eassumption | constructor ; reflexivity ]
+  ].
+  all: econstructor. all: econstructor. all: eassumption.
+Qed.
+
+(** * η-long β-normal forms
+
+  Long normal forms [Γ ⊢nf v : A] and neutral forms [Γ ⊢ne n : A]. A
+  neutral form is a long normal form only at a base type or at [tNat]. *)
+
+Inductive negative : ty → Prop :=
+| negative_arr A B : negative (A ⇒ B)
+| negative_prod A B : negative (A ⊗ B)
+| negative_unit : negative tUnit.
+
+Reserved Notation "Γ ⊢nf t : A" (at level 70, t at level 60, A at level 60).
+Reserved Notation "Γ ⊢ne t : A" (at level 70, t at level 60, A at level 60).
+
+Inductive long_nf : ctx → term → ty → Prop :=
+
+| nf_lam Γ A B v :
+    Γ ,, A ⊢nf v : B →
+    Γ ⊢nf lam A v : A ⇒ B
+
+| nf_pair Γ A B v1 v2 :
+    Γ ⊢nf v1 : A →
+    Γ ⊢nf v2 : B →
+    Γ ⊢nf pair v1 v2 : A ⊗ B
+
+| nf_star Γ :
+    Γ ⊢nf star : tUnit
+
+| nf_zero Γ :
+    Γ ⊢nf zero : tNat
+
+| nf_succ Γ v :
+    Γ ⊢nf v : tNat →
+    Γ ⊢nf succ v : tNat
+
+| nf_ne Γ A n :
+    Γ ⊢ne n : A →
+    ¬ negative A →
+    Γ ⊢nf n : A
+
+with neutral : ctx → term → ty → Prop :=
+
+| ne_var Γ x A :
+    Γ ∋ x : A →
+    Γ ⊢ne var x : A
+
+| ne_app Γ A B n v :
+    Γ ⊢ne n : A ⇒ B →
+    Γ ⊢nf v : A →
+    Γ ⊢ne app n v : B
+
+| ne_pi1 Γ A B n :
+    Γ ⊢ne n : A ⊗ B →
+    Γ ⊢ne pi1 n : A
+
+| ne_pi2 Γ A B n :
+    Γ ⊢ne n : A ⊗ B →
+    Γ ⊢ne pi2 n : B
+
+| ne_rec Γ A n v1 v2 :
+    Γ ⊢ne n : tNat →
+    Γ ⊢nf v1 : A →
+    Γ ,, tNat ,, A ⊢nf v2 : A →
+    Γ ⊢ne rec A n v1 v2 : A
+
+where "Γ ⊢nf t : A" := (long_nf Γ t A)
+and "Γ ⊢ne t : A" := (neutral Γ t A).
+
+Scheme long_nf_mut := Induction for long_nf Sort Prop
+with neutral_mut := Induction for neutral Sort Prop.
+
+Combined Scheme long_nf_neutral_mut from long_nf_mut, neutral_mut.

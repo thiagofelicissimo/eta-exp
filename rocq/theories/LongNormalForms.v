@@ -14,71 +14,8 @@ Open Scope subst_scope.
 
 (** ** η-long β-normal forms
 
-  Long normal forms [Γ ⊢nf v : A] and neutral forms [Γ ⊢ne n : A]. As in
-  the paper, they are typed: a neutral form is a long normal form only at
-  a base type or at [tNat], that is, at a type which is not negative. *)
-
-Reserved Notation "Γ ⊢nf t : A" (at level 70, t at level 60, A at level 60).
-Reserved Notation "Γ ⊢ne t : A" (at level 70, t at level 60, A at level 60).
-
-Inductive long_nf : ctx → term → ty → Prop :=
-
-| nf_lam Γ A B v :
-    Γ ,, A ⊢nf v : B →
-    Γ ⊢nf lam A v : A ⇒ B
-
-| nf_pair Γ A B v1 v2 :
-    Γ ⊢nf v1 : A →
-    Γ ⊢nf v2 : B →
-    Γ ⊢nf pair v1 v2 : A ⊗ B
-
-| nf_star Γ :
-    Γ ⊢nf star : tUnit
-
-| nf_zero Γ :
-    Γ ⊢nf zero : tNat
-
-| nf_succ Γ v :
-    Γ ⊢nf v : tNat →
-    Γ ⊢nf succ v : tNat
-
-| nf_ne Γ A n :
-    Γ ⊢ne n : A →
-    ¬ negative A →
-    Γ ⊢nf n : A
-
-with neutral : ctx → term → ty → Prop :=
-
-| ne_var Γ x A :
-    Γ ∋ x : A →
-    Γ ⊢ne var x : A
-
-| ne_app Γ A B n v :
-    Γ ⊢ne n : A ⇒ B →
-    Γ ⊢nf v : A →
-    Γ ⊢ne app n v : B
-
-| ne_pi1 Γ A B n :
-    Γ ⊢ne n : A ⊗ B →
-    Γ ⊢ne pi1 n : A
-
-| ne_pi2 Γ A B n :
-    Γ ⊢ne n : A ⊗ B →
-    Γ ⊢ne pi2 n : B
-
-| ne_rec Γ A n v1 v2 :
-    Γ ⊢ne n : tNat →
-    Γ ⊢nf v1 : A →
-    Γ ,, tNat ,, A ⊢nf v2 : A →
-    Γ ⊢ne rec A n v1 v2 : A
-
-where "Γ ⊢nf t : A" := (long_nf Γ t A)
-and "Γ ⊢ne t : A" := (neutral Γ t A).
-
-Scheme long_nf_mut := Induction for long_nf Sort Prop
-with neutral_mut := Induction for neutral Sort Prop.
-
-Combined Scheme long_nf_neutral_mut from long_nf_mut, neutral_mut.
+  The judgements [Γ ⊢nf v : A] and [Γ ⊢ne n : A] are defined in
+  [Typing.v]. *)
 
 Lemma long_nf_neutral_typing :
   (∀ Γ v A, Γ ⊢nf v : A → Γ ⊢ v : A) ∧

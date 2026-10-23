@@ -95,10 +95,6 @@ Notation "t →β* u" := (clos_refl_trans term red_beta t u) (at level 70).
   [Γ ⊢ t →η u : A]. We first define the expansion [η(t)] of a term at a
   negative type. *)
 
-Inductive negative : ty → Prop :=
-| negative_arr A B : negative (A ⇒ B)
-| negative_prod A B : negative (A ⊗ B)
-| negative_unit : negative tUnit.
 
 (** [eta_exp A t] is [η(t)] when [A] is negative, and [t] otherwise.
     In the functional case, [λz. t z] becomes [λ (↑t) 0] in de Bruijn
