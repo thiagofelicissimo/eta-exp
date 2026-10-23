@@ -78,7 +78,8 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\etaexpn}[3]{\eta_{#1}^{#2}(#3)}
 \newcommand{\vdashnf}{\vdash_{\mathsf{nf}}}
 \newcommand{\vdashne}{\vdash_{\mathsf{ne}}}
-\newcommand{\conv}{\mathrel{=_{\beta\eta}}}
+\newcommand{\conv}{\equiv}
+\newcommand{\convr}{\mathrel{=_{\beta\eta}}}
 \newcommand{\nf}[4]{#1 \vdash #2 \searrow #3 : #4}
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 
@@ -89,19 +90,19 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{document}
 
-\date{}
+\date{October 2026}
 \author{}
-\title{\sffamily From Normal Forms to Normalisation Algorithms:\\ $\beta$-Reduction and $\eta$-Expansion in System~T}
+\title{\sffamily From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Simply Typed Theories\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him.}\\[1ex] {\normalsize\rmfamily Technical report}}
 
 \maketitle
 
 \begin{abstract}
-  A type theory is often called normalising when every term is convertible to a normal form, typically an $\eta$-long $\beta$-normal form.
+  Normalisation of a type theory is often established in a reduction-free way: every term is shown to be convertible to a normal form, typically an $\eta$-long $\beta$-normal form, for instance by normalisation by evaluation or other algebraic methods.
   Implementations, however, compute normal forms and decide conversion with algorithms that interleave type-directed $\eta$-expansion with weak head reduction, and showing that such an algorithm actually finds the normal forms whose existence is guaranteed is a separate problem.
-  In this note, we connect these two notions of normalisation for the simply typed $\lambda$-calculus with products, unit and natural numbers, that is, Gödel's System~T extended with products and unit.
-  We show, by purely syntactic means and without assuming normalisation, that whenever a term has an $\eta$-long $\beta$-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form. In particular, if every term has an $\eta$-long $\beta$-normal form, then the algorithm computes it for every term.
+  In this technical report, we connect these two notions of normalisation for the simply typed $\lambda$-calculus with products, unit and natural numbers, that is, Gödel's System~T extended with products and unit.
+  We show, by purely syntactic means and without assuming strong normalisation, that whenever a term is convertible to an $\eta$-long $\beta$-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form. Therefore, reduction-free normalisation implies that the algorithm computes the normal form of every term.
   Our development rests on a rewriting theory of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion: confluence, $\eta$-postponement, the fact that all reducts of an $\eta$-long $\beta$-normal form $\beta$-reduce back to it, and normalisation of leftmost-outermost reduction, all proven with parallel reductions in the style of Tait, Martin-Löf and Takahashi.
-  We conjecture that, assuming injectivity and non-confusion of type formers, the argument scales to dependent type theories.
+  All the results are formalised in the Rocq proof assistant.
 \end{abstract}
 
 \tableofcontents
@@ -109,42 +110,53 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \section{Introduction}
 
 \paragraph{Two notions of normalisation.}
-For a type theory with $\beta$- and $\eta$-rules, normalisation is often established in an \emph{algebraic} form: every term is convertible to an $\eta$-long $\beta$-normal form. This is for instance what normalisation-by-evaluation arguments typically provide.
+For a type theory with $\beta$- and $\eta$-rules, normalisation is often established in a \emph{reduction-free} form: every term is convertible to an $\eta$-long $\beta$-normal form. This is for instance what normalisation-by-evaluation arguments, and more generally the algebraic approaches to normalisation proofs, typically provide.
 Proof assistants, however, do not compute normal forms in this way. Their conversion checkers and normalisers are \emph{algorithms} that are directed by types: at negative types they $\eta$-expand the terms, and at other types they compute weak head normal forms, compare their head constructors, and recurse on the arguments~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}.
 Knowing that normal forms exist does not immediately tell us that such an algorithm finds them, nor even that it terminates.
-The goal of this note is to bridge this gap, in a setting simple enough to be treated in full detail: Gödel's System~T extended with products and unit.
+The goal of this report is to bridge this gap, in a setting simple enough to be treated in full detail: Gödel's System~T extended with products and unit.
+
+We conjecture that our argument extends to dependent type theories, assuming injectivity and non-confusion of type formers.
+This property can usually be shown with the algebraic approach to normalisation proofs, together with reduction-free normalisation~\cite{Sterling2022}.
+Our argument would therefore bridge the gap between the properties that can be shown in an algebraic setting and the properties one wants to show of type theory implementations.
 
 \paragraph{Contributions.}
-Our main result (\cref{thm:algorithm}) states that, if a term has an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form. Consequently (\cref{cor:algorithm-total}), algebraic normalisation implies that the algorithm computes the normal form of every term.
-The proof does not use any normalisation argument. Instead, it relies on the following rewriting properties of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion, which we prove along the way and which are of independent interest:
+Our main result (\cref{thm:algorithm}) states that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form. Consequently (\cref{cor:algorithm-total}), reduction-free normalisation implies that the algorithm computes the normal form of every term.
+The proof does not use any normalisation argument, and in particular we never assume strong normalisation.
+This distinguishes our development from an important part of the literature on $\eta$-expansion, where similar properties are shown by resting on strong normalisation~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}.
+Instead, our proof relies on the following rewriting properties of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion, which we prove along the way and which are of independent interest.
+To the best of our knowledge, the first three are original.
 \begin{itemize}
-  \item confluence of $\beta$-reduction and $\eta$-expansion (\cref{sec:abstract-rewriting,sec:confluence});
-  \item $\eta$-postponement properties, culminating in the fact that a reduction to a $\beta$-normal form can be rearranged so that all $\beta$-steps come first (\cref{sec:postponement});
-  \item the fact that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it (\cref{sec:long-forms});
-  \item normalisation of leftmost-outermost $\beta$-reduction, through a factorisation of $\beta$-reduction into weak head reduction followed by internal reduction (\cref{sec:lo}).
+  \item Confluence of $\beta$-reduction and $\eta$-expansion (\cref{sec:confluence}). The proof follows the Hindley--Rosen method, and its key ingredient is a commutation property between parallel $\beta$-reduction and a parallel $\eta$-expansion allowing nested expansions (\cref{thm:commutation}), whose proof uses a notion of root head reduction to absorb the redexes created by the expansions (\cref{sec:head}).
+  \item $\eta$-postponement properties, culminating in the fact that a reduction to a $\beta$-normal form can be rearranged so that all $\beta$-steps come first (\cref{sec:postponement}).
+  \item The fact that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it (\cref{sec:long-forms}), from which we derive the uniqueness of these normal forms and the fact that every term convertible to such a normal form reaches it by $\beta$-reduction followed by $\eta$-expansion.
+  \item Normalisation of leftmost-outermost $\beta$-reduction, through a factorisation of $\beta$-reduction into weak head reduction followed by internal reduction (\cref{sec:lo}). This is not an original contribution: we extend a well-known technique of Takahashi~\cite{takahashi1995parallel}, revisited by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, to our calculus with products and a recursor.
 \end{itemize}
-
-\paragraph{Towards dependent types.}
-We have deliberately avoided normalisation arguments and kept the proofs purely syntactic, because we conjecture that the same argument scales to dependent type theories, assuming injectivity and non-confusion of type formers.
-Indeed, the only places where types are used are the type-directed $\eta$-rules and the case analyses on the type of a term, and in a dependent setting these require knowing that a type convertible to a $\Pi$-type, say, is itself a $\Pi$-type with convertible components.
-Confluence-based proofs of such properties for dependent type theories with $\eta$ are known to be delicate~\cite{pts-eta,siles2012pure}, which is why we take them as assumptions.
 
 \paragraph{Sources and related work.}
 Our proofs build on several classical techniques.
 Parallel reductions go back to Tait and Martin-Löf, and we use complete developments to show their diamond property following Takahashi~\cite{takahashi1995parallel}.
 The overall structure of the confluence proof is the Hindley--Rosen method of abstract rewriting~\cite{bezem2003term}: both relations are confluent, and they commute.
-$\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1995virtues,dicosmo1994simulating}; there, expansions are usually restricted so that they cannot be applied to introductions or to the principal arguments of eliminations, which makes the system terminating. We instead consider unrestricted expansions, which create $\beta$-redexes, and handle them with a parallel $\eta$-expansion allowing nested expansions together with a notion of root head reduction with variable arguments (\cref{sec:head}).
+$\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}. In these works, expansions are usually restricted so that they cannot be applied to introductions or to the principal arguments of eliminations, which makes the system terminating, and confluence and normal forms are obtained using normalisation. We instead consider unrestricted expansions, which create $\beta$-redexes, and handle them with a parallel $\eta$-expansion allowing nested expansions together with a notion of root head reduction with variable arguments (\cref{sec:head}).
 Our treatment of leftmost-outermost reduction in \cref{sec:lo} is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, whose key lemma factorises a parallel reduction into head reduction steps followed by an internal parallel reduction; see also the revisited presentation of this method for factorisation and normalisation by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
-Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}.
+Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations rather than through a rewriting theory.
 
 \paragraph{Formalisation.}
-All the results of this note are formalised in the Rocq proof assistant, using de Bruijn indices and the Autosubst framework.
+All the results of this report are formalised in the Rocq proof assistant, using de Bruijn indices and the Autosubst framework.
 The formalisation follows the paper closely; the correspondence between the two is described in the accompanying \texttt{README}.
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
-\section{Syntax and statement of the result}
+\paragraph{Outline.}
+\Cref{sec:spec} defines the type system, its equational theory and its $\eta$-long $\beta$-normal forms, which form the specification, and states the main result informally together with an outline of its proof.
+\Cref{sec:reduction} introduces the reductions we use as a tool to prove it.
+\Crefrange{sec:abstract-rewriting}{sec:confluence} prove confluence, \cref{sec:postponement,sec:long-forms} study $\eta$-postponement and the reducts of $\eta$-long $\beta$-normal forms, \cref{sec:lo} proves the normalisation of leftmost-outermost reduction, and \cref{sec:algorithm} puts these results together to study the normalisation algorithm.
 
-\begin{definition}[Types, terms and typing]
+\section{The type system}\label{sec:spec}
+
+In this section, we define the type system, its equational theory and its $\eta$-long $\beta$-normal forms, which together form the specification of the problem. We then state the main result informally, and outline its proof.
+
+\subsection{Terms and typing}
+
+\begin{definition}[Types, terms and typing]\label{def:typing}
   Types are given by $A, B ::= \iota \mid \Nat \mid A \to B \mid A \times B \mid \Unit$, where $\iota$ ranges over a set of base types and $\Nat$ is the type of natural numbers.
   We fix a countably infinite set of variables, ranged over by $x,y,z,w$.
   Raw terms are given by
@@ -215,7 +227,160 @@ We will use the following standard facts without further mention.
   \end{enumerate}
 \end{lemma}
 
-\begin{definition}[$\eta$-expansion of a term]
+\subsection{Conversion}
+
+As is usual for type theories, and in particular for dependent ones, $\beta\eta$-conversion is specified by a typed equational theory, independently of any notion of reduction.
+
+\begin{definition}[Conversion]\label{def:conv}
+  The judgement $\Gamma \vdash t \conv u : A$ is defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    {\Gamma \vdash t : A}
+    {\Gamma \vdash t \conv t : A}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv u : A}
+    {\Gamma \vdash u \conv t : A}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv u : A \\ \Gamma \vdash u \conv v : A}
+    {\Gamma \vdash t \conv v : A}
+    \\
+    \inferrule
+    {\Gamma, x : A \vdash t \conv t' : B}
+    {\Gamma \vdash \lambda x^A.t \conv \lambda x^A.t' : A \to B}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv t' : A \to B \\ \Gamma \vdash u \conv u' : A}
+    {\Gamma \vdash t\,u \conv t'\,u' : B}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv t' : A \\ \Gamma \vdash u \conv u' : B}
+    {\Gamma \vdash \pair{t}{u} \conv \pair{t'}{u'} : A \times B}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv t' : A_1 \times A_2}
+    {\Gamma \vdash \pi_i\,t \conv \pi_i\,t' : A_i}
+    \and
+    \inferrule
+    {\Gamma \vdash t \conv t' : \Nat}
+    {\Gamma \vdash \suc\,t \conv \suc\,t' : \Nat}
+    \and
+    \inferrule
+    {\Gamma \vdash n \conv n' : \Nat \\ \Gamma \vdash a \conv a' : A \\ \Gamma, x : \Nat, y : A \vdash b \conv b' : A}
+    {\Gamma \vdash \rec{A}{n}{a}{x.y.b} \conv \rec{A}{n'}{a'}{x.y.b'} : A}
+    \\
+    \inferrule
+    {\Gamma, x : A \vdash t : B \\ \Gamma \vdash u : A}
+    {\Gamma \vdash (\lambda x^A.t)\,u \conv t[u/x] : B}
+    \and
+    \inferrule
+    {\Gamma \vdash t_1 : A_1 \\ \Gamma \vdash t_2 : A_2}
+    {\Gamma \vdash \pi_i\,\pair{t_1}{t_2} \conv t_i : A_i}
+    \and
+    \inferrule
+    {\Gamma \vdash a : A \\ \Gamma, x : \Nat, y : A \vdash b : A}
+    {\Gamma \vdash \rec{A}{\zero}{a}{x.y.b} \conv a : A}
+    \and
+    \inferrule
+    {\Gamma \vdash n : \Nat \\ \Gamma \vdash a : A \\ \Gamma, x : \Nat, y : A \vdash b : A}
+    {\Gamma \vdash \rec{A}{\suc\,n}{a}{x.y.b} \conv b[n, \rec{A}{n}{a}{x.y.b}] : A}
+    \\
+    \inferrule
+    {\Gamma \vdash t : A \to B}
+    {\Gamma \vdash t \conv \lambda z^A.\,t\,z : A \to B}
+    \and
+    \inferrule
+    {\Gamma \vdash t : A \times B}
+    {\Gamma \vdash t \conv \pair{\pi_1\,t}{\pi_2\,t} : A \times B}
+    \and
+    \inferrule
+    {\Gamma \vdash t : \Unit}
+    {\Gamma \vdash t \conv \tunit : \Unit}
+  \end{mathpar}
+  where $z$ is fresh in the first $\eta$-rule.
+\end{definition}
+
+By induction on the derivation, if $\Gamma \vdash t \conv u : A$ then $\Gamma \vdash t : A$ and $\Gamma \vdash u : A$.
+
+\subsection{$\eta$-long $\beta$-normal forms}
+
+\begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
+  \emph{Long normal forms} $\Gamma \vdashnf v : A$ and \emph{neutral forms} $\Gamma \vdashne n : A$ are defined by the following rules.
+  \begin{mathpar}
+    \inferrule
+    {\Gamma, x : A \vdashnf v : B}
+    {\Gamma \vdashnf \lambda x^A.v : A \to B}
+    \and
+    \inferrule
+    {\Gamma \vdashnf v_1 : A \\ \Gamma \vdashnf v_2 : B}
+    {\Gamma \vdashnf \pair{v_1}{v_2} : A \times B}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdashnf \tunit : \Unit}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdashnf \zero : \Nat}
+    \and
+    \inferrule
+    {\Gamma \vdashnf v : \Nat}
+    {\Gamma \vdashnf \suc\,v : \Nat}
+    \and
+    \inferrule
+    {\Gamma \vdashne n : A \\ A \text{ is a base type or } \Nat}
+    {\Gamma \vdashnf n : A}
+    \\
+    \inferrule
+    {(x : A) \in \Gamma}
+    {\Gamma \vdashne x : A}
+    \and
+    \inferrule
+    {\Gamma \vdashne n : A \to B \\ \Gamma \vdashnf v : A}
+    {\Gamma \vdashne n\,v : B}
+    \and
+    \inferrule
+    {\Gamma \vdashne n : A_1 \times A_2}
+    {\Gamma \vdashne \pi_i\,n : A_i}
+    \and
+    \inferrule
+    {\Gamma \vdashne n : \Nat \\ \Gamma \vdashnf v_1 : A \\ \Gamma, x : \Nat, y : A \vdashnf v_2 : A}
+    {\Gamma \vdashne \rec{A}{n}{v_1}{x.y.v_2} : A}
+  \end{mathpar}
+\end{definition}
+
+Long normal forms and neutral forms are well typed.
+They contain no $\beta$-redex, that is, no subterm of the form $(\lambda x.t)\,u$, $\pi_i\,\pair{t_1}{t_2}$, $\rec{A}{\zero}{a}{b}$ or $\rec{A}{\suc\,n}{a}{b}$, because a neutral form is never an introduction.
+They are also $\eta$-long: neutral forms of negative type only occur as principal arguments of eliminations.
+
+\subsection{Main result and proof outline}\label{sec:outline}
+
+We say that the type system enjoys \emph{reduction-free normalisation} if every term $\Gamma \vdash t : A$ is convertible to a long normal form $\Gamma \vdashnf v : A$.
+In the simply typed setting considered here, this follows for instance from normalisation by evaluation, or from strong normalisation.
+
+Our goal is to show that, assuming reduction-free normalisation, the normalisation algorithms that can be found in implementations indeed compute $\eta$-long $\beta$-normal forms.
+In \cref{sec:algorithm}, we define such an algorithm as a judgement $\nf{\Gamma}{t}{v}{A}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $A$ returning $v$.
+The algorithm is type-directed: at negative types it $\eta$-expands the term, and at base types and $\Nat$ it computes a weak head normal form, which must then be $\zero$, a successor, or a variable applied to a sequence of eliminations, and recursively normalises the remaining subterms.
+We show that it is \emph{complete}: if $\Gamma \vdash t \conv u : A$ and $\Gamma \vdashnf u : A$, then the algorithm terminates on $t$ and returns $u$ (\cref{thm:algorithm}).
+It is also sound: on well-typed inputs, it only returns long normal forms convertible to its input (\cref{lem:algorithm-soundness}).
+Together with the uniqueness of long normal forms (\cref{cor:long-unique}), this shows that, assuming reduction-free normalisation, the algorithm terminates on every term and returns its unique long normal form (\cref{cor:algorithm-total}).
+
+The main difficulty is completeness. Knowing only that $t$ is convertible to $u$, we must show that weak head reduction of $t$ terminates, with a weak head normal form whose shape matches the one of $u$, and that this property propagates to the subterms.
+Our proof proceeds as follows, without ever assuming normalisation.
+\begin{enumerate}
+  \item We orient the equational theory into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted} type-directed $\eta$-expansion. Conversion coincides with the equivalence closure of this rewriting system on well-typed terms (\cref{lem:conv-red}).
+  \item We show that this rewriting system is confluent (\crefrange{sec:abstract-rewriting}{sec:confluence}), using parallel versions of $\beta$-reduction and $\eta$-expansion, which have the diamond property and commute. Hence, convertible terms have a common reduct.
+  \item We show that $\eta$-expansions can be postponed in reductions to $\beta$-normal forms (\cref{sec:postponement}), and that every reduct of a long normal form $\beta$-reduces back to it (\cref{sec:long-forms}). Together with confluence, this shows that long normal forms are unique, and that if $\Gamma \vdash t \conv u : A$ with $\Gamma \vdashnf u : A$, then $t \reddb v$ and $\Gamma \vdash v \redde u : A$ for some $v$.
+  \item We show that every $\beta$-reduction $t \reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps $s \mathrel{\Red_\iota^*} v$, which do not change the top-level structure of $s$ (\cref{sec:lo}). In particular, weak head reduction of $t$ terminates.
+  \item We put these results together (\cref{sec:algorithm}): from $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash v \redde u : A$, inversion properties of $\eta$-expansion and of internal reduction show that $s$ has the same shape as $u$, with subterms convertible to the corresponding subterms of $u$. Completeness then follows by induction on the derivation of $\Gamma \vdashnf u : A$.
+\end{enumerate}
+
+\section{Reduction}\label{sec:reduction}
+
+The rewriting system defined in this section is not part of the specification: it is only a tool to prove the properties we want of the algorithm.
+
+\begin{definition}[$\eta$-expansion of a term]\label{def:eta-exp}
   For a type $A$ and a term $t$, we define the term $\etaexp{A}{t}$ by
   \begin{align*}
     \etaexp{A}{t} &:= \lambda z^{B}.\,t\,z \quad \text{if } A = B \to C, \text{ where $z$ is fresh} \\
@@ -229,7 +394,7 @@ We will use the following standard facts without further mention.
 Clearly, if $\Gamma \vdash t : A$ then $\Gamma \vdash \etaexpn{A}{n}{t} : A$. Moreover, $\etaexpn{A}{m}{\etaexpn{A}{n}{t}} = \etaexpn{A}{m+n}{t}$ and $\etaexpn{A}{n}{t}[u/x] = \etaexpn{A}{n}{t[u/x]}$.
 All the expansions in $\etaexpn{A}{n}{t}$ are of the same kind: they are all functional if $A$ is an arrow type, and all pairings if $A$ is a product type. If $A = \Unit$ and $n > 0$, then $\etaexpn{A}{n}{t} = \tunit$, and if $A$ is a base type or $\Nat$, then $\etaexpn{A}{n}{t} = t$.
 
-\begin{definition}[Reduction]
+\begin{definition}[Reduction]\label{def:reduction}
   We define $\beta$-reduction $t \redb u$ on raw terms as the compatible closure of the following rules.
   \begin{align*}
     (\lambda x^A.t)\,u &\redb t[u/x] &
@@ -258,7 +423,7 @@ All the expansions in $\etaexpn{A}{n}{t}$ are of the same kind: they are all fun
     {\Gamma \vdash \rec{A}{n}{a}{x.y.b} \rede \rec{A}{n}{a}{x.y.b'} : A}
   \end{mathpar}
   We write $\Gamma \vdash t \redbe u : A$ if either $\Gamma \vdash t : A$ and $t \redb u$, or $\Gamma \vdash t \rede u : A$.
-  We write $\Gamma \vdash t \reddbe u : A$ and $\Gamma \vdash t \redde u : A$ for the reflexive-transitive closures, and $\Gamma \vdash t \conv u : A$ for the reflexive-symmetric-transitive closure of $\Gamma \vdash {-} \redbe {-} : A$.
+  We write $\Gamma \vdash t \reddbe u : A$ and $\Gamma \vdash t \redde u : A$ for the reflexive-transitive closures, and $\Gamma \vdash t \convr u : A$ for the reflexive-symmetric-transitive closure of $\Gamma \vdash {-} \redbe {-} : A$.
 \end{definition}
 
 By \cref{lem:subst}, $\beta$-reduction preserves typing: if $\Gamma \vdash t : A$ and $t \redb u$, then $\Gamma \vdash u : A$. Similarly, if $\Gamma \vdash t \rede u : A$, then $\Gamma \vdash t : A$ and $\Gamma \vdash u : A$.
@@ -276,7 +441,18 @@ Note that $\eta$-expansion is unrestricted: it can be applied to introductions a
 In particular, $\rede$ is not terminating, and neither is $\redbe$.
 The unit expansion $\Gamma \vdash t \rede \tunit : \Unit$ creates no redexes, but it can erase them, together with free variables.
 Because $\Nat$ has no $\eta$-rule, the principal argument of a recursor is never expanded at its root, so $\eta$-expansion creates no recursor redexes.
-Our goal is the following result, proven in \cref{sec:confluence}.
+
+The rewriting system generates the equational theory of \cref{sec:spec}.
+
+\begin{lemma}\label{lem:conv-red}
+  $\Gamma \vdash t \conv u : A$ if and only if $\Gamma \vdash t : A$ and $\Gamma \vdash t \convr u : A$.
+\end{lemma}
+\begin{proof}
+  For the direct implication, we proceed by induction on the derivation of $\Gamma \vdash t \conv u : A$. The equivalence rules are immediate, the $\beta$-rules are $\beta$-steps and the $\eta$-rules are $\eta$-expansions at the root. For the congruence rules, we use that $\convr$ is compatible, because $\redbe$ is; for instance, if $\Gamma \vdash t \convr t' : A \to B$ and $\Gamma \vdash u \convr u' : A$, then $\Gamma \vdash t\,u \convr t'\,u \convr t'\,u' : B$, using that $u$ and $t'$ are well typed.
+  For the converse, it suffices to show that $\Gamma \vdash t \redbe u : A$ implies $\Gamma \vdash t \conv u : A$, since $\convr$ preserves typing. This is shown by induction on the derivation of the step, using the corresponding congruence rule and reflexivity for the subterms that are not reduced.
+\end{proof}
+
+Our first goal is the following result, proven in \cref{sec:confluence}.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   If $\Gamma \vdash t \reddbe t_1 : A$ and $\Gamma \vdash t \reddbe t_2 : A$, then $\Gamma \vdash t_1 \reddbe t_3 : A$ and $\Gamma \vdash t_2 \reddbe t_3 : A$ for some $t_3$.
@@ -333,7 +509,7 @@ This requires showing that $\Redb$ and $\Rede$ each have the diamond property (\
 
 \section{Parallel $\beta$-reduction}
 
-\begin{definition}
+\begin{definition}[Parallel $\beta$-reduction]\label{def:pbeta}
   Parallel $\beta$-reduction $\Redb$ is defined on raw terms by the following rules.
   \begin{mathpar}
     \inferrule
@@ -425,7 +601,7 @@ It is important for us that $\Redb$ is reflexive, so we cannot use instead compl
 
 We follow Takahashi~\cite{takahashi1995parallel} to show that $\Redb$ has the diamond property.
 
-\begin{definition}[Complete development]
+\begin{definition}[Complete development]\label{def:cd}
   The complete development $\cd{t}$ of $t$ is defined by
   \begin{align*}
     \cd{x} &:= x &
@@ -507,7 +683,7 @@ It is the heart of \cref{lem:absorption} below.
 
 \section{Parallel $\eta$-expansion}
 
-\begin{definition}
+\begin{definition}[Parallel $\eta$-expansion]\label{def:peta}
   Parallel $\eta$-expansion $\Gamma \vdash t \Rede t' : A$ is defined by the following rules.
   \begin{mathpar}
     \inferrule
@@ -637,7 +813,7 @@ The non-trivial cases of the commutation proof are the ones of abstractions and 
 Their difficulty is that, by \cref{lem:inversion-eta}, a parallel $\eta$-expansion of an abstraction or pair $c$ has the form $\etaexpn{A}{n}{c_1}$, which for $n > 0$ contains $\beta$-redexes that were created by the expansions.
 The following notion allows us to keep track of these redexes.
 
-\begin{definition}[Head reduction]
+\begin{definition}[Head reduction]\label{def:head}
   We define the relation $\redh$ by
   \[
     (\lambda y^A.r)\,w \redh r[w/y] \quad \text{if $w$ is a variable}
@@ -972,55 +1148,8 @@ This is why the proof keeps track of the whole reduction $b \mathrel{\Red_\eta^m
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
-In this section, we show that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it.
-
-\begin{definition}[$\eta$-long $\beta$-normal forms]
-  \emph{Long normal forms} $\Gamma \vdashnf v : A$ and \emph{neutral forms} $\Gamma \vdashne n : A$ are defined by the following rules.
-  \begin{mathpar}
-    \inferrule
-    {\Gamma, x : A \vdashnf v : B}
-    {\Gamma \vdashnf \lambda x^A.v : A \to B}
-    \and
-    \inferrule
-    {\Gamma \vdashnf v_1 : A \\ \Gamma \vdashnf v_2 : B}
-    {\Gamma \vdashnf \pair{v_1}{v_2} : A \times B}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdashnf \tunit : \Unit}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdashnf \zero : \Nat}
-    \and
-    \inferrule
-    {\Gamma \vdashnf v : \Nat}
-    {\Gamma \vdashnf \suc\,v : \Nat}
-    \and
-    \inferrule
-    {\Gamma \vdashne n : A \\ A \text{ is a base type or } \Nat}
-    {\Gamma \vdashnf n : A}
-    \\
-    \inferrule
-    {(x : A) \in \Gamma}
-    {\Gamma \vdashne x : A}
-    \and
-    \inferrule
-    {\Gamma \vdashne n : A \to B \\ \Gamma \vdashnf v : A}
-    {\Gamma \vdashne n\,v : B}
-    \and
-    \inferrule
-    {\Gamma \vdashne n : A_1 \times A_2}
-    {\Gamma \vdashne \pi_i\,n : A_i}
-    \and
-    \inferrule
-    {\Gamma \vdashne n : \Nat \\ \Gamma \vdashnf v_1 : A \\ \Gamma, x : \Nat, y : A \vdashnf v_2 : A}
-    {\Gamma \vdashne \rec{A}{n}{v_1}{x.y.v_2} : A}
-  \end{mathpar}
-\end{definition}
-
-Long normal forms and neutral forms are well typed, and they are $\beta$-normal, because a neutral form is never an introduction.
-In a long normal form, neutral forms of negative type only occur as principal arguments of eliminations.
+In this section, we show that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form (\cref{sec:spec}) $\beta$-reduces back to it.
+Recall that long normal forms are $\beta$-normal.
 
 \begin{remark}
   The result of this section does not hold for all $\beta$-normal forms.
@@ -1081,9 +1210,9 @@ As usual, confluence implies that convertible terms have a common reduct.
   If $\Gamma \vdash t \conv u : A$, then $\Gamma \vdash t \reddbe w : A$ and $\Gamma \vdash u \reddbe w : A$ for some $w$.
 \end{lemma}
 \begin{proof}
-  By induction on the derivation of $\Gamma \vdash t \conv u : A$ as a reflexive-symmetric-transitive closure.
+  By \cref{lem:conv-red}, $\Gamma \vdash t \convr u : A$, and we proceed by induction on this reflexive-symmetric-transitive closure.
   The cases of a single step, of reflexivity and of symmetry are immediate.
-  In the case of transitivity, we have $\Gamma \vdash t \conv u' : A$ and $\Gamma \vdash u' \conv u : A$, and the induction hypothesis gives $w_1$ and $w_2$ with $\Gamma \vdash t \reddbe w_1 : A$, $\Gamma \vdash u' \reddbe w_1 : A$, $\Gamma \vdash u' \reddbe w_2 : A$ and $\Gamma \vdash u \reddbe w_2 : A$.
+  In the case of transitivity, we have $\Gamma \vdash t \convr u' : A$ and $\Gamma \vdash u' \convr u : A$, and the induction hypothesis gives $w_1$ and $w_2$ with $\Gamma \vdash t \reddbe w_1 : A$, $\Gamma \vdash u' \reddbe w_1 : A$, $\Gamma \vdash u' \reddbe w_2 : A$ and $\Gamma \vdash u \reddbe w_2 : A$.
   By \cref{thm:confluence} applied to $u'$, we have $\Gamma \vdash w_1 \reddbe w : A$ and $\Gamma \vdash w_2 \reddbe w : A$ for some $w$, and we conclude by transitivity.
 \end{proof}
 
@@ -1113,7 +1242,7 @@ We adapt the parallel-reduction method that Takahashi used to prove the standard
 We follow the same plan, with three differences. First, we use weak head reduction instead of head reduction, as the former is the notion used by the algorithm of \cref{sec:algorithm}. Second, our calculus contains products and a recursor, whose weak head redexes must be handled as well. Third, we deal with the substitutions performed by the $\beta$ rules through a size measure on parallel reduction derivations, which strictly decreases when the weak head redex is contracted (\cref{lem:subst-size,lem:w-factorisation}).
 We first show that every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, and then conclude by induction on the normal form.
 
-\begin{definition}[Leftmost-outermost reduction]
+\begin{definition}[Leftmost-outermost reduction]\label{def:lo}
   The relation $\red_{\mathsf{lo}}$ is defined by the following rules.
   \begin{mathpar}
     \inferrule
@@ -1181,7 +1310,7 @@ Because the principal argument of a recursor is written first, the leftmost-oute
 
 \subsection{Weak head reduction and internal parallel reduction}
 
-\begin{definition}[Weak head reduction]
+\begin{definition}[Weak head reduction]\label{def:w}
   The relation $\red_{\mathsf{w}}$ is defined by the following rules.
   \begin{mathpar}
     \inferrule
@@ -1222,7 +1351,7 @@ Because the principal argument of a recursor is written first, the leftmost-oute
   By induction on the derivation of $t \red_{\mathsf{w}} t'$. In the case $t\,u \red_{\mathsf{w}} t'\,u$, the term $t$ is not an abstraction, because abstractions have no $\red_{\mathsf{w}}$-step, so we can apply the corresponding rule of $\red_{\mathsf{lo}}$. Similarly, in the case $\pi_i\,t \red_{\mathsf{w}} \pi_i\,t'$, the term $t$ is not a pair, and in the case $\rec{A}{n}{a}{b} \red_{\mathsf{w}} \rec{A}{n'}{a}{b}$, the term $n$ is not a numeral constructor.
 \end{proof}
 
-\begin{definition}[Internal parallel reduction]
+\begin{definition}[Internal parallel reduction]\label{def:iota}
   The relation $\mathrel{\Red_\iota}$ is defined by the following rules.
   \begin{mathpar}
     \inferrule
@@ -1404,7 +1533,7 @@ We finally put together the previous results to study a normalisation algorithm 
 Its structure follows the type-directed conversion algorithms of the literature, such as the ones of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}, specialised here to the computation of normal forms.
 It is type-directed: at negative types it $\eta$-expands the term, and at base types and $\Nat$ it computes a weak head normal form, which must then be $\zero$, a successor, or a variable applied to a sequence of eliminations (arguments, projections and recursors), and recursively normalises the remaining subterms.
 
-\begin{definition}[Normalisation algorithm]
+\begin{definition}[Normalisation algorithm]\label{def:algorithm}
   We define the judgements $\nf{\Gamma}{t}{v}{A}$ (\emph{$t$ normalises to $v$ at type $A$}) and $\nfne{\Gamma}{m}{n}{A}$ (\emph{the spine $m$ normalises to $n$ at type $A$}) by the following rules.
   \begin{mathpar}
     \inferrule
@@ -1485,7 +1614,7 @@ We need one more inversion property for $\eta$-expansion.
     \item[(P)] If $\Gamma \vdashnf u : A$, then for every $t$ with $\Gamma \vdash t \conv u : A$, we have $\nf{\Gamma}{t}{u}{A}$.
     \item[(Q)] If $\Gamma \vdashne n : A$, then for all $m, w$ with $\Gamma \vdash m : A$, $m \mathrel{\Red_\iota^*} w$ and $\Gamma \vdash w \redde n : A$, we have $\nfne{\Gamma}{m}{n}{A}$.
   \end{enumerate}
-  Recall that $\conv$ is compatible, because $\redbe$ is, and that terms related by $\conv$ have the same type.
+  Recall that conversion is compatible, by its congruence rules, that convertible terms are well typed, and that, by \cref{lem:conv-red}, if $\Gamma \vdash q : A$ and $\Gamma \vdash q \convr v : A$, then $\Gamma \vdash q \conv v : A$.
 
   (Q) We proceed by cases on $n$.
   \begin{itemize}
@@ -1497,8 +1626,8 @@ We need one more inversion property for $\eta$-expansion.
 
   (P) We proceed by cases on the derivation of $\Gamma \vdashnf u : A$.
   \begin{itemize}
-    \item Case $u = \lambda x^A.u'$ with $\Gamma, x : A \vdashnf u' : B$, where we may assume $x \notin \FV(t)$. By compatibility, $\Gamma, x : A \vdash t\,x \conv (\lambda x^A.u')\,x : B$, and $(\lambda x^A.u')\,x \redb u'$, so $\Gamma, x : A \vdash t\,x \conv u' : B$. By (P) for $u'$, we get $\nf{\Gamma, x : A}{t\,x}{u'}{B}$, and we conclude with the arrow rule.
-    \item Case $u = \pair{u_1}{u_2}$. By compatibility, $\Gamma \vdash \pi_i\,t \conv \pi_i\,\pair{u_1}{u_2} : A_i$, and $\pi_i\,\pair{u_1}{u_2} \redb u_i$, so $\Gamma \vdash \pi_i\,t \conv u_i : A_i$. By (P) for $u_1$ and $u_2$, we get $\nf{\Gamma}{\pi_1\,t}{u_1}{A_1}$ and $\nf{\Gamma}{\pi_2\,t}{u_2}{A_2}$, and we conclude with the product rule.
+    \item Case $u = \lambda x^A.u'$ with $\Gamma, x : A \vdashnf u' : B$, where we may assume $x \notin \FV(t)$. By weakening and compatibility, $\Gamma, x : A \vdash t\,x \conv (\lambda x^A.u')\,x : B$, and $\Gamma, x : A \vdash (\lambda x^A.u')\,x \conv u' : B$ by the $\beta$-rule, so $\Gamma, x : A \vdash t\,x \conv u' : B$. By (P) for $u'$, we get $\nf{\Gamma, x : A}{t\,x}{u'}{B}$, and we conclude with the arrow rule.
+    \item Case $u = \pair{u_1}{u_2}$. By compatibility, $\Gamma \vdash \pi_i\,t \conv \pi_i\,\pair{u_1}{u_2} : A_i$, and $\Gamma \vdash \pi_i\,\pair{u_1}{u_2} \conv u_i : A_i$ by the $\beta$-rule, so $\Gamma \vdash \pi_i\,t \conv u_i : A_i$. By (P) for $u_1$ and $u_2$, we get $\nf{\Gamma}{\pi_1\,t}{u_1}{A_1}$ and $\nf{\Gamma}{\pi_2\,t}{u_2}{A_2}$, and we conclude with the product rule.
     \item Case $u = \tunit$. We conclude with the unit rule.
     \item Case $u = \zero$. By \cref{thm:long-factorisation}, $t \reddb v$ and $\Gamma \vdash v \redde \zero : \Nat$ for some $v$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ for some $s$. Then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u'$. As in the previous case, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash v \redde u : \Nat$ for some $s$ and $v$. By \cref{lem:eta-inv-elim}, $v = \suc\,v'$ with $\Gamma \vdash v' \redde u' : \Nat$, and by \cref{lem:iota-basic}, $s = \suc\,s'$ with $s' \mathrel{\Red_\beta^*} v'$. Because $t$ has type $\Nat$, so has $s$, and thus $\Gamma \vdash s' : \Nat$. Hence $\Gamma \vdash s' \conv u' : \Nat$, and by (P) for $u'$, we get $\nf{\Gamma}{s'}{u'}{\Nat}$. We conclude with the rule for successors.
@@ -1517,9 +1646,9 @@ Conversely, on well-typed inputs, the algorithm only returns $\eta$-long $\beta$
 \end{lemma}
 \begin{proof}
   We first note that if $\nfne{\Gamma}{m}{n}{A}$ and $\Gamma \vdash m : B$, then $A = B$, by induction on the derivation: the type of a variable is given by $\Gamma$, the types of applications and projections are determined by the type of their principal argument, and the type of a recursor is given by its annotation.
-  We then proceed by simultaneous induction on the derivations, using the compatibility of $\conv$ and ${\red_{\mathsf{w}}} \subseteq {\redb}$ (\cref{lem:w-lo}).
-  For the arrow rule, the induction hypothesis gives that $v$ is a long normal form with $\Gamma, x : A \vdash t\,x \conv v : B$, so $\lambda x.v$ is a long normal form and $\Gamma \vdash t \rede \lambda x.\,t\,x \conv \lambda x.v : A \to B$, because $x \notin \FV(t)$.
-  For the product rule, similarly $\Gamma \vdash t \rede \pair{\pi_1\,t}{\pi_2\,t} \conv \pair{v_1}{v_2} : A \times B$, and for the unit rule, $\Gamma \vdash t \rede \tunit : \Unit$.
+  We then proceed by simultaneous induction on the derivations, using the compatibility of $\conv$, ${\red_{\mathsf{w}}} \subseteq {\redb}$ (\cref{lem:w-lo}) and \cref{lem:conv-red}.
+  For the arrow rule, the induction hypothesis gives that $v$ is a long normal form with $\Gamma, x : A \vdash t\,x \conv v : B$, so $\lambda x.v$ is a long normal form and $\Gamma \vdash t \conv \lambda x.\,t\,x \conv \lambda x.v : A \to B$ by the $\eta$-rule, because $x \notin \FV(t)$.
+  For the product rule, similarly $\Gamma \vdash t \conv \pair{\pi_1\,t}{\pi_2\,t} \conv \pair{v_1}{v_2} : A \times B$, and for the unit rule, $\Gamma \vdash t \conv \tunit : \Unit$.
   For the rules for $\Nat$ and base types, $t \reddb \zero$, $t \reddb \suc\,m$ with $\Gamma \vdash m \conv v : \Nat$, and $t \reddb h$ with $\Gamma \vdash h \conv n : A$, respectively, using that $\beta$-reduction preserves typing; in the last case, $n$ is a neutral form of base type or of type $\Nat$, hence a long normal form.
   For the application rule, $\Gamma \vdash m\,q : B$ gives $\Gamma \vdash m : C \to B$ and $\Gamma \vdash q : C$ for some $C$, and $C = A$ by the remark above, so we can apply the induction hypotheses. The other rules for spines are similar.
 \end{proof}
@@ -1530,17 +1659,17 @@ Conversely, on well-typed inputs, the algorithm only returns $\eta$-long $\beta$
   For instance, with $\Gamma := x : \Nat, y : \iota$, the well-typed term $\rec{}{x}{\lambda z.\,y}{k.r.\,r}\,\tunit : \iota$, where the recursor has type $\Unit \to \iota$, would normalise to $\rec{}{x}{\lambda z^{\Nat \to \Unit}.\,y}{k.r.\,\lambda w.\,r\,(\lambda z.\tunit)}\,(\lambda z^{\Nat}.\tunit)$, where the recursor is typed at $(\Nat \to \Unit) \to \iota$: a long normal form which is not convertible to the input.
 \end{remark}
 
-We can now state the result announced in the introduction: if the calculus is normalising in the algebraic sense, then the algorithm computes the normal form of every term.
+We can now state the result announced in the introduction: if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term.
 
-\begin{corollary}[Algebraic normalisation implies algorithmic normalisation]\label{cor:algorithm-total}
-  Suppose that every term is $\beta\eta$-convertible to an $\eta$-long $\beta$-normal form. Then, for every term $\Gamma \vdash t : A$, there is a unique $v$ with $\nf{\Gamma}{t}{v}{A}$, and $v$ is the unique $\eta$-long $\beta$-normal form convertible to $t$.
+\begin{corollary}[Reduction-free normalisation implies algorithmic normalisation]\label{cor:algorithm-total}
+  Suppose that every term $\Gamma \vdash t : A$ is convertible to a long normal form $\Gamma \vdashnf u : A$. Then, for every term $\Gamma \vdash t : A$, there is a unique $v$ with $\nf{\Gamma}{t}{v}{A}$, and $v$ is the unique $\eta$-long $\beta$-normal form convertible to $t$.
 \end{corollary}
 \begin{proof}
   Let $u$ be an $\eta$-long $\beta$-normal form with $\Gamma \vdash t \conv u : A$. By \cref{cor:long-unique}, $u$ is the only such form. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{u}{A}$.
   Moreover, if $\nf{\Gamma}{t}{v}{A}$, then by \cref{lem:algorithm-soundness}, $v$ is an $\eta$-long $\beta$-normal form with $\Gamma \vdash t \conv v : A$, so $v = u$.
 \end{proof}
 
-In the simply typed setting considered here, the hypothesis of \cref{cor:algorithm-total} holds, as it follows from the strong normalisation of System~T. The point of our development is that the step from this algebraic statement to the correctness and termination of the algorithm is purely syntactic, which is what we expect to carry over to dependent type theories.
+In the simply typed setting considered here, the hypothesis of \cref{cor:algorithm-total} holds, as it follows from the strong normalisation of System~T. The point of our development is that the step from this reduction-free statement to the correctness and termination of the algorithm is purely syntactic, which is what we expect to carry over to dependent type theories.
 
 % The conversion checking algorithm is commented out; remove \iffalse and the matching \fi below to restore it.
 \iffalse

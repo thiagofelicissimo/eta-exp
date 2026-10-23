@@ -4,7 +4,7 @@ Set Default Goal Selector "!".
 
 (** * Abstract rewriting
 
-  Standard notions on binary relations, following Section 3 of the paper.
+  Standard notions on binary relations, following Section 4 of the paper.
   We write [R^*] for [clos_refl_trans X R]. *)
 
 Section AbstractRewriting.
@@ -39,7 +39,7 @@ Proof.
   - intros h a b c hb hc. destruct (h a b c hb hc) as (d & h1 & h2). eauto.
 Qed.
 
-(** Strip lemma (Lemma 3.2) *)
+(** Strip lemma (Lemma 4.2) *)
 
 Lemma strip R S :
   commute R S →
@@ -89,7 +89,7 @@ Proof.
       * assumption.
 Qed.
 
-(** Tiling (Lemma 3.3) *)
+(** Tiling (Lemma 4.3) *)
 
 Lemma tiling R :
   diamond R →
@@ -129,7 +129,7 @@ Proof.
   exists d. split. all: apply e. all: assumption.
 Qed.
 
-(** Corollary 3.4 *)
+(** Corollary 4.4 *)
 
 Corollary diamond_confluent (Red R : relation X) :
   inclusion X Red R →

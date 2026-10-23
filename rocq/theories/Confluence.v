@@ -9,7 +9,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Confluence of βη-reduction (Theorem 2.5, proven in Section 8)
+(** * Confluence of βη-reduction (Theorem 3.4, proven in Section 9)
 
   We work with relations on terms of a fixed type [A] in a fixed context
   [Γ]. Parallel β-reduction is untyped, so we restrict it to well-typed
@@ -106,7 +106,7 @@ Qed.
 
 End Confluence.
 
-(** Theorem 2.5, in the form of the paper. *)
+(** Theorem 3.4, in the form of the paper. *)
 
 Corollary confluence Γ A t t1 t2 :
   Γ ⊢ t →βη* t1 : A →

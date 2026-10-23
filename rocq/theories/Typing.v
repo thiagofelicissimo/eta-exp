@@ -197,7 +197,7 @@ Proof.
   apply subst_typing_two. all: assumption.
 Qed.
 
-(** * Conversion
+(** * Conversion (Definition 2.3)
 
   βη-conversion [Γ ⊢ t ≡ u : A] is a typed equational theory, defined
   independently of any notion of reduction, as is usual for (dependent)
@@ -324,7 +324,7 @@ Proof.
   all: econstructor. all: econstructor. all: eassumption.
 Qed.
 
-(** * η-long β-normal forms
+(** * η-long β-normal forms (Definition 2.4)
 
   Long normal forms [Γ ⊢nf v : A] and neutral forms [Γ ⊢ne n : A]. A
   neutral form is a long normal form only at a base type or at [tNat]. *)

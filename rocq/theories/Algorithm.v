@@ -10,7 +10,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Completeness of type-directed normalisation (Section 12) *)
+(** * Completeness of type-directed normalisation (Section 13) *)
 
 (** ** The algorithm
 
@@ -96,7 +96,7 @@ Proof.
   assumption.
 Qed.
 
-(** ** Inversion of [→η*] (Lemma 12.1)
+(** ** Inversion of [→η*] (Lemma 13.2)
 
   We state it for typed targets, and also give the types of the
   components. *)
@@ -285,7 +285,7 @@ Proof.
       apply rt_step. assumption.
 Qed.
 
-(** ** Completeness (Theorem 12.2) *)
+(** ** Completeness (Theorem 13.3) *)
 
 Lemma pred_iota_star_typing Γ s u A :
   Γ ⊢ s : A →
@@ -463,7 +463,7 @@ Proof.
   apply conv_eqbe. assumption.
 Qed.
 
-(** ** Soundness (Lemma 12.3) *)
+(** ** Soundness (Lemma 13.4) *)
 
 (** A derivation for a spine determines the type of the spine. This relies
     on the type annotation of recursors. *)
@@ -618,7 +618,7 @@ Proof.
 Qed.
 
 (** ** Reduction-free normalisation implies algorithmic normalisation
-    (Corollary 12.4) *)
+    (Corollary 13.6) *)
 
 Corollary algo_total :
   (∀ Γ t A, Γ ⊢ t : A → ∃ u, Γ ⊢nf u : A ∧ Γ ⊢ t ≡ u : A) →

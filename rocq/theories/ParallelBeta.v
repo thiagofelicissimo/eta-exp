@@ -180,7 +180,7 @@ Proof.
   intros hn ha hb ->. constructor. all: assumption.
 Qed.
 
-(** ** Basic properties (Lemma 4.2) *)
+(** ** Basic properties (Lemma 5.2) *)
 
 Lemma pred_beta_refl t :
   t ⇛β t.
@@ -291,7 +291,7 @@ Proof.
   intros h. inversion h. subst. eauto.
 Qed.
 
-(** ** Substitution (Lemma 4.3) *)
+(** ** Substitution (Lemma 5.3) *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -380,7 +380,7 @@ Fixpoint cd (t : term) : term :=
   | rec A n a b => rec A (cd n) (cd a) (cd b)
   end.
 
-(** Triangle property (Lemma 4.5) *)
+(** Triangle property (Lemma 5.5) *)
 
 Theorem triangle t t' :
   t ⇛β t' →
@@ -431,7 +431,7 @@ Proof.
   apply triangle. apply pred_beta_refl.
 Qed.
 
-(** ** Diamond property (Proposition 4.6) and confluence of β *)
+(** ** Diamond property (Proposition 5.6) and confluence of β *)
 
 Theorem pred_beta_diamond :
   diamond pred_beta.
@@ -449,7 +449,7 @@ Proof.
   - apply pred_beta_diamond.
 Qed.
 
-(** ** Renaming reflects parallel β-reduction (Lemma 4.7)
+(** ** Renaming reflects parallel β-reduction (Lemma 5.7)
 
   The paper states this for the substitution of a variable for a variable.
   With de Bruijn indices it holds for an arbitrary renaming [ρ]: renaming

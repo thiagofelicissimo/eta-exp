@@ -9,7 +9,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Commutation of [⇛β] and [⇛η] (Theorem 7.1) *)
+(** * Commutation of [⇛β] and [⇛η] (Theorem 8.1) *)
 
 (** Common conclusion of the cases where the expansions at the root are
     kept on the β side and added on the η side. *)

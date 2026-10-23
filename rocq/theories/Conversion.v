@@ -292,7 +292,7 @@ Proof.
 Qed.
 
 (** βη-conversion is the equivalence closure of βη-reduction, restricted to
-    well-typed terms. *)
+    well-typed terms (Lemma 3.3). *)
 
 Theorem conv_iff_eqbe Γ t u A :
   Γ ⊢ t ≡ u : A ↔ Γ ⊢ t : A ∧ Γ ⊢ t =βη u : A.

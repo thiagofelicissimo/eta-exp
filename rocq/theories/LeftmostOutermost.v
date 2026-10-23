@@ -9,7 +9,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Normalisation of leftmost-outermost reduction (Section 11)
+(** * Normalisation of leftmost-outermost reduction (Section 12)
 
   This section only concerns β-reduction, and is untyped. *)
 
@@ -334,7 +334,7 @@ Proof.
   - cbn. unfold funcomp. apply pbs_ren, pbs_ren, hσ.
 Qed.
 
-(** Substitution with size (Lemma 11.5), generalised to substitutions
+(** Substitution with size (Lemma 12.6), generalised to substitutions
     related pointwise by derivations of sizes [e x]. *)
 
 Theorem pbs_subst σ τ e t t' k :
@@ -603,7 +603,7 @@ where "t →w u" := (red_w t u).
 
 Notation "t →w* u" := (clos_refl_trans term red_w t u) (at level 70).
 
-(** Lemma 11.2 *)
+(** Lemma 12.3 *)
 
 Lemma red_w_red_lo t u :
   t →w u →
@@ -691,7 +691,7 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 11.4 *)
+(** Lemma 12.5 *)
 
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
@@ -847,7 +847,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Weak head factorisation of [⇛β] (Lemma 11.6), by induction on the size
+(** Weak head factorisation of [⇛β] (Lemma 12.7), by induction on the size
     of the derivation and then on its height. *)
 
 Lemma w_factorisation_pbs k :
@@ -933,7 +933,7 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 11.7 *)
+(** Lemma 12.8 *)
 
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
@@ -963,7 +963,7 @@ Proof.
   - constructor. 1: eauto. all: assumption.
 Qed.
 
-(** Lemma 11.8 *)
+(** Lemma 12.9 *)
 
 Lemma pred_iota_red_w_star t a a' :
   t ⇛ι a →
@@ -980,7 +980,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Weak head factorisation (Theorem 11.9) *)
+(** Weak head factorisation (Theorem 12.10) *)
 
 Theorem w_factorisation t u :
   t →β* u →
@@ -1136,7 +1136,7 @@ Proof.
     all: eapply h. all: constructor.
 Qed.
 
-(** Normalisation of leftmost-outermost reduction (Theorem 11.10) *)
+(** Normalisation of leftmost-outermost reduction (Theorem 12.11) *)
 
 Theorem lo_normalisation t u :
   t →β* u →

@@ -46,7 +46,7 @@ Proof.
   - intros []. all: reflexivity.
 Qed.
 
-(** ** Inversion for [⇛η] on introductions (Lemma 6.2)
+(** ** Inversion for [⇛η] on introductions (Lemma 7.2)
 
   In the paper, the bound variable of [η(w) = λz. w z] is renamed to the
   bound variable [x] of [λx.s]. With de Bruijn indices this is automatic:
@@ -115,7 +115,7 @@ Proof.
   rewrite rinstInst'_term. apply ext_term. intros []. all: reflexivity.
 Qed.
 
-(** ** Parallel β-reduction absorbs head reduction (Lemma 6.3) *)
+(** ** Parallel β-reduction absorbs head reduction (Lemma 7.3) *)
 
 Lemma pred_beta_absorb_step s r p :
   s →h r →
