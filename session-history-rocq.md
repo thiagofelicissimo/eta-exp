@@ -93,7 +93,29 @@ The old formalization (a typed-confluence paper on dependent type theory) was mo
 - In `ren_inv`, `injection` fails on nullary constructors, so use `inversion e; subst`. Also guard with `is_var` so the tactic does not loop.
 - Automatically chosen names can clash after `ren_inv` destructs; use `?` patterns together with `eexists`.
 
-## 4. Next steps (agreed plan: follow the paper section by section)
+## 3b. Progress in the cloud session of 2026-10-23 (§5–12 formalized)
+
+All of §5–12 is now formalized, with no admits, no axioms and no warnings.
+Toolchain in the cloud container: `apt-get install opam`, then `opam init --bare --disable-sandboxing`,
+`opam switch create rocq9 ocaml-system`, and `opam install rocq-core.9.0.1 rocq-stdlib.9.0.0` from the default repository.
+The rocq-prover.org repository and github.com are blocked by the network policy.
+Compile with `ulimit -v` set: a looping tactic once caused an out-of-memory kill.
+
+New files, in build order:
+- `ParallelEta.v` (§5): `eta_n` (ηⁿ; `eta_exp` is the identity at non-negative types, so ηⁿ is always defined); typed `pred_eta` (`Γ ⊢ t ⇛η u : A`); 5.2 (`pred_eta_refl`, `pred_eta_typing`, `red_eta_pred_eta`, `pred_eta_red_eta_star`); 5.5 (`pred_eta_ren`, `pred_eta_subst`, `pred_eta_subst_one`); 5.3 (`pred_eta_eta_n`, `pred_eta_eta_n_cong`, `pred_beta_eta_n_cong`); 5.4 (`pred_eta_cong` = the congruence rules only, `pred_eta_inv`, `pred_eta_inv_not_negative`); 5.6 (`pred_eta_diamond`).
+- `HeadReduction.v` (§6): `red_head` (`→h`); 6.2 (`pred_eta_lam_inv`, `pred_eta_pair_inv`; de Bruijn makes the α-renaming automatic); 6.3 (`pred_beta_absorb`).
+- `Commutation.v` (§7): `commutation`.
+- `Confluence.v` (§8): `pred_beta_ty`/`pred_eta_ty` (restricted to Γ, A), `red_beta_eta_confluent`, `confluence`.
+- `Postponement.v` (§9): `red_beta_ren_reflect`, `red_eta_subst`; 9.2 `eta_postponement` for the fragment `prodfree_ctx Γ`/`prodfree t`; the counterexample of Remark 9.3 (`eta_postponement_products`); `cd_ren`; 9.4 (`cd_eta_exp_intro`, `cd_eta_exp_nonintro`, `cd_eta_n`, `cd_app_eta_n`, `cd_pi1/2_eta_n`); 9.5 `pred_eta_cd` (**by induction on `size t`**: the paper's "induction on t" applies the IH to sub-subterms); 9.6 `parallel_postponement`; `beta_normal t := ∀ u, ¬ t →β u`; 9.7–9.9 (`beta_normal_pred_beta`, `postpone_normal`, `normal_postponement`).
+- `LongNormalForms.v` (§10): mutual typed `long_nf`/`neutral` (`Γ ⊢nf v : A`, `Γ ⊢ne n : A`; neutral at a non-negative type); 10.2 `long_cd`; 10.3 `long_back`; 10.4 `long_nf_back`; `church_rosser`; `long_nf_unique`; `long_factorisation`.
+- `LeftmostOutermost.v` (§11): weighted occurrence counts `occ e t` (generalizing #ₓ so that counts go under binders), size-indexed parallel β `t ⇛β u # k`, 11.5 `pbs_subst`; `red_lo`, `red_w`, `pred_iota`; `w_factorisation_pbs` (strong induction on size, then on the derivation), `pred_iota_red_w`, `pred_iota_red_w_star`, `w_factorisation`, `lo_normalisation`.
+- `Algorithm.v` (§12): `algo`/`algo_ne` (`Γ ⊢ t ↘ v : A`, `Γ ⊢ m ↘ne n : A`). **Each rule of `↘` has a premise `Γ ⊢ t : A`**, which makes the paper's "presuppose" explicit: without it the unit rule accepts any term, and soundness fails on degenerate derivations at mismatched types. Statement (Q) of 12.2 has the hypothesis `Γ ⊢ m : A`. 12.1 is typed (`red_eta_star_inv_*`); 12.2 `algo_complete` is by mutual induction on the long-normal-form derivation (no size measure is needed); 12.3 `algo_sound`; 12.4 `algo_total` (it takes algebraic normalisation as a hypothesis).
+- `AbstractRewriting.v` gained `nsteps` (Rⁿ), `nsteps_star`, `star_nsteps` and `strip_nsteps`.
+- In `Reduction.v`, the `→η*` notation now uses binders `x y`: the old binders `t u` clashed with the notation variables.
+
+Not formalized: the free-variable parts of Lemmas 4.2 and 5.2 (not needed with de Bruijn indices); the remarks of §10 and §9.3; and the hypothesis of Corollary 12.4 (strong normalisation of System T).
+
+## 4. Next steps (original plan, now done up to §12)
 - **§5 Parallel η** (`ParallelEta.v`), typed `Γ ⊢ t ⇛η u : A`:
   - rules: congruences, plus `Γ ⊢ t ⇛η t' : A → negative A → Γ ⊢ t ⇛η eta_exp A t' : A`;
   - η^n (`eta_exp` iterated);
