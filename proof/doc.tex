@@ -1439,6 +1439,120 @@ We need one more inversion property for $\eta$-expansion.
 
 In other words, if a term has an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form.
 
+% The conversion checking algorithm is commented out; remove \iffalse and the matching \fi below to restore it.
+\iffalse
+\section{A conversion checking algorithm}\label{sec:conversion}
+
+Following the normalisation algorithm of \cref{sec:algorithm}, we now define an algorithm that checks whether two terms are convertible, in the style of the ones used in proof assistants.
+Instead of computing the normal forms of the two terms and comparing them, it interleaves normalisation and comparison: at negative types it $\eta$-expands both terms, and at base types and $\Nat$ it computes their weak head normal forms and compares their shapes, before recursively comparing their subterms.
+
+\begin{definition}[Conversion checking algorithm]
+  We define the judgements $t \Leftrightarrow u$ (\emph{$t$ and $u$ are found convertible}), which presupposes that $t$ and $u$ have the same type, and $m \sim m'$ (\emph{the spines $m$ and $m'$ are found convertible}), by the following rules.
+  \begin{mathpar}
+    \inferrule
+    {t, u : A \to B \\ x \in \Var_A \setminus (\FV(t) \cup \FV(u)) \\ t\,x \Leftrightarrow u\,x}
+    {t \Leftrightarrow u}
+    \and
+    \inferrule
+    {t, u : A \times B \\ \pi_1\,t \Leftrightarrow \pi_1\,u \\ \pi_2\,t \Leftrightarrow \pi_2\,u}
+    {t \Leftrightarrow u}
+    \and
+    \inferrule
+    {t, u : \Unit}
+    {t \Leftrightarrow u}
+    \\
+    \inferrule
+    {t, u : \Nat \\ t \red_{\mathsf{w}}^* \zero \\ u \red_{\mathsf{w}}^* \zero}
+    {t \Leftrightarrow u}
+    \and
+    \inferrule
+    {t, u : \Nat \\ t \red_{\mathsf{w}}^* \suc\,m \\ u \red_{\mathsf{w}}^* \suc\,m' \\ m \Leftrightarrow m'}
+    {t \Leftrightarrow u}
+    \\
+    \inferrule
+    {t, u : \iota \text{ or } t, u : \Nat \\ t \red_{\mathsf{w}}^* h \\ u \red_{\mathsf{w}}^* h' \\ h \sim h'}
+    {t \Leftrightarrow u}
+    \\
+    \inferrule
+    { }
+    {x \sim x}
+    \and
+    \inferrule
+    {m \sim m' \\ q \Leftrightarrow q'}
+    {m\,q \sim m'\,q'}
+    \and
+    \inferrule
+    {m \sim m'}
+    {\pi_i\,m \sim \pi_i\,m'}
+    \and
+    \inferrule
+    {m \sim m' \\ a \Leftrightarrow a' \\ b \Leftrightarrow b'}
+    {\rec{m}{a}{b} \sim \rec{m'}{a'}{b'}}
+  \end{mathpar}
+\end{definition}
+
+By induction on the derivation, if $m \sim m'$ then $m$ and $m'$ have the same type, so in the rule for applications $q$ and $q'$ have the same type, as required by the judgement $q \Leftrightarrow q'$.
+As for the normalisation algorithm, the rules are syntax-directed, and a derivation of $t \Leftrightarrow u$ corresponds to a run of the algorithm that terminates and accepts.
+A run rejects when the weak head normal forms of the two terms do not have the same shape, for instance when one is $\zero$ and the other is a successor, or when two spines have different head variables or different sequences of eliminations.
+
+\begin{theorem}[Soundness]\label{thm:conv-soundness}~
+  \begin{enumerate}
+    \item If $t \Leftrightarrow u$, then $t =_{\beta\eta} u$.
+    \item If $m \sim m'$, then $m =_{\beta\eta} m'$.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  By simultaneous induction on the derivations. Recall that $=_{\beta\eta}$ is compatible, and that ${\red_{\mathsf{w}}} \subseteq {\red_{\mathsf{lo}}} \subseteq {\redb}$ by \cref{lem:w-lo}.
+  \begin{itemize}
+    \item Rule for arrow types. By the induction hypothesis, $t\,x =_{\beta\eta} u\,x$, so $\lambda x.\,t\,x =_{\beta\eta} \lambda x.\,u\,x$ by compatibility. Because $x \notin \FV(t) \cup \FV(u)$, we have $t \rede \lambda x.\,t\,x$ and $u \rede \lambda x.\,u\,x$, so $t =_{\beta\eta} u$.
+    \item Rule for product types. By the induction hypothesis, $\pi_i\,t =_{\beta\eta} \pi_i\,u$, so $t \rede \pair{\pi_1\,t}{\pi_2\,t} =_{\beta\eta} \pair{\pi_1\,u}{\pi_2\,u} \mathrel{{}_\eta{\longleftarrow}} u$.
+    \item Rule for the unit type. We have $t \rede \tunit \mathrel{{}_\eta{\longleftarrow}} u$.
+    \item Rules for $\Nat$ and base types. We have $t \reddb \zero \mathrel{{}^*_\beta{\longleftarrow}} u$ in the first case. In the second case, $t \reddb \suc\,m$ and $u \reddb \suc\,m'$, and $m =_{\beta\eta} m'$ by the induction hypothesis, so $t =_{\beta\eta} u$ by compatibility. In the third case, $t \reddb h$ and $u \reddb h'$, and $h =_{\beta\eta} h'$ by the induction hypothesis.
+    \item Rules for spines. By the induction hypotheses and compatibility. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{theorem}[Completeness]\label{thm:conv-completeness}
+  Suppose that $t =_{\beta\eta} u$ and that $t$ has an $\eta$-long $\beta$-normal form. Then $t \Leftrightarrow u$.
+\end{theorem}
+\begin{proof}
+  Let $v$ be an $\eta$-long $\beta$-normal form with $t =_{\beta\eta} v$. Then also $u =_{\beta\eta} v$, so it suffices to show the first of the following two statements, which we prove simultaneously.
+  \begin{enumerate}
+    \item[(P)] For every long normal form $v$ and all $t, t'$ with $t =_{\beta\eta} v$ and $t' =_{\beta\eta} v$, we have $t \Leftrightarrow t'$.
+    \item[(Q)] For every neutral form $n$ and all $m, m', w, w'$ with $m \mathrel{\Red_\iota^*} w \redde n$ and $m' \mathrel{\Red_\iota^*} w' \redde n$, we have $m \sim m'$.
+  \end{enumerate}
+  As in the proof of \cref{thm:algorithm}, we proceed by induction on the size of $v$ and $n$, where for terms of the same size we show (Q) before (P).
+
+  (Q) We proceed by cases on $n$, applying \cref{lem:eta-inv-elim} and then \cref{lem:iota-basic} to both $m \mathrel{\Red_\iota^*} w \redde n$ and $m' \mathrel{\Red_\iota^*} w' \redde n$, exactly as in the proof of \cref{thm:algorithm}.
+  \begin{itemize}
+    \item Case $n = x$. Then $m = x = m'$, and we conclude with the variable rule.
+    \item Case $n = n_1\,v_1$. Then $m = m_1\,q$ and $m' = m_1'\,q'$, with $m_1 \mathrel{\Red_\iota^*} w_1 \redde n_1$ and $m_1' \mathrel{\Red_\iota^*} w_1' \redde n_1$, and with $q \reddb w_2 \redde v_1$ and $q' \reddb w_2' \redde v_1$. By (Q) for $n_1$, we get $m_1 \sim m_1'$. Moreover, $q =_{\beta\eta} v_1$ and $q' =_{\beta\eta} v_1$, so by (P) for $v_1$, we get $q \Leftrightarrow q'$. We conclude with the application rule.
+    \item Cases $n = \pi_i\,n_1$ and $n = \rec{n_1}{v_1}{v_2}$. Similar to the previous case.
+  \end{itemize}
+
+  (P) We proceed by cases on the type of $v$.
+  \begin{itemize}
+    \item Case $v : A \to B$. Then $v = \lambda x.v'$, where we may assume $x \notin \FV(t) \cup \FV(t')$. As in the proof of \cref{thm:algorithm}, $t\,x =_{\beta\eta} v'$ and $t'\,x =_{\beta\eta} v'$, so by (P) for $v'$, we get $t\,x \Leftrightarrow t'\,x$, and we conclude with the rule for arrow types.
+    \item Case $v : A \times B$. Then $v = \pair{v_1}{v_2}$, and as in the proof of \cref{thm:algorithm}, $\pi_i\,t =_{\beta\eta} v_i$ and $\pi_i\,t' =_{\beta\eta} v_i$. By (P) for $v_1$ and $v_2$, we get $\pi_i\,t \Leftrightarrow \pi_i\,t'$, and we conclude with the rule for product types.
+    \item Case $v : \Unit$. We conclude with the rule for the unit type.
+    \item Case $v : \iota$ or $v : \Nat$. By \cref{thm:long-factorisation,thm:w-factorisation}, we have $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} r \redde v$ and $t' \red_{\mathsf{w}}^* s' \mathrel{\Red_\iota^*} r' \redde v$ for some $s, r, s', r'$.
+    \begin{itemize}
+      \item If $v = \zero$, then by \cref{lem:eta-inv-elim,lem:iota-basic}, $s = \zero = s'$, and we conclude with the first rule for $\Nat$.
+      \item If $v = \suc\,v'$, then by \cref{lem:eta-inv-elim,lem:iota-basic}, $s = \suc\,s_1$ and $s' = \suc\,s_1'$ with $s_1 \reddb r_1 \redde v'$ and $s_1' \reddb r_1' \redde v'$. Hence $s_1 =_{\beta\eta} v'$ and $s_1' =_{\beta\eta} v'$, so by (P) for $v'$, we get $s_1 \Leftrightarrow s_1'$, and we conclude with the second rule for $\Nat$.
+      \item If $v = n$ is a neutral form, then by (Q) for $n$, we get $s \sim s'$, and we conclude with the rule for spines. \qedhere
+    \end{itemize}
+  \end{itemize}
+\end{proof}
+
+Combining \cref{thm:conv-soundness,thm:conv-completeness}, for terms $t$ and $u$ such that $t$ has an $\eta$-long $\beta$-normal form, we have $t \Leftrightarrow u$ if and only if $t =_{\beta\eta} u$.
+Note that it suffices for one of the two terms to have an $\eta$-long $\beta$-normal form.
+
+\begin{remark}
+  Completeness only states that convertible terms are accepted. A similar argument shows that, if both $t$ and $u$ have $\eta$-long $\beta$-normal forms, then every run of the algorithm on $t$ and $u$ terminates. Indeed, by the proof of \cref{thm:algorithm}, the weak head reductions computed by the algorithm then terminate, and the recursive calls are on subterms which again have $\eta$-long $\beta$-normal forms. In this case, the algorithm thus decides $\beta\eta$-convertibility.
+  In the simply typed setting, every term has an $\eta$-long $\beta$-normal form by strong normalisation of System~T, so the algorithm is a decision procedure for all terms. However, we have not used normalisation anywhere in our development.
+\end{remark}
+\fi % end of the commented-out conversion checking algorithm
+
 \bibliographystyle{alpha}
 \bibliography{ref}
 \end{document}
