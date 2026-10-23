@@ -69,8 +69,8 @@ with neutral : ctx → term → ty → Prop :=
 | ne_rec Γ A n v1 v2 :
     Γ ⊢ne n : tNat →
     Γ ⊢nf v1 : A →
-    Γ ⊢nf v2 : tNat ⇒ A ⇒ A →
-    Γ ⊢ne rec n v1 v2 : A
+    Γ ,, tNat ,, A ⊢nf v2 : A →
+    Γ ⊢ne rec A n v1 v2 : A
 
 where "Γ ⊢nf t : A" := (long_nf Γ t A)
 and "Γ ⊢ne t : A" := (neutral Γ t A).

@@ -71,8 +71,8 @@ Inductive typing : ctx → term → ty → Prop :=
 | type_rec Γ A n a b :
     Γ ⊢ n : tNat →
     Γ ⊢ a : A →
-    Γ ⊢ b : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec n a b : A
+    Γ ,, tNat ,, A ⊢ b : A →
+    Γ ⊢ rec A n a b : A
 
 where "Γ ⊢ t : A" := (typing Γ t A).
 
@@ -95,7 +95,6 @@ Proof.
     congruence.
   - match goal with h : _ ⊢ t : _ |- _ => apply IHh in h end.
     congruence.
-  - eauto.
 Qed.
 
 (** ** Renaming and substitution *)
@@ -128,8 +127,7 @@ Theorem typing_ren Γ Δ ρ t A :
 Proof.
   intros h. induction h in Δ, ρ |- *.
   all: intros hρ; cbn.
-  all: try solve [ econstructor ; eauto ].
-  constructor. apply IHh. apply ren_typing_up. assumption.
+  all: econstructor. all: eauto using ren_typing_up.
 Qed.
 
 Corollary typing_shift Γ t A B :
@@ -165,9 +163,8 @@ Theorem typing_subst Γ Δ σ t A :
 Proof.
   intros h. induction h in Δ, σ |- *.
   all: intros hσ; cbn.
-  all: try solve [ econstructor ; eauto ].
-  - apply hσ. assumption.
-  - constructor. apply IHh. apply subst_typing_up. assumption.
+  1: apply hσ ; assumption.
+  all: econstructor. all: eauto using subst_typing_up.
 Qed.
 
 Corollary typing_subst_one Γ t u A B :
@@ -177,4 +174,25 @@ Corollary typing_subst_one Γ t u A B :
 Proof.
   intros ht hu. eapply typing_subst. 1: eassumption.
   apply subst_typing_one. assumption.
+Qed.
+
+Lemma subst_typing_two Γ u v A B :
+  Γ ⊢ u : B →
+  Γ ⊢ v : A →
+  subst_typing Γ (scons v (u ..)) (Γ ,, B ,, A).
+Proof.
+  intros hu hv [| [| x]] C hx.
+  - cbn in hx. inversion hx. subst. assumption.
+  - cbn in hx. inversion hx. subst. assumption.
+  - constructor. exact hx.
+Qed.
+
+Corollary typing_subst_two Γ t u v A B C :
+  Γ ,, B ,, A ⊢ t : C →
+  Γ ⊢ u : B →
+  Γ ⊢ v : A →
+  Γ ⊢ t <[ scons v (u ..) ] : C.
+Proof.
+  intros ht hu hv. eapply typing_subst. 1: eassumption.
+  apply subst_typing_two. all: assumption.
 Qed.

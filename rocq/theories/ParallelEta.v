@@ -149,8 +149,8 @@ Inductive pred_eta : ctx → term → term → ty → Prop :=
 | peta_rec Γ A n n' a a' b b' :
     Γ ⊢ n ⇛η n' : tNat →
     Γ ⊢ a ⇛η a' : A →
-    Γ ⊢ b ⇛η b' : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec n a b ⇛η rec n' a' b' : A
+    Γ ,, tNat ,, A ⊢ b ⇛η b' : A →
+    Γ ⊢ rec A n a b ⇛η rec A n' a' b' : A
 
 (** Expansion *)
 
@@ -254,9 +254,9 @@ Proof.
   - red_eta_star_ctx pi2. eassumption.
   - red_eta_star_ctx succ. eassumption.
   - eapply rt_trans. 2: eapply rt_trans.
-    + red_eta_star_ctx (λ n, rec n a b). eassumption.
-    + red_eta_star_ctx (λ a, rec n' a b). eassumption.
-    + red_eta_star_ctx (rec n' a'). eassumption.
+    + red_eta_star_ctx (λ n, rec A n a b). eassumption.
+    + red_eta_star_ctx (λ a, rec A n' a b). eassumption.
+    + red_eta_star_ctx (rec A n' a'). eassumption.
   - eapply rt_trans.
     + eassumption.
     + apply rt_step. constructor. all: assumption.
@@ -316,6 +316,19 @@ Corollary pred_eta_subst_one Γ t t' u u' A B :
 Proof.
   intros ht hu. eapply pred_eta_subst. 1: eassumption.
   intros [| x] C hx.
+  - cbn in hx. inversion hx. subst. assumption.
+  - constructor. exact hx.
+Qed.
+
+Corollary pred_eta_subst_two Γ t t' u u' v v' A B C :
+  Γ ,, B ,, A ⊢ t ⇛η t' : C →
+  Γ ⊢ u ⇛η u' : B →
+  Γ ⊢ v ⇛η v' : A →
+  Γ ⊢ t <[ scons v (u ..) ] ⇛η t' <[ scons v' (u' ..) ] : C.
+Proof.
+  intros ht hu hv. eapply pred_eta_subst. 1: eassumption.
+  intros [| [| x]] D hx.
+  - cbn in hx. inversion hx. subst. assumption.
   - cbn in hx. inversion hx. subst. assumption.
   - constructor. exact hx.
 Qed.
@@ -432,8 +445,8 @@ Inductive pred_eta_cong : ctx → term → term → ty → Prop :=
 | pcong_rec Γ A n n' a a' b b' :
     Γ ⊢ n ⇛η n' : tNat →
     Γ ⊢ a ⇛η a' : A →
-    Γ ⊢ b ⇛η b' : tNat ⇒ A ⇒ A →
-    pred_eta_cong Γ (rec n a b) (rec n' a' b') A.
+    Γ ,, tNat ,, A ⊢ b ⇛η b' : A →
+    pred_eta_cong Γ (rec A n a b) (rec A n' a' b') A.
 
 Lemma pred_eta_cong_pred_eta Γ t c A :
   pred_eta_cong Γ t c A →
@@ -562,5 +575,5 @@ Proof.
     pred_eta_join IHt1 j1.
     pred_eta_join IHt2 j2.
     pred_eta_join IHt3 j3.
-    exists (rec j1 j2 j3). split. all: econstructor. all: eassumption.
+    exists (rec A j1 j2 j3). split. all: econstructor. all: eassumption.
 Qed.

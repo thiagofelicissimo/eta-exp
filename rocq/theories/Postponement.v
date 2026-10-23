@@ -12,378 +12,7 @@ Open Scope subst_scope.
 
 (** * η-postponement (Section 9) *)
 
-(** ** Preliminaries on β-reduction *)
-
-Lemma red_beta_ren ρ t u :
-  t →β u →
-  ρ ⋅ t →β ρ ⋅ u.
-Proof.
-  intros h. induction h in ρ |- *.
-  all: try solve [ cbn ; constructor ; eauto ].
-  cbn. replace (ρ ⋅ t <[ u .. ]) with ((upRen_term_term ρ ⋅ t) <[ (ρ ⋅ u) .. ]).
-  - constructor.
-  - rasimpl. reflexivity.
-Qed.
-
-(** Renaming reflects β-steps. *)
-
-Lemma red_beta_ren_reflect ρ s p :
-  ρ ⋅ s →β p →
-  ∃ s', s →β s' ∧ p = ρ ⋅ s'.
-Proof.
-  intros h. remember (ρ ⋅ s) as t eqn:e. symmetry in e.
-  induction h in ρ, s, e |- *.
-  all: ren_inv.
-  all: try solve [
-    edestruct IHh as (? & ? & ->) ; [ reflexivity | ] ;
-    eexists ; split ; [ constructor ; eassumption | reflexivity ]
-  ].
-  all: try solve [ eexists ; split ; [ constructor | reflexivity ] ].
-  - eexists. split. 1: constructor.
-    rasimpl. reflexivity.
-Qed.
-
-(** ** Substitution and η-expansion (Lemma 9.1) *)
-
-Theorem red_eta_subst Γ Δ σ s s' B :
-  Γ ⊢ s →η s' : B →
-  subst_typing Δ σ Γ →
-  Δ ⊢ s <[ σ ] →η s' <[ σ ] : B.
-Proof.
-  intros h. induction h in Δ, σ |- *.
-  all: intros hσ.
-  all: try solve [
-    cbn ; econstructor ;
-    eauto using typing_subst, subst_typing_up
-  ].
-  rewrite eta_exp_subst. constructor. 1: assumption.
-  eapply typing_subst. all: eassumption.
-Qed.
-
-Corollary red_eta_subst_one Γ s s' q A B :
-  Γ ,, A ⊢ s →η s' : B →
-  Γ ⊢ q : A →
-  Γ ⊢ s <[ q .. ] →η s' <[ q .. ] : B.
-Proof.
-  intros hs hq. eapply red_eta_subst. 1: eassumption.
-  apply subst_typing_one. assumption.
-Qed.
-
-Lemma red_eta_subst_arg Γ s q q' A B :
-  Γ ,, A ⊢ s : B →
-  Γ ⊢ q →η q' : A →
-  Γ ⊢ s <[ q .. ] →η* s <[ q' .. ] : B.
-Proof.
-  intros hs hq. apply pred_eta_red_eta_star.
-  eapply pred_eta_subst_one.
-  - apply pred_eta_refl. eassumption.
-  - apply red_eta_pred_eta. assumption.
-Qed.
-
-(** ** Postponement without products (Theorem 9.2)
-
-  The fragment without products: product-free types, and terms without
-  pairs or projections whose abstractions are annotated with product-free
-  types, in product-free contexts. *)
-
-Inductive prodfree_ty : ty → Prop :=
-| pf_base n : prodfree_ty (tBase n)
-| pf_nat : prodfree_ty tNat
-| pf_arr A B : prodfree_ty A → prodfree_ty B → prodfree_ty (A ⇒ B)
-| pf_unit : prodfree_ty tUnit.
-
-Fixpoint prodfree (t : term) : Prop :=
-  match t with
-  | var x => True
-  | lam A t => prodfree_ty A ∧ prodfree t
-  | app t u => prodfree t ∧ prodfree u
-  | pair _ _ | pi1 _ | pi2 _ => False
-  | star | zero => True
-  | succ t => prodfree t
-  | rec n a b => prodfree n ∧ prodfree a ∧ prodfree b
-  end.
-
-Definition prodfree_ctx (Γ : ctx) :=
-  ∀ x A, Γ ∋ x : A → prodfree_ty A.
-
-Lemma prodfree_ctx_cons Γ A :
-  prodfree_ctx Γ →
-  prodfree_ty A →
-  prodfree_ctx (Γ ,, A).
-Proof.
-  intros hΓ hA [| x] B hx.
-  - cbn in hx. inversion hx. subst. assumption.
-  - eapply hΓ. exact hx.
-Qed.
-
-(** In the fragment, all terms have product-free types. *)
-
-Lemma typing_prodfree Γ t A :
-  Γ ⊢ t : A →
-  prodfree_ctx Γ →
-  prodfree t →
-  prodfree_ty A.
-Proof.
-  intros h hΓ ht. induction h.
-  all: cbn in ht.
-  all: try contradiction.
-  all: try solve [ constructor ].
-  - eapply hΓ. eassumption.
-  - destruct ht. constructor. 1: assumption.
-    apply IHh. 2: assumption.
-    apply prodfree_ctx_cons. all: assumption.
-  - destruct ht as [ht hu].
-    specialize (IHh1 hΓ ht). inversion IHh1. assumption.
-  - intuition auto.
-Qed.
-
-(** Inversion of [→η] on a target of type [tNat]: there is no expansion at
-    the root. *)
-
-Lemma red_eta_zero_inv Γ t :
-  ¬ Γ ⊢ t →η zero : tNat.
-Proof.
-  intros h. inversion h ; subst.
-  match goal with h : negative _ |- _ => inversion h end.
-Qed.
-
-Lemma red_eta_succ_inv Γ t m1 :
-  Γ ⊢ t →η succ m1 : tNat →
-  ∃ m, t = succ m ∧ Γ ⊢ m →η m1 : tNat.
-Proof.
-  intros h. inversion h ; subst.
-  - match goal with h : negative _ |- _ => inversion h end.
-  - eauto.
-Qed.
-
-(** Inversion of [→η] on an abstraction. *)
-
-Lemma red_eta_lam_inv Γ t B p1 T :
-  Γ ⊢ t →η lam B p1 : T →
-  (∃ A, T = B ⇒ A ∧ p1 = app (S ⋅ t) (var 0)) ∨
-  (∃ p A, t = lam B p ∧ T = B ⇒ A ∧ Γ ,, B ⊢ p →η p1 : A).
-Proof.
-  intros h. inversion h ; subst.
-  - match goal with h : negative _ |- _ => destruct h end.
-    all: cbn in *. all: try discriminate.
-    match goal with e : lam _ _ = lam _ _ |- _ => inversion e end.
-    subst. left. eauto.
-  - right. eauto.
-Qed.
-
-Lemma red_eta_typing_l Γ t u A :
-  Γ ⊢ t →η u : A →
-  Γ ⊢ t : A.
-Proof.
-  intros h. apply red_eta_typing in h. intuition auto.
-Qed.
-
-Lemma red_eta_typing_r Γ t u A :
-  Γ ⊢ t →η u : A →
-  Γ ⊢ u : A.
-Proof.
-  intros h. apply red_eta_typing in h. intuition auto.
-Qed.
-
-Ltac typ :=
-  solve [ eauto using typing, typing_red_beta, typing_shift, typing_subst_one,
-    red_eta_typing_l, red_eta_typing_r ].
-
-Ltac eta_step :=
-  apply rt_step ; econstructor ; solve [ eassumption | typ ].
-
-Theorem eta_postponement Γ t t1 u A :
-  prodfree_ctx Γ →
-  prodfree t →
-  Γ ⊢ t →η t1 : A →
-  t1 →β u →
-  t = u ∨ ∃ t2, t →β t2 ∧ Γ ⊢ t2 →η* u : A.
-Proof.
-  intros hΓ hpf h. induction h in hΓ, hpf, u |- *.
-  all: intros hβ.
-  all: cbn in hpf.
-  all: try contradiction.
-  - (* expansion at the root *)
-    assert (hA : prodfree_ty A) by (eapply typing_prodfree ; eassumption).
-    destruct H. all: inversion hA. all: subst.
-    2: inversion hβ.
-    cbn in hβ. inversion hβ. subst.
-    match goal with h : app _ _ →β _ |- _ => inversion h ; subst end.
-    + (* the redex is t z: then t is an abstraction and u = t *)
-      left.
-      match goal with e : lam _ _ = S ⋅ _ |- _ => symmetry in e end.
-      ren_inv.
-      match goal with h : _ ⊢ lam _ _ : _ |- _ => inversion h ; subst end.
-      symmetry. f_equal. apply subst_up_shift_var_zero.
-    + (* the redex lies in t *)
-      match goal with h : S ⋅ _ →β _ |- _ =>
-        apply red_beta_ren_reflect in h as (t' & ht' & ->)
-      end.
-      right. exists t'. split. 1: assumption.
-      apply rt_step. replace (lam A (app (S ⋅ t') (var 0)))
-        with (eta_exp (A ⇒ B) t') by reflexivity.
-      constructor. 1: constructor.
-      eapply typing_red_beta. all: eassumption.
-    + match goal with h : var _ →β _ |- _ => inversion h end.
-  - (* abstraction *)
-    destruct hpf as [hA hpf].
-    inversion hβ ; subst.
-    edestruct IHh as [-> | (t2 & h2 & h2')].
-    1: apply prodfree_ctx_cons. all: try eassumption.
-    + left. reflexivity.
-    + right. eexists. split.
-      * constructor. eassumption.
-      * red_eta_star_ctx (lam A). eassumption.
-  - (* expansion in the function of an application *)
-    destruct hpf as [hpf hpf'].
-    inversion hβ ; subst.
-    + (* the redex is at the root *)
-      match goal with h : _ ⊢ _ →η lam _ _ : _ |- _ =>
-        apply red_eta_lam_inv in h as [(A' & e & ->) | (p & A' & -> & e & hp)]
-      end.
-      all: inversion e. all: subst.
-      * left. rasimpl. reflexivity.
-      * right. eexists. split. 1: constructor.
-        apply rt_step. eapply red_eta_subst_one. all: eassumption.
-    + (* the redex lies in the function *)
-      edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-      * left. reflexivity.
-      * right. eexists. split.
-        -- constructor. eassumption.
-        -- red_eta_star_ctx (λ t, app t u0). eassumption.
-    + (* the redex lies in the argument *)
-      right. eexists. split.
-      * apply beta_app_r. eassumption.
-      * eta_step.
-  - (* expansion in the argument of an application *)
-    destruct hpf as [hpf hpf'].
-    inversion hβ ; subst.
-    + (* the redex is at the root *)
-      right. eexists. split. 1: constructor.
-      match goal with h : _ ⊢ lam _ _ : _ |- _ => inversion h ; subst end.
-      eapply red_eta_subst_arg. all: eassumption.
-    + (* the redex lies in the function *)
-      right. eexists. split.
-      * apply beta_app_l. eassumption.
-      * eta_step.
-    + (* the redex lies in the argument *)
-      edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-      * left. reflexivity.
-      * right. eexists. split.
-        -- apply beta_app_r. eassumption.
-        -- red_eta_star_ctx (app t). eassumption.
-  - (* successor *)
-    inversion hβ ; subst.
-    edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-    + left. reflexivity.
-    + right. eexists. split.
-      * constructor. eassumption.
-      * red_eta_star_ctx succ. eassumption.
-  - (* expansion in the principal argument of a recursor *)
-    destruct hpf as (hpfn & hpfa & hpfb).
-    inversion hβ ; subst.
-    + exfalso. eapply red_eta_zero_inv. eassumption.
-    + match goal with h : _ ⊢ _ →η succ _ : _ |- _ =>
-        apply red_eta_succ_inv in h as (m & -> & hm)
-      end.
-      pose proof hm as hm'. apply red_eta_typing in hm' as [? ?].
-      right. eexists. split. 1: constructor.
-      eapply rt_trans.
-      * apply rt_step. eapply eta_app_l. 1: eapply eta_app_r.
-        all: first [ eassumption | typ ].
-      * apply rt_step. eapply eta_app_r. 1: typ.
-        econstructor. all: eassumption.
-    + edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-      * left. reflexivity.
-      * right. eexists. split.
-        -- apply beta_rec_n. eassumption.
-        -- red_eta_star_ctx (λ n, rec n a b). eassumption.
-    + right. eexists. split.
-      * apply beta_rec_a. eassumption.
-      * eta_step.
-    + right. eexists. split.
-      * apply beta_rec_b. eassumption.
-      * eta_step.
-  - (* expansion in the base case of a recursor *)
-    destruct hpf as (hpfn & hpfa & hpfb).
-    inversion hβ ; subst.
-    + right. eexists. split. 1: constructor.
-      apply rt_step. assumption.
-    + match goal with h : _ ⊢ succ _ : _ |- _ => inversion h ; subst end.
-      right. eexists. split. 1: constructor.
-      apply rt_step. eapply eta_app_r. 1: typ.
-      econstructor. all: eassumption.
-    + right. eexists. split.
-      * apply beta_rec_n. eassumption.
-      * eta_step.
-    + edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-      * left. reflexivity.
-      * right. eexists. split.
-        -- apply beta_rec_a. eassumption.
-        -- red_eta_star_ctx (λ a, rec n a b). eassumption.
-    + right. eexists. split.
-      * apply beta_rec_b. eassumption.
-      * eta_step.
-  - (* expansion in the step case of a recursor *)
-    destruct hpf as (hpfn & hpfa & hpfb).
-    inversion hβ ; subst.
-    + right. eexists. split. 1: constructor.
-      apply rt_refl.
-    + match goal with h : _ ⊢ succ _ : _ |- _ => inversion h ; subst end.
-      right. eexists. split. 1: constructor.
-      eapply rt_trans.
-      * apply rt_step. eapply eta_app_l. 1: eapply eta_app_l.
-        all: first [ eassumption | typ ].
-      * apply rt_step. eapply eta_app_r. 1: typ.
-        econstructor. all: eassumption.
-    + right. eexists. split.
-      * apply beta_rec_n. eassumption.
-      * eta_step.
-    + right. eexists. split.
-      * apply beta_rec_a. eassumption.
-      * eta_step.
-    + edestruct IHh as [-> | (t2 & h2 & h2')]. 1-3: eassumption.
-      * left. reflexivity.
-      * right. eexists. split.
-        -- apply beta_rec_b. eassumption.
-        -- red_eta_star_ctx (rec n a). eassumption.
-Qed.
-
-(** A term is β-normal when it has no β-reduct, that is, when it contains no
-    β-redex. *)
-
-Definition beta_normal (t : term) :=
-  ∀ u, ¬ t →β u.
-
-(** Remark 9.3: Theorem 9.2 fails with products. *)
-
-Lemma pair_var_beta_normal x y :
-  beta_normal (pair (var x) (var y)).
-Proof.
-  intros u h. inversion h ; subst.
-  all: match goal with h : var _ →β _ |- _ => inversion h end.
-Qed.
-
-Example eta_postponement_products :
-  let Γ := [tBase 0 ; tBase 1] in
-  let t := pair (var 0) (var 1) in
-  let u := pair (var 0) (pi2 t) in
-  Γ ⊢ t →η eta_exp (tBase 0 ⊗ tBase 1) t : tBase 0 ⊗ tBase 1 ∧
-  eta_exp (tBase 0 ⊗ tBase 1) t →β u ∧
-  t ≠ u ∧
-  ¬ ∃ t2, t →β t2.
-Proof.
-  cbn zeta. split. 2: split. 3: split.
-  - apply eta_root. 1: constructor.
-    constructor. all: constructor. all: reflexivity.
-  - constructor. constructor.
-  - discriminate.
-  - intros (t2 & h). eapply pair_var_beta_normal. eassumption.
-Qed.
-
 (** ** Postponement for parallel reductions *)
-
-(** Complete developments commute with renamings. *)
 
 (** Unfolding [cd] on eliminations whose principal argument does not form
     a redex. *)
@@ -436,9 +65,9 @@ Proof.
   intros h. destruct t. all: try reflexivity. cbn in h. contradiction.
 Qed.
 
-Lemma cd_rec_nonnum n a b :
+Lemma cd_rec_nonnum A n a b :
   ¬ is_num n →
-  cd (rec n a b) = rec (cd n) (cd a) (cd b).
+  cd (rec A n a b) = rec A (cd n) (cd a) (cd b).
 Proof.
   intros h. destruct n. all: try reflexivity. all: cbn in h. all: contradiction.
 Qed.
@@ -461,6 +90,8 @@ Proof.
   destruct t. all: cbn. all: reflexivity.
 Qed.
 
+(** Complete developments commute with renamings. *)
+
 Arguments cd t : simpl nomatch.
 
 Lemma cd_ren ρ t :
@@ -473,7 +104,12 @@ Proof.
   | |- cd (_ ⋅ app ?t _) = _ => destruct t
   | |- cd (_ ⋅ pi1 ?t) = _ => destruct t
   | |- cd (_ ⋅ pi2 ?t) = _ => destruct t
-  | |- cd (_ ⋅ rec ?t _ _) = _ => destruct t
+  | |- cd (_ ⋅ rec _ ?t _ _) = _ => destruct t
+  end.
+  all: cbn.
+  all: repeat match goal with
+  | IH : ∀ ρ : nat → nat, cd (ρ ⋅ ?s) = _ |- context [ cd (?r ⋅ ?s) ] =>
+    rewrite (IH r)
   end.
   all: cbn in *.
   all: repeat match goal with IH : ∀ ρ : nat → nat, _ |- _ => specialize (IH ρ) end.
@@ -483,8 +119,7 @@ Proof.
   | h : succ _ = succ _ |- _ => injection h ; clear h ; intros
   end.
   all: repeat match goal with e : cd _ = _ |- _ => rewrite e ; clear e end.
-  all: rasimpl.
-  all: reflexivity.
+  all: first [ rasimpl ; reflexivity | asimpl ; reflexivity ].
 Qed.
 
 (** *** Complete developments absorb expansions (Lemma 9.4) *)
@@ -604,7 +239,7 @@ Fixpoint size (t : term) : nat :=
   | var _ | star | zero => 1
   | lam _ t | pi1 t | pi2 t | succ t => S (size t)
   | app t u | pair t u => S (size t + size u)
-  | rec n a b => S (size n + size a + size b)
+  | rec _ n a b => S (size n + size a + size b)
   end.
 
 Lemma typing_cd Γ t A :
@@ -728,10 +363,9 @@ Proof.
             by (apply IH ; [ cbn in hk ; lia | assumption ])
         end.
         assert (Γ ⊢ cd a ⇛η cd a' : A) by (apply IH ; [ cbn in hk ; lia | assumption ]).
-        assert (Γ ⊢ cd b ⇛η cd b' : tNat ⇒ A ⇒ A)
+        assert (Γ ,, tNat ,, A ⊢ cd b ⇛η cd b' : A)
           by (apply IH ; [ cbn in hk ; lia | assumption ]).
-        cbn. econstructor. 1: econstructor.
-        all: try eassumption.
+        cbn. eapply pred_eta_subst_two. 1,2: eassumption.
         econstructor. all: eassumption.
     + rewrite !cd_rec_nonnum.
       2,3: first [ assumption | eapply pred_eta_cong_is_num ; eassumption ].
@@ -762,6 +396,12 @@ Proof.
 Qed.
 
 (** ** Reductions to β-normal forms *)
+
+(** A term is β-normal when it has no β-reduct, that is, when it contains no
+    β-redex. *)
+
+Definition beta_normal (t : term) :=
+  ∀ u, ¬ t →β u.
 
 (** Lemma 9.7 *)
 

@@ -33,11 +33,11 @@ Inductive red_beta : term → term → Prop :=
 | beta_pi2_pair t u :
     pi2 (pair t u) →β u
 
-| beta_rec_zero a b :
-    rec zero a b →β a
+| beta_rec_zero A a b :
+    rec A zero a b →β a
 
-| beta_rec_succ n a b :
-    rec (succ n) a b →β app (app b n) (rec n a b)
+| beta_rec_succ A n a b :
+    rec A (succ n) a b →β b <[ scons (rec A n a b) (n ..) ]
 
 (** Congruence rules *)
 
@@ -73,17 +73,17 @@ Inductive red_beta : term → term → Prop :=
     t →β t' →
     succ t →β succ t'
 
-| beta_rec_n n n' a b :
+| beta_rec_n A n n' a b :
     n →β n' →
-    rec n a b →β rec n' a b
+    rec A n a b →β rec A n' a b
 
-| beta_rec_a n a a' b :
+| beta_rec_a A n a a' b :
     a →β a' →
-    rec n a b →β rec n a' b
+    rec A n a b →β rec A n a' b
 
-| beta_rec_b n a b b' :
+| beta_rec_b A n a b b' :
     b →β b' →
-    rec n a b →β rec n a b'
+    rec A n a b →β rec A n a b'
 
 where "t →β u" := (red_beta t u).
 
@@ -166,20 +166,20 @@ Inductive red_eta : ctx → term → term → ty → Prop :=
 | eta_rec_n Γ A n n' a b :
     Γ ⊢ n →η n' : tNat →
     Γ ⊢ a : A →
-    Γ ⊢ b : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec n a b →η rec n' a b : A
+    Γ ,, tNat ,, A ⊢ b : A →
+    Γ ⊢ rec A n a b →η rec A n' a b : A
 
 | eta_rec_a Γ A n a a' b :
     Γ ⊢ n : tNat →
     Γ ⊢ a →η a' : A →
-    Γ ⊢ b : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec n a b →η rec n a' b : A
+    Γ ,, tNat ,, A ⊢ b : A →
+    Γ ⊢ rec A n a b →η rec A n a' b : A
 
 | eta_rec_b Γ A n a b b' :
     Γ ⊢ n : tNat →
     Γ ⊢ a : A →
-    Γ ⊢ b →η b' : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec n a b →η rec n a b' : A
+    Γ ,, tNat ,, A ⊢ b →η b' : A →
+    Γ ⊢ rec A n a b →η rec A n a b' : A
 
 where "Γ ⊢ t →η u : A" := (red_eta Γ t u A).
 
@@ -241,7 +241,9 @@ Proof.
   | h : _ ⊢ succ _ : _ |- _ => inversion h; subst; clear h
   end.
   all: try solve [ eauto using typing ].
-  eapply typing_subst_one. all: eassumption.
+  - eapply typing_subst_one. all: eassumption.
+  - eapply typing_subst_two. 1,2: eassumption.
+    constructor. all: assumption.
 Qed.
 
 Corollary typing_red_beta_star Γ t u A :
@@ -286,4 +288,35 @@ Proof.
   - eapply red_beta_eta_typing. eassumption.
   - assumption.
   - eauto.
+Qed.
+
+(** * Renaming *)
+
+Lemma red_beta_ren ρ t u :
+  t →β u →
+  ρ ⋅ t →β ρ ⋅ u.
+Proof.
+  intros h. induction h in ρ |- *.
+  all: try solve [ cbn ; constructor ; eauto ].
+  - cbn. replace (ρ ⋅ t <[ u .. ]) with ((upRen_term_term ρ ⋅ t) <[ (ρ ⋅ u) .. ]).
+    + constructor.
+    + rasimpl. reflexivity.
+  - cbn. replace (ρ ⋅ b <[ scons (rec A n a b) (n ..) ])
+      with ((upRen_term_term (upRen_term_term ρ) ⋅ b) <[ scons (ρ ⋅ rec A n a b) ((ρ ⋅ n) ..) ]).
+    + constructor.
+    + asimpl. reflexivity.
+Qed.
+
+Lemma red_eta_typing_l Γ t u A :
+  Γ ⊢ t →η u : A →
+  Γ ⊢ t : A.
+Proof.
+  intros h. apply red_eta_typing in h. intuition auto.
+Qed.
+
+Lemma red_eta_typing_r Γ t u A :
+  Γ ⊢ t →η u : A →
+  Γ ⊢ u : A.
+Proof.
+  intros h. apply red_eta_typing in h. intuition auto.
 Qed.

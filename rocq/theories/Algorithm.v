@@ -16,9 +16,10 @@ Open Scope subst_scope.
 
   [Γ ⊢ t ↘ v : A] means that [t] normalises to [v] at type [A], and
   [Γ ⊢ m ↘ne n : A] that the spine [m] normalises to [n] at type [A].
-  The paper presupposes that [t] has type [A]; we make this explicit with a
-  typing premise in each rule of [↘]. Without it, the unit rule would apply
-  to any term, and the algorithm would not be sound. *)
+  The rules have no typing premises: the theorems below assume that the
+  input is well typed where they need it. Because recursors are annotated
+  with their type, a derivation of [Γ ⊢ m ↘ne n : A] determines the type
+  of [m] ([algo_ne_unique_ty]). *)
 
 Reserved Notation "Γ ⊢ t ↘ v : A"
   (at level 70, t at level 60, v at level 60, A at level 60).
@@ -28,33 +29,27 @@ Reserved Notation "Γ ⊢ t ↘ne v : A"
 Inductive algo : ctx → term → term → ty → Prop :=
 
 | algo_arr Γ A B t v :
-    Γ ⊢ t : A ⇒ B →
     Γ ,, A ⊢ app (S ⋅ t) (var 0) ↘ v : B →
     Γ ⊢ t ↘ lam A v : A ⇒ B
 
 | algo_prod Γ A B t v1 v2 :
-    Γ ⊢ t : A ⊗ B →
     Γ ⊢ pi1 t ↘ v1 : A →
     Γ ⊢ pi2 t ↘ v2 : B →
     Γ ⊢ t ↘ pair v1 v2 : A ⊗ B
 
 | algo_unit Γ t :
-    Γ ⊢ t : tUnit →
     Γ ⊢ t ↘ star : tUnit
 
 | algo_zero Γ t :
-    Γ ⊢ t : tNat →
     t →w* zero →
     Γ ⊢ t ↘ zero : tNat
 
 | algo_succ Γ t m v :
-    Γ ⊢ t : tNat →
     t →w* succ m →
     Γ ⊢ m ↘ v : tNat →
     Γ ⊢ t ↘ succ v : tNat
 
 | algo_neutral Γ A t h n :
-    Γ ⊢ t : A →
     ¬ negative A →
     t →w* h →
     Γ ⊢ h ↘ne n : A →
@@ -82,8 +77,8 @@ with algo_ne : ctx → term → term → ty → Prop :=
 | algo_rec Γ A m n a v1 b v2 :
     Γ ⊢ m ↘ne n : tNat →
     Γ ⊢ a ↘ v1 : A →
-    Γ ⊢ b ↘ v2 : tNat ⇒ A ⇒ A →
-    Γ ⊢ rec m a b ↘ne rec n v1 v2 : A
+    Γ ,, tNat ,, A ⊢ b ↘ v2 : A →
+    Γ ⊢ rec A m a b ↘ne rec A n v1 v2 : A
 
 where "Γ ⊢ t ↘ v : A" := (algo Γ t v A)
 and "Γ ⊢ t ↘ne v : A" := (algo_ne Γ t v A).
@@ -138,6 +133,10 @@ Proof.
   rewrite eta_exp_ren. constructor. 1: assumption.
   eapply typing_ren. all: eassumption.
 Qed.
+
+Ltac typ :=
+  solve [ eauto using typing, typing_red_beta, typing_shift, typing_subst_one,
+    red_eta_typing_l, red_eta_typing_r ].
 
 Ltac conv_step :=
   intros ? ? [? ? ? ? | ? ? ?] ;
@@ -206,27 +205,27 @@ Qed.
 
 Lemma conv_rec_n Γ A n n' a b :
   Γ ⊢ a : A →
-  Γ ⊢ b : tNat ⇒ A ⇒ A →
+  Γ ,, tNat ,, A ⊢ b : A →
   Γ ⊢ n =βη n' : tNat →
-  Γ ⊢ rec n a b =βη rec n' a b : A.
+  Γ ⊢ rec A n a b =βη rec A n' a b : A.
 Proof.
-  intros ha hb. apply (conv_ctx (λ n, rec n a b)). conv_step.
+  intros ha hb. apply (conv_ctx (λ n, rec A n a b)). conv_step.
 Qed.
 
 Lemma conv_rec_a Γ A n a a' b :
   Γ ⊢ n : tNat →
-  Γ ⊢ b : tNat ⇒ A ⇒ A →
+  Γ ,, tNat ,, A ⊢ b : A →
   Γ ⊢ a =βη a' : A →
-  Γ ⊢ rec n a b =βη rec n a' b : A.
+  Γ ⊢ rec A n a b =βη rec A n a' b : A.
 Proof.
-  intros hn hb. apply (conv_ctx (λ a, rec n a b)). conv_step.
+  intros hn hb. apply (conv_ctx (λ a, rec A n a b)). conv_step.
 Qed.
 
 Lemma conv_rec_b Γ A n a b b' :
   Γ ⊢ n : tNat →
   Γ ⊢ a : A →
-  Γ ⊢ b =βη b' : tNat ⇒ A ⇒ A →
-  Γ ⊢ rec n a b =βη rec n a b' : A.
+  Γ ,, tNat ,, A ⊢ b =βη b' : A →
+  Γ ⊢ rec A n a b =βη rec A n a b' : A.
 Proof.
   intros hn ha. apply conv_ctx. conv_step.
 Qed.
@@ -431,16 +430,16 @@ Proof.
       apply rt_step. assumption.
 Qed.
 
-Lemma red_eta_star_inv_rec Γ T v w1 w2 w3 :
-  Γ ⊢ v →η* rec w1 w2 w3 : T →
+Lemma red_eta_star_inv_rec Γ T S v w1 w2 w3 :
+  Γ ⊢ v →η* rec S w1 w2 w3 : T →
   ∃ v1 v2 v3,
-    v = rec v1 v2 v3 ∧
+    v = rec S v1 v2 v3 ∧
     Γ ⊢ v1 →η* w1 : tNat ∧
     Γ ⊢ v2 →η* w2 : T ∧
-    Γ ⊢ v3 →η* w3 : tNat ⇒ T ⇒ T.
+    Γ ,, tNat ,, T ⊢ v3 →η* w3 : T.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
-  remember (rec w1 w2 w3) as u eqn:e. induction h in w1, w2, w3, e |- *.
+  remember (rec S w1 w2 w3) as u eqn:e. induction h in w1, w2, w3, e |- *.
   - subst. do 3 eexists. split. 1: reflexivity.
     split. 2: split. all: apply rt_refl.
   - subst. destruct (IHh w1 w2 w3 eq_refl) as (v1 & v2 & v3 & -> & h1 & h2 & h3).
@@ -496,7 +495,7 @@ Proof.
     intros Γ A B v hv IH t h.
     assert (ht : Γ ⊢ t : A ⇒ B).
     { apply (conv_typing _ _ _ _ h). constructor. apply long_nf_typing. assumption. }
-    constructor. 1: assumption.
+    constructor.
     apply IH.
     eapply rst_trans. 1: apply conv_eta_arg ; eassumption.
     apply rst_step. apply be_beta.
@@ -509,7 +508,7 @@ Proof.
     intros Γ A B v1 v2 hv1 IH1 hv2 IH2 t h.
     assert (ht : Γ ⊢ t : A ⊗ B).
     { apply (conv_typing _ _ _ _ h). constructor. all: apply long_nf_typing. all: assumption. }
-    constructor. 1: assumption.
+    constructor.
     + apply IH1. eapply rst_trans. 1: eapply conv_pi1 ; eassumption.
       apply rst_step. apply be_beta. 2: constructor.
       econstructor. constructor. all: apply long_nf_typing. all: eassumption.
@@ -518,7 +517,6 @@ Proof.
       econstructor. constructor. all: apply long_nf_typing. all: eassumption.
   - (* unit *)
     intros Γ t h. constructor.
-    apply (conv_typing _ _ _ _ h). constructor.
   - (* zero *)
     intros Γ t h.
     assert (ht : Γ ⊢ t : tNat).
@@ -527,7 +525,7 @@ Proof.
     1: constructor.
     apply red_eta_star_inv_zero in hv as ->.
     apply pred_iota_star_inv_zero in hsv as ->.
-    constructor. all: assumption.
+    constructor. assumption.
   - (* successor *)
     intros Γ u hu IH t h.
     assert (ht : Γ ⊢ t : tNat).
@@ -540,7 +538,7 @@ Proof.
     { eapply typing_red_beta_star. 1: eassumption.
       apply red_w_star_red_beta_star. assumption. }
     inversion hst. subst.
-    econstructor. 1,2: eassumption.
+    econstructor. 1: eassumption.
     apply IH. eapply rst_trans.
     + apply red_beta_star_conv. all: eassumption.
     + apply red_eta_star_conv. assumption.
@@ -550,7 +548,7 @@ Proof.
     { apply (conv_typing _ _ _ _ h). apply neutral_typing. assumption. }
     destruct (conv_long_nf_factorise _ _ _ _ h) as (s & v & hs & hsv & hv).
     1: constructor ; assumption.
-    econstructor. 1-3: eassumption.
+    econstructor. 1-2: eassumption.
     eapply IH. 2,3: eassumption.
     eapply typing_red_beta_star. 1: eassumption.
     apply red_w_star_red_beta_star. assumption.
@@ -639,28 +637,49 @@ Qed.
 
 (** ** Soundness (Lemma 12.3) *)
 
-Lemma algo_typing Γ t v A :
-  Γ ⊢ t ↘ v : A →
-  Γ ⊢ t : A.
+(** A derivation for a spine determines the type of the spine. This relies
+    on the type annotation of recursors. *)
+
+Lemma algo_ne_unique_ty Γ m n A B :
+  Γ ⊢ m ↘ne n : A →
+  Γ ⊢ m : B →
+  A = B.
 Proof.
-  intros h. destruct h. all: assumption.
+  intros h. induction h in B |- *.
+  all: intros hm. all: inversion hm. all: subst.
+  - unfold varty in *. congruence.
+  - match goal with h : _ ⊢ m : _ |- _ => apply IHh in h end.
+    congruence.
+  - match goal with h : _ ⊢ m : _ |- _ => apply IHh in h end.
+    congruence.
+  - match goal with h : _ ⊢ m : _ |- _ => apply IHh in h end.
+    congruence.
+  - reflexivity.
 Qed.
 
 Theorem algo_sound_mut :
-  (∀ Γ t v A, Γ ⊢ t ↘ v : A → Γ ⊢nf v : A ∧ Γ ⊢ t =βη v : A) ∧
+  (∀ Γ t v A, Γ ⊢ t ↘ v : A →
+    Γ ⊢ t : A → Γ ⊢nf v : A ∧ Γ ⊢ t =βη v : A) ∧
   (∀ Γ m n A, Γ ⊢ m ↘ne n : A →
-    Γ ⊢ne n : A ∧ Γ ⊢ m =βη n : A ∧ Γ ⊢ m : A).
+    Γ ⊢ m : A → Γ ⊢ne n : A ∧ Γ ⊢ m =βη n : A).
 Proof.
   apply algo_algo_ne_mut.
   - (* arrow *)
-    intros Γ A B t v ht h (hv & IH). split.
+    intros Γ A B t v h IH ht.
+    destruct IH as (hv & IH).
+    { econstructor. 1: apply typing_shift ; eassumption.
+      constructor. reflexivity. }
+    split.
     + constructor. assumption.
     + eapply rst_trans.
       * apply rst_step. apply be_eta.
         apply (eta_root Γ (A ⇒ B)). 1: constructor. assumption.
       * cbn. apply conv_lam. assumption.
   - (* product *)
-    intros Γ A B t v1 v2 ht h1 (hv1 & IH1) h2 (hv2 & IH2). split.
+    intros Γ A B t v1 v2 h1 IH1 h2 IH2 ht.
+    destruct IH1 as (hv1 & IH1). 1: econstructor ; eassumption.
+    destruct IH2 as (hv2 & IH2). 1: econstructor ; eassumption.
+    split.
     + constructor. all: assumption.
     + eapply rst_trans.
       * apply rst_step. apply be_eta.
@@ -674,53 +693,81 @@ Proof.
     + apply rst_step. apply be_eta.
       apply (eta_root Γ tUnit). 1: constructor. assumption.
   - (* zero *)
-    intros Γ t ht hw. split.
+    intros Γ t hw ht. split.
     + constructor.
     + apply red_beta_star_conv. 1: assumption.
       apply red_w_star_red_beta_star. assumption.
   - (* successor *)
-    intros Γ t m v ht hw h (hv & IH). split.
+    intros Γ t m v hw h IH ht.
+    assert (hm : Γ ⊢ succ m : tNat).
+    { eapply typing_red_beta_star. 1: eassumption.
+      apply red_w_star_red_beta_star. assumption. }
+    inversion hm. subst.
+    destruct IH as (hv & IH). 1: assumption.
+    split.
     + constructor. assumption.
     + eapply rst_trans.
       * apply red_beta_star_conv. 1: eassumption.
         apply red_w_star_red_beta_star. eassumption.
       * apply conv_succ. assumption.
   - (* neutral *)
-    intros Γ A t h n ht hA hw hh (hn & IH & _). split.
+    intros Γ A t h n hA hw hh IH ht.
+    destruct IH as (hn & IH).
+    { eapply typing_red_beta_star. 1: eassumption.
+      apply red_w_star_red_beta_star. assumption. }
+    split.
     + constructor. all: assumption.
     + eapply rst_trans. 2: eassumption.
       apply red_beta_star_conv. 1: assumption.
       apply red_w_star_red_beta_star. assumption.
   - (* variable *)
-    intros Γ x A hx. split. 2: split.
+    intros Γ x A hx _. split.
     + constructor. assumption.
     + apply rst_refl.
-    + constructor. assumption.
   - (* application *)
-    intros Γ A B m n q v hm (hn & IHm & hmt) hq (hv & IHq).
-    pose proof (algo_typing _ _ _ _ hq) as hqt.
-    split. 2: split.
+    intros Γ A B m n q v hm IHm hq IHq ht.
+    inversion ht. subst.
+    match goal with h : _ ⊢ m : ?C ⇒ B |- _ =>
+      pose proof (algo_ne_unique_ty _ _ _ _ _ hm h) as e ;
+      inversion e ; subst ; clear e
+    end.
+    destruct IHm as (hn & IHm). 1: assumption.
+    destruct IHq as (hv & IHq). 1: assumption.
+    split.
     + econstructor. all: eassumption.
     + eapply rst_trans.
       * eapply conv_app_l. all: eassumption.
       * eapply conv_app_r. 2: eassumption.
         apply neutral_typing. assumption.
-    + econstructor. all: eassumption.
   - (* first projection *)
-    intros Γ A B m n hm (hn & IH & hmt). split. 2: split.
+    intros Γ A B m n hm IH ht.
+    inversion ht. subst.
+    match goal with h : _ ⊢ m : A ⊗ ?C |- _ =>
+      pose proof (algo_ne_unique_ty _ _ _ _ _ hm h) as e ;
+      inversion e ; subst ; clear e
+    end.
+    destruct IH as (hn & IH). 1: assumption.
+    split.
     + econstructor. eassumption.
     + eapply conv_pi1. eassumption.
-    + econstructor. eassumption.
   - (* second projection *)
-    intros Γ A B m n hm (hn & IH & hmt). split. 2: split.
+    intros Γ A B m n hm IH ht.
+    inversion ht. subst.
+    match goal with h : _ ⊢ m : ?C ⊗ B |- _ =>
+      pose proof (algo_ne_unique_ty _ _ _ _ _ hm h) as e ;
+      inversion e ; subst ; clear e
+    end.
+    destruct IH as (hn & IH). 1: assumption.
+    split.
     + econstructor. eassumption.
     + eapply conv_pi2. eassumption.
-    + econstructor. eassumption.
   - (* recursor *)
-    intros Γ A m n a v1 b v2 hm (hn & IHm & hmt) ha (hv1 & IHa) hb (hv2 & IHb).
-    pose proof (algo_typing _ _ _ _ ha) as hat.
-    pose proof (algo_typing _ _ _ _ hb) as hbt.
-    split. 2: split.
+    intros Γ A m n a v1 b v2 hm IHm ha IHa hb IHb ht.
+    inversion ht. subst.
+    destruct IHm as (hn & IHm). 1: assumption.
+    destruct IHa as (hv1 & IHa). 1: assumption.
+    destruct IHb as (hv2 & IHb). 1: assumption.
+    split.
     + constructor. all: assumption.
     + eapply rst_trans. 2: eapply rst_trans.
       * apply conv_rec_n. all: eassumption.
@@ -729,14 +776,14 @@ Proof.
       * apply conv_rec_b. 3: eassumption.
         -- apply neutral_typing. assumption.
         -- apply long_nf_typing. assumption.
-    + constructor. all: assumption.
 Qed.
 
 Corollary algo_sound Γ t v A :
+  Γ ⊢ t : A →
   Γ ⊢ t ↘ v : A →
   Γ ⊢nf v : A ∧ Γ ⊢ t =βη v : A.
 Proof.
-  apply algo_sound_mut.
+  intros ht h. eapply algo_sound_mut. all: eassumption.
 Qed.
 
 (** ** Algebraic normalisation implies algorithmic normalisation
@@ -761,7 +808,7 @@ Proof.
     - assumption. }
   exists u. split. 2: split. 3: split. 4: split.
   - apply algo_complete. all: assumption.
-  - intros v' hv'. apply algo_sound in hv' as (hv' & htv').
+  - intros v' hv'. apply algo_sound in hv' as (hv' & htv'). 2: assumption.
     apply huniq. all: assumption.
   - assumption.
   - assumption.

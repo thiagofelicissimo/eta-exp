@@ -19,4 +19,4 @@ star : term
 
 zero : term
 succ : term -> term
-rec  : term -> term -> term -> term
+rec  : ty -> term -> term -> (bind term, term in term) -> term

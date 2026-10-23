@@ -27,7 +27,7 @@ Fixpoint occ (e : nat → nat) (t : term) : nat :=
   | app t u | pair t u => occ e t + occ e u
   | pi1 t | pi2 t | succ t => occ e t
   | star | zero => 0
-  | rec n a b => occ e n + occ e a + occ e b
+  | rec A n a b => occ e n + occ e a + occ (scons 0 (scons 0 e)) b
   end.
 
 (** The number of free occurrences of [var 0]. *)
@@ -50,7 +50,8 @@ Proof.
   - reflexivity.
   - reflexivity.
   - apply IHt. assumption.
-  - rewrite (IHt1 e e' h), (IHt2 e e' h), (IHt3 e e' h). reflexivity.
+  - rewrite (IHt1 e e' h), (IHt2 e e' h). f_equal.
+    apply IHt3. intros [| []]. all: cbn. all: auto.
 Qed.
 
 Lemma occ_ren e ρ t :
@@ -58,8 +59,10 @@ Lemma occ_ren e ρ t :
 Proof.
   induction t in e, ρ |- *.
   all: cbn.
-  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3 ; reflexivity ].
-  rewrite IHt. apply occ_ext. intros []. all: reflexivity.
+  all: rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3.
+  all: try reflexivity.
+  all: try match goal with |- _ + _ = _ + _ => f_equal end.
+  all: apply occ_ext. all: intros [| []]. all: reflexivity.
 Qed.
 
 Lemma occ_subst e σ t :
@@ -67,17 +70,12 @@ Lemma occ_subst e σ t :
 Proof.
   induction t in e, σ |- *.
   all: cbn.
-  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3 ; reflexivity ].
-  rewrite IHt. apply occ_ext. intros [| x].
-  - reflexivity.
-  - cbn. unfold funcomp. rewrite occ_ren. reflexivity.
-Qed.
-
-Lemma occ_zero t :
-  occ (λ _, 0) t = 0.
-Proof.
-  induction t. all: cbn. all: try lia.
-  rewrite <- IHt at 2. apply occ_ext. intros []. all: reflexivity.
+  all: rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3.
+  all: try reflexivity.
+  all: try match goal with |- _ + _ = _ + _ => f_equal end.
+  all: apply occ_ext. all: intros [| [| x]]. all: try reflexivity.
+  all: cbn. all: unfold funcomp. all: rewrite ?occ_ren. all: try reflexivity.
+  all: apply occ_ext. all: reflexivity.
 Qed.
 
 Lemma occ_add e1 e2 t :
@@ -85,8 +83,12 @@ Lemma occ_add e1 e2 t :
 Proof.
   induction t in e1, e2 |- *.
   all: cbn.
-  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3 ; lia ].
-  rewrite <- IHt. apply occ_ext. intros []. all: reflexivity.
+  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2 ; lia ].
+  - rewrite <- IHt. apply occ_ext. intros []. all: reflexivity.
+  - rewrite IHt1, IHt2.
+    rewrite (occ_ext _ (λ x, scons 0 (scons 0 e1) x + scons 0 (scons 0 e2) x) t4).
+    2: intros [| []] ; reflexivity.
+    rewrite IHt3. lia.
 Qed.
 
 Lemma occ_mul c e t :
@@ -94,8 +96,35 @@ Lemma occ_mul c e t :
 Proof.
   induction t in e |- *.
   all: cbn.
-  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2, ?IHt3 ; lia ].
-  rewrite <- IHt. apply occ_ext. intros []. all: cbn. all: lia.
+  all: try solve [ rewrite ?IHt, ?IHt1, ?IHt2 ; lia ].
+  - rewrite <- IHt. apply occ_ext. intros []. all: cbn. all: lia.
+  - rewrite IHt1, IHt2.
+    rewrite (occ_ext _ (λ x, c * scons 0 (scons 0 e) x) t4).
+    2: intros [| []] ; cbn ; lia.
+    rewrite IHt3. lia.
+Qed.
+
+Lemma occ_zero t :
+  occ (λ _, 0) t = 0.
+Proof.
+  exact (occ_mul 0 (λ _, 0) t).
+Qed.
+
+Lemma occ_mono e e' t :
+  (∀ x, e x ≤ e' x) →
+  occ e t ≤ occ e' t.
+Proof.
+  intros h. induction t in e, e', h |- *.
+  all: cbn.
+  all: try solve [ eauto ].
+  all: try solve [
+    repeat match goal with IH : ∀ e e', _ → occ e ?s ≤ occ e' ?s |- _ =>
+      specialize (IH e e' h)
+    end ; lia ].
+  - apply IHt. intros []. all: cbn. all: auto.
+  - assert (occ (scons 0 (scons 0 e)) t4 ≤ occ (scons 0 (scons 0 e')) t4).
+    { apply IHt3. intros [| []]. all: cbn. all: auto. }
+    specialize (IHt1 e e' h). specialize (IHt2 e e' h). lia.
 Qed.
 
 Lemma occ_scons a e t :
@@ -103,6 +132,26 @@ Lemma occ_scons a e t :
 Proof.
   unfold occ0. rewrite <- occ_mul, <- occ_add.
   apply occ_ext. intros []. all: cbn. all: lia.
+Qed.
+
+(** Weights of the two variables bound by the step case of a recursor. *)
+
+Definition occ2 (x y : nat) (t : term) : nat :=
+  occ (scons x (scons y (λ _, 0))) t.
+
+Lemma occ_scons2 x y e t :
+  occ (scons x (scons y e)) t = occ (scons 0 (scons 0 e)) t + occ2 x y t.
+Proof.
+  unfold occ2. rewrite <- occ_add.
+  apply occ_ext. intros [| []]. all: cbn. all: lia.
+Qed.
+
+Lemma occ2_mono x y x' y' t :
+  x ≤ x' →
+  y ≤ y' →
+  occ2 x y t ≤ occ2 x' y' t.
+Proof.
+  intros hx hy. apply occ_mono. intros [| []]. all: cbn. all: lia.
 Qed.
 
 Lemma occ0_subst_up σ t :
@@ -119,6 +168,23 @@ Lemma occ0_ren_up ρ t :
 Proof.
   unfold occ0. rewrite occ_ren. apply occ_ext.
   intros []. all: reflexivity.
+Qed.
+
+Lemma occ2_subst_up σ x y t :
+  occ2 x y (t <[ up_term_term (up_term_term σ) ]) = occ2 x y t.
+Proof.
+  unfold occ2. rewrite occ_subst. apply occ_ext.
+  intros [| [| z]].
+  - reflexivity.
+  - reflexivity.
+  - cbn. unfold funcomp. rewrite !occ_ren. apply occ_zero.
+Qed.
+
+Lemma occ2_ren_up ρ x y t :
+  occ2 x y (upRen_term_term (upRen_term_term ρ) ⋅ t) = occ2 x y t.
+Proof.
+  unfold occ2. rewrite occ_ren. apply occ_ext.
+  intros [| []]. all: reflexivity.
 Qed.
 
 (** ** Parallel β-reduction with sizes
@@ -165,11 +231,11 @@ Inductive pbs : term → term → nat → Prop :=
     t ⇛β t' # k →
     succ t ⇛β succ t' # k
 
-| pbs_rec n n' a a' b b' k l m :
+| pbs_rec A n n' a a' b b' k l m :
     n ⇛β n' # k →
     a ⇛β a' # l →
     b ⇛β b' # m →
-    rec n a b ⇛β rec n' a' b' # k + l + m
+    rec A n a b ⇛β rec A n' a' b' # k + l + m
 
 | pbs_app_lam A t t' u u' k l :
     t ⇛β t' # k →
@@ -184,15 +250,16 @@ Inductive pbs : term → term → nat → Prop :=
     u ⇛β u' # k →
     pi2 (pair t u) ⇛β u' # k + 1
 
-| pbs_rec_zero a a' b k :
+| pbs_rec_zero A a a' b k :
     a ⇛β a' # k →
-    rec zero a b ⇛β a' # k + 1
+    rec A zero a b ⇛β a' # k + 1
 
-| pbs_rec_succ n n' a a' b b' k l m :
+| pbs_rec_succ A n n' a a' b b' k l m :
     n ⇛β n' # k →
     a ⇛β a' # l →
     b ⇛β b' # m →
-    rec (succ n) a b ⇛β app (app b' n') (rec n' a' b') # 2 * k + l + 2 * m + 1
+    rec A (succ n) a b ⇛β b' <[ scons (rec A n' a' b') (n' ..) ]
+      # m + occ2 (k + l + m) k b' + 1
 
 where "t ⇛β u # k" := (pbs t u k).
 
@@ -204,6 +271,17 @@ Lemma pbs_app_lam' A t t' u u' k l v j :
   app (lam A t) u ⇛β v # j.
 Proof.
   intros ht hu -> ->. constructor. all: assumption.
+Qed.
+
+Lemma pbs_rec_succ' A n n' a a' b b' k l m v j :
+  n ⇛β n' # k →
+  a ⇛β a' # l →
+  b ⇛β b' # m →
+  v = b' <[ scons (rec A n' a' b') (n' ..) ] →
+  j = m + occ2 (k + l + m) k b' + 1 →
+  rec A (succ n) a b ⇛β v # j.
+Proof.
+  intros hn ha hb -> ->. constructor. all: assumption.
 Qed.
 
 Lemma pbs_pred_beta t u k :
@@ -228,11 +306,32 @@ Lemma pbs_ren ρ t u k :
 Proof.
   intros h. induction h in ρ |- *.
   all: try solve [ cbn ; econstructor ; eauto ].
-  cbn. eapply pbs_app_lam'.
-  - eauto.
-  - eauto.
-  - rasimpl. reflexivity.
-  - rewrite occ0_ren_up. reflexivity.
+  - cbn. eapply pbs_app_lam'.
+    + eauto.
+    + eauto.
+    + rasimpl. reflexivity.
+    + rewrite occ0_ren_up. reflexivity.
+  - cbn. eapply pbs_rec_succ'. 1-3: eauto.
+    + asimpl. reflexivity.
+    + rewrite occ2_ren_up. reflexivity.
+Qed.
+
+Lemma occ2_add x y x' y' t :
+  occ2 (x + x') (y + y') t = occ2 x y t + occ2 x' y' t.
+Proof.
+  unfold occ2. rewrite <- occ_add.
+  apply occ_ext. intros [| []]. all: cbn. all: lia.
+Qed.
+
+Lemma pbs_subst_up2 σ τ e :
+  (∀ x, σ x ⇛β τ x # e x) →
+  ∀ x, up_term_term (up_term_term σ) x ⇛β up_term_term (up_term_term τ) x
+    # scons 0 (scons 0 e) x.
+Proof.
+  intros hσ [| [| x]].
+  - constructor.
+  - constructor.
+  - cbn. unfold funcomp. apply pbs_ren, pbs_ren, hσ.
 Qed.
 
 (** Substitution with size (Lemma 11.5), generalised to substitutions
@@ -290,7 +389,7 @@ Proof.
   - (* recursor *)
     edestruct IHh1 as (k1 & d1 & hk1). 1: eassumption.
     edestruct IHh2 as (k2 & d2 & hk2). 1: eassumption.
-    edestruct IHh3 as (k3 & d3 & hk3). 1: eassumption.
+    edestruct (IHh3 _ _ _ (pbs_subst_up2 σ τ e hσ)) as (k3 & d3 & hk3).
     eexists. split.
     + cbn. constructor. all: eassumption.
     + cbn. lia.
@@ -330,10 +429,22 @@ Proof.
   - (* successor β *)
     edestruct IHh1 as (k1 & d1 & hk1). 1: eassumption.
     edestruct IHh2 as (k2 & d2 & hk2). 1: eassumption.
-    edestruct IHh3 as (k3 & d3 & hk3). 1: eassumption.
+    edestruct (IHh3 _ _ _ (pbs_subst_up2 σ τ e hσ)) as (k3 & d3 & hk3).
     eexists. split.
-    + cbn. constructor. all: eassumption.
-    + cbn. lia.
+    + cbn. eapply pbs_rec_succ'. 1-3: eassumption.
+      * asimpl. reflexivity.
+      * reflexivity.
+    + rewrite occ2_subst_up.
+      rewrite occ_subst.
+      erewrite occ_ext
+        with (e' := scons (occ e (rec A n' a' b')) (scons (occ e n') e)).
+      2:{ intros [| []]. all: reflexivity. }
+      rewrite occ_scons2.
+      assert (occ2 (k1 + k2 + k3) k1 b' ≤
+        occ2 (k + l + m + occ e (rec A n' a' b')) (k + occ e n') b')
+        by (apply occ2_mono ; cbn ; lia).
+      rewrite occ2_add in H.
+      cbn in *. lia.
 Qed.
 
 Corollary pbs_subst_one t t' u u' k l :
@@ -406,29 +517,29 @@ Inductive red_lo : term → term → Prop :=
     t →lo t' →
     succ t →lo succ t'
 
-| lo_rec_zero a b :
-    rec zero a b →lo a
+| lo_rec_zero A a b :
+    rec A zero a b →lo a
 
-| lo_rec_succ n a b :
-    rec (succ n) a b →lo app (app b n) (rec n a b)
+| lo_rec_succ A n a b :
+    rec A (succ n) a b →lo b <[ scons (rec A n a b) (n ..) ]
 
-| lo_rec_n n n' a b :
+| lo_rec_n A n n' a b :
     n →lo n' →
     ¬ is_num n →
-    rec n a b →lo rec n' a b
+    rec A n a b →lo rec A n' a b
 
-| lo_rec_a n a a' b :
+| lo_rec_a A n a a' b :
     a →lo a' →
     beta_normal n →
     ¬ is_num n →
-    rec n a b →lo rec n a' b
+    rec A n a b →lo rec A n a' b
 
-| lo_rec_b n a b b' :
+| lo_rec_b A n a b b' :
     b →lo b' →
     beta_normal n →
     beta_normal a →
     ¬ is_num n →
-    rec n a b →lo rec n a b'
+    rec A n a b →lo rec A n a b'
 
 where "t →lo u" := (red_lo t u).
 
@@ -478,15 +589,15 @@ Inductive red_w : term → term → Prop :=
     t →w t' →
     pi2 t →w pi2 t'
 
-| w_rec_zero a b :
-    rec zero a b →w a
+| w_rec_zero A a b :
+    rec A zero a b →w a
 
-| w_rec_succ n a b :
-    rec (succ n) a b →w app (app b n) (rec n a b)
+| w_rec_succ A n a b :
+    rec A (succ n) a b →w b <[ scons (rec A n a b) (n ..) ]
 
-| w_rec n n' a b :
+| w_rec A n n' a b :
     n →w n' →
-    rec n a b →w rec n' a b
+    rec A n a b →w rec A n' a b
 
 where "t →w u" := (red_w t u).
 
@@ -570,11 +681,11 @@ Inductive pred_iota : term → term → Prop :=
     t ⇛β t' →
     succ t ⇛ι succ t'
 
-| iota_rec n n' a a' b b' :
+| iota_rec A n n' a a' b b' :
     n ⇛ι n' →
     a ⇛β a' →
     b ⇛β b' →
-    rec n a b ⇛ι rec n' a' b'
+    rec A n a b ⇛ι rec A n' a' b'
 
 where "t ⇛ι u" := (pred_iota t u).
 
@@ -716,11 +827,11 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-Lemma pred_iota_star_inv_rec s n a b :
-  s ⇛ι* rec n a b →
-  ∃ m a0 b0, s = rec m a0 b0 ∧ m ⇛ι* n ∧ a0 →β* a ∧ b0 →β* b.
+Lemma pred_iota_star_inv_rec s A n a b :
+  s ⇛ι* rec A n a b →
+  ∃ m a0 b0, s = rec A m a0 b0 ∧ m ⇛ι* n ∧ a0 →β* a ∧ b0 →β* b.
 Proof.
-  intros h. remember (rec n a b) as u eqn:e. induction h in n, a, b, e |- *.
+  intros h. remember (rec A n a b) as u eqn:e. induction h in n, a, b, e |- *.
   - subst. inversion H. subst. do 3 eexists. split. 1: reflexivity.
     split. 2: split.
     + apply rt_step. assumption.
@@ -772,8 +883,8 @@ Proof.
     + constructor. assumption.
   - (* recursor *)
     destruct IHh1 as (s1 & hs1 & hs1'). 1: lia.
-    exists (rec s1 a b). split.
-    + eapply (red_w_star_ctx (λ n, rec n a b)). 2: eassumption.
+    exists (rec A s1 a b). split.
+    + eapply (red_w_star_ctx (λ n, rec A n a b)). 2: eassumption.
       intros. constructor. assumption.
     + constructor. 1: assumption.
       all: eapply pbs_pred_beta. all: eassumption.
@@ -799,10 +910,15 @@ Proof.
     eapply rt_trans. 2: eassumption.
     apply rt_step. constructor.
   - (* successor β *)
-    assert (h' : app (app b n) (rec n a b) ⇛β app (app b' n') (rec n' a' b')
-      # (m + k0) + (k0 + l + m)).
-    { constructor. all: constructor. all: assumption. }
-    destruct (IHk (m + k0 + (k0 + l + m)) ltac:(lia) _ _ _ h' ltac:(lia)) as (s & hs & hs').
+    edestruct (pbs_subst (scons (rec A n a b) (n ..)) (scons (rec A n' a' b') (n' ..))
+      (scons (k0 + l + m) (scons k0 (λ _, 0))) b b' m)
+      as (j' & h' & hj').
+    1: assumption.
+    { intros [| [| x]].
+      - constructor. all: assumption.
+      - assumption.
+      - constructor. }
+    destruct (IHk j' ltac:(unfold occ2 in * ; lia) _ _ _ h' ltac:(lia)) as (s & hs & hs').
     exists s. split. 2: assumption.
     eapply rt_trans. 2: eassumption.
     apply rt_step. constructor.
@@ -1008,8 +1124,8 @@ Proof.
     eapply h. constructor.
 Qed.
 
-Lemma beta_normal_rec n a b :
-  beta_normal (rec n a b) →
+Lemma beta_normal_rec A n a b :
+  beta_normal (rec A n a b) →
   beta_normal n ∧ beta_normal a ∧ beta_normal b ∧ ¬ is_num n.
 Proof.
   intros h. split. 2: split. 3: split.
@@ -1103,17 +1219,18 @@ Proof.
     apply pred_iota_star_inv_rec in hs' as (m & a0 & b0 & -> & hm & ha & hb).
     apply beta_normal_rec in hu as (hu1 & hu2 & hu3 & hn).
     apply pred_iota_star_red_beta_star in hm.
+    match goal with |- rec ?A _ _ _ →lo* _ => rename A into T end.
     eapply rt_trans. 2: eapply rt_trans.
-    + eapply (red_lo_star_ctx (λ n, rec n a0 b0) (λ t, ¬ is_num t)).
+    + eapply (red_lo_star_ctx (λ n, rec T n a0 b0) (λ t, ¬ is_num t)).
       * intros. constructor. all: assumption.
       * intros. eapply not_preserved_back. 2,3: eassumption.
         apply red_beta_is_num.
       * eauto.
-    + eapply (red_lo_star_ctx (λ a, rec u1 a b0) (λ _, True)).
+    + eapply (red_lo_star_ctx (λ a, rec T u1 a b0) (λ _, True)).
       * intros. constructor. all: assumption.
       * auto.
       * eauto.
-    + eapply (red_lo_star_ctx (rec u1 u2) (λ _, True)).
+    + eapply (red_lo_star_ctx (rec T u1 u2) (λ _, True)).
       * intros. constructor. all: assumption.
       * auto.
       * eauto.

@@ -90,7 +90,7 @@ Proof.
     edestruct IHh1 as (n2 & hn2 & hn2'). 1: eassumption.
     edestruct IHh2 as (a2 & ha2 & ha2'). 1: eassumption.
     edestruct IHh3 as (b2 & hb2 & hb2'). 1: eassumption.
-    eexists. apply (commute_eta_n _ _ k _ _ (rec n2 a2 b2)).
+    eexists. apply (commute_eta_n _ _ k _ _ (rec T n2 a2 b2)).
     + econstructor. all: eassumption.
     + constructor. all: assumption.
   - (* functional β *)
@@ -157,8 +157,8 @@ Proof.
     edestruct IHh1 as (n2 & hn2 & hn2'). 1: eassumption.
     edestruct IHh2 as (a2 & ha2 & ha2'). 1: eassumption.
     edestruct IHh3 as (b2 & hb2 & hb2'). 1: eassumption.
-    eexists. apply (commute_eta_n _ _ k _ _ (app (app b2 n2) (rec n2 a2 b2))).
-    + econstructor. 1: econstructor. all: try eassumption.
+    eexists. apply (commute_eta_n _ _ k _ _ (b2 <[ scons (rec T n2 a2 b2) (n2 ..) ])).
+    + eapply pred_eta_subst_two. 1,2: eassumption.
       econstructor. all: eassumption.
     + constructor. all: assumption.
 Qed.

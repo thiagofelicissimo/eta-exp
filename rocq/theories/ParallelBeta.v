@@ -73,16 +73,16 @@ Proof.
   intros h. red_beta_star_ctx succ. assumption.
 Qed.
 
-Lemma red_beta_star_rec n n' a a' b b' :
+Lemma red_beta_star_rec A n n' a a' b b' :
   n →β* n' →
   a →β* a' →
   b →β* b' →
-  rec n a b →β* rec n' a' b'.
+  rec A n a b →β* rec A n' a' b'.
 Proof.
   intros hn ha hb. eapply rt_trans. 2: eapply rt_trans.
-  - red_beta_star_ctx (λ n, rec n a b). eassumption.
-  - red_beta_star_ctx (λ a, rec n' a b). eassumption.
-  - red_beta_star_ctx (rec n' a'). eassumption.
+  - red_beta_star_ctx (λ n, rec A n a b). eassumption.
+  - red_beta_star_ctx (λ a, rec A n' a b). eassumption.
+  - red_beta_star_ctx (rec A n' a'). eassumption.
 Qed.
 
 (** * Parallel β-reduction *)
@@ -128,11 +128,11 @@ Inductive pred_beta : term → term → Prop :=
     t ⇛β t' →
     succ t ⇛β succ t'
 
-| pbeta_rec n n' a a' b b' :
+| pbeta_rec A n n' a a' b b' :
     n ⇛β n' →
     a ⇛β a' →
     b ⇛β b' →
-    rec n a b ⇛β rec n' a' b'
+    rec A n a b ⇛β rec A n' a' b'
 
 (** β rules *)
 
@@ -149,15 +149,15 @@ Inductive pred_beta : term → term → Prop :=
     u ⇛β u' →
     pi2 (pair t u) ⇛β u'
 
-| pbeta_rec_zero a a' b :
+| pbeta_rec_zero A a a' b :
     a ⇛β a' →
-    rec zero a b ⇛β a'
+    rec A zero a b ⇛β a'
 
-| pbeta_rec_succ n n' a a' b b' :
+| pbeta_rec_succ A n n' a a' b b' :
     n ⇛β n' →
     a ⇛β a' →
     b ⇛β b' →
-    rec (succ n) a b ⇛β app (app b' n') (rec n' a' b')
+    rec A (succ n) a b ⇛β b' <[ scons (rec A n' a' b') (n' ..) ]
 
 where "t ⇛β u" := (pred_beta t u).
 
@@ -168,6 +168,16 @@ Lemma pbeta_app_lam' A t t' u u' v :
   app (lam A t) u ⇛β v.
 Proof.
   intros ht hu ->. constructor. all: assumption.
+Qed.
+
+Lemma pbeta_rec_succ' A n n' a a' b b' v :
+  n ⇛β n' →
+  a ⇛β a' →
+  b ⇛β b' →
+  v = b' <[ scons (rec A n' a' b') (n' ..) ] →
+  rec A (succ n) a b ⇛β v.
+Proof.
+  intros hn ha hb ->. constructor. all: assumption.
 Qed.
 
 (** ** Basic properties (Lemma 4.2) *)
@@ -194,7 +204,7 @@ Proof.
   - eapply typing_subst_one.
     + apply IHh1. eassumption.
     + apply IHh2. assumption.
-  - econstructor. 1: econstructor.
+  - eapply typing_subst_two.
     + apply IHh3. eassumption.
     + apply IHh1. assumption.
     + constructor. all: eauto.
@@ -289,8 +299,10 @@ Lemma pred_beta_ren ρ t t' :
 Proof.
   intros h. induction h in ρ |- *.
   all: try solve [ cbn ; constructor ; eauto ].
-  cbn. eapply pbeta_app_lam'. 1,2: eauto.
-  rasimpl. reflexivity.
+  - cbn. eapply pbeta_app_lam'. 1,2: eauto.
+    rasimpl. reflexivity.
+  - cbn. eapply pbeta_rec_succ'. 1-3: eauto.
+    asimpl. reflexivity.
 Qed.
 
 Definition pred_beta_subst_rel (σ τ : nat → term) :=
@@ -318,6 +330,9 @@ Proof.
     + eauto using pred_beta_subst_up.
     + eauto.
     + rasimpl. reflexivity.
+  - cbn. eapply pbeta_rec_succ'.
+    1-3: eauto using pred_beta_subst_up.
+    asimpl. reflexivity.
 Qed.
 
 Corollary pred_beta_subst_one t t' u u' :
@@ -327,6 +342,19 @@ Corollary pred_beta_subst_one t t' u u' :
 Proof.
   intros ht hu. apply pred_beta_subst. 1: assumption.
   intros [| x].
+  - assumption.
+  - constructor.
+Qed.
+
+Corollary pred_beta_subst_two t t' u u' v v' :
+  t ⇛β t' →
+  u ⇛β u' →
+  v ⇛β v' →
+  t <[ scons v (u ..) ] ⇛β t' <[ scons v' (u' ..) ].
+Proof.
+  intros ht hu hv. apply pred_beta_subst. 1: assumption.
+  intros [| [| x]].
+  - assumption.
   - assumption.
   - constructor.
 Qed.
@@ -347,9 +375,9 @@ Fixpoint cd (t : term) : term :=
   | star => star
   | zero => zero
   | succ t => succ (cd t)
-  | rec zero a b => cd a
-  | rec (succ n) a b => app (app (cd b) (cd n)) (rec (cd n) (cd a) (cd b))
-  | rec n a b => rec (cd n) (cd a) (cd b)
+  | rec A zero a b => cd a
+  | rec A (succ n) a b => (cd b) <[ scons (rec A (cd n) (cd a) (cd b)) ((cd n) ..) ]
+  | rec A n a b => rec A (cd n) (cd a) (cd b)
   end.
 
 (** Triangle property (Lemma 4.5) *)
@@ -393,7 +421,8 @@ Proof.
   - (* functional β *)
     cbn. apply pred_beta_subst_one. all: assumption.
   - (* successor β *)
-    cbn. repeat constructor. all: assumption.
+    cbn. apply pred_beta_subst_two. 1,2: assumption.
+    constructor. all: assumption.
 Qed.
 
 Corollary pred_beta_cd t :
@@ -500,5 +529,6 @@ Proof.
     edestruct IHh1 as (? & ? & ->). 1: reflexivity.
     edestruct IHh2 as (? & ? & ->). 1: reflexivity.
     edestruct IHh3 as (? & ? & ->). 1: reflexivity.
-    eexists. split. 1: constructor ; eassumption. reflexivity.
+    eexists. split. 1: constructor ; eassumption.
+    asimpl. reflexivity.
 Qed.
