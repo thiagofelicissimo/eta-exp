@@ -169,4 +169,51 @@ Proof.
     exists d. split. all: right. all: assumption.
 Qed.
 
+(** Reductions of a given length, written [R^n] in the paper. *)
+
+Inductive nsteps (R : relation X) : nat → X → X → Prop :=
+| nsteps_refl a : nsteps R 0 a a
+| nsteps_step n a b c : R a b → nsteps R n b c → nsteps R (S n) a c.
+
+Lemma nsteps_star R n a b :
+  nsteps R n a b →
+  clos_refl_trans X R a b.
+Proof.
+  intros h. induction h.
+  - apply rt_refl.
+  - eapply rt_trans. 2: eassumption.
+    apply rt_step. assumption.
+Qed.
+
+Lemma star_nsteps R a b :
+  clos_refl_trans X R a b →
+  ∃ n, nsteps R n a b.
+Proof.
+  intros h. apply clos_rt_rt1n_iff in h.
+  induction h as [a | a b c hab hbc (n & IH)].
+  - exists 0. constructor.
+  - exists (S n). econstructor. all: eassumption.
+Qed.
+
+(** The strip lemma preserves the length of the reduction. *)
+
+Lemma strip_nsteps R S n :
+  commute R S →
+  ∀ a b c,
+    R a b →
+    nsteps S n a c →
+    ∃ d, nsteps S n b d ∧ R c d.
+Proof.
+  intros h a b c hb hc.
+  induction hc as [a | n a c1 c hc1 hc IH] in b, hb |- *.
+  - exists b. split.
+    + constructor.
+    + assumption.
+  - destruct (h _ _ _ hb hc1) as (d1 & hbd1 & hc1d1).
+    destruct (IH _ hc1d1) as (d & hd1d & hcd).
+    exists d. split.
+    + econstructor. all: eassumption.
+    + assumption.
+Qed.
+
 End AbstractRewriting.
