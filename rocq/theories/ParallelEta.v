@@ -161,11 +161,7 @@ Inductive pred_eta : ctx → term → term → ty → Prop :=
 
 where "Γ ⊢ t ⇛η u : A" := (pred_eta Γ t u A).
 
-(** ** Basic properties (Lemma 6.2)
-
-  The paper also states that [⇛η] does not create free variables. This is
-  not needed here: the paper uses it to choose fresh variables, which de
-  Bruijn indices make unnecessary. *)
+(** ** Basic properties (Lemma 6.2) *)
 
 Lemma pred_eta_refl Γ t A :
   Γ ⊢ t : A →
