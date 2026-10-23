@@ -97,7 +97,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \maketitle
 
 \begin{abstract}
-  Normalisation of a type theory is often established in a reduction-free way: every term is shown to be convertible to a normal form, typically an $\eta$-long $\beta$-normal form, for instance by normalisation by evaluation or other algebraic methods.
+  Normalisation of a type theory is sometimes established in a reduction-free way: every term is shown to be convertible to a normal form, typically an $\eta$-long $\beta$-normal form, for instance by normalisation by evaluation or other algebraic methods.
   Implementations, however, compute normal forms and decide conversion with algorithms that interleave type-directed $\eta$-expansion with weak head reduction, and showing that such an algorithm actually finds the normal forms whose existence is guaranteed is a separate problem.
   In this technical report, we connect these two notions of normalisation for the simply typed $\lambda$-calculus with products, unit and natural numbers, that is, Gödel's System~T extended with products and unit.
   We show, by purely syntactic means and without assuming strong normalisation, that whenever a term is convertible to an $\eta$-long $\beta$-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form. Therefore, reduction-free normalisation implies that the algorithm computes the normal form of every term.
@@ -110,7 +110,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \section{Introduction}
 
 \paragraph{Two notions of normalisation.}
-For a type theory with $\beta$- and $\eta$-rules, normalisation is often established in a \emph{reduction-free} form: every term is convertible to an $\eta$-long $\beta$-normal form. This is for instance what normalisation-by-evaluation arguments, and more generally the algebraic approaches to normalisation proofs, typically provide.
+For a type theory with $\beta$- and $\eta$-rules, normalisation is sometimes established in a \emph{reduction-free} form: every term is convertible to an $\eta$-long $\beta$-normal form. This is for instance what normalisation-by-evaluation arguments, and more generally the algebraic approaches to normalisation proofs, typically provide.
 Proof assistants, however, do not compute normal forms in this way. Their conversion checkers and normalisers are \emph{algorithms} that are directed by types: at negative types they $\eta$-expand the terms, and at other types they compute weak head normal forms, compare their head constructors, and recurse on the arguments~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}.
 Knowing that normal forms exist does not immediately tell us that such an algorithm finds them, nor even that it terminates.
 The goal of this report is to bridge this gap, in a setting simple enough to be treated in full detail: Gödel's System~T extended with products and unit.
