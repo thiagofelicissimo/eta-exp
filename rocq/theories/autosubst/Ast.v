@@ -264,7 +264,8 @@ Fixpoint compRenRen_term (xi_term : nat -> nat) (zeta_term : nat -> nat)
   | succ s0 =>
       congr_succ (compRenRen_term xi_term zeta_term rho_term Eq_term s0)
   | rec s0 s1 s2 s3 =>
-      congr_rec (eq_refl s0) (compRenRen_term xi_term zeta_term rho_term Eq_term s1)
+      congr_rec (eq_refl s0)
+        (compRenRen_term xi_term zeta_term rho_term Eq_term s1)
         (compRenRen_term xi_term zeta_term rho_term Eq_term s2)
         (compRenRen_term (upRen_term_term (upRen_term_term xi_term))
            (upRen_term_term (upRen_term_term zeta_term))
@@ -311,12 +312,15 @@ subst_term tau_term (ren_term xi_term s) = subst_term theta_term s :=
   | succ s0 =>
       congr_succ (compRenSubst_term xi_term tau_term theta_term Eq_term s0)
   | rec s0 s1 s2 s3 =>
-      congr_rec (eq_refl s0) (compRenSubst_term xi_term tau_term theta_term Eq_term s1)
+      congr_rec (eq_refl s0)
+        (compRenSubst_term xi_term tau_term theta_term Eq_term s1)
         (compRenSubst_term xi_term tau_term theta_term Eq_term s2)
         (compRenSubst_term (upRen_term_term (upRen_term_term xi_term))
            (up_term_term (up_term_term tau_term))
            (up_term_term (up_term_term theta_term))
-           (up_ren_subst_term_term _ _ _ (up_ren_subst_term_term _ _ _ Eq_term)) s3)
+           (up_ren_subst_term_term _ _ _
+              (up_ren_subst_term_term _ _ _ Eq_term))
+           s3)
   end.
 
 Lemma up_subst_ren_term_term (sigma : nat -> term) (zeta_term : nat -> nat)
@@ -373,12 +377,15 @@ ren_term zeta_term (subst_term sigma_term s) = subst_term theta_term s :=
       congr_succ
         (compSubstRen_term sigma_term zeta_term theta_term Eq_term s0)
   | rec s0 s1 s2 s3 =>
-      congr_rec (eq_refl s0) (compSubstRen_term sigma_term zeta_term theta_term Eq_term s1)
+      congr_rec (eq_refl s0)
+        (compSubstRen_term sigma_term zeta_term theta_term Eq_term s1)
         (compSubstRen_term sigma_term zeta_term theta_term Eq_term s2)
         (compSubstRen_term (up_term_term (up_term_term sigma_term))
            (upRen_term_term (upRen_term_term zeta_term))
            (up_term_term (up_term_term theta_term))
-           (up_subst_ren_term_term _ _ _ (up_subst_ren_term_term _ _ _ Eq_term)) s3)
+           (up_subst_ren_term_term _ _ _
+              (up_subst_ren_term_term _ _ _ Eq_term))
+           s3)
   end.
 
 Lemma up_subst_subst_term_term (sigma : nat -> term) (tau_term : nat -> term)
@@ -438,12 +445,15 @@ subst_term tau_term (subst_term sigma_term s) = subst_term theta_term s :=
       congr_succ
         (compSubstSubst_term sigma_term tau_term theta_term Eq_term s0)
   | rec s0 s1 s2 s3 =>
-      congr_rec (eq_refl s0) (compSubstSubst_term sigma_term tau_term theta_term Eq_term s1)
+      congr_rec (eq_refl s0)
+        (compSubstSubst_term sigma_term tau_term theta_term Eq_term s1)
         (compSubstSubst_term sigma_term tau_term theta_term Eq_term s2)
         (compSubstSubst_term (up_term_term (up_term_term sigma_term))
            (up_term_term (up_term_term tau_term))
            (up_term_term (up_term_term theta_term))
-           (up_subst_subst_term_term _ _ _ (up_subst_subst_term_term _ _ _ Eq_term)) s3)
+           (up_subst_subst_term_term _ _ _
+              (up_subst_subst_term_term _ _ _ Eq_term))
+           s3)
   end.
 
 Lemma renRen_term (xi_term : nat -> nat) (zeta_term : nat -> nat) (s : term)
@@ -549,7 +559,8 @@ Fixpoint rinst_inst_term (xi_term : nat -> nat) (sigma_term : nat -> term)
         (rinst_inst_term xi_term sigma_term Eq_term s2)
         (rinst_inst_term (upRen_term_term (upRen_term_term xi_term))
            (up_term_term (up_term_term sigma_term))
-           (rinstInst_up_term_term _ _ (rinstInst_up_term_term _ _ Eq_term)) s3)
+           (rinstInst_up_term_term _ _ (rinstInst_up_term_term _ _ Eq_term))
+           s3)
   end.
 
 Lemma rinstInst'_term (xi_term : nat -> nat) (s : term) :
