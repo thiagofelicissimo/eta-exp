@@ -125,11 +125,11 @@ Our main result (\cref{thm:algorithm}) states that, if a term is convertible to 
 The proof does not use any normalisation argument, and in particular we never assume strong normalisation.
 This distinguishes our development from an important part of the literature on $\eta$-expansion, where similar properties are shown by resting on strong normalisation~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}.
 Instead, our proof relies on the following rewriting properties of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion, which we prove along the way and which are of independent interest.
-To the best of our knowledge, the first three are original. For the first one, the originality lies in the proof rather than in the result: confluence of $\beta$-reduction with $\eta$-expansion is known~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}, but we are not aware of a proof that does not rely on strong normalisation.
+To the best of our knowledge, the first three are original, in the sense made precise in each item.
 \begin{itemize}
-  \item Confluence of $\beta$-reduction and $\eta$-expansion, without relying on strong normalisation (\cref{sec:confluence}). The proof follows the Hindley--Rosen method, and its key ingredient is a commutation property between parallel $\beta$-reduction and a parallel $\eta$-expansion allowing nested expansions (\cref{thm:commutation}), whose proof uses a notion of root head reduction to absorb the redexes created by the expansions (\cref{sec:head}).
+  \item Confluence of $\beta$-reduction and $\eta$-expansion, without relying on strong normalisation (\cref{sec:confluence}). The result itself is due to Jay and Ghani~\cite{jay1995virtues}, whose parallel $\eta$-expansion we reuse (\cref{sec:parallel-eta}), but their proof relies on the strong normalisation of $\beta$-reduction; we are not aware of a proof that does not. Our proof follows the Hindley--Rosen method, and its key ingredient is a commutation property between parallel $\beta$-reduction and parallel $\eta$-expansion (\cref{thm:commutation}), whose proof uses a notion of root head reduction to absorb the redexes created by the expansions (\cref{sec:head}).
   \item $\eta$-postponement properties, culminating in the fact that a reduction to a $\beta$-normal form can be rearranged so that all $\beta$-steps come first (\cref{sec:postponement}).
-  \item The fact that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it (\cref{sec:long-forms}), from which we derive the uniqueness of these normal forms and the fact that every term convertible to such a normal form reaches it by $\beta$-reduction followed by $\eta$-expansion.
+  \item The fact that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it (\cref{sec:long-forms}), from which we derive the uniqueness of these normal forms and the fact that every term convertible to such a normal form reaches it by $\beta$-reduction followed by $\eta$-expansion. Jay and Ghani show a related property~\cite[Corollary~6.9 and Theorem~7.1]{jay1995virtues}: $\eta$-long $\beta$-normal forms are \emph{essentially normal}, that is, their reducts reduce back to them, in a system containing $\beta$-reduction and restricted expansions. Our result only uses $\beta$-reduction for the way back, and does not rely on strong normalisation.
   \item Normalisation of leftmost-outermost $\beta$-reduction, through a factorisation of $\beta$-reduction into weak head reduction followed by internal reduction (\cref{sec:lo}). This is not an original contribution: we extend a well-known technique of Takahashi~\cite{takahashi1995parallel}, revisited by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, to our calculus with products and a recursor.
 \end{itemize}
 
@@ -137,7 +137,12 @@ To the best of our knowledge, the first three are original. For the first one, t
 Our proofs build on several classical techniques.
 Parallel reductions go back to Tait and Martin-Löf, and we use complete developments to show their diamond property following Takahashi~\cite{takahashi1995parallel}.
 The overall structure of the confluence proof is the Hindley--Rosen method of abstract rewriting~\cite{bezem2003term}: both relations are confluent, and they commute.
-$\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}. In these works, expansions are usually restricted so that they cannot be applied to introductions or to the principal arguments of eliminations, which makes the system terminating, and confluence and normal forms are obtained using normalisation. We instead consider unrestricted expansions, which create $\beta$-redexes, and handle them with a parallel $\eta$-expansion allowing nested expansions together with a notion of root head reduction with variable arguments (\cref{sec:head}).
+$\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}.
+Most of these works consider restricted expansions, which cannot be applied to introductions or to the principal arguments of eliminations, so that the system is terminating, and obtain confluence and normal forms using normalisation.
+The closest work to ours is the one of Jay and Ghani~\cite{jay1995virtues}, who also study unrestricted expansions, for a calculus with products, unit and an iterator, and prove that $\beta$-reduction together with unrestricted expansion is confluent.
+Their proof introduces the parallel $\eta$-expansion with nested expansions that we use in \cref{sec:parallel-eta}, together with its inversion and diamond properties.
+It differs from ours on the $\beta$ side: they show that a $\beta$-step and a parallel expansion can be joined by contracting the redexes created by the expansions with further $\beta$-steps, and conclude with an abstract confluence theorem in the style of Kahrs, whose proof is by induction on the length of the longest $\beta$-reduction sequences and thus relies on the strong normalisation of $\beta$-reduction.
+We instead absorb the created redexes in a single parallel $\beta$-step, using a notion of root head reduction with variable arguments (\cref{sec:head}), which gives a genuine commutation between parallel $\beta$-reduction and parallel $\eta$-expansion, and confluence then follows from the Hindley--Rosen method without any termination argument (\cref{rem:kahrs}).
 Our treatment of leftmost-outermost reduction in \cref{sec:lo} is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, whose key lemma factorises a parallel reduction into head reduction steps followed by an internal parallel reduction; see also the revisited presentation of this method for factorisation and normalisation by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
 Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations rather than through a rewriting theory.
 
@@ -681,7 +686,9 @@ It is the heart of \cref{lem:absorption} below.
   \end{itemize}
 \end{proof}
 
-\section{Parallel $\eta$-expansion}
+\section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
+
+The parallel $\eta$-expansion of this section, and its inversion and diamond properties (\cref{lem:inversion-eta,prop:diamond-eta}), are due to Jay and Ghani~\cite[Section~4]{jay1995virtues}, up to the presentation: we make the relation typed, and replace their substitution rule, which they show to be admissible, by a substitution lemma (\cref{lem:subst-eta}).
 
 \begin{definition}[Parallel $\eta$-expansion]\label{def:peta}
   Parallel $\eta$-expansion $\Gamma \vdash t \Rede t' : A$ is defined by the following rules.
@@ -762,7 +769,7 @@ We also use without further mention that $\Rede$ is stable under weakening: if $
   (2) and (3) By induction on $n$, using the congruence rules and reflexivity on variables: if $\etaexpn{A}{n}{t} \mathrel{R} \etaexpn{A}{n}{t'}$, then $\lambda z.\,\etaexpn{A}{n}{t}\,z \mathrel{R} \lambda z.\,\etaexpn{A}{n}{t'}\,z$ and $\pair{\pi_1\,\etaexpn{A}{n}{t}}{\pi_2\,\etaexpn{A}{n}{t}} \mathrel{R} \pair{\pi_1\,\etaexpn{A}{n}{t'}}{\pi_2\,\etaexpn{A}{n}{t'}}$ and $\tunit \mathrel{R} \tunit$, where we choose the same fresh variable $z$ on both sides.
 \end{proof}
 
-\begin{lemma}[Inversion for $\Rede$]\label{lem:inversion-eta}
+\begin{lemma}[Inversion for $\Rede$, {\cite[Corollary~4.5]{jay1995virtues}}]\label{lem:inversion-eta}
   If $\Gamma \vdash t \Rede v : A$, then $v = \etaexpn{A}{n}{c}$ for some $n \geq 0$ and some term $c$ such that:
   \begin{itemize}
     \item if $t = x$, then $c = x$;
@@ -792,7 +799,7 @@ We also use without further mention that $\Rede$ is stable under weakening: if $
   In the case of the expansion rule, $t' = \etaexp{B}{t_0}$ with $\Gamma, x_1 : A_1, x_2 : A_2 \vdash t \Rede t_0 : B$. The induction hypothesis gives $\Gamma \vdash t\sigma \Rede t_0\sigma' : B$, so by the expansion rule we get $\Gamma \vdash t\sigma \Rede \etaexp{B}{t_0\sigma'} : B$, and we conclude since $\etaexp{B}{t_0\sigma'} = \etaexp{B}{t_0}\sigma'$.
 \end{proof}
 
-\begin{proposition}[Diamond property for $\Rede$]\label{prop:diamond-eta}
+\begin{proposition}[Diamond property for $\Rede$, {\cite[Proposition~4.7]{jay1995virtues}}]\label{prop:diamond-eta}
   If $\Gamma \vdash t \Rede t_1 : A$ and $\Gamma \vdash t \Rede t_2 : A$, then $\Gamma \vdash t_1 \Rede t_3 : A$ and $\Gamma \vdash t_2 \Rede t_3 : A$ for some $t_3$.
 \end{proposition}
 \begin{proof}
@@ -976,6 +983,13 @@ We can now prove \cref{thm:confluence}.
 
 \begin{remark}
   The proof above shows in particular that $\redb$ and $\rede$ are both confluent, and that $\reddb$ and $\redde$ commute; \cref{thm:confluence} is then an instance of the Hindley--Rosen lemma~\cite{bezem2003term}.
+\end{remark}
+
+\begin{remark}\label{rem:kahrs}
+  Jay and Ghani~\cite[Section~4]{jay1995virtues} prove \cref{thm:confluence} differently on the $\beta$ side.
+  Instead of \cref{thm:commutation}, they show that a single $\beta$-step $t \redb t_2$ and a parallel expansion $t \Rede t_1$ can be joined as $t_2 \reddb t_3 \Rede t_4$ and $t_1 \reddb t_4$, where the redexes created by the expansions, such as the ones in $\etaexpn{A}{k}{\lambda x.s}$, are contracted by further $\beta$-steps.
+  Such a square is not a commutation property, and they conclude with an abstract confluence theorem adapted from Kahrs, whose proof is by induction on the $\beta$-rank of terms, that is, the length of their longest $\beta$-reduction sequence, and therefore requires $\beta$-reduction to be strongly normalising.
+  In our proof, the created redexes are instead absorbed by the parallel $\beta$-step itself (\cref{lem:inversion-intro,lem:absorption}), so that $\Redb$ and $\Rede$ commute, and no termination property is needed.
 \end{remark}
 
 \begin{remark}
