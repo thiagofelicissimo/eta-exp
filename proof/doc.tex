@@ -101,7 +101,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
   Implementations, however, compute normal forms and decide conversion with algorithms that interleave type-directed $\eta$-expansion with weak head reduction, and showing that such an algorithm actually finds the normal forms whose existence is guaranteed is a separate problem.
   In this technical report, we connect these two notions of normalisation for the simply typed $\lambda$-calculus with products, unit and natural numbers, that is, Gödel's System~T extended with products and unit.
   We show, by purely syntactic means and without assuming strong normalisation, that whenever a term is convertible to an $\eta$-long $\beta$-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form. Therefore, reduction-free normalisation implies that the algorithm computes the normal form of every term.
-  Our development rests on a rewriting theory of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion: confluence, $\eta$-postponement, the fact that all reducts of an $\eta$-long $\beta$-normal form $\beta$-reduce back to it, and normalisation of leftmost-outermost reduction, all proven with parallel reductions in the style of Tait, Martin-Löf and Takahashi.
+  Our development rests on a rewriting theory of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion: confluence, $\eta$-postponement, the fact that all reducts of an $\eta$-long $\beta$-normal form $\beta$-reduce back to it, and a factorisation of $\beta$-reduction into weak head reduction followed by internal reduction, all proven with parallel reductions in the style of Tait, Martin-Löf and Takahashi.
   All the results are formalised in the Rocq proof assistant.
   We conjecture that, assuming injectivity and non-confusion of type formers, the argument extends to dependent type theories.
 \end{abstract}
@@ -130,7 +130,7 @@ To the best of our knowledge, the first three are original, in the sense made pr
   \item Confluence of $\beta$-reduction and $\eta$-expansion, without relying on strong normalisation (\cref{sec:confluence}). The result itself is due to Jay and Ghani~\cite{jay1995virtues}, whose parallel $\eta$-expansion we reuse (\cref{sec:parallel-eta}), but their proof relies on the strong normalisation of $\beta$-reduction. Van Oostrom claims a proof that does not, for restricted expansions~\cite{van1997developing}, but it relies on a property that does not hold (\cref{rem:van-oostrom}), and we are not aware of a complete proof that does not rely on strong normalisation. Our proof follows the Hindley--Rosen method, and its key ingredient is a commutation property between parallel $\beta$-reduction and parallel $\eta$-expansion (\cref{thm:commutation}), whose proof uses a notion of root head reduction to absorb the redexes created by the expansions (\cref{sec:head}).
   \item $\eta$-postponement properties, culminating in the fact that a reduction to a $\beta$-normal form can be rearranged so that all $\beta$-steps come first (\cref{sec:postponement}).
   \item The fact that every $\beta\eta$-reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it (\cref{sec:long-forms}), from which we derive the uniqueness of these normal forms and the fact that every term convertible to such a normal form reaches it by $\beta$-reduction followed by $\eta$-expansion. Jay and Ghani show a related property~\cite[Corollary~6.9 and Theorem~7.1]{jay1995virtues}: $\eta$-long $\beta$-normal forms are \emph{essentially normal}, that is, their reducts reduce back to them, in a system containing $\beta$-reduction and restricted expansions. Our result only uses $\beta$-reduction for the way back, and does not rely on strong normalisation.
-  \item Normalisation of leftmost-outermost $\beta$-reduction, through a factorisation of $\beta$-reduction into weak head reduction followed by internal reduction (\cref{sec:lo}). This is not an original contribution: we extend a well-known technique of Takahashi~\cite{takahashi1995parallel}, revisited by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, to our calculus with products and a recursor.
+  \item A factorisation of $\beta$-reduction into weak head reduction followed by internal reduction (\cref{sec:lo}). This is not an original contribution: we extend a well-known technique of Takahashi~\cite{takahashi1995parallel}, revisited by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, to our calculus with products and a recursor.
 \end{itemize}
 
 \paragraph{Sources and related work.}
@@ -145,7 +145,7 @@ It differs from ours on the $\beta$ side: they show that a $\beta$-step and a pa
 We instead absorb the created redexes in a single parallel $\beta$-step, using a notion of root head reduction with variable arguments (\cref{sec:head}), which gives a genuine commutation between parallel $\beta$-reduction and parallel $\eta$-expansion, and confluence then follows from the Hindley--Rosen method without any termination argument (\cref{rem:kahrs}).
 Van Oostrom~\cite[Section~4]{van1997developing} claims a proof of confluence of $\beta$-reduction together with restricted expansions that does not rely on termination, using developments.
 This claimed proof relies on the assertion that $\beta$-reduction together with unrestricted expansions forms an orthogonal higher-order rewriting system, which does not hold, and from which a commutation property is derived that fails (\cref{rem:van-oostrom}).
-Our treatment of leftmost-outermost reduction in \cref{sec:lo} is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, whose key lemma factorises a parallel reduction into head reduction steps followed by an internal parallel reduction; see also the revisited presentation of this method for factorisation and normalisation by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
+Our treatment of weak head factorisation in \cref{sec:lo} is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, whose key lemma factorises a parallel reduction into head reduction steps followed by an internal parallel reduction; see also the revisited presentation of this method for factorisation and normalisation by Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
 Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations rather than through a rewriting theory.
 
 \paragraph{Formalisation.}
@@ -156,7 +156,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system, its equational theory and its $\eta$-long $\beta$-normal forms, which form the specification, and states the main result informally together with an outline of its proof.
 \Cref{sec:reduction} introduces the reductions we use as a tool to prove it.
-\Crefrange{sec:abstract-rewriting}{sec:confluence} prove confluence, \cref{sec:postponement,sec:long-forms} study $\eta$-postponement and the reducts of $\eta$-long $\beta$-normal forms, \cref{sec:lo} proves the normalisation of leftmost-outermost reduction, and \cref{sec:algorithm} puts these results together to study the normalisation algorithm.
+\Crefrange{sec:abstract-rewriting}{sec:confluence} prove confluence, \cref{sec:postponement,sec:long-forms} study $\eta$-postponement and the reducts of $\eta$-long $\beta$-normal forms, \cref{sec:lo} proves the weak head factorisation of $\beta$-reduction, and \cref{sec:algorithm} puts these results together to study the normalisation algorithm.
 
 \section{The type system}\label{sec:spec}
 
@@ -1263,13 +1263,15 @@ Putting together the results of the previous sections, we can now show that a te
   Because $u$ is $\beta$-normal, \cref{thm:normal-postponement} gives $t \reddb v$ and $\Gamma \vdash v \redde u : A$ for some $v$.
 \end{proof}
 
-\section{Normalisation of leftmost-outermost reduction}\label{sec:lo}
+\section{Weak head factorisation}\label{sec:lo}
 
-In this section, which only concerns $\beta$-reduction, we show the classical result that leftmost-outermost reduction reaches the $\beta$-normal form of a term whenever it exists.
+In this section, which only concerns $\beta$-reduction, we show that every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, which do not change the top-level structure of the term.
 We adapt the parallel-reduction method that Takahashi used to prove the standardisation theorem~\cite{takahashi1995parallel}. Her key lemma states that a parallel reduction can be factorised into head reduction steps followed by an internal parallel reduction, which does not contract the head redex; standardisation then follows by repeatedly applying this lemma to the arguments of the head normal form. Accattoli, Faggian and Guerrieri revisit this method and show how to derive both factorisation and normalisation results from it~\cite{accattoli2019factorization}.
 We follow the same plan, with three differences. First, we use weak head reduction instead of head reduction, as the former is the notion used by the algorithm of \cref{sec:algorithm}. Second, our calculus contains products and a recursor, whose weak head redexes must be handled as well. Third, we deal with the substitutions performed by the $\beta$ rules through a size measure on parallel reduction derivations, which strictly decreases when the weak head redex is contracted (\cref{lem:subst-size,lem:w-factorisation}).
-We first show that every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, and then conclude by induction on the normal form.
+We only need the factorisation result, and do not derive the normalisation of leftmost-outermost reduction from it (\cref{rem:lo}).
 
+% The definition of leftmost-outermost reduction is not needed for the main result (see Remark rem:lo); it is commented out.
+\iffalse
 \begin{definition}[Leftmost-outermost reduction]\label{def:lo}
   The relation $\red_{\mathsf{lo}}$ is defined by the following rules.
   \begin{mathpar}
@@ -1336,6 +1338,8 @@ We first show that every $\beta$-reduction can be factorised into weak head redu
 Clearly ${\red_{\mathsf{lo}}} \subseteq {\redb}$. Moreover, a term has a $\red_{\mathsf{lo}}$-step if and only if it is not $\beta$-normal, in which case this step is unique and contracts the leftmost-outermost redex of the term.
 Because the principal argument of a recursor is written first, the leftmost-outermost strategy reduces it before the other two arguments, which is essential for normalisation.
 
+\fi
+
 \subsection{Weak head reduction and internal parallel reduction}
 
 \begin{definition}[Weak head reduction]\label{def:w}
@@ -1372,12 +1376,7 @@ Because the principal argument of a recursor is written first, the leftmost-oute
   We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
 \end{definition}
 
-\begin{lemma}\label{lem:w-lo}
-  ${\red_{\mathsf{w}}} \subseteq {\red_{\mathsf{lo}}}$.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $t \red_{\mathsf{w}} t'$. In the case $t\,u \red_{\mathsf{w}} t'\,u$, the term $t$ is not an abstraction, because abstractions have no $\red_{\mathsf{w}}$-step, so we can apply the corresponding rule of $\red_{\mathsf{lo}}$. Similarly, in the case $\pi_i\,t \red_{\mathsf{w}} \pi_i\,t'$, the term $t$ is not a pair, and in the case $\rec{A}{n}{a}{x.y.b} \red_{\mathsf{w}} \rec{A}{n'}{a}{x.y.b}$, the term $n$ is not a numeral constructor.
-\end{proof}
+Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$, as each rule of $\red_{\mathsf{w}}$ is a rule of $\redb$.
 
 \begin{definition}[Internal parallel reduction]\label{def:iota}
   The relation $\mathrel{\Red_\iota}$ is defined by the following rules.
@@ -1533,6 +1532,13 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   Hence $t \red_{\mathsf{w}}^* t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a' \mathrel{\Red_\iota^*} u$.
 \end{proof}
 
+\begin{remark}\label{rem:lo}
+  From \cref{thm:w-factorisation}, one can derive the classical result that leftmost-outermost reduction reaches the $\beta$-normal form of a term whenever it exists, by induction on this normal form, following Takahashi~\cite{takahashi1995parallel} and Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}: the weak head steps are leftmost-outermost, and the internal steps can be reorganised by applying the induction hypothesis to the subterms of the normal form, from left to right, the principal argument of a recursor being written first.
+  We do not need this result: the algorithm of \cref{sec:algorithm} only performs weak head reduction, and its completeness only relies on \cref{thm:w-factorisation}.
+\end{remark}
+
+% Normalisation of leftmost-outermost reduction is not needed for the main result (see Remark rem:lo); its proof is commented out.
+\iffalse
 \subsection{Normalisation}
 
 \begin{theorem}[Normalisation of leftmost-outermost reduction]\label{thm:lo}
@@ -1554,6 +1560,8 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
     \]
   \end{itemize}
 \end{proof}
+
+\fi
 
 \section{Completeness of type-directed normalisation}\label{sec:algorithm}
 
@@ -1674,7 +1682,7 @@ Conversely, on well-typed inputs, the algorithm only returns $\eta$-long $\beta$
 \end{lemma}
 \begin{proof}
   We first note that if $\nfne{\Gamma}{m}{n}{A}$ and $\Gamma \vdash m : B$, then $A = B$, by induction on the derivation: the type of a variable is given by $\Gamma$, the types of applications and projections are determined by the type of their principal argument, and the type of a recursor is given by its annotation.
-  We then proceed by simultaneous induction on the derivations, using the compatibility of $\conv$, ${\red_{\mathsf{w}}} \subseteq {\redb}$ (\cref{lem:w-lo}) and \cref{lem:conv-red}.
+  We then proceed by simultaneous induction on the derivations, using the compatibility of $\conv$, ${\red_{\mathsf{w}}} \subseteq {\redb}$ and \cref{lem:conv-red}.
   For the arrow rule, the induction hypothesis gives that $v$ is a long normal form with $\Gamma, x : A \vdash t\,x \conv v : B$, so $\lambda x.v$ is a long normal form and $\Gamma \vdash t \conv \lambda x.\,t\,x \conv \lambda x.v : A \to B$ by the $\eta$-rule, because $x \notin \FV(t)$.
   For the product rule, similarly $\Gamma \vdash t \conv \pair{\pi_1\,t}{\pi_2\,t} \conv \pair{v_1}{v_2} : A \times B$, and for the unit rule, $\Gamma \vdash t \conv \tunit : \Unit$.
   For the rules for $\Nat$ and base types, $t \reddb \zero$, $t \reddb \suc\,m$ with $\Gamma \vdash m \conv v : \Nat$, and $t \reddb h$ with $\Gamma \vdash h \conv n : A$, respectively, using that $\beta$-reduction preserves typing; in the last case, $n$ is a neutral form of base type or of type $\Nat$, hence a long normal form.

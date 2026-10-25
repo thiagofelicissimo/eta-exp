@@ -2,7 +2,7 @@ From Stdlib Require Import Utf8 List Relation_Definitions Relation_Operators Ope
 From EtaExp Require Import
   core unscoped Types Ast SubstNotations RAsimpl Ast_rasimpl
   Typing Reduction AbstractRewriting ParallelBeta ParallelEta HeadReduction
-  Confluence Conversion Postponement LongNormalForms LeftmostOutermost.
+  Confluence Conversion Postponement LongNormalForms WeakHeadFactorisation.
 
 Import ListNotations.
 
@@ -87,14 +87,6 @@ Scheme algo_mut := Induction for algo Sort Prop
 with algo_ne_mut := Induction for algo_ne Sort Prop.
 
 Combined Scheme algo_algo_ne_mut from algo_mut, algo_ne_mut.
-
-Lemma red_w_star_red_beta_star t u :
-  t →w* u →
-  t →β* u.
-Proof.
-  intros h. apply red_lo_star_red_beta_star, red_w_star_red_lo_star.
-  assumption.
-Qed.
 
 (** ** Inversion of [→η*] (Lemma 13.2)
 

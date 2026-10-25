@@ -85,25 +85,22 @@ Line numbers refer to the current version of the files.
 | Lemma 11.5 (Church–Rosser) | [`church_rosser`](rocq/theories/LongNormalForms.v#L311) |
 | Corollary 11.6 (uniqueness of long normal forms) | [`long_nf_unique`](rocq/theories/LongNormalForms.v#L320) |
 | Theorem 11.7 (long factorisation) | [`long_factorisation`](rocq/theories/LongNormalForms.v#L338) |
-| **Section 12: leftmost-outermost reduction** | |
-| Definition 12.1 (leftmost-outermost reduction) | [`red_lo`](rocq/theories/LeftmostOutermost.v#L471) |
-| Definition 12.2 (weak head reduction) | [`red_w`](rocq/theories/LeftmostOutermost.v#L569) |
-| Lemma 12.3 | [`red_w_red_lo`](rocq/theories/LeftmostOutermost.v#L608) |
-| Definition 12.4 (internal parallel reduction) | [`pred_iota`](rocq/theories/LeftmostOutermost.v#L647) |
-| Lemma 12.5 | [`pred_iota_pred_beta`](rocq/theories/LeftmostOutermost.v#L696), [`pred_iota_star_inv_app`](rocq/theories/LeftmostOutermost.v#L786) |
-| Size of derivations | [`occ`](rocq/theories/LeftmostOutermost.v#L23), [`pbs`](rocq/theories/LeftmostOutermost.v#L197) |
-| Lemma 12.6 (substitution with size) | [`pbs_subst`](rocq/theories/LeftmostOutermost.v#L340) |
-| Lemma 12.7 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/LeftmostOutermost.v#L853) |
-| Lemma 12.8 | [`pred_iota_red_w`](rocq/theories/LeftmostOutermost.v#L938) |
-| Lemma 12.9 | [`pred_iota_red_w_star`](rocq/theories/LeftmostOutermost.v#L968) |
-| Theorem 12.10 (weak head factorisation) | [`w_factorisation`](rocq/theories/LeftmostOutermost.v#L985) |
-| Theorem 12.11 (normalisation of leftmost-outermost reduction) | [`lo_normalisation`](rocq/theories/LeftmostOutermost.v#L1141) |
+| **Section 12: weak head factorisation** | |
+| Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L473), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L512) |
+| Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L544) |
+| Lemma 12.3 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L593), [`pred_iota_star_inv_app`](rocq/theories/WeakHeadFactorisation.v#L683) |
+| Size of derivations | [`occ`](rocq/theories/WeakHeadFactorisation.v#L25), [`pbs`](rocq/theories/WeakHeadFactorisation.v#L199) |
+| Lemma 12.4 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L342) |
+| Lemma 12.5 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L750) |
+| Lemma 12.6 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L835) |
+| Lemma 12.7 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L865) |
+| Theorem 12.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L882) |
 | **Section 13: completeness of type-directed normalisation** | |
 | Definition 13.1 (normalisation algorithm) | [`algo`](rocq/theories/Algorithm.v#L29) |
-| Lemma 13.2 (inversion of →η*) | [`red_eta_star_inv_var`](rocq/theories/Algorithm.v#L115), [`red_eta_star_inv_zero`](rocq/theories/Algorithm.v#L127), [`red_eta_star_inv_succ`](rocq/theories/Algorithm.v#L139), [`red_eta_star_inv_app`](rocq/theories/Algorithm.v#L154), [`red_eta_star_inv_pi1`](rocq/theories/Algorithm.v#L196), [`red_eta_star_inv_pi2`](rocq/theories/Algorithm.v#L227), [`red_eta_star_inv_rec`](rocq/theories/Algorithm.v#L258) |
-| Theorem 13.3 (completeness) | [`algo_complete_mut`](rocq/theories/Algorithm.v#L314), [`algo_complete`](rocq/theories/Algorithm.v#L457) |
-| Lemma 13.4 (soundness) | [`algo_ne_unique_ty`](rocq/theories/Algorithm.v#L471), [`algo_sound_mut`](rocq/theories/Algorithm.v#L488), [`algo_sound`](rocq/theories/Algorithm.v#L609) |
-| Corollary 13.6 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L623) |
+| Lemma 13.2 (inversion of →η*) | [`red_eta_star_inv_var`](rocq/theories/Algorithm.v#L107), [`red_eta_star_inv_zero`](rocq/theories/Algorithm.v#L119), [`red_eta_star_inv_succ`](rocq/theories/Algorithm.v#L131), [`red_eta_star_inv_app`](rocq/theories/Algorithm.v#L146), [`red_eta_star_inv_pi1`](rocq/theories/Algorithm.v#L188), [`red_eta_star_inv_pi2`](rocq/theories/Algorithm.v#L219), [`red_eta_star_inv_rec`](rocq/theories/Algorithm.v#L250) |
+| Theorem 13.3 (completeness) | [`algo_complete_mut`](rocq/theories/Algorithm.v#L306), [`algo_complete`](rocq/theories/Algorithm.v#L449) |
+| Lemma 13.4 (soundness) | [`algo_ne_unique_ty`](rocq/theories/Algorithm.v#L463), [`algo_sound_mut`](rocq/theories/Algorithm.v#L480), [`algo_sound`](rocq/theories/Algorithm.v#L601) |
+| Corollary 13.6 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L615) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised, except Remark 13.5, which corresponds to the lemma [`algo_ne_unique_ty`](rocq/theories/Algorithm.v).
 The hypothesis of Corollary 13.6 (reduction-free normalisation) is taken as an assumption.

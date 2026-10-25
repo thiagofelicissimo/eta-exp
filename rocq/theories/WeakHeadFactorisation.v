@@ -9,9 +9,11 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Normalisation of leftmost-outermost reduction (Section 12)
+(** * Weak head factorisation (Section 12)
 
-  This section only concerns β-reduction, and is untyped. *)
+  This section only concerns β-reduction, and is untyped. The normalisation
+  of leftmost-outermost reduction, which follows from the factorisation
+  (Remark 12.9), is not needed and not formalised. *)
 
 (** ** Occurrence counts
 
@@ -334,7 +336,7 @@ Proof.
   - cbn. unfold funcomp. apply pbs_ren, pbs_ren, hσ.
 Qed.
 
-(** Substitution with size (Lemma 12.6), generalised to substitutions
+(** Substitution with size (Lemma 12.4), generalised to substitutions
     related pointwise by derivations of sizes [e x]. *)
 
 Theorem pbs_subst σ τ e t t' k :
@@ -464,104 +466,6 @@ Proof.
   - rewrite <- (occ_zero t') at 1. apply occ_ext. intros []. all: reflexivity.
 Qed.
 
-(** ** Leftmost-outermost reduction *)
-
-Reserved Notation "t →lo u" (at level 70).
-
-Inductive red_lo : term → term → Prop :=
-
-| lo_app_lam A t u :
-    app (lam A t) u →lo t <[ u .. ]
-
-| lo_pi1_pair t u :
-    pi1 (pair t u) →lo t
-
-| lo_pi2_pair t u :
-    pi2 (pair t u) →lo u
-
-| lo_lam A t t' :
-    t →lo t' →
-    lam A t →lo lam A t'
-
-| lo_app_l t t' u :
-    t →lo t' →
-    ¬ is_lam t →
-    app t u →lo app t' u
-
-| lo_app_r t u u' :
-    u →lo u' →
-    beta_normal t →
-    ¬ is_lam t →
-    app t u →lo app t u'
-
-| lo_pi1 t t' :
-    t →lo t' →
-    ¬ is_pair t →
-    pi1 t →lo pi1 t'
-
-| lo_pi2 t t' :
-    t →lo t' →
-    ¬ is_pair t →
-    pi2 t →lo pi2 t'
-
-| lo_pair_l t t' u :
-    t →lo t' →
-    pair t u →lo pair t' u
-
-| lo_pair_r t u u' :
-    u →lo u' →
-    beta_normal t →
-    pair t u →lo pair t u'
-
-| lo_succ t t' :
-    t →lo t' →
-    succ t →lo succ t'
-
-| lo_rec_zero A a b :
-    rec A zero a b →lo a
-
-| lo_rec_succ A n a b :
-    rec A (succ n) a b →lo b <[ scons (rec A n a b) (n ..) ]
-
-| lo_rec_n A n n' a b :
-    n →lo n' →
-    ¬ is_num n →
-    rec A n a b →lo rec A n' a b
-
-| lo_rec_a A n a a' b :
-    a →lo a' →
-    beta_normal n →
-    ¬ is_num n →
-    rec A n a b →lo rec A n a' b
-
-| lo_rec_b A n a b b' :
-    b →lo b' →
-    beta_normal n →
-    beta_normal a →
-    ¬ is_num n →
-    rec A n a b →lo rec A n a b'
-
-where "t →lo u" := (red_lo t u).
-
-Notation "t →lo* u" := (clos_refl_trans term red_lo t u) (at level 70).
-
-Lemma red_lo_red_beta t u :
-  t →lo u →
-  t →β u.
-Proof.
-  intros h. induction h. all: constructor. all: assumption.
-Qed.
-
-Lemma red_lo_star_red_beta_star t u :
-  t →lo* u →
-  t →β* u.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply red_lo_red_beta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 (** ** Weak head reduction *)
 
 Reserved Notation "t →w u" (at level 70).
@@ -603,28 +507,21 @@ where "t →w u" := (red_w t u).
 
 Notation "t →w* u" := (clos_refl_trans term red_w t u) (at level 70).
 
-(** Lemma 12.3 *)
+(** [→w ⊆ →β] *)
 
-Lemma red_w_red_lo t u :
+Lemma red_w_red_beta t u :
   t →w u →
-  t →lo u.
+  t →β u.
 Proof.
-  intros h. induction h.
-  all: try solve [ constructor ].
-  all: constructor. 1,3,5,7: assumption.
-  (* abstractions, pairs and numerals have no weak head step *)
-  all: intros hl.
-  all: match goal with h : ?x →w _ |- _ =>
-    destruct x ; cbn in hl ; try contradiction ; inversion h
-  end.
+  intros h. induction h. all: constructor. all: assumption.
 Qed.
 
-Lemma red_w_star_red_lo_star t u :
+Lemma red_w_star_red_beta_star t u :
   t →w* u →
-  t →lo* u.
+  t →β* u.
 Proof.
   intros h. induction h.
-  - apply rt_step. apply red_w_red_lo. assumption.
+  - apply rt_step. apply red_w_red_beta. assumption.
   - apply rt_refl.
   - eapply rt_trans. all: eassumption.
 Qed.
@@ -691,7 +588,7 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 12.5 *)
+(** Lemma 12.3 *)
 
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
@@ -847,7 +744,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Weak head factorisation of [⇛β] (Lemma 12.7), by induction on the size
+(** Weak head factorisation of [⇛β] (Lemma 12.5), by induction on the size
     of the derivation and then on its height. *)
 
 Lemma w_factorisation_pbs k :
@@ -933,7 +830,7 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 12.8 *)
+(** Lemma 12.6 *)
 
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
@@ -963,7 +860,7 @@ Proof.
   - constructor. 1: eauto. all: assumption.
 Qed.
 
-(** Lemma 12.9 *)
+(** Lemma 12.7 *)
 
 Lemma pred_iota_red_w_star t a a' :
   t ⇛ι a →
@@ -980,7 +877,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Weak head factorisation (Theorem 12.10) *)
+(** Weak head factorisation (Theorem 12.8) *)
 
 Theorem w_factorisation t u :
   t →β* u →
@@ -995,243 +892,4 @@ Proof.
     + eapply rt_trans. all: eassumption.
     + eapply rt_trans. 2: eassumption.
       apply rt_step. assumption.
-Qed.
-
-(** ** Normalisation *)
-
-(** β-reduction preserves abstractions, pairs and numerals. *)
-
-Lemma red_beta_star_preserve (P : term → Prop) t u :
-  (∀ t u, P t → t →β u → P u) →
-  t →β* u →
-  P t →
-  P u.
-Proof.
-  intros hP h. induction h. all: eauto.
-Qed.
-
-Lemma red_beta_is_lam t u :
-  is_lam t →
-  t →β u →
-  is_lam u.
-Proof.
-  intros ht h. destruct h. all: cbn in *. all: tauto.
-Qed.
-
-Lemma red_beta_is_pair t u :
-  is_pair t →
-  t →β u →
-  is_pair u.
-Proof.
-  intros ht h. destruct h. all: cbn in *. all: tauto.
-Qed.
-
-Lemma red_beta_is_num t u :
-  is_num t →
-  t →β u →
-  is_num u.
-Proof.
-  intros ht h. destruct h. all: cbn in *. all: tauto.
-Qed.
-
-(** Leftmost-outermost reduction under a context [f], along a reduction
-    whose terms all satisfy [P]. *)
-
-Lemma red_lo_star_ctx (f : term → term) (P : term → Prop) t u :
-  (∀ t t', P t → t →lo t' → f t →lo f t') →
-  (∀ t, t →lo* u → P t) →
-  t →lo* u →
-  f t →lo* f u.
-Proof.
-  intros hf hP h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h2 IH].
-  - apply rt_refl.
-  - eapply rt_trans.
-    + apply rt_step. apply hf. 2: eassumption.
-      apply hP. eapply rt_trans.
-      * apply rt_step. eassumption.
-      * apply clos_rt_rt1n_iff. assumption.
-    + apply IH. intros. apply hP. assumption.
-Qed.
-
-Lemma not_preserved_back (P : term → Prop) t u :
-  (∀ t u, P t → t →β u → P u) →
-  t →lo* u →
-  ¬ P u →
-  ¬ P t.
-Proof.
-  intros hP h hu ht. apply hu.
-  eapply red_beta_star_preserve. 1: eassumption.
-  2: eassumption.
-  apply red_lo_star_red_beta_star. assumption.
-Qed.
-
-(** Subterms of β-normal forms *)
-
-
-Lemma beta_normal_lam A t :
-  beta_normal (lam A t) →
-  beta_normal t.
-Proof.
-  intros h u hu. eapply h. constructor. eassumption.
-Qed.
-
-Lemma beta_normal_pair t u :
-  beta_normal (pair t u) →
-  beta_normal t ∧ beta_normal u.
-Proof.
-  intros h. split.
-  all: intros v hv. all: eapply h.
-  - apply beta_pair_l. eassumption.
-  - apply beta_pair_r. eassumption.
-Qed.
-
-Lemma beta_normal_succ t :
-  beta_normal (succ t) →
-  beta_normal t.
-Proof.
-  intros h u hu. eapply h. constructor. eassumption.
-Qed.
-
-Lemma beta_normal_app t u :
-  beta_normal (app t u) →
-  beta_normal t ∧ beta_normal u ∧ ¬ is_lam t.
-Proof.
-  intros h. split. 2: split.
-  - intros v hv. eapply h. apply beta_app_l. eassumption.
-  - intros v hv. eapply h. apply beta_app_r. eassumption.
-  - intros hl. destruct t. all: cbn in hl. all: try contradiction.
-    eapply h. constructor.
-Qed.
-
-Lemma beta_normal_pi1 t :
-  beta_normal (pi1 t) →
-  beta_normal t ∧ ¬ is_pair t.
-Proof.
-  intros h. split.
-  - intros v hv. eapply h. constructor. eassumption.
-  - intros hp. destruct t. all: cbn in hp. all: try contradiction.
-    eapply h. constructor.
-Qed.
-
-Lemma beta_normal_pi2 t :
-  beta_normal (pi2 t) →
-  beta_normal t ∧ ¬ is_pair t.
-Proof.
-  intros h. split.
-  - intros v hv. eapply h. constructor. eassumption.
-  - intros hp. destruct t. all: cbn in hp. all: try contradiction.
-    eapply h. constructor.
-Qed.
-
-Lemma beta_normal_rec A n a b :
-  beta_normal (rec A n a b) →
-  beta_normal n ∧ beta_normal a ∧ beta_normal b ∧ ¬ is_num n.
-Proof.
-  intros h. split. 2: split. 3: split.
-  - intros v hv. eapply h. apply beta_rec_n. eassumption.
-  - intros v hv. eapply h. apply beta_rec_a. eassumption.
-  - intros v hv. eapply h. apply beta_rec_b. eassumption.
-  - intros hn. destruct n. all: cbn in hn. all: try contradiction.
-    all: eapply h. all: constructor.
-Qed.
-
-(** Normalisation of leftmost-outermost reduction (Theorem 12.11) *)
-
-Theorem lo_normalisation t u :
-  t →β* u →
-  beta_normal u →
-  t →lo* u.
-Proof.
-  intros h hu.
-  induction u in t, h, hu |- *.
-  all: apply w_factorisation in h as (s & hs & hs').
-  all: apply red_w_star_red_lo_star in hs.
-  all: eapply rt_trans ; [ exact hs | clear hs ].
-  - (* variable *)
-    apply pred_iota_star_inv_var in hs' as ->. apply rt_refl.
-  - (* abstraction *)
-    apply pred_iota_star_inv_lam in hs' as (s' & -> & hs').
-    apply beta_normal_lam in hu.
-    match goal with |- lam ?A _ →lo* _ =>
-      eapply (red_lo_star_ctx (lam A) (λ _, True))
-    end.
-    + intros. constructor. assumption.
-    + auto.
-    + auto.
-  - (* application *)
-    apply pred_iota_star_inv_app in hs' as (m & q & -> & hm & hq).
-    apply beta_normal_app in hu as (hu1 & hu2 & hl).
-    apply pred_iota_star_red_beta_star in hm.
-    specialize (IHu1 _ hm hu1). specialize (IHu2 _ hq hu2).
-    eapply rt_trans.
-    + eapply (red_lo_star_ctx (λ t, app t q) (λ t, ¬ is_lam t)).
-      * intros. constructor. all: assumption.
-      * intros. eapply not_preserved_back. 2,3: eassumption.
-        apply red_beta_is_lam.
-      * eassumption.
-    + eapply (red_lo_star_ctx (app u1) (λ _, True)).
-      * intros. constructor. all: assumption.
-      * auto.
-      * assumption.
-  - (* pair *)
-    apply pred_iota_star_inv_pair in hs' as (s1 & s2 & -> & h1 & h2).
-    apply beta_normal_pair in hu as (hu1 & hu2).
-    eapply rt_trans.
-    + eapply (red_lo_star_ctx (λ t, pair t s2) (λ _, True)).
-      * intros. constructor. assumption.
-      * auto.
-      * eauto.
-    + eapply (red_lo_star_ctx (pair u1) (λ _, True)).
-      * intros. constructor. all: assumption.
-      * auto.
-      * eauto.
-  - (* first projection *)
-    apply pred_iota_star_inv_pi1 in hs' as (m & -> & hm).
-    apply beta_normal_pi1 in hu as (hu & hp).
-    apply pred_iota_star_red_beta_star in hm.
-    eapply (red_lo_star_ctx pi1 (λ t, ¬ is_pair t)).
-    + intros. constructor. all: assumption.
-    + intros. eapply not_preserved_back. 2,3: eassumption.
-      apply red_beta_is_pair.
-    + eauto.
-  - (* second projection *)
-    apply pred_iota_star_inv_pi2 in hs' as (m & -> & hm).
-    apply beta_normal_pi2 in hu as (hu & hp).
-    apply pred_iota_star_red_beta_star in hm.
-    eapply (red_lo_star_ctx pi2 (λ t, ¬ is_pair t)).
-    + intros. constructor. all: assumption.
-    + intros. eapply not_preserved_back. 2,3: eassumption.
-      apply red_beta_is_pair.
-    + eauto.
-  - (* unit *)
-    apply pred_iota_star_inv_star in hs' as ->. apply rt_refl.
-  - (* zero *)
-    apply pred_iota_star_inv_zero in hs' as ->. apply rt_refl.
-  - (* successor *)
-    apply pred_iota_star_inv_succ in hs' as (s' & -> & hs').
-    apply beta_normal_succ in hu.
-    eapply (red_lo_star_ctx succ (λ _, True)).
-    + intros. constructor. assumption.
-    + auto.
-    + auto.
-  - (* recursor *)
-    apply pred_iota_star_inv_rec in hs' as (m & a0 & b0 & -> & hm & ha & hb).
-    apply beta_normal_rec in hu as (hu1 & hu2 & hu3 & hn).
-    apply pred_iota_star_red_beta_star in hm.
-    match goal with |- rec ?A _ _ _ →lo* _ => rename A into T end.
-    eapply rt_trans. 2: eapply rt_trans.
-    + eapply (red_lo_star_ctx (λ n, rec T n a0 b0) (λ t, ¬ is_num t)).
-      * intros. constructor. all: assumption.
-      * intros. eapply not_preserved_back. 2,3: eassumption.
-        apply red_beta_is_num.
-      * eauto.
-    + eapply (red_lo_star_ctx (λ a, rec T u1 a b0) (λ _, True)).
-      * intros. constructor. all: assumption.
-      * auto.
-      * eauto.
-    + eapply (red_lo_star_ctx (rec T u1 u2) (λ _, True)).
-      * intros. constructor. all: assumption.
-      * auto.
-      * eauto.
 Qed.

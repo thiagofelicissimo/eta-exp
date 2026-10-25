@@ -18,5 +18,5 @@ theories/Confluence.v
 theories/Conversion.v
 theories/Postponement.v
 theories/LongNormalForms.v
-theories/LeftmostOutermost.v
+theories/WeakHeadFactorisation.v
 theories/Algorithm.v
