@@ -13,7 +13,7 @@ Open Scope subst_scope.
 
   This section only concerns β-reduction, and is untyped. The normalisation
   of leftmost-outermost reduction, which follows from the factorisation
-  (Remark 12.9), is not needed and not formalised. *)
+  (Remark 12.10), is not needed and not formalised. *)
 
 (** ** Occurrence counts
 
