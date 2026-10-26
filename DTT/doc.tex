@@ -609,16 +609,6 @@ Moreover, a derivation of $\Gamma \vdash_l t \annirr t' : T$ ends with the congr
   Below a binder $x$ whose annotation in $t$ is $A$, we apply the induction hypothesis to the extensions of $\sigma$ and $\sigma'$ with $x \mapsto x$, in the context $\Delta, x :_i A[\sigma]$, using \cref{lem:annirr-basic}(2) to weaken the assumption on $\sigma$ and $\sigma'$.
 \end{proof}
 
-Annotation irrelevance preserves long normal forms, since their annotations are arbitrary.
-
-\begin{lemma}\label{lem:annirr-nf}
-  If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \annirr v' : T$, then $\Gamma \vdashnf_l v' : T$, and if $\Gamma \vdashne_l n : T$ and $\Gamma \vdash_l n \annirr n' : T$, then $\Gamma \vdashne_l n' : T$.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l n : T$, generalising over $v'$ or $n'$. The conversion rules follow from the induction hypothesis and the conversion rule of $\annirr$. Otherwise, the derivation of $\Gamma \vdash_l v \annirr v' : T$ ends with the congruence rule of the constructor of $v$, followed by conversion rules, so $v'$ has the same constructor and levels as $v$, its immediate subterms which are not annotations are related to the ones of $v$ at the premises of $v$, and its annotations are convertible to the ones of $v$, and thus well typed by validity.
-  The premises of $v'$ are obtained from the ones of $v$ by converting their contexts and types, and its canonical type is convertible to $T$. The induction hypothesis gives that the immediate subterms of $v'$ which are not annotations are long normal forms or neutral forms at the premises of $v$, and thus at the ones of $v'$ by context conversion and the conversion rules. We conclude with the rule for $v'$ and the conversion rule; the side conditions of the rule from neutral to long normal forms only depend on $T$.
-\end{proof}
-
 \subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
 
 Annotation irrelevance compares the annotations of two terms up to conversion. We now show that, for long normal forms of the same type, this is not needed: it suffices to compare them after erasing their type and level annotations. Together with the uniqueness of long normal forms up to annotation irrelevance (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm of \cref{sec:algorithm} and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
@@ -1473,29 +1463,29 @@ In the simply typed report, a long normal form was only $\Redb$-reduced to itsel
 In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ for the $n$-fold composition of the first one. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \Rede u : T$, $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$, then $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash_l s' \annirr s : T$ for some $v'$ and $s'$.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede u : T$, $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$, then $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v'$, $s'$ and $s''$.
   \[
     \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
-      v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v' \arrow[rr, Rightarrow, dashed, "\eta^*"'] & & s' \arrow[r, dashed, no head, "\annirr"] & s''
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
   Let $n$ be the number of steps of $u \mathrel{\Red_\beta^*} v$. We proceed by induction on $n$, generalising over $t$, $u$, $v$ and $s$.
-  If $n = 0$, we take $v' := t$ and $s' := s$, since $t \Rede u = v \mathrel{\Red_\eta^*} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
+  If $n = 0$, we take $v' := t$ and $s' := s'' := s$, since $t \Rede u = v \mathrel{\Red_\eta^*} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
   Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$.
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede u \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{u}$ and $c \Redb \cd{u}$.
     \item By \cref{lem:strip} applied to $c \Redb \cd{u}$ and $c \mathrel{\Red_\beta^{n-1}} v$, using \cref{thm:pbeta-diamond}, we have $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $v \Redb d$ for some $d$.
-    \item By \cref{lem:strip} applied to $v \Redb d$ and $v \mathrel{\Red_\eta^*} s$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^*} e$ and $s \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr s$.
+    \item By \cref{lem:strip} applied to $v \Redb d$ and $v \mathrel{\Red_\eta^*} s$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^*} e$ and $s \Redb e$ for some $e$.
     \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{u}$ and $\cd{u} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
-    \item By \cref{prop:peta-simulation} applied to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and to each step of $d \mathrel{\Red_\eta^*} e$, we have $d' \mathrel{\Red_\eta^*} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash s \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
+    \item By \cref{prop:peta-simulation} applied to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and to each step of $d \mathrel{\Red_\eta^*} e$, we have $d' \mathrel{\Red_\eta^*} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$.
   \end{itemize}
-  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^*} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr e'$ for some $v'$ and $s'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}.
+  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^*} e'$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$, $e' \mathrel{\Red_\beta^*} f$ and $\Gamma \vdash s' \annirr f$ for some $v'$, $s'$ and $f$. By \cref{lem:annirr-pbeta} applied to $\Gamma \vdash e \annirr e'$ and to each step of $e' \mathrel{\Red_\beta^*} f$, we have $e \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s'' \annirr f$ for some $s''$. We conclude since $t \Redb \cd{t}$, $s \Redb e \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
-As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $s$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
+As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, $s$ need not be a long normal form, and it may itself need to $\beta$-reduce: the term $e$ given by the strip lemma is only a $\beta$-reduct of $s$. When $s$ is a long normal form, its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}), which gives the following.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \reddbe s : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde s' : T$ and $\Gamma \vdash_l s' \annirr s : T$ for some $v$ and $s'$.
@@ -1512,7 +1502,7 @@ As in the simply typed report, the intermediate terms need not be $\beta$-normal
   If $k = 0$, then $t = s$, and we take $v := s' := s$, using \cref{lem:annirr-basic}(1).
   Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] s : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s''$ and $\Gamma \vdash s'' \annirr s$ for some $b$ and $s''$.
   If $t \Redb a$, we conclude with $v := b$ and $s' := s''$.
-  If $\Gamma \vdash_l t \Rede a : T$, then $s''$ is a long normal form of type $T$ by \cref{lem:annirr-equiv,lem:annirr-nf}, so \cref{lem:postpone-normal} gives $v$ and $s'$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s''$, and we conclude by \cref{lem:annirr-equiv}.
+  If $\Gamma \vdash_l t \Rede a : T$, then \cref{lem:postpone-normal} gives $v$, $s'$ and $s'''$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s'' \mathrel{\Red_\beta^*} s'''$ and $\Gamma \vdash s' \annirr s'''$. Since $s$ is a long normal form and $\Gamma \vdash s'' \annirr s$, \cref{lem:normal-annirr}(2) gives $\Gamma \vdash s''' \annirr s$, and we conclude by \cref{lem:annirr-equiv}.
 \end{proof}
 
 By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $s$ is a long normal form cannot be dropped either, and cannot be weakened to $\beta$-normality: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
@@ -1831,41 +1821,6 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   As in the simply typed report, the size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
 \end{remark}
 
-\subsection{$\eta$-expansion and weak head reduction}\label{sec:eta-w}
-
-The algorithm of \cref{sec:algorithm} computes the weak head normal form of the type of every term it normalises. To show, in \cref{sec:whnf-types}, that a type convertible to a canonical type reaches a weak head normal form of the same shape, we cannot use \cref{thm:long-factorisation}, since the arguments of the canonical type need not have normal forms. We show instead that $\eta$-expansions do not help weak head reduction. This requires transporting weak head reduction along annotation irrelevance.
-
-\begin{lemma}[Simulation of $\red_{\mathsf{w}}$]\label{lem:annirr-w}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l a \annirr b : S$ and $b \red_{\mathsf{w}} b'$, then $a \red_{\mathsf{w}} a'$ and $\Gamma \vdash_l a' \annirr b' : S$ for some $a'$.
-  \[
-    \begin{tikzcd}
-      a \arrow[r, dashed, "\mathsf{w}"] \arrow[d, no head, "\annirr"'] & a' \arrow[d, dashed, no head, "\annirr"] \\
-      b \arrow[r, "\mathsf{w}"'] & b'
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  As for \cref{lem:annirr-pbeta}, by induction on the derivation of $b \red_{\mathsf{w}} b'$: $a$ has the same constructors as $b$ along the weak head position, so the same redex can be contracted in $a$, ignoring its annotations, and the results are related by \cref{lem:annirr-subst}.
-\end{proof}
-
-\begin{lemma}[$\eta$-expansion and weak head reduction]\label{lem:eta-w}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : S$ and $t_1 \red_{\mathsf{w}} t_2$, then there are $t'$ and $t_2'$ such that $t = t'$ or $t \red_{\mathsf{w}} t'$, $\Gamma \vdash_l t' \Rede t_2' : S$, and $\Gamma \vdash_l t_2' \annirr t_2 : S$.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $t_1 \red_{\mathsf{w}} t_2$, generalising over $t$ and $S$.
-  By \cref{lem:peta-inversion}, $t_1 = \etaexp{H}{c}$, where $\Gamma \vdash_l t \Rede c : S$ by a congruence rule followed by conversions. If $H \neq \varepsilon$, then $t_1$ is an introduction, which has no $\red_{\mathsf{w}}$-step. Hence $t_1 = c$, and $t_1$ is an elimination with the same constructor as $t$, whose immediate subterms are $\Rede$-reducts of the ones of $t$.
-  \begin{itemize}
-    \item Case of the functional $\beta$-rule of $\red_{\mathsf{w}}$. Then $t = \app{i}{j}{x}{A}{B}{s}{q}$ and $t_1 = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1}$, where $s_1$ is an abstraction, $\Gamma \vdash_{\max(i,j)} s \Rede s_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $s_1 = \etaexp{K}{d}$, where $\Gamma \vdash s \Rede d$ by a congruence rule followed by conversions.
-    \begin{itemize}
-      \item If $K = \varepsilon$, then $d = s_1$ is an abstraction, and so is $s$: $s = \lam{i}{j}{x}{A'}{B'}{p}$ and $s_1 = \lam{i}{j}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_i A' \vdash_j p \Rede p_1 : B'$, where $A'$ is convertible to $A$ by \cref{hyp:injectivity}. Then $t \red_{\mathsf{w}} p[q/x]$ and $t_2 = p_1[q_1/x]$, and we take $t' := p[q/x]$ and $t_2' := t_2$, using \cref{lem:peta-subst} and the conversion rule.
-      \item Otherwise, $K = h\,K'$, where $h = \Pit{i}{j}{z}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, by \cref{hyp:injectivity}, so $s_1 = \lam{i}{j}{z}{C}{D}{(\app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{z})}$ and $t_2 = \app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{q_1}$. The redex contracted in $t_1$ was created by the expansion. We take $t' := t$ and $t_2' := \app{i}{j}{x}{A_1}{B_1}{\etaexp{K'}{d}}{q_1}$, so that $\Gamma \vdash_l t \Rede t_2' : S$ by the congruence rule for applications, using \cref{lem:stacking}(1) for $s \Rede \etaexp{K'}{d}$, and $\Gamma \vdash t_2' \annirr t_2$, since their annotations are convertible.
-    \end{itemize}
-    \item Case of a product $\beta$-rule. Similarly: if the pair in $t_1$ is not created by an expansion, then $t$ contracts the corresponding redex, and otherwise, $t' := t$ and $t_2'$ is obtained from $t_1$ by removing the last expansion of the principal argument, with the annotations of $t_1$.
-    \item Case of a recursor $\beta$-rule. By \cref{lem:peta-nat}, the principal argument of $t_1$ is obtained from the one of $t$ without expansion at its root, so it is $\zero$ or a successor if and only if the one of $t$ is. Then $t$ contracts the corresponding redex, and we take for $t'$ its contractum and $t_2' := t_2$, using \cref{lem:peta-subst} for the second recursor $\beta$-rule, as in the case $K = \varepsilon$ above.
-    \item Case of a congruence rule of $\red_{\mathsf{w}}$, for instance $t_1 = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1} \red_{\mathsf{w}} \app{i}{j}{x}{A_1}{B_1}{s_1'}{q_1}$ with $s_1 \red_{\mathsf{w}} s_1'$. The induction hypothesis applied to $s \Rede s_1$ gives $s'$ and $s_2'$ with $s = s'$ or $s \red_{\mathsf{w}} s'$, $s' \Rede s_2'$ and $s_2' \annirr s_1'$. We take $t' := \app{i}{j}{x}{A}{B}{s'}{q}$ and $t_2' := \app{i}{j}{x}{A_1}{B_1}{s_2'}{q_1}$, using \cref{lem:pbeta-sr} to type $s'$ at the premise of $t$. The cases of projections and recursors are similar. \qedhere
-  \end{itemize}
-\end{proof}
-
 \section{Completeness of type-directed normalisation}\label{sec:algorithm}
 
 We finally study a type-directed normalisation algorithm, adapting the one of the simply typed report.
@@ -1980,20 +1935,19 @@ We first need the following inversion property for sequences of $\eta$-expansion
   As in the simply typed report, by induction on the length of the sequence. An expansion at the root produces an introduction, so if $\Gamma \vdash_l v \rede v' : T$ and $v'$ has the constructor of $w$, by the induction hypothesis, the step is given by a congruence rule followed by conversions, and only reduces one immediate subterm of $v$, at the corresponding premise. We compose it with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion by \cref{lem:conv-premises}, using context conversion and the conversion rule of $\rede$. The last part follows by induction on $w$, applied to the principal argument.
 \end{proof}
 
-Using the results of \cref{sec:eta-w}, a type convertible to a canonical type reaches a weak head normal form of the same shape.
+Using $\eta$-postponement (\cref{lem:postpone-normal}) and weak head factorisation, a type convertible to a canonical type reaches a weak head normal form of the same shape. We cannot use \cref{thm:long-factorisation} here, since the arguments of the canonical type need not have normal forms.
 
 \begin{lemma}[Weak head normal forms of canonical types]\label{lem:canonical-whnf}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \red_{\mathsf{w}}^* C'$ for a canonical type $C'$ built with the same type former and the same levels as $C$, and thus with arguments convertible to the ones of $C$, by \cref{hyp:injectivity}.
 \end{lemma}
 \begin{proof}
-  We first show that if $\Gamma \vdash_l t \Rede t_1 : S$ and $t_1 \red_{\mathsf{w}}^n c$, where $c$ is a canonical type, then $t \red_{\mathsf{w}}^* c'$ for a canonical type $c'$ with the same type former and levels as $c$, by induction on $n$.
-  If $n = 0$, then by \cref{lem:peta-inversion}, $c = \etaexp{H}{c_0}$ where $c_0$ has the same constructor and levels as $t$, and $H = \varepsilon$, since $c$ is not an introduction. Hence $c' := t$ is suitable.
-  Otherwise, $t_1 \red_{\mathsf{w}} t_2 \red_{\mathsf{w}}^{n-1} c$. By \cref{lem:eta-w}, $t = t'$ or $t \red_{\mathsf{w}} t'$, with $t' \Rede t_2'$ and $t_2' \annirr t_2$. By \cref{lem:annirr-w}, $t_2' \red_{\mathsf{w}}^{n-1} c''$ with $c'' \annirr c$, so $c''$ is a canonical type with the same type former and levels as $c$, and we conclude by the induction hypothesis applied to $t' \Rede t_2' \red_{\mathsf{w}}^{n-1} c''$.
+  In this proof, we say that a term has the \emph{shape} of $C$ if it is a canonical type built with the same type former and the same levels as $C$.
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it has no negative head by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ has the shape of $C$.
+  Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} C''$ for some $C''$ with the shape of $C$, by induction on $k$. If $k = 0$, we take $C'' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} C_1$ for some $C_1$ with the shape of $C$.
+  If $T \Redb T_1$, we take $C'' := C_1$.
+  If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal}, applied to $T \Rede T_1 \mathrel{\Red_\beta^*} C_1$ followed by the empty sequence of $\Rede$-steps, gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $C_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. By \cref{lem:pbeta-basic}(3), $s'$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s$, and since $s$ is not an introduction, so does $v$ by \cref{lem:eta-inv-elim}, using \cref{lem:peta-basic}(5). We take $C'' := v$.
 
-  Now, by \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it has no negative head by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ is a canonical type with the same type former and levels as $C$.
-  Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \red_{\mathsf{w}}^* C'$ for a suitable $C'$ by induction on $k$. If $k = 0$, we take $C' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \red_{\mathsf{w}}^* C_1$ for a canonical type $C_1$ with the same type former and levels as $C$.
-  If $T \Redb T_1$, then $T \reddb C_1$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C_1$, and $C'$ has the same constructor and levels as $C_1$ by \cref{lem:iota-basic}.
-  If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, we conclude by the first part.
+  Finally, $T \reddb C''$ by \cref{lem:pbeta-basic}(2), so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which has the shape of $C$ by \cref{lem:iota-basic}.
 \end{proof}
 
 The types of neutral long normal forms also reach weak head normal forms.
