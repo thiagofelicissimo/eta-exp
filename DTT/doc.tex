@@ -94,6 +94,9 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
 \newcommand{\vdashne}{\vdash^{\mathsf{ne}}}
+\newcommand{\nf}[4]{#1 \vdash #2 \searrow #3 : #4}
+\newcommand{\nfw}[4]{#1 \vdash #2 \searrow_{\mathsf{wh}} #3 : #4}
+\newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
@@ -141,7 +144,7 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
 \Cref{sec:long-forms} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, shows that their reducts $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} states the weak head factorisation of $\beta$-reduction, whose proofs are admitted for now, as they are expected to be the same as in the simply typed report.
-The remaining part of the development, namely the normalisation algorithm, will be added in a later version.
+\Cref{sec:algorithm} defines the normalisation algorithm; its study will be added in a later version.
 
 \section{The type system}\label{sec:spec}
 
@@ -1673,6 +1676,102 @@ In \cref{lem:iota-w}, for instance, when $s$ is a functional $\beta$-redex $\app
 \begin{remark}
   As in the simply typed report, the size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
 \end{remark}
+
+\section{Completeness of type-directed normalisation}\label{sec:algorithm}
+
+We finally study a type-directed normalisation algorithm, adapting the one of the simply typed report.
+At a negative type it $\eta$-expands the term, and at other types it computes a weak head normal form, and recursively normalises its subterms.
+The new aspect is that the type at which a term is normalised need not be syntactically a type former, but only convertible to one. The main judgement therefore first computes the weak head normal form of the type, and then proceeds according to its shape, as in the simply typed report.
+
+\begin{definition}[Normalisation algorithm]\label{def:algorithm}
+  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}) and $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    {T \red_{\mathsf{w}}^* C \\ \nfw{\Gamma}{t}{v}{C}}
+    {\nf{\Gamma}{t}{v}{T}}
+  \end{mathpar}
+  Negative types:
+  \begin{mathpar}
+    \inferrule
+    {\nf{\Gamma, x :_i A}{\app{i}{j}{x}{A}{B}{t}{x}}{v}{B}}
+    {\nfw{\Gamma}{t}{\lam{i}{j}{x}{A}{B}{v}}{\Pit{i}{j}{x}{A}{B}}}
+    \and
+    \inferrule
+    { }
+    {\nfw{\Gamma}{t}{\tunit}{\Unit}}
+    \\
+    \inferrule
+    {\nf{\Gamma}{\proj{1}{i}{j}{x}{A}{B}{t}}{v_1}{A} \\ \nf{\Gamma}{\proj{2}{i}{j}{x}{A}{B}{t}}{v_2}{B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}}
+    {\nfw{\Gamma}{t}{\pairt{i}{j}{x}{A}{B}{v_1}{v_2}}{\Sigt{i}{j}{x}{A}{B}}}
+  \end{mathpar}
+  Natural numbers and universes:
+  \begin{mathpar}
+    \inferrule
+    {t \red_{\mathsf{w}}^* \zero}
+    {\nfw{\Gamma}{t}{\zero}{\Nat}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}}^* \suc\,m \\ \nf{\Gamma}{m}{v}{\Nat}}
+    {\nfw{\Gamma}{t}{\suc\,v}{\Nat}}
+    \\
+    \inferrule
+    {t \red_{\mathsf{w}}^* \Univ{k}}
+    {\nfw{\Gamma}{t}{\Univ{k}}{\Univ{l}}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}}^* \Unit}
+    {\nfw{\Gamma}{t}{\Unit}{\Univ{l}}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}}^* \Nat}
+    {\nfw{\Gamma}{t}{\Nat}{\Univ{l}}}
+    \\
+    \inferrule
+    {t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B} \\ \nf{\Gamma}{A}{v_A}{\Univ{i}} \\ \nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}}
+    {\nfw{\Gamma}{t}{\Pit{i}{j}{x}{v_A}{v_B}}{\Univ{l}}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}}^* \Sigt{i}{j}{x}{A}{B} \\ \nf{\Gamma}{A}{v_A}{\Univ{i}} \\ \nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}}
+    {\nfw{\Gamma}{t}{\Sigt{i}{j}{x}{v_A}{v_B}}{\Univ{l}}}
+  \end{mathpar}
+  Neutral terms:
+  \begin{mathpar}
+    \inferrule
+    {\text{$C$ has no $\red_{\mathsf{w}}$-step and is not of the form $\Pi$, $\Sigma$ or $\Unit$} \\ t \red_{\mathsf{w}}^* h \\ \nfne{\Gamma}{h}{n}{T}}
+    {\nfw{\Gamma}{t}{n}{C}}
+    \\
+    \inferrule
+    {(x :_l A) \in \Gamma}
+    {\nfne{\Gamma}{x}{x}{A}}
+    \and
+    \inferrule
+    {\nfne{\Gamma}{m}{n}{T} \\ \nf{\Gamma}{q}{v}{A}}
+    {\nfne{\Gamma}{\app{i}{j}{x}{A}{B}{m}{q}}{\app{i}{j}{x}{A}{B}{n}{v}}{B[q/x]}}
+    \\
+    \inferrule
+    {\nfne{\Gamma}{m}{n}{T}}
+    {\nfne{\Gamma}{\proj{1}{i}{j}{x}{A}{B}{m}}{\proj{1}{i}{j}{x}{A}{B}{n}}{A}}
+    \and
+    \inferrule
+    {\nfne{\Gamma}{m}{n}{T}}
+    {\nfne{\Gamma}{\proj{2}{i}{j}{x}{A}{B}{m}}{\proj{2}{i}{j}{x}{A}{B}{n}}{B[\proj{1}{i}{j}{x}{A}{B}{m}/x]}}
+    \\
+    \inferrule
+    {\nfne{\Gamma}{m}{n}{T} \\ \nf{\Gamma}{a}{v_1}{P[\zero/z]} \\ \nf{\Gamma, x :_0 \Nat, y :_l P[x/z]}{b}{v_2}{P[\suc\,x/z]}}
+    {\nfne{\Gamma}{\rec{l}{z}{P}{m}{a}{x}{y}{b}}{\rec{l}{z}{P}{n}{v_1}{x}{y}{v_2}}{P[m/z]}}
+  \end{mathpar}
+  In the rule for dependent function types, $x$ is chosen fresh, by renaming the bound variable of $\Pit{i}{j}{x}{A}{B}$ if necessary.
+\end{definition}
+
+A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the algorithm on $t$ at type $T$, returning $v$.
+The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the weak head normal form $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds as the algorithm of the simply typed report: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the weak head normal form of $t$.
+The rule for neutral terms applies at every weak head normal type which is not a negative type former, such as $\Nat$, a universe, or a neutral type like $F\,x$ with $F : \Nat \to \Univ{0}$; at $\Nat$ and at universes, it handles the terms whose weak head normal form is neutral, such as type variables.
+For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output, read off the context and the annotations of $m$.
+As in the simply typed report, if $\nfne{\Gamma}{h}{n}{T}$, then $h$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $h$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
+
+The algorithm does not normalise annotations: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type, and the annotations of the eliminations of neutral terms are copied from the input. This is why the long normal forms of \cref{def:long-nf} have arbitrary annotations. On the other hand, the arguments of type formers are normalised, at the universes given by their levels.
+Since the type of a neutral term is read off its annotations, the judgement $\nfne{\Gamma}{m}{n}{T}$ never needs to normalise a type: unlike in the simply typed report, its type is not used to determine the rules for eliminations, and it is not compared with the type at which the neutral term is normalised.
+As in the simply typed report, the rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
