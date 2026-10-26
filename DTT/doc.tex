@@ -90,7 +90,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\hunitl}[1]{\mathsf{unit}_{#1}}
 \newcommand{\dec}[1]{\ulcorner #1 \urcorner}
 \newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
-\newcommand{\simh}{\sim}
 \newcommand{\etaexp}[2]{\eta_{#1}(#2)}
 \newcommand{\annirr}{\approx}
 
@@ -141,7 +140,7 @@ In dependent type theory, two difficulties arise.
 First, a term does not have a unique type, but only a unique type up to conversion, and this type need not be syntactically a type former: a term $t : T$ can be $\eta$-expanded as a function as soon as $T$ is \emph{convertible} to a dependent function type $\Pit{i}{j}{x}{A}{B}$.
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
 We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which is a negative type former together with its arguments, such as $\hpi{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $h$ if $T$ is convertible to the type represented by $h$ (\cref{sec:heads}).
-Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type are \emph{similar}: they have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}, \cref{rem:eta-irrelevance}).
+Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}, \cref{rem:eta-irrelevance}).
 
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
@@ -359,7 +358,7 @@ When the type of a judgement is a universe $\Univ{i}$, the level of the judgemen
 \end{figure}
 
 Note that the $\beta$-rules only apply when the annotations of the introduction and of the elimination coincide syntactically. Together with the congruence rules, this gives for instance $\Gamma \vdash_j \app{i}{j}{x}{A}{B}{(\lam{i}{j}{x}{A'}{B'}{t})}{u} \equiv t[u/x] : B[u/x]$ when $A \equiv A'$ and $B \equiv B'$.
-The $\eta$-rules expand a term along the type former of its type, read off its syntactic type; we generalise them in \cref{sec:eta} to types that are only convertible to a negative type former.
+The $\eta$-rules expand a term along the type former of its type, read off its syntactic type; we generalise them in \cref{sec:heads} to types that are only convertible to a negative type former.
 
 Unlike the other base types, the unit type is universe polymorphic: there is a unit type $\Unitl{l}$ at every level $l$, with its own introduction $\tunitl{l}$ and $\eta$-rule.
 
@@ -406,6 +405,26 @@ When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$
 Uniqueness of types relies on the annotations: for instance, the type of an application $\app{i}{j}{x}{A}{B}{t}{u}$ is determined by its annotation $x.B$ and its argument $u$, and not by the type of $t$, which is only known up to conversion.
 In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in the next section.
 
+\subsection{Injectivity and non-confusion of type formers}\label{sec:injectivity}
+
+We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$.
+
+\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
+  If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
+  \begin{itemize}
+    \item $C = \Pit{i}{j}{x}{A}{B}$ and $C' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
+    \item $C = \Sigt{i}{j}{x}{A}{B}$ and $C' = \Sigt{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
+    \item $C = C' = \Univ{k}$ for some $k$;
+    \item $C = C' = \Unitl{k}$ for some $k$;
+    \item $C = C' = \Nat$.
+  \end{itemize}
+\end{hypothesis}
+
+In other words, convertible canonical types are built with the same type former and the same levels (non-confusion), and their arguments are convertible (injectivity).
+In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
+In the dependent setting, it is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and we do not prove it here.
+We use it in several places below, and always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''.
+
 \section{Reduction}\label{sec:reduction}
 
 As in the simply typed report, the reductions defined in this section are not part of the specification: they are tools to study conversion and the normalisation algorithm.
@@ -423,10 +442,10 @@ As in the simply typed report, the reductions defined in this section are not pa
 \end{definition}
 
 The compatible closure allows reductions in every position, including in type annotations and in the arguments of type formers.
-Unlike the $\beta$-rules of conversion, the $\beta$-rules of reduction ignore the annotations of the introduction and of the elimination, which need not coincide. On well-typed terms, these annotations are convertible by injectivity of type formers (\cref{hyp:injectivity} below), so that $\beta$-reduction is expected to be sound with respect to conversion: if $\Gamma \vdash_l t : A$ and $t \redb u$, then $\Gamma \vdash_l t \equiv u : A$.
+Unlike the $\beta$-rules of conversion, the $\beta$-rules of reduction ignore the annotations of the introduction and of the elimination, which need not coincide. On well-typed terms, these annotations are convertible by injectivity of type formers (\cref{hyp:injectivity}), so that $\beta$-reduction is expected to be sound with respect to conversion: if $\Gamma \vdash_l t : A$ and $t \redb u$, then $\Gamma \vdash_l t \equiv u : A$.
 Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed report.
 
-\subsection{Negative heads}\label{sec:heads}
+\subsection{Negative heads and $\eta$-expansion}\label{sec:heads}
 
 \begin{definition}[Negative heads]\label{def:heads}
   \emph{Negative heads} are given by the grammar
@@ -444,46 +463,7 @@ Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed rep
 \end{definition}
 
 In other words, $\negh{\Gamma}{T}{h}$ states that $T$ is convertible to the negative type former described by $h$, and $h$ records the arguments of this type former. Note that $\negh{\Gamma}{T}{h}$ implies, by validity, that $T$ and $\dec{h}$ are types at level $|h|$.
-A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, then $\negh{\Gamma}{T}{h'}$. The following notion describes when two heads are interchangeable.
-
-\begin{definition}[Similar heads]\label{def:similar}
-  Two negative heads are \emph{similar} in $\Gamma$, written $\Gamma \vdash h \simh h'$, if they are built with the same constructor and the same levels, and have convertible arguments:
-  \begin{mathpar}
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
-    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
-    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'}}
-    \and
-    \inferrule
-    {\vdash \Gamma}
-    {\Gamma \vdash \hunitl{l} \simh \hunitl{l}}
-  \end{mathpar}
-\end{definition}
-
-By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
-The converse is a consequence of the injectivity and non-confusion of type formers, which we assume.
-We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$.
-
-\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
-  If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
-  \begin{itemize}
-    \item $C = \Pit{i}{j}{x}{A}{B}$ and $C' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
-    \item $C = \Sigt{i}{j}{x}{A}{B}$ and $C' = \Sigt{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
-    \item $C = C' = \Univ{k}$ for some $k$;
-    \item $C = C' = \Unitl{k}$ for some $k$;
-    \item $C = C' = \Nat$.
-  \end{itemize}
-\end{hypothesis}
-
-In other words, convertible canonical types are built with the same type former and the same levels (non-confusion), and their arguments are convertible (injectivity).
-It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
-In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
-Since the types $\dec{h}$ are canonical, \cref{hyp:injectivity} applies to them: if $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$, and $\dec{h}$ is never convertible to $\Nat$, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
-
-\subsection{$\eta$-expansion}\label{sec:eta}
+A type can have several negative heads, whose components are only determined up to conversion.
 
 \begin{definition}[$\eta$-expansion of a term along a head]\label{def:eta-exp}
   For a negative head $h$ and a term $t$, we define the term $\etaexp{h}{t}$ by
@@ -507,6 +487,8 @@ This extends to all heads of the type of $t$.
   If $h = \hpi{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : \dec{h}$, and we conclude with the conversion rule and validity.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
+
+Since the types $\dec{h}$ are canonical, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $h$ and $h'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ has a negative head, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
 \subsection{Substitution and iterated expansions}\label{sec:iterated}
 
@@ -762,7 +744,7 @@ We call \emph{spines} the variables and the eliminations whose principal argumen
   We conclude since $\etaexp{H_2}{\etaexp{H_1}{c_3}} = \etaexp{H_2 H_1}{c_3}$ by \cref{lem:iterated}(1).
 \end{proof}
 
-The heads of $H_1$ and $H_2$ need not be similar, and the proof does not use injectivity: the expansions performed on one side are simply performed on the other side as well, which is possible because they are heads of the common type $T$.
+The proof does not use injectivity: the heads of $H_1$ and $H_2$ are unrelated, and the expansions performed on one side are simply performed on the other side as well, which is possible because they are heads of the common type $T$.
 \section{Parallel $\beta$-reduction}\label{sec:parallel-beta}
 
 Like $\beta$-reduction, parallel $\beta$-reduction is defined on raw terms, and its $\beta$-rules ignore annotations.
@@ -1081,7 +1063,7 @@ In this section, we introduce the relation of \emph{annotation irrelevance}, whi
 
 \subsection{Definition and basic properties}
 
-Two expansions of the same term along similar heads are not syntactically equal, but they only differ by the conversion of their annotations. We capture this with the following relation.
+Two expansions of the same term along different heads of its type are not syntactically equal, but they only differ by the conversion of their annotations. We capture this with the following relation.
 
 \begin{definition}[Annotation irrelevance]\label{def:annotation-irrelevance}
   The relation $\Gamma \vdash t \annirr t'$ is defined by the following rules, where $k \in \{1, 2\}$.
@@ -1123,19 +1105,19 @@ Two expansions of the same term along similar heads are not syntactically equal,
     {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} \annirr \Sigt{i}{j}{x}{A'}{B'}}
     \\
     \inferrule
-    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'} \\ \Gamma, x :_i A \vdash t \annirr t'}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash t \annirr t'}
     {\Gamma \vdash \lam{i}{j}{x}{A}{B}{t} \annirr \lam{i}{j}{x}{A'}{B'}{t'}}
     \and
     \inferrule
-    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash u \annirr u'}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash u \annirr u'}
     {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \annirr \app{i}{j}{x}{A'}{B'}{t'}{u'}}
     \\
     \inferrule
-    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'} \\ \Gamma \vdash a \annirr a' \\ \Gamma \vdash b \annirr b'}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash a \annirr a' \\ \Gamma \vdash b \annirr b'}
     {\Gamma \vdash \pairt{i}{j}{x}{A}{B}{a}{b} \annirr \pairt{i}{j}{x}{A'}{B'}{a'}{b'}}
     \and
     \inferrule
-    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'} \\ \Gamma \vdash t \annirr t'}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t'}
     {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
     \\
     \inferrule
@@ -1152,13 +1134,11 @@ Under binders, the context is extended with the annotation of the left-hand side
     \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
     \item If $\Gamma, \Delta \vdash t \annirr t'$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash t \annirr t'$.
     \item If $\Gamma, x :_k C, \Delta \vdash t \annirr t'$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash t \annirr t'$.
-    \item If $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash h \simh h$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
   (1) By induction on the derivation of $\Gamma \vdash_l t : T$. In the case of the conversion rule, we apply the induction hypothesis to its premise. In the other cases, the annotations are well typed by the premises of the typing rule, so they are convertible to themselves by reflexivity, and we apply the induction hypothesis to the other premises.
   (2) and (3) By induction on the derivation, using weakening and context conversion for conversion.
-  (4) By validity, $\Gamma \vdash \dec{h} : \Univ{|h|}$. If $h = \hpi{i}{j}{x}{A}{B}$, inversion gives $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, and we conclude by reflexivity of conversion. The other cases are similar.
 \end{proof}
 
 Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
@@ -1199,28 +1179,30 @@ On well-typed terms, annotation irrelevance is an equivalence relation, and it i
   Below a binder $x$ whose annotation in $t$ is $A$, we apply the induction hypothesis to the extensions of $\sigma$ and $\sigma'$ with $x \mapsto x$, in the context $\Delta, x :_i A[\sigma]$, using \cref{lem:annirr-basic}(2) to weaken the assumption on $\sigma$ and $\sigma'$.
 \end{proof}
 
-Similar heads give related expansions, which, together with the irrelevance of negative heads, shows that two expansions of the same term are related by annotation irrelevance.
+Expansions along the same head, or, assuming \cref{hyp:injectivity}, along heads of the same type, preserve annotation irrelevance.
 
 \begin{lemma}[Compatibility with expansions]\label{lem:annirr-eta}
-  If $\Gamma \vdash h \simh h'$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$.
-  Consequently, if $H = h_1 \ldots h_n$ and $H' = h_1' \ldots h_n'$ are lists of heads with $\Gamma \vdash h_k \simh h_k'$ for every $k$, then $\Gamma \vdash \etaexp{H}{t} \annirr \etaexp{H'}{u}$.
+  Let $\Gamma \vdash t \annirr u$.
+  \begin{enumerate}
+    \item If $\Gamma \vdash \dec{h} : \Univ{|h|}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h}{u}$.
+    \item Assume \cref{hyp:injectivity}. If $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$.
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
-  We proceed by cases on $\Gamma \vdash h \simh h'$.
+  In both cases, $h$ and $h'$ (with $h' := h$ in the first case) are built with the same constructor and levels, and their components are convertible: in the first case by inversion and reflexivity of conversion, and in the second case by \cref{hyp:injectivity}.
   \begin{itemize}
-    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr u$. Moreover, by weakening, $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
+    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr u$, and by weakening, these conversions also hold in $\Gamma, x :_i A$. Hence
     \[
       \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{u}{x}
     \]
     and thus $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$ by the rule for abstractions.
     \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{u}$ for $k = 1, 2$, and we conclude with the rule for pairs.
-    \item If $h = h' = \hunitl{l}$, then $\etaexp{h}{t} = \tunitl{l} = \etaexp{h'}{u}$.
+    \item If $h = h' = \hunitl{l}$, then $\etaexp{h}{t} = \tunitl{l} = \etaexp{h'}{u}$. \qedhere
   \end{itemize}
-  The second part follows by induction on $n$.
 \end{proof}
 
 \begin{remark}\label{rem:eta-irrelevance}
-  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, by \cref{lem:eta-typing}, $|h| = l = |h'|$, so $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, and thus $\Gamma \vdash h \simh h'$ by \cref{hyp:injectivity}. Moreover, $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}. This is the sense in which the choice of a head does not matter.
+  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, by \cref{lem:eta-typing}, $|h| = l = |h'|$, so $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$. Moreover, $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
 \end{remark}
 
 \subsection{Simulation of reductions}
@@ -1234,7 +1216,7 @@ Reductions can be transported along annotation irrelevance. For parallel $\eta$-
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
   \begin{itemize}
-    \item Expansion rule: $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash t_0 \annirr u_0$ for some $u_0$. We take $u' := \etaexp{h}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash t' \annirr u'$ by \cref{lem:annirr-basic}(4) and \cref{lem:annirr-eta}.
+    \item Expansion rule: $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash t_0 \annirr u_0$ for some $u_0$. We take $u' := \etaexp{h}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash t' \annirr u'$ by \cref{lem:annirr-eta}(1), since $\dec{h}$ is well typed by validity.
     \item Conversion rule: we apply the induction hypothesis and the conversion rule.
     \item Congruence rules: $t' = c$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $\Delta \vdash_k s \Rede s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$, and $T$ is the canonical type of $t$.
     By definition of $\annirr$, $u$ has the same constructor and levels as $t$. For each immediate subterm $s$ of $t$ which is not an annotation, the corresponding subterm $p$ of $u$ satisfies $\Delta \vdash s \annirr p$, where $\Delta$ is the context of the corresponding premise of $t$. By the induction hypothesis, $\Delta \vdash_k p \Rede p' : S$ and $\Delta \vdash s' \annirr p'$ for some $p'$.
@@ -1299,7 +1281,7 @@ In the dependent setting, both results only hold up to annotation irrelevance, a
 \subsection{Complete developments and expansions}
 
 In the simply typed report, the witnesses of postponement are complete developments, which absorb the expansions of introductions: $\cd{\etaexp{A}{m}} = \cd{m}$ if $m$ is an introduction. In the dependent setting, this only holds up to annotation irrelevance, because the annotations of $\cd{\etaexp{h}{m}}$ come from the head $h$, and not from $m$.
-In the rest of this section, we use without mention that, assuming \cref{hyp:injectivity}, well-typed terms are convertible to their complete developments (\cref{lem:triangle}). In particular, if $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash h \simh \cd{h}$ and $\negh{\Gamma}{T}{\cd{h}}$, since the components of $h$ are well typed by validity and inversion.
+In the rest of this section, we use without mention that, assuming \cref{hyp:injectivity}, well-typed terms are convertible to their complete developments (\cref{lem:triangle}). In particular, if $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash \dec{h} \equiv \dec{\cd{h}} : \Univ{|h|}$ and $\negh{\Gamma}{T}{\cd{h}}$, since the components of $h$ are well typed by validity and inversion.
 
 \begin{lemma}[Complete developments absorb expansions]\label{lem:cd-eta}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l m : T$.
@@ -1323,7 +1305,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   If $h = \hunitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
 
   (2) If $h = \hpi{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{h}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\mathsf{sig}$ is similar, and if $h = \hunit$, both sides are $\tunit$.
-  The second part follows by \cref{lem:annirr-eta}, since $\Gamma \vdash \cd{h} \simh h$ and $\Gamma \vdash \cd{m} \annirr \cd{m}$.
+  The second part follows by \cref{lem:annirr-eta}(2), since $\Gamma \vdash \dec{\cd{h}} \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash \cd{m} \annirr \cd{m}$.
 
   (3) If $H = \varepsilon$, this is \cref{lem:annirr-basic}(1). Otherwise, let $H = h_1 \ldots h_n$. For $1 \leq k < n$, the term $\etaexp{h_{k+1} \ldots h_n}{m}$ is an introduction of type $T$ in $\Gamma$, by \cref{lem:iterated}(4), so by (1), $\Gamma \vdash \cd{\etaexp{h_k \ldots h_n}{m}} \annirr \cd{\etaexp{h_{k+1} \ldots h_n}{m}}$. By transitivity (\cref{lem:annirr-equiv}), $\Gamma \vdash \cd{\etaexp{H}{m}} \annirr \cd{\etaexp{h_n}{m}}$, and we conclude by (1) if $m$ is an introduction, and by (2) otherwise.
 
