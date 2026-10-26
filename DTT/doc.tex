@@ -1,0 +1,610 @@
+
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{libertine} % text font
+\usepackage[libertine]{newtxmath} % math font
+\usepackage{zi4} % improves texttt
+\usepackage{geometry}
+\usepackage{mathpartir}
+\usepackage{xcolor}
+
+\usepackage[hypertexnames=false]{hyperref} % unique anchors for theorems sharing a counter
+
+% from acmsmall template
+\geometry{twoside=true,
+includeheadfoot, head=13pt, foot=2pc,
+paperwidth=6.75in, paperheight=10in,
+top=58pt, bottom=44pt, inner=46pt, outer=46pt
+}
+
+\setlength{\emergencystretch}{2em} % avoids overfull lines in paragraphs with long formulas
+
+\usepackage{sectsty} % to change style of headers
+\allsectionsfont{\sffamily}
+
+\usepackage[capitalise,nameinlink]{cleveref}
+\usepackage{thmtools} % makes cleveref aware of theorems sharing a counter
+\declaretheorem[name=Theorem, numberwithin=section]{theorem}
+\declaretheorem[name=Proposition, sibling=theorem]{proposition}
+\declaretheorem[name=Lemma, sibling=theorem]{lemma}
+\declaretheorem[name=Corollary, sibling=theorem]{corollary}
+\declaretheorem[name=Hypothesis, sibling=theorem, style=definition]{hypothesis}
+
+\declaretheorem[name=Definition, sibling=theorem, style=definition]{definition}
+\declaretheorem[name=Remark, sibling=theorem, style=definition]{remark}
+
+% hyperlink colors
+\hypersetup{
+  colorlinks   = true,
+  urlcolor     = violet,
+  linkcolor    = violet,
+  citecolor    = violet
+}
+
+% REWRITING
+
+\newcommand{\red}{\longrightarrow}
+\newcommand{\redb}{\mathrel{\red_\beta}}
+\newcommand{\rede}{\mathrel{\red_\eta}}
+\newcommand{\reddb}{\mathrel{\red_\beta^*}}
+
+% SYNTAX
+% Levels are written as superscripts, type annotations as subscripts.
+
+\newcommand{\Univ}[1]{\mathsf{U}_{#1}}
+\newcommand{\Pit}[5]{\Pi^{#1,#2}(#3 : #4).\,#5}
+\newcommand{\Sigt}[5]{\Sigma^{#1,#2}(#3 : #4).\,#5}
+\newcommand{\lam}[6]{\lambda^{#1,#2}_{#4,\,#3.#5}\,#3.\,#6}
+\newcommand{\app}[7]{#6 \mathbin{@^{#1,#2}_{#4,\,#3.#5}} #7}
+\newcommand{\pairt}[7]{\langle #6, #7\rangle^{#1,#2}_{#4,\,#3.#5}}
+\newcommand{\pair}[2]{\langle #1, #2\rangle}
+\newcommand{\proj}[7]{\pi_{#1}{}^{#2,#3}_{#5,\,#4.#6}\,#7}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\tunit}{\star}
+\newcommand{\Nat}{\mathsf{N}}
+\newcommand{\zero}{\mathsf{0}}
+\newcommand{\suc}{\mathsf{S}}
+\newcommand{\rec}[8]{\mathsf{rec}^{#1}_{#2.#3}(#4, #5, #6.#7.#8)}
+
+% NEGATIVE HEADS
+
+\newcommand{\hpi}[5]{\mathsf{pi}^{#1,#2}(#4, #3.#5)}
+\newcommand{\hsig}[5]{\mathsf{sig}^{#1,#2}(#4, #3.#5)}
+\newcommand{\hunit}{\mathsf{unit}}
+\newcommand{\dec}[1]{\ulcorner #1 \urcorner}
+\newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
+\newcommand{\simh}{\sim}
+\newcommand{\etaexp}[2]{\eta_{#1}(#2)}
+\newcommand{\annirr}{\approx}
+
+\newcommand{\FV}{\mathrm{FV}}
+
+% Meta comment
+\newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
+\newcommand{\tf}[1]{\comm{orange}{TF}{#1}}
+
+
+\begin{document}
+
+\date{October 2026}
+\author{}
+\title{\sffamily From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Dependent Type Theory\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him.}\\[1ex] {\normalsize\rmfamily Technical report, work in progress}}
+
+\maketitle
+
+\begin{abstract}
+  This report extends to dependent type theory the development of a previous report on simply typed theories~\cite{stt2026report}, which shows by purely syntactic means that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form.
+  The present version only contains the first part of this extension: the type system, $\beta$-reduction and type-directed $\eta$-expansion.
+  The main new difficulty is that, in dependent type theory, the type of a term is only known up to conversion, so its $\eta$-expansion is not uniquely determined by it.
+  We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+In a previous report~\cite{stt2026report}, we showed for System~T with products and unit that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm, of the kind used in proof assistants, terminates on it and returns this normal form. The proof does not assume normalisation: it rests on a rewriting theory of $\beta$-reduction together with unrestricted, type-directed $\eta$-expansion, whose main results are confluence, $\eta$-postponement, the fact that every reduct of an $\eta$-long $\beta$-normal form $\beta$-reduces back to it, and a weak head factorisation of $\beta$-reduction.
+We conjectured there that the argument extends to dependent type theories, assuming injectivity and non-confusion of type formers, properties that can usually be obtained together with reduction-free normalisation.
+This report is a first step towards this extension.
+
+\paragraph{The type system.}
+We consider a dependent type theory with a hierarchy of universes, dependent function types, dependent pair types, a unit type and natural numbers (\cref{sec:spec}).
+Following Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation. Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and all introductions and eliminations are annotated with the levels and types of the type former they introduce or eliminate. As in the simply typed report, where recursors had to be annotated with their return type, these annotations make the types of subterms determined by the term, up to conversion.
+In addition to the system of Felicissimo and Winterhalter, conversion contains $\eta$-rules for dependent functions, dependent pairs and the unit type.
+
+\paragraph{Negative heads.}
+In the simply typed setting, the $\eta$-expansion $\etaexp{A}{t}$ of a term $t$ of type $A$ is determined by $A$: for instance, $\etaexp{A \to B}{t} = \lambda z^A.\,t\,z$.
+In dependent type theory, two difficulties arise.
+First, a term does not have a unique type, but only a unique type up to conversion, and this type need not be syntactically a type former: a term $t : T$ can be $\eta$-expanded as a function as soon as $T$ is \emph{convertible} to a dependent function type $\Pit{i}{j}{x}{A}{B}$.
+Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
+We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which is a negative type former together with its arguments, such as $\hpi{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $h$ if $T$ is convertible to the type represented by $h$ (\cref{sec:heads}).
+Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type are \emph{similar}: they have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}).
+
+\paragraph{Outline.}
+\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above.
+The remaining parts of the development, namely confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
+
+\section{The type system}\label{sec:spec}
+
+\subsection{Syntax}
+
+\begin{definition}[Terms and contexts]\label{def:syntax}
+  Universe levels $i, j, k, l, n, m$ range over natural numbers. We fix a countably infinite set of variables, ranged over by $x, y, z$. Terms, which also represent types, are given by
+  \begin{align*}
+    A, B, P, a, b, t, u, v ::={}& x \mid \Univ{l}
+      \mid \Pit{i}{j}{x}{A}{B} \mid \lam{i}{j}{x}{A}{B}{t} \mid \app{i}{j}{x}{A}{B}{t}{u} \\
+      \mid{}& \Sigt{i}{j}{x}{A}{B} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \proj{1}{i}{j}{x}{A}{B}{t} \mid \proj{2}{i}{j}{x}{A}{B}{t} \\
+      \mid{}& \Unit \mid \tunit \mid \Nat \mid \zero \mid \suc\,t \mid \rec{l}{z}{P}{t}{a}{x}{y}{b}
+  \end{align*}
+  where $x$ is bound in $B$ in all the constructions where $x.B$ or $(x : A).\,B$ appears, $x$ is moreover bound in $t$ in $\lam{i}{j}{x}{A}{B}{t}$, $z$ is bound in $P$ and $x, y$ are bound in $b$ in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$.
+  Contexts are given by $\Gamma ::= \cdot \mid \Gamma, x :_l A$, where the level $l$ records the universe of $A$.
+\end{definition}
+
+The superscripts are \emph{level annotations}, and the subscripts are \emph{type annotations}: in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, the annotations $A$ and $x.B$ describe the dependent function or pair type being introduced or eliminated, and in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, the annotation $z.P$ is the motive of the recursor.
+By contrast, $A$ and $B$ are proper arguments of the type formers $\Pit{i}{j}{x}{A}{B}$ and $\Sigt{i}{j}{x}{A}{B}$.
+As in the simply typed report, we write the principal argument $t$ of the recursor first.
+When they play no role, we leave the level and type annotations implicit, and write for instance $\lambda x.t$, $t\,u$, $\pair{a}{b}$, $\pi_k\,t$ and $\mathsf{rec}(t, a, x.y.b)$.
+We call $\lambda$-abstractions, pairs, $\tunit$, $\zero$ and $\suc\,t$ \emph{introductions}, applications, projections and recursors \emph{eliminations}, and $\Univ{l}$, $\Pi$, $\Sigma$, $\Unit$ and $\Nat$ \emph{type formers}. The type formers $\Pi$, $\Sigma$ and $\Unit$ are \emph{negative}: they are the ones with an $\eta$-rule.
+
+Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's variable convention. We write $t[u/x]$ for capture-avoiding substitution, and $t[u_1/x_1, u_2/x_2]$ for simultaneous substitution. In examples we write $A \to B$ and $A \times B$ for non-dependent function and pair types.
+
+\subsection{Typing and conversion}
+
+The type system follows the one of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, restricted to the type formers above, with levels in $\mathbb{N}$, and extended with the unit type and with $\eta$-rules.
+The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$. In particular, $\Gamma \vdash_{l+1} A : \Univ{l}$ means that $A$ is a type at level $l$.
+
+\begin{definition}[Typing and conversion]\label{def:typing}
+  The judgements $\vdash \Gamma$ (\emph{$\Gamma$ is a context}), $\Gamma \vdash_l t : A$ (\emph{$t$ has type $A$ at level $l$}) and $\Gamma \vdash_l t \equiv u : A$ (\emph{$t$ and $u$ are convertible at type $A$}) are defined simultaneously by the rules of \cref{fig:typing,fig:conv-cong,fig:conv-comp}, where $k \in \{1, 2\}$.
+\end{definition}
+
+\begin{figure}
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\vdash \cdot}
+    \and
+    \inferrule
+    {\vdash \Gamma \\ \Gamma \vdash_{l+1} A : \Univ{l}}
+    {\vdash \Gamma, x :_l A}
+    \and
+    \inferrule
+    {\vdash \Gamma \\ (x :_l A) \in \Gamma}
+    {\Gamma \vdash_l x : A}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash_{l+2} \Univ{l} : \Univ{l+1}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j}}
+    {\Gamma \vdash_{\max(i,j)+1} \Pit{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B}
+    {\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A}{B}{t} : \Pit{i}{j}{x}{A}{B}}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+    {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} : B[u/x]}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j}}
+    {\Gamma \vdash_{\max(i,j)+1} \Sigt{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash_{\max(i,j)} \pairt{i}{j}{x}{A}{B}{a}{b} : \Sigt{i}{j}{x}{A}{B}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} : A}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
+    \\
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash_1 \Unit : \Univ{0}}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash_0 \tunit : \Unit}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash_1 \Nat : \Univ{0}}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash_0 \zero : \Nat}
+    \and
+    \inferrule
+    {\Gamma \vdash_0 t : \Nat}
+    {\Gamma \vdash_0 \suc\,t : \Nat}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} : P[t/z]}
+    \\
+    \inferrule
+    {\Gamma \vdash_l t : A \\ \Gamma \vdash_{l+1} A \equiv B : \Univ{l}}
+    {\Gamma \vdash_l t : B}
+  \end{mathpar}
+  \caption{Typing rules}\label{fig:typing}
+\end{figure}
+
+\begin{figure}
+  \begin{mathpar}
+    \inferrule
+    {\Gamma \vdash_l t : A}
+    {\Gamma \vdash_l t \equiv t : A}
+    \and
+    \inferrule
+    {\Gamma \vdash_l t \equiv u : A}
+    {\Gamma \vdash_l u \equiv t : A}
+    \and
+    \inferrule
+    {\Gamma \vdash_l t \equiv u : A \\ \Gamma \vdash_l u \equiv v : A}
+    {\Gamma \vdash_l t \equiv v : A}
+    \and
+    \inferrule
+    {\Gamma \vdash_l t \equiv u : A \\ \Gamma \vdash_{l+1} A \equiv B : \Univ{l}}
+    {\Gamma \vdash_l t \equiv u : B}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash_{\max(i,j)+1} \Pit{i}{j}{x}{A}{B} \equiv \Pit{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash_j t \equiv t' : B}
+    {\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A}{B}{t} \equiv \lam{i}{j}{x}{A'}{B'}{t'} : \Pit{i}{j}{x}{A}{B}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \equiv u' : A}
+    {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \equiv \app{i}{j}{x}{A'}{B'}{t'}{u'} : B[u/x]}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash_{\max(i,j)+1} \Sigt{i}{j}{x}{A}{B} \equiv \Sigt{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_i a \equiv a' : A \\ \Gamma \vdash_j b \equiv b' : B[a/x]}
+    {\Gamma \vdash_{\max(i,j)} \pairt{i}{j}{x}{A}{B}{a}{b} \equiv \pairt{i}{j}{x}{A'}{B'}{a'}{b'} : \Sigt{i}{j}{x}{A}{B}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \equiv \proj{1}{i}{j}{x}{A'}{B'}{t'} : A}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \equiv \proj{2}{i}{j}{x}{A'}{B'}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
+    \\
+    \inferrule
+    {\Gamma \vdash_0 t \equiv t' : \Nat}
+    {\Gamma \vdash_0 \suc\,t \equiv \suc\,t' : \Nat}
+    \and
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma, z :_0 \Nat \vdash_{l+1} P \equiv P' : \Univ{l} \\ \Gamma \vdash_0 t \equiv t' : \Nat \\\\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
+    {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} \equiv \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'} : P[t/z]}
+  \end{mathpar}
+  \caption{Conversion: equivalence, conversion of types and congruence rules}\label{fig:conv-cong}
+\end{figure}
+
+\begin{figure}
+  \begin{mathpar}
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B \\ \Gamma \vdash_i u : A}
+    {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{(\lam{i}{j}{x}{A}{B}{t})}{u} \equiv t[u/x] : B[u/x]}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{\pairt{i}{j}{x}{A}{B}{a}{b}} \equiv a : A}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{\pairt{i}{j}{x}{A}{B}{a}{b}} \equiv b : B[a/x]}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma \vdash_l \rec{l}{z}{P}{\zero}{a}{x}{y}{b} \equiv a : P[\zero/z]}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma \vdash_l \rec{l}{z}{P}{\suc\,t}{a}{x}{y}{b} \equiv b[t/x, \rec{l}{z}{P}{t}{a}{x}{y}{b}/y] : P[\suc\,t/z]}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_{\max(i,j)} t \equiv \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} : \Pit{i}{j}{x}{A}{B}}
+    \\
+    \inferrule
+    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash_{\max(i,j)} t \equiv \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} : \Sigt{i}{j}{x}{A}{B}}
+    \and
+    \inferrule
+    {\Gamma \vdash_0 t : \Unit}
+    {\Gamma \vdash_0 t \equiv \tunit : \Unit}
+  \end{mathpar}
+  where $x$ is fresh in the $\eta$-rule for dependent functions.
+  \caption{Conversion: computation rules ($\beta$) and extensionality rules ($\eta$)}\label{fig:conv-comp}
+\end{figure}
+
+Note that the $\beta$-rules only apply when the annotations of the introduction and of the elimination coincide syntactically. Together with the congruence rules, this gives for instance $\Gamma \vdash_j \app{i}{j}{x}{A}{B}{(\lam{i}{j}{x}{A'}{B'}{t})}{u} \equiv t[u/x] : B[u/x]$ when $A \equiv A'$ and $B \equiv B'$.
+The $\eta$-rules expand a term along the type former of its type, read off its syntactic type; we generalise them in \cref{sec:eta} to types that are only convertible to a negative type former.
+
+\subsection{Basic metatheory}\label{sec:metatheory}
+
+We use the following standard properties of the type system. They are shown for a closely related system by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, and their proofs, by induction on derivations, are not affected by the addition of the unit type and of the $\eta$-rules. We take them for granted in this report, and they remain to be formalised for the present system.
+
+\begin{proposition}[Basic metatheory]\label{prop:metatheory}~
+  \begin{enumerate}
+    \item \emph{Weakening and substitution.} Typing and conversion are stable under weakening and under well-typed substitutions, and conversion is stable under convertible substitutions: if $\Gamma, x :_k C \vdash_l t \equiv t' : A$ and $\Gamma \vdash_k u \equiv u' : C$, then $\Gamma \vdash_l t[u/x] \equiv t'[u'/x] : A[u/x]$, and similarly for several variables.
+    \item \emph{Context conversion.} If $\Gamma, x :_k C \vdash_l t : A$ and $\Gamma \vdash_{k+1} C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C' \vdash_l t : A$, and similarly for conversion.
+    \item \emph{Validity.} If $\Gamma \vdash_l t : A$, then $\vdash \Gamma$ and $\Gamma \vdash_{l+1} A : \Univ{l}$. If $\Gamma \vdash_l t \equiv u : A$, then $\Gamma \vdash_l t : A$ and $\Gamma \vdash_l u : A$.
+    \item \emph{Inversion.} If a term built with a given constructor is well typed, then the premises of the typing rule of this constructor hold, and its type is convertible to the one of the conclusion; for instance, if $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{t}{u} : T$, then $l = j$, $\Gamma \vdash_{i+1} A : \Univ{i}$, $\Gamma, x :_i A \vdash_{j+1} B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i u : A$ and $\Gamma \vdash_{j+1} T \equiv B[u/x] : \Univ{j}$.
+    \item \emph{Uniqueness of types.} If $\Gamma \vdash_l t : A$ and $\Gamma \vdash_{l'} t : A'$, then $l = l'$ and $\Gamma \vdash_{l+1} A \equiv A' : \Univ{l}$.
+  \end{enumerate}
+\end{proposition}
+
+Uniqueness of types relies on the annotations: for instance, the type of an application $\app{i}{j}{x}{A}{B}{t}{u}$ is determined by its annotation $x.B$ and its argument $u$, and not by the type of $t$, which is only known up to conversion.
+In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in the next section.
+
+\section{Reduction}\label{sec:reduction}
+
+As in the simply typed report, the reductions defined in this section are not part of the specification: they are tools to study conversion and the normalisation algorithm.
+
+\subsection{$\beta$-reduction}
+
+\begin{definition}[$\beta$-reduction]\label{def:beta}
+  $\beta$-reduction $t \redb u$ is defined on raw terms as the compatible closure of the following rules, where $k \in \{1, 2\}$.
+  \begin{align*}
+    \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} &\redb t[u/x] \\
+    \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} &\redb t_k \\
+    \rec{l}{z}{P}{\zero}{a}{x}{y}{b} &\redb a \\
+    \rec{l}{z}{P}{\suc\,t}{a}{x}{y}{b} &\redb b[t/x, \rec{l}{z}{P}{t}{a}{x}{y}{b}/y]
+  \end{align*}
+\end{definition}
+
+The compatible closure allows reductions in every position, including in type annotations and in the arguments of type formers.
+Unlike the $\beta$-rules of conversion, the $\beta$-rules of reduction ignore the annotations of the introduction and of the elimination, which need not coincide. On well-typed terms, these annotations are convertible by injectivity of type formers (\cref{hyp:injectivity} below), so that $\beta$-reduction is expected to be sound with respect to conversion: if $\Gamma \vdash_l t : A$ and $t \redb u$, then $\Gamma \vdash_l t \equiv u : A$.
+Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed report.
+
+\subsection{Negative heads}\label{sec:heads}
+
+\begin{definition}[Negative heads]\label{def:heads}
+  \emph{Negative heads} are given by the grammar
+  \[
+    h ::= \hpi{i}{j}{x}{A}{B} \mid \hsig{i}{j}{x}{A}{B} \mid \hunit
+  \]
+  where $A$ and $B$ are terms, and $x$ is bound in $B$.
+  The type $\dec{h}$ represented by a negative head $h$, and its level $|h|$, are defined by
+  \begin{align*}
+    \dec{\hpi{i}{j}{x}{A}{B}} &:= \Pit{i}{j}{x}{A}{B} & |\hpi{i}{j}{x}{A}{B}| &:= \max(i,j) \\
+    \dec{\hsig{i}{j}{x}{A}{B}} &:= \Sigt{i}{j}{x}{A}{B} & |\hsig{i}{j}{x}{A}{B}| &:= \max(i,j) \\
+    \dec{\hunit} &:= \Unit & |\hunit| &:= 0
+  \end{align*}
+  A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash_{|h|+1} T \equiv \dec{h} : \Univ{|h|}$.
+\end{definition}
+
+In other words, $\negh{\Gamma}{T}{h}$ states that $T$ is convertible to the negative type former described by $h$, and $h$ records the arguments of this type former. Note that $\negh{\Gamma}{T}{h}$ implies, by validity, that $T$ and $\dec{h}$ are types at level $|h|$.
+A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$, then $\negh{\Gamma}{T}{h'}$. The following notion describes when two heads are interchangeable.
+
+\begin{definition}[Similar heads]\label{def:similar}
+  Two negative heads are \emph{similar} in $\Gamma$, written $\Gamma \vdash h \simh h'$, if they are built with the same constructor and the same levels, and have convertible arguments:
+  \begin{mathpar}
+    \inferrule
+    {\Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'}}
+    \and
+    \inferrule
+    {\Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'}}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdash \hunit \simh \hunit}
+  \end{mathpar}
+\end{definition}
+
+By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
+The converse is the injectivity and non-confusion of negative type formers, which we assume.
+
+\begin{hypothesis}[Injectivity and non-confusion of negative type formers]\label{hyp:injectivity}
+  If $h$ and $h'$ are negative heads such that $\Gamma \vdash_{l+1} \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
+\end{hypothesis}
+
+This hypothesis states both that distinct negative type formers, or the same type former at distinct levels, are never convertible (non-confusion), and that the arguments of convertible type formers are convertible (injectivity).
+It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
+In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
+
+\begin{lemma}[Irrelevance of negative heads]\label{lem:head-irrelevance}
+  Assume \cref{hyp:injectivity}. If $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash h \simh h'$.
+\end{lemma}
+\begin{proof}
+  By assumption, $\Gamma \vdash_{|h|+1} T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash_{|h'|+1} T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash_{|h|+1} T : \Univ{|h|}$ and $\Gamma \vdash_{|h'|+1} T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
+  Hence, by symmetry and transitivity, $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}.
+\end{proof}
+
+\subsection{$\eta$-expansion}\label{sec:eta}
+
+\begin{definition}[$\eta$-expansion of a term along a head]\label{def:eta-exp}
+  For a negative head $h$ and a term $t$, we define the term $\etaexp{h}{t}$ by
+  \begin{align*}
+    \etaexp{\hpi{i}{j}{x}{A}{B}}{t} &:= \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \quad \text{where $x$ is fresh} \\
+    \etaexp{\hsig{i}{j}{x}{A}{B}}{t} &:= \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} \\
+    \etaexp{\hunit}{t} &:= \tunit
+  \end{align*}
+\end{definition}
+
+The annotations of $\etaexp{h}{t}$ are given by $h$, and not by the type of $t$. For instance, if $t$ has type $T$ and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$, then $\etaexp{\hpi{i}{j}{x}{A}{B}}{t}$ is annotated with $A$ and $x.B$, which do not appear in $T$.
+Compared to the simply typed setting, where $\etaexp{A}{t}$ is determined by the type $A$ of $t$, we thus need to choose a head, and different choices of heads give different expansions.
+The $\eta$-rules of conversion correspond to the case where the head is read off the syntactic type of $t$: for instance, if $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, the $\eta$-rule gives $\Gamma \vdash_{\max(i,j)} t \equiv \etaexp{\hpi{i}{j}{x}{A}{B}}{t} : \Pit{i}{j}{x}{A}{B}$.
+This extends to all heads of the type of $t$.
+
+\begin{lemma}[Typing of $\eta$-expansions]\label{lem:eta-typing}
+  If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{h}$, then $l = |h|$, $\Gamma \vdash_l \etaexp{h}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{h}{t} : T$.
+\end{lemma}
+\begin{proof}
+  By validity, $\Gamma \vdash_{l+1} T : \Univ{l}$ and $\Gamma \vdash_{|h|+1} T : \Univ{|h|}$, so $l = |h|$ by uniqueness of types. By the conversion rule, $\Gamma \vdash_l t : \dec{h}$.
+  If $h = \hpi{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash_{i+1} A : \Univ{i}$ and $\Gamma, x :_i A \vdash_{j+1} B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : \dec{h}$, and we conclude with the conversion rule and validity.
+  The cases of dependent pairs and of the unit type are similar.
+\end{proof}
+
+\begin{definition}[$\eta$-expansion]\label{def:eta}
+  $\eta$-expansion $\Gamma \vdash_l t \rede u : T$ is the typed relation defined by the following rules.
+  \begin{itemize}
+    \item The \emph{expansion rule}, and a conversion rule:
+    \begin{mathpar}
+      \inferrule
+      {\Gamma \vdash_l t : T \\ \negh{\Gamma}{T}{h}}
+      {\Gamma \vdash_l t \rede \etaexp{h}{t} : T}
+      \and
+      \inferrule
+      {\Gamma \vdash_l t \rede u : T \\ \Gamma \vdash_{l+1} T \equiv T' : \Univ{l}}
+      {\Gamma \vdash_l t \rede u : T'}
+    \end{mathpar}
+    \item For each typing rule of \cref{fig:typing} except the conversion rule, with conclusion $\Gamma \vdash_l c : T$ for a term $c$ built with some constructor, and for each premise $\Delta \vdash_k s : S$ of this rule where $s$ is an immediate subterm of $c$, a \emph{congruence rule} obtained by replacing this premise with $\Delta \vdash_k s \rede s' : S$, and the conclusion with $\Gamma \vdash_l c \rede c' : T$, where $c'$ is obtained from $c$ by replacing $s$ with $s'$.
+  \end{itemize}
+\end{definition}
+
+For instance, the congruence rules for the function, the argument and the annotation $A$ of an application, and for the motive of a recursor, are
+\begin{mathpar}
+  \inferrule
+  {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \rede t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+  {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A}{B}{t'}{u} : B[u/x]}
+  \\
+  \inferrule
+  {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \rede u' : A}
+  {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A}{B}{t}{u'} : B[u/x]}
+  \\
+  \inferrule
+  {\Gamma \vdash_{i+1} A \rede A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+  {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A'}{B}{t}{u} : B[u/x]}
+  \\
+  \inferrule
+  {\Gamma, z :_0 \Nat \vdash_{l+1} P \rede P' : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+  {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} \rede \rec{l}{z}{P'}{t}{a}{x}{y}{b} : P[t/z]}
+\end{mathpar}
+In each congruence rule, the type in the conclusion is the type of the source term, and the premises for the other subterms are the typing premises of the corresponding typing rule, about the source term.
+Expansions can thus take place everywhere, including inside type annotations and inside the arguments of type formers.
+As in the simply typed report, $\eta$-expansion is unrestricted: the expansion rule applies to introductions and to the principal arguments of eliminations, in which case it creates $\beta$-redexes.
+
+\begin{lemma}\label{lem:eta-basic}
+  If $\Gamma \vdash_l t \rede u : T$, then $\Gamma \vdash_l t : T$, $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation. The case of the expansion rule is \cref{lem:eta-typing}, and the case of the conversion rule follows from the induction hypothesis and the conversion rules of typing and conversion.
+  For the congruence rules, the source is well typed by the corresponding typing rule, and $\Gamma \vdash_l c \equiv c' : T$ follows from the induction hypothesis, the corresponding congruence rule of conversion and reflexivity for the other subterms; the target is then well typed by validity.
+  When the reduced subterm is an annotation, or a subterm on which the type of the conclusion depends, such as the argument $u$ of an application, whose type is $B[u/x]$, the congruence rule of conversion is used together with the conversion rule and \cref{prop:metatheory}.
+\end{proof}
+
+\subsection{Annotation irrelevance}\label{sec:annotation-irrelevance}
+
+Two expansions of the same term along similar heads are not syntactically equal, but they only differ by the conversion of their annotations. We capture this with the following relation.
+
+\begin{definition}[Annotation irrelevance]\label{def:annotation-irrelevance}
+  The relation $\Gamma \vdash t \annirr t'$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\Gamma \vdash x \annirr x}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Univ{l} \annirr \Univ{l}}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Unit \annirr \Unit}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \tunit \annirr \tunit}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Nat \annirr \Nat}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \zero \annirr \zero}
+    \and
+    \inferrule
+    {\Gamma \vdash t \annirr t'}
+    {\Gamma \vdash \suc\,t \annirr \suc\,t'}
+    \\
+    \inferrule
+    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
+    {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \annirr \Pit{i}{j}{x}{A'}{B'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
+    {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} \annirr \Sigt{i}{j}{x}{A'}{B'}}
+    \\
+    \inferrule
+    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'} \\ \Gamma, x :_i A \vdash t \annirr t'}
+    {\Gamma \vdash \lam{i}{j}{x}{A}{B}{t} \annirr \lam{i}{j}{x}{A'}{B'}{t'}}
+    \and
+    \inferrule
+    {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash u \annirr u'}
+    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \annirr \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+    \\
+    \inferrule
+    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'} \\ \Gamma \vdash a \annirr a' \\ \Gamma \vdash b \annirr b'}
+    {\Gamma \vdash \pairt{i}{j}{x}{A}{B}{a}{b} \annirr \pairt{i}{j}{x}{A'}{B'}{a'}{b'}}
+    \and
+    \inferrule
+    {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'} \\ \Gamma \vdash t \annirr t'}
+    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash_{l+1} P \equiv P' : \Univ{l} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
+    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \annirr \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
+  \end{mathpar}
+\end{definition}
+
+In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. The arguments of type formers are not annotations, and are compared structurally.
+Under binders, the context is extended with the annotation of the left-hand side; the context only matters for the conversion of the annotations below the binder.
+
+\begin{lemma}\label{lem:annirr-basic}~
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
+    \item If $\Gamma \vdash t \annirr t'$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash t \annirr t'$ for every $C$ such that $\Gamma \vdash_{k+1} C : \Univ{k}$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the derivation of $\Gamma \vdash_l t : T$. In the case of the conversion rule, we apply the induction hypothesis to its premise. In the other cases, the annotations are well typed by the premises of the typing rule, so they are convertible to themselves by reflexivity, and we apply the induction hypothesis to the other premises.
+  (2) By induction on the derivation, using weakening for conversion.
+\end{proof}
+
+We can now state the main property of this section: two expansions of the same term are related by annotation irrelevance.
+
+\begin{proposition}[Irrelevance of expansions]\label{prop:eta-irrelevance}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$.
+\end{proposition}
+\begin{proof}
+  By \cref{lem:head-irrelevance}, $\Gamma \vdash h \simh h'$, and by \cref{lem:annirr-basic}(1), $\Gamma \vdash t \annirr t$. We proceed by cases on $\Gamma \vdash h \simh h'$.
+  \begin{itemize}
+    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash_{i+1} A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}$, where $x$ is not free in $t$. By validity, $\Gamma \vdash_{i+1} A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr t$. Moreover, by weakening, the heads $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
+    \[
+      \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{t}{x}
+    \]
+    and thus $\Gamma \vdash \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \annirr \lam{i}{j}{x}{A'}{B'}{(\app{i}{j}{x}{A'}{B'}{t}{x})}$.
+    \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t}$ for $k = 1, 2$, and we conclude with the rule for pairs.
+    \item If $h = h' = \hunit$, then $\etaexp{h}{t} = \tunit = \etaexp{h'}{t}$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{remark}\label{rem:next}
+  \Cref{prop:eta-irrelevance} shows that, in the dependent setting, the diamond property of parallel $\eta$-expansion can at best hold up to annotation irrelevance: two expansions of a term $t$ along different heads of its type cannot be joined syntactically by further expansions, since expansions never change existing annotations.
+  There are two natural ways of dealing with this in the next steps of the development.
+  The first one is to prove confluence modulo $\annirr$, which requires showing that $\beta$-reduction and $\eta$-expansion are compatible with $\annirr$.
+  The second one is to let the parallel reductions themselves change annotations into convertible ones, as in the typed parallel reduction of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, whose congruence rules for introductions and eliminations allow replacing annotations by convertible ones. With this choice, two expansions along similar heads would be joinable by a single parallel step, and $\annirr$ would be contained in parallel reduction.
+\end{remark}
+
+\bibliographystyle{alpha}
+\bibliography{ref}
+
+\end{document}

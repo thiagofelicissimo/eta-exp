@@ -2,6 +2,8 @@
 
 This repository contains a technical report (`proof/doc.tex`) and its Rocq formalisation (`rocq/`). See `README.md` for the correspondence between the two.
 
+The directory `DTT/` contains a second technical report (`DTT/doc.tex`), in progress, extending the development to dependent type theory. It is developed gradually, one part at a time, as directed by the user.
+
 - Formalise faithfully, following the paper. When a statement or proof in the paper is wrong or incomplete, report it rather than silently working around it.
 - Keep the type in judgements (e.g. `Γ ⊢ t ↘ v : A`), and keep the paper and the formalisation aligned: when one changes, update the other, the Rocq comments citing paper numbers, and the README.
 - Don't expand the scope: do what is asked, then propose next steps.
