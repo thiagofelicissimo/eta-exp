@@ -383,8 +383,8 @@ Unlike the other base types, the unit type is universe polymorphic: there is a u
 We use the following standard properties of the type system. They are shown for a closely related system by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, and their proofs, by induction on derivations, are not affected by the addition of the unit type and of the $\eta$-rules. We take them for granted in this report, and they remain to be formalised for the present system.
 
 A \emph{substitution} $\sigma$ is a map from variables to terms that is the identity on all but finitely many variables, and $t[\sigma]$ is the capture-avoiding substitution of $\sigma$ in $t$, so that $t[u/x]$ is the case of the substitution mapping $x$ to $u$.
-We write $\Delta \vdash \sigma : \Gamma$ if $\vdash \Delta$ and $\Delta \vdash_k \sigma(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$ if moreover $\Delta \vdash_k \sigma(x) \equiv \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$.
-Here $A[\sigma]$ only depends on the values of $\sigma$ on the variables declared before $x$ in $\Gamma$.
+Typing and conversion extend to substitutions, as usual, by the judgements $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$, which hold when $\vdash \Delta$, and $\Delta \vdash_k \sigma(x) : A[\sigma]$, respectively $\Delta \vdash_k \sigma(x) \equiv \sigma'(x) : A[\sigma]$, for every $(x :_k A) \in \Gamma$; here $A[\sigma]$ only depends on the values of $\sigma$ on the variables declared before $x$ in $\Gamma$.
+More generally, the relations between terms defined in this report are extended pointwise to substitutions in the same way: for instance, we write $\Delta \vdash \sigma \annirr \sigma' : \Gamma$ if $\Delta \vdash \sigma(x) \annirr \sigma'(x)$ for every variable $x$ of $\Gamma$, and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$ if $\Delta \vdash_k \sigma(x) \Rede \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\sigma(x) = \sigma'(x)$ for the other variables in both cases.
 When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$-renaming, that $x$ is neither in the domain of $\sigma$ nor free in its values.
 
 \begin{proposition}[Basic metatheory]\label{prop:metatheory}~
@@ -644,7 +644,7 @@ On well-typed terms, annotation irrelevance is an equivalence relation, and it i
 \end{proof}
 
 \begin{lemma}[Substitution for annotation irrelevance]\label{lem:annirr-subst}
-  Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr t'$, and let $\sigma$ and $\sigma'$ be substitutions such that $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma(x) \annirr \sigma'(x)$ for every variable $x$ of $\Gamma$. Then $\Delta \vdash t[\sigma] \annirr t'[\sigma']$.
+  If $\Gamma \vdash_l t : T$, $\Gamma \vdash t \annirr t'$, $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \annirr \sigma' : \Gamma$, then $\Delta \vdash t[\sigma] \annirr t'[\sigma']$.
 \end{lemma}
 \begin{proof}
   By \cref{lem:annirr-typing}, $\Delta \vdash \sigma \equiv \sigma' : \Gamma$. Moreover, the free variables of $t$ and $t'$ are in $\Gamma$, by \cref{lem:annirr-typing} for $t'$.
@@ -936,8 +936,6 @@ As in the simply typed report, the expansion rule can be applied several times i
   If $h = \Sigt{i}{j}{x}{A}{B}$, the congruence rules for projections give $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \Rede \proj{1}{i}{j}{x}{A}{B}{t'} : A$ and $\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \Rede \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, which are the premises of the congruence rule for the pair $\etaexp{h}{t}$.
   If $h = \Unitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
-
-For a substitution $\sigma$, we write $\Delta \vdash \sigma \Rede \sigma' : \Gamma$ if $\Delta \vdash_k \sigma(x) \Rede \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\sigma(x) = \sigma'(x)$ for the other variables.
 
 \begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
   If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
