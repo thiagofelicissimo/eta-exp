@@ -139,12 +139,12 @@ We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which i
 Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}, \cref{rem:eta-irrelevance}).
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system, its conversion and its $\eta$-long $\beta$-normal forms, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of convertible types are related by annotation irrelevance exactly when they are equal after erasing their annotations and levels, except the motives of recursors. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then introduces annotation irrelevance, shows the irrelevance properties described above, and shows that reductions can be transported along it, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
-\Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
+\Cref{sec:annotation-irrelevance} then shows the irrelevance properties described above, and that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
+\Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} adapts the weak head factorisation of $\beta$-reduction of the simply typed report, and shows that $\eta$-expansions do not help weak head reduction, so that types convertible to canonical types reach weak head normal forms of the same shape.
-\Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their annotations and levels, except the motives of recursors, this shows that conversion can be decided by normalising and comparing erasures.
+\Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure,sec:long-forms}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their annotations and levels, except the motives of recursors, this shows that conversion can be decided by normalising and comparing erasures.
 
 \section{The type system}\label{sec:spec}
 
@@ -401,6 +401,29 @@ When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$
 Uniqueness of types relies on the annotations: for instance, the type of an application $\app{i}{j}{x}{A}{B}{t}{u}$ is determined by its annotation $x.B$ and its argument $u$, and not by the type of $t$, which is only known up to conversion.
 In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in the next section.
 
+\subsection{Premises of a term}
+
+Because all introductions and eliminations are annotated, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
+
+\begin{definition}[Premises and canonical type]\label{def:premises}
+  Let $c$ be a term which is not a variable, and consider the typing rule of \cref{fig:typing} for its constructor, instantiated with the levels and immediate subterms of $c$, in a context $\Gamma$.
+  The \emph{premises of $c$ in $\Gamma$} are the premises $\Delta \vdash_k s : S$ of this rule in which $s$ is an immediate subterm of $c$, and the \emph{canonical type} $T_c$ of $c$ is the type in its conclusion.
+  The contexts $\Delta$ extend $\Gamma$ with at most two variables, whose types are built from the subterms of $c$.
+  For instance, the premises of $\app{i}{j}{x}{A}{B}{t}{u}$ in $\Gamma$ are $\Gamma \vdash A : \Univ{i}$, $\Gamma, x :_i A \vdash B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i u : A$, and its canonical type is $B[u/x]$.
+  For a variable $x$ with $(x :_l A) \in \Gamma$, there are no premises, and the canonical type is $A$.
+\end{definition}
+
+By inversion, if $\Gamma \vdash_l c : T$, then all the premises of $c$ in $\Gamma$ hold, and $\Gamma \vdash T \equiv T_c : \Univ{l}$.
+The premises are stable under the replacement of the subterms of $c$ by convertible ones, in the following sense.
+
+\begin{lemma}[Convertible premises]\label{lem:conv-premises}
+  Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$. Then, for each such premise, the corresponding premise of $c'$ is of the form $\Delta' \vdash_k s' : S'$, where $\Delta'$ is obtained from $\Delta$ by replacing the types of the variables bound by $c$ by convertible ones, and $\Delta \vdash S \equiv S' : \Univ{k}$. Moreover, $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$, and all the premises of $c'$ hold.
+\end{lemma}
+\begin{proof}
+  The types in $\Delta'$, the type $S'$ and $T_{c'}$ are obtained from the ones of $c$ by replacing subterms of $c$ by the corresponding subterms of $c'$, possibly below a substitution, as in $B[u/x]$. They are thus convertible by the congruence rules of conversion and stability of conversion under convertible substitutions.
+  The premises of $c'$ hold by validity, context conversion and the conversion rule.
+\end{proof}
+
 \subsection{Injectivity and non-confusion of type formers}\label{sec:injectivity}
 
 We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$.
@@ -421,10 +444,13 @@ In the simply typed setting, it holds trivially, since types are only equal when
 In the dependent setting, it is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and we do not prove it here.
 We use it in several places below, and always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''.
 
-\subsection{$\eta$-long $\beta$-normal forms}\label{sec:nf}
+\section{$\eta$-long $\beta$-normal forms and annotation irrelevance}\label{sec:nf}
 
-We now define $\eta$-long $\beta$-normal forms, which are studied in \cref{sec:long-forms} and returned by the normalisation algorithm of \cref{sec:algorithm}.
-In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. As a consequence, long normal forms are only unique up to annotation irrelevance (\cref{sec:annotation-irrelevance}). The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
+We now define $\eta$-long $\beta$-normal forms, which are studied in \cref{sec:long-forms} and returned by the normalisation algorithm of \cref{sec:algorithm}. Their annotations are arbitrary, so that they are only unique up to the conversion of their annotations, which we capture with a relation of annotation irrelevance. We then show that this relation can be checked on long normal forms by erasing their annotations.
+
+\subsection{Long normal forms}\label{sec:long-nf-def}
+
+In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
@@ -508,6 +534,188 @@ In the rule from neutral to long normal forms, the type $T$ is required not to b
 Moreover, this rule requires the type of the neutral form to be convertible to a long normal form. In the simply typed report, this was automatic, since types are normal. Here, the type of a variable is taken from the context, where it can be an arbitrary type, and the normalisation algorithm of \cref{sec:algorithm} computes the weak head normal form of the type of every term it normalises, so a neutral form can only be returned at a type which has one. The types of introductions and type formers need no such condition, since they are convertible to canonical types (\cref{lem:canonical-whnf}).
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal forms of the same type, which are convertible and related by annotation irrelevance, but distinct.
+
+\subsection{Annotation irrelevance}\label{sec:annirr-def}
+
+Two long normal forms of the same type can differ by their annotations, which are only determined up to conversion. Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, but not the arguments of type formers nor the motives of recursors. We relate terms which only differ by the conversion of their annotations with the following relation.
+
+\begin{definition}[Annotation irrelevance]\label{def:annotation-irrelevance}
+  The relation $\Gamma \vdash t \annirr t'$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\Gamma \vdash x \annirr x}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Univ{l} \annirr \Univ{l}}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Unitl{l} \annirr \Unitl{l}}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \tunitl{l} \annirr \tunitl{l}}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \Nat \annirr \Nat}
+    \and
+    \inferrule
+    { }
+    {\Gamma \vdash \zero \annirr \zero}
+    \and
+    \inferrule
+    {\Gamma \vdash t \annirr t'}
+    {\Gamma \vdash \suc\,t \annirr \suc\,t'}
+    \\
+    \inferrule
+    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
+    {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \annirr \Pit{i}{j}{x}{A'}{B'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
+    {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} \annirr \Sigt{i}{j}{x}{A'}{B'}}
+    \\
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash t \annirr t'}
+    {\Gamma \vdash \lam{i}{j}{x}{A}{B}{t} \annirr \lam{i}{j}{x}{A'}{B'}{t'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash u \annirr u'}
+    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \annirr \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+    \\
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash a \annirr a' \\ \Gamma \vdash b \annirr b'}
+    {\Gamma \vdash \pairt{i}{j}{x}{A}{B}{a}{b} \annirr \pairt{i}{j}{x}{A'}{B'}{a'}{b'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t'}
+    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash P \annirr P' \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
+    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \annirr \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
+  \end{mathpar}
+\end{definition}
+
+In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. In particular, related terms have the same constructors and levels, and annotation irrelevance relates spines (\cref{sec:parallel-eta}) to spines. The arguments of type formers and the motives of recursors are not annotations, and are compared structurally.
+Under binders, the context is extended with the annotation of the left-hand side; the context only matters for the conversion of the annotations below the binder.
+
+\begin{lemma}[Basic properties of annotation irrelevance]\label{lem:annirr-basic}~
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
+    \item If $\Gamma, \Delta \vdash t \annirr t'$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash t \annirr t'$.
+    \item If $\Gamma, x :_k C, \Delta \vdash t \annirr t'$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash t \annirr t'$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the derivation of $\Gamma \vdash_l t : T$. In the case of the conversion rule, we apply the induction hypothesis to its premise. In the other cases, the annotations are well typed by the premises of the typing rule, so they are convertible to themselves by reflexivity, and we apply the induction hypothesis to the other premises.
+  (2) and (3) By induction on the derivation, using weakening and context conversion for conversion.
+\end{proof}
+
+Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
+
+\begin{lemma}[Annotation irrelevance preserves typing]\label{lem:annirr-typing}
+  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $l$ and $T$. In each case, inversion gives the premises of the typing rule of $t$, and the convertibility of $T$ with the type in its conclusion.
+  For instance, let $t = \app{i}{j}{x}{A}{B}{s}{r}$ and $u = \app{i}{j}{x}{A'}{B'}{s'}{r'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$, $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, $\Gamma \vdash s \annirr s'$ and $\Gamma \vdash r \annirr r'$. By inversion, $l = j$, $\Gamma \vdash_{\max(i,j)} s : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i r : A$ and $\Gamma \vdash T \equiv B[r/x] : \Univ{j}$. By the induction hypothesis, $s'$ and $r'$ have the same types and are convertible to $s$ and $r$.
+  By the congruence rule for $\Pi$ and the conversion rule, $\Gamma \vdash_{\max(i,j)} s' : \Pit{i}{j}{x}{A'}{B'}$ and $\Gamma \vdash_i r' : A'$, and by context conversion $\Gamma, x :_i A' \vdash B' : \Univ{j}$, so $\Gamma \vdash_j u : B'[r'/x]$.
+  Moreover, $\Gamma \vdash B'[r'/x] \equiv B[r/x] : \Univ{j}$, by stability of conversion under convertible substitutions, so $\Gamma \vdash_j u : T$, and $\Gamma \vdash_j t \equiv u : T$ follows from the congruence rule for applications and the conversion rule.
+  The other cases are similar: under binders, we use context conversion; for the second projection, we also use the convertibility of the first projections; and for variables and constants, $u = t$.
+\end{proof}
+
+On well-typed terms, annotation irrelevance is an equivalence relation, and it is stable under substitution.
+
+\begin{lemma}[Symmetry and transitivity]\label{lem:annirr-equiv}
+  Let $\Gamma \vdash_l t : T$.
+  \begin{enumerate}
+    \item If $\Gamma \vdash t \annirr u$, then $\Gamma \vdash u \annirr t$.
+    \item If $\Gamma \vdash t \annirr u$ and $\Gamma \vdash u \annirr v$, then $\Gamma \vdash t \annirr v$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $\Gamma$, $l$, $T$ and $v$. By inversion, the immediate subterms of $t$ are well typed, and by \cref{lem:annirr-typing}, the ones of $u$ are convertible to them.
+  For the annotations, we use symmetry and transitivity of conversion, together with context conversion below binders.
+  Below a binder, the rule of $\annirr$ for $u$ on the left extends the context with the annotation of $u$, which is convertible to the one of $t$, and similarly for the arguments of $\Pi$ and $\Sigma$, by \cref{lem:annirr-typing}. We thus apply the induction hypothesis and move between these contexts with \cref{lem:annirr-basic}(3).
+\end{proof}
+
+\begin{lemma}[Substitution for annotation irrelevance]\label{lem:annirr-subst}
+  Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr t'$, and let $\sigma$ and $\sigma'$ be substitutions such that $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma(x) \annirr \sigma'(x)$ for every variable $x$ of $\Gamma$. Then $\Delta \vdash t[\sigma] \annirr t'[\sigma']$.
+\end{lemma}
+\begin{proof}
+  By \cref{lem:annirr-typing}, $\Delta \vdash \sigma \equiv \sigma' : \Gamma$. Moreover, the free variables of $t$ and $t'$ are in $\Gamma$, by \cref{lem:annirr-typing} for $t'$.
+  We proceed by induction on the derivation of $\Gamma \vdash t \annirr t'$, generalising over $\Gamma$, $l$, $T$, $\Delta$, $\sigma$ and $\sigma'$.
+  The case of variables is given by the assumption on $\sigma$ and $\sigma'$. For the annotations, we use stability of conversion under convertible substitutions (\cref{prop:metatheory}).
+  Below a binder $x$ whose annotation in $t$ is $A$, we apply the induction hypothesis to the extensions of $\sigma$ and $\sigma'$ with $x \mapsto x$, in the context $\Delta, x :_i A[\sigma]$, using \cref{lem:annirr-basic}(2) to weaken the assumption on $\sigma$ and $\sigma'$.
+\end{proof}
+
+Annotation irrelevance preserves long normal forms, since their annotations are arbitrary.
+
+\begin{lemma}\label{lem:annirr-nf}
+  If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash v \annirr v'$, then $\Gamma \vdashnf_l v' : T$, and if $\Gamma \vdashne_l n : T$ and $\Gamma \vdash n \annirr n'$, then $\Gamma \vdashne_l n' : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l n : T$, generalising over $v'$ or $n'$. The conversion rules follow from the induction hypothesis. Otherwise, $v'$ has the same constructor and levels as $v$, its immediate subterms which are not annotations are related to the ones of $v$, and its annotations are convertible to the ones of $v$, and thus well typed by validity.
+  By \cref{lem:annirr-typing}, the subterms of $v'$ are convertible to the ones of $v$, so by \cref{lem:conv-premises}, the premises of $v'$ are obtained from the ones of $v$ by converting their contexts and types, and its canonical type is convertible to the one of $v$.
+  The induction hypothesis gives that the immediate subterms of $v'$ which are not annotations are long normal forms or neutral forms at the premises of $v$, and thus at the ones of $v'$ by context conversion and the conversion rules. We conclude with the rule for $v'$ and the conversion rule; the side conditions of the rule from neutral to long normal forms only depend on $T$.
+\end{proof}
+
+\subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
+
+Annotation irrelevance compares the annotations of two terms up to conversion. We now show that, for long normal forms of convertible types, this is not needed: it suffices to compare them after erasing their annotations, including their levels. Together with the uniqueness of long normal forms up to annotation irrelevance (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm of \cref{sec:algorithm} and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
+
+\begin{definition}[Erasure]\label{def:erasure}
+  The \emph{erasure} $|t|$ of a term $t$ is obtained by removing the type annotations of abstractions, applications, pairs and projections, and all the level annotations, while keeping the motives of recursors and the levels of universes and of unit types: for instance,
+  \begin{gather*}
+    |\lam{i}{j}{x}{A}{B}{t}| := \lambda x.\,|t| \qquad
+    |\app{i}{j}{x}{A}{B}{t}{u}| := |t|\,|u| \qquad
+    |\Pit{i}{j}{x}{A}{B}| := \Pi(x : |A|).\,|B| \\
+    |\rec{l}{z}{P}{t}{a}{x}{y}{b}| := \mathsf{rec}_{z.|P|}(|t|, |a|, x.y.|b|) \qquad
+    |\Univ{l}| := \Univ{l} \qquad
+    |\Unitl{l}| := \Unitl{l} \qquad
+    |\tunitl{l}| := \tunit
+  \end{gather*}
+  and similarly for the other constructors.
+\end{definition}
+
+The motives of recursors cannot be erased. For instance, let $\Gamma := H :_1 \Nat \to \Univ{0},\ g :_0 \Nat \to \Nat,\ c :_0 H\,(g\,\zero)$, and consider the motives $P := z.\,H\,z \to \Nat$ and $P' := z.\,H\,(g\,\zero) \to \Nat$, which are not convertible, assuming that distinct neutral terms are not convertible. Then
+\[
+  \mathsf{rec}_{z.P}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
+  \qquad\text{and}\qquad
+  \mathsf{rec}_{z.P'}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
+\]
+are long normal forms of type $\Nat$, where the abstractions are annotated with $H\,\zero$, $H\,(\suc\,x)$, and $H\,(g\,\zero)$ respectively, and the applications to $c$ with $H\,(g\,\zero)$, since $P[g\,\zero/z] = P'[g\,\zero/z]$. They differ only in their annotations, but they are not related by annotation irrelevance, since $P$ and $P'$ are not convertible; in fact, they are not convertible. This is why the algorithm normalises motives.
+
+\begin{proposition}\label{prop:erasure}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T'$, $\Gamma \vdash T \equiv T' : \Univ{l}$ and $|v| = |v'|$, then $\Gamma \vdash v \annirr v'$.
+    \item If $\Gamma \vdashnf V : \Univ{k}$, $\Gamma \vdashnf V' : \Univ{k'}$ and $|V| = |V'|$, then $k = k'$.
+    \item If $\Gamma \vdashne_l n : T$, $\Gamma \vdashne_{l'} n' : T'$ and $|n| = |n'|$, then $\Gamma \vdash n \annirr n'$, $l = l'$ and $\Gamma \vdash T \equiv T' : \Univ{l}$.
+    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash v \annirr v'$, then $|v| = |v'|$.
+  \end{enumerate}
+\end{proposition}
+\begin{proof}
+  (1), (2) and (3) By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf V : \Univ{k}$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$, $V'$ or $n'$. The conversion rules are handled by the induction hypothesis, since (1) is stated for convertible types, and in (2), the types $\Univ{k}$ and $\Univ{k'}$ are only changed to convertible ones, hence to themselves by \cref{hyp:injectivity}. Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (3). Erasure also keeps the arguments of type formers and the motives of recursors, up to erasure, but not the levels, which we recover from the types: in each case below, we show that the levels of $v$ and $v'$ coincide, which is required by the rules of $\annirr$.
+
+  For (2), $V$ is a type former or a neutral form, since its type is a universe. If $V$ is a neutral form, (3) gives that $\Univ{k}$ and $\Univ{k'}$ are convertible, so $k = k'$ by \cref{hyp:injectivity}. If $V = \Univ{m}$, then $V' = \Univ{m}$, since erasure keeps the levels of universes, so $k = k' = m^+$. If $V = \Nat$, then $k = k' = 0$. If $V = \Unitl{m}$, then $V' = \Unitl{m}$, since erasure keeps the levels of unit types, so $k = k' = m$. If $V = \Pit{i}{j}{x}{A}{B}$, then $V' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$; by (2) for $A$, $i = i'$, so by (1), $A \annirr A'$, and $A$ and $A'$ are convertible; by (2) for $B$ and $B'$, the latter in $\Gamma, x :_i A$ by context conversion, $j = j'$, and thus $k = \max(i,j) = k'$. The case of $\Sigma$ is the same.
+
+  For (1) and (3):
+  \begin{itemize}
+    \item Case of abstractions. Then $v = \lam{i}{j}{x}{A}{B}{w}$ and $v' = \lam{i'}{j'}{x}{A'}{B'}{w'}$ with $|w| = |w'|$, and $T$ and $T'$ are convertible to $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$, so by (1) for $w$ and $w'$, the latter in the context $\Gamma, x :_i A$ by context conversion, $\Gamma, x :_i A \vdash w \annirr w'$, and thus $\Gamma \vdash v \annirr v'$. The case of pairs is similar: the types of the second components are convertible, since the first components are related by $\annirr$, and thus convertible.
+    \item Case of type formers. For instance, $v = \Pit{i}{j}{x}{A}{B}$ and $v' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$. As in the proof of (2), $i = i'$, $j = j'$, $\Gamma \vdash A \annirr A'$, and $\Gamma, x :_i A \vdash B \annirr B'$. The other cases of long normal forms are immediate or follow from the induction hypothesis. In the case $v = \tunitl{m}$ and $v' = \tunitl{m'}$, whose levels are erased, $T$ and $T'$ are convertible to $\Unitl{m}$ and $\Unitl{m'}$, so $m = m'$ by \cref{hyp:injectivity}.
+    \item Case of variables in (3). Then $n = n' = x$, and $T$ and $T'$ are convertible to the type of $x$ in $\Gamma$, at its level.
+    \item Case of applications in (3). Then $n = \app{i}{j}{x}{A}{B}{n_1}{w}$ and $n' = \app{i'}{j'}{x}{A'}{B'}{n_1'}{w'}$, with $|n_1| = |n_1'|$ and $|w| = |w'|$. By (3) for $n_1$, $n_1 \annirr n_1'$ and $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By (1) for $w$, at the convertible types $A$ and $A'$, $w \annirr w'$. Hence $n \annirr n'$, $l = l' = j$, and the types $B[w/x]$ and $B'[w'/x]$ are convertible.
+    \item Case of projections in (3). Similar.
+    \item Case of recursors in (3). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l'}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$. The motives are long normal forms of types $\Univ{l}$ and $\Univ{l'}$, so $l = l'$ by (2), and by (1), $\Gamma, z :_0 \Nat \vdash P \annirr P'$, so $P$ and $P'$ are convertible. By (3) for $n_1$, $n_1 \annirr n_1'$, and by (1) for $w_1$ and $w_2$, at convertible types and in convertible contexts, $w_1 \annirr w_1'$ and $w_2 \annirr w_2'$. Hence $n \annirr n'$, and the types $P[n_1/z]$ and $P'[n_1'/z]$ are convertible.
+  \end{itemize}
+
+  (4) By induction on $v$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, and their immediate subterms which are not annotations are related by $\annirr$, while their annotations are convertible. The erasure removes the levels, which coincide, and all the type annotations except the motives of recursors. The other immediate subterms of long normal forms, including the motives of recursors, are long normal forms or neutral forms, at the types and in the contexts of the corresponding premises, up to conversion; we conclude for them by the induction hypothesis, extended to neutral forms in the same way.
+\end{proof}
 
 \section{Reduction}\label{sec:reduction}
 
@@ -664,29 +872,6 @@ As in the simply typed report, $\eta$-expansion is unrestricted: the expansion r
 For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \redde u : T$ for the reflexive-transitive closure of the relation $\Gamma \vdash_l {-} \rede {-} : T$. By \cref{lem:eta-basic}, all the terms of such a sequence have type $T$ in $\Gamma$, and are convertible to each other.
 
 \section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
-
-\subsection{Premises of a term}
-
-Because all introductions and eliminations are annotated, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
-
-\begin{definition}[Premises and canonical type]\label{def:premises}
-  Let $c$ be a term which is not a variable, and consider the typing rule of \cref{fig:typing} for its constructor, instantiated with the levels and immediate subterms of $c$, in a context $\Gamma$.
-  The \emph{premises of $c$ in $\Gamma$} are the premises $\Delta \vdash_k s : S$ of this rule in which $s$ is an immediate subterm of $c$, and the \emph{canonical type} $T_c$ of $c$ is the type in its conclusion.
-  The contexts $\Delta$ extend $\Gamma$ with at most two variables, whose types are built from the subterms of $c$.
-  For instance, the premises of $\app{i}{j}{x}{A}{B}{t}{u}$ in $\Gamma$ are $\Gamma \vdash A : \Univ{i}$, $\Gamma, x :_i A \vdash B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i u : A$, and its canonical type is $B[u/x]$.
-  For a variable $x$ with $(x :_l A) \in \Gamma$, there are no premises, and the canonical type is $A$.
-\end{definition}
-
-By inversion, if $\Gamma \vdash_l c : T$, then all the premises of $c$ in $\Gamma$ hold, and $\Gamma \vdash T \equiv T_c : \Univ{l}$.
-The premises are stable under the replacement of the subterms of $c$ by convertible ones, in the following sense.
-
-\begin{lemma}[Convertible premises]\label{lem:conv-premises}
-  Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$. Then, for each such premise, the corresponding premise of $c'$ is of the form $\Delta' \vdash_k s' : S'$, where $\Delta'$ is obtained from $\Delta$ by replacing the types of the variables bound by $c$ by convertible ones, and $\Delta \vdash S \equiv S' : \Univ{k}$. Moreover, $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$, and all the premises of $c'$ hold.
-\end{lemma}
-\begin{proof}
-  The types in $\Delta'$, the type $S'$ and $T_{c'}$ are obtained from the ones of $c$ by replacing subterms of $c$ by the corresponding subterms of $c'$, possibly below a substitution, as in $B[u/x]$. They are thus convertible by the congruence rules of conversion and stability of conversion under convertible substitutions.
-  The premises of $c'$ hold by validity, context conversion and the conversion rule.
-\end{proof}
 
 \subsection{Definition and basic properties}
 
@@ -1148,125 +1333,9 @@ Up to now, all the results hold on the nose: the diamond properties, the commuta
   On the other hand, $\vdash t \annirr u$, since $A$ and $A'$ are convertible.
 \end{remark}
 
-In this section, we introduce the relation of \emph{annotation irrelevance}, which relates terms that only differ by the conversion of their annotations, and show that reductions can be transported along it.
+In this section, we show that reductions can be transported along annotation irrelevance (\cref{sec:annirr-def}).
 
-\subsection{Definition and basic properties}
-
-Two expansions of the same term along different heads of its type are not syntactically equal, but they only differ by the conversion of their annotations. We capture this with the following relation.
-
-\begin{definition}[Annotation irrelevance]\label{def:annotation-irrelevance}
-  The relation $\Gamma \vdash t \annirr t'$ is defined by the following rules, where $k \in \{1, 2\}$.
-  \begin{mathpar}
-    \inferrule
-    { }
-    {\Gamma \vdash x \annirr x}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdash \Univ{l} \annirr \Univ{l}}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdash \Unitl{l} \annirr \Unitl{l}}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdash \tunitl{l} \annirr \tunitl{l}}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdash \Nat \annirr \Nat}
-    \and
-    \inferrule
-    { }
-    {\Gamma \vdash \zero \annirr \zero}
-    \and
-    \inferrule
-    {\Gamma \vdash t \annirr t'}
-    {\Gamma \vdash \suc\,t \annirr \suc\,t'}
-    \\
-    \inferrule
-    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
-    {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \annirr \Pit{i}{j}{x}{A'}{B'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \annirr A' \\ \Gamma, x :_i A \vdash B \annirr B'}
-    {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} \annirr \Sigt{i}{j}{x}{A'}{B'}}
-    \\
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash t \annirr t'}
-    {\Gamma \vdash \lam{i}{j}{x}{A}{B}{t} \annirr \lam{i}{j}{x}{A'}{B'}{t'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash u \annirr u'}
-    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \annirr \app{i}{j}{x}{A'}{B'}{t'}{u'}}
-    \\
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash a \annirr a' \\ \Gamma \vdash b \annirr b'}
-    {\Gamma \vdash \pairt{i}{j}{x}{A}{B}{a}{b} \annirr \pairt{i}{j}{x}{A'}{B'}{a'}{b'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \annirr t'}
-    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
-    \\
-    \inferrule
-    {\Gamma, z :_0 \Nat \vdash P \annirr P' \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
-    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \annirr \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
-  \end{mathpar}
-\end{definition}
-
-In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. In particular, related terms have the same constructors and levels, and annotation irrelevance relates spines (\cref{sec:parallel-eta}) to spines. The arguments of type formers and the motives of recursors are not annotations, and are compared structurally.
-Under binders, the context is extended with the annotation of the left-hand side; the context only matters for the conversion of the annotations below the binder.
-
-\begin{lemma}[Basic properties of annotation irrelevance]\label{lem:annirr-basic}~
-  \begin{enumerate}
-    \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
-    \item If $\Gamma, \Delta \vdash t \annirr t'$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash t \annirr t'$.
-    \item If $\Gamma, x :_k C, \Delta \vdash t \annirr t'$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash t \annirr t'$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By induction on the derivation of $\Gamma \vdash_l t : T$. In the case of the conversion rule, we apply the induction hypothesis to its premise. In the other cases, the annotations are well typed by the premises of the typing rule, so they are convertible to themselves by reflexivity, and we apply the induction hypothesis to the other premises.
-  (2) and (3) By induction on the derivation, using weakening and context conversion for conversion.
-\end{proof}
-
-Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
-
-\begin{lemma}[Annotation irrelevance preserves typing]\label{lem:annirr-typing}
-  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $l$ and $T$. In each case, inversion gives the premises of the typing rule of $t$, and the convertibility of $T$ with the type in its conclusion.
-  For instance, let $t = \app{i}{j}{x}{A}{B}{s}{r}$ and $u = \app{i}{j}{x}{A'}{B'}{s'}{r'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$, $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, $\Gamma \vdash s \annirr s'$ and $\Gamma \vdash r \annirr r'$. By inversion, $l = j$, $\Gamma \vdash_{\max(i,j)} s : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i r : A$ and $\Gamma \vdash T \equiv B[r/x] : \Univ{j}$. By the induction hypothesis, $s'$ and $r'$ have the same types and are convertible to $s$ and $r$.
-  By the congruence rule for $\Pi$ and the conversion rule, $\Gamma \vdash_{\max(i,j)} s' : \Pit{i}{j}{x}{A'}{B'}$ and $\Gamma \vdash_i r' : A'$, and by context conversion $\Gamma, x :_i A' \vdash B' : \Univ{j}$, so $\Gamma \vdash_j u : B'[r'/x]$.
-  Moreover, $\Gamma \vdash B'[r'/x] \equiv B[r/x] : \Univ{j}$, by stability of conversion under convertible substitutions, so $\Gamma \vdash_j u : T$, and $\Gamma \vdash_j t \equiv u : T$ follows from the congruence rule for applications and the conversion rule.
-  The other cases are similar: under binders, we use context conversion; for the second projection, we also use the convertibility of the first projections; and for variables and constants, $u = t$.
-\end{proof}
-
-On well-typed terms, annotation irrelevance is an equivalence relation, and it is stable under substitution.
-
-\begin{lemma}[Symmetry and transitivity]\label{lem:annirr-equiv}
-  Let $\Gamma \vdash_l t : T$.
-  \begin{enumerate}
-    \item If $\Gamma \vdash t \annirr u$, then $\Gamma \vdash u \annirr t$.
-    \item If $\Gamma \vdash t \annirr u$ and $\Gamma \vdash u \annirr v$, then $\Gamma \vdash t \annirr v$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $\Gamma$, $l$, $T$ and $v$. By inversion, the immediate subterms of $t$ are well typed, and by \cref{lem:annirr-typing}, the ones of $u$ are convertible to them.
-  For the annotations, we use symmetry and transitivity of conversion, together with context conversion below binders.
-  Below a binder, the rule of $\annirr$ for $u$ on the left extends the context with the annotation of $u$, which is convertible to the one of $t$, and similarly for the arguments of $\Pi$ and $\Sigma$, by \cref{lem:annirr-typing}. We thus apply the induction hypothesis and move between these contexts with \cref{lem:annirr-basic}(3).
-\end{proof}
-
-\begin{lemma}[Substitution for annotation irrelevance]\label{lem:annirr-subst}
-  Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr t'$, and let $\sigma$ and $\sigma'$ be substitutions such that $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma(x) \annirr \sigma'(x)$ for every variable $x$ of $\Gamma$. Then $\Delta \vdash t[\sigma] \annirr t'[\sigma']$.
-\end{lemma}
-\begin{proof}
-  By \cref{lem:annirr-typing}, $\Delta \vdash \sigma \equiv \sigma' : \Gamma$. Moreover, the free variables of $t$ and $t'$ are in $\Gamma$, by \cref{lem:annirr-typing} for $t'$.
-  We proceed by induction on the derivation of $\Gamma \vdash t \annirr t'$, generalising over $\Gamma$, $l$, $T$, $\Delta$, $\sigma$ and $\sigma'$.
-  The case of variables is given by the assumption on $\sigma$ and $\sigma'$. For the annotations, we use stability of conversion under convertible substitutions (\cref{prop:metatheory}).
-  Below a binder $x$ whose annotation in $t$ is $A$, we apply the induction hypothesis to the extensions of $\sigma$ and $\sigma'$ with $x \mapsto x$, in the context $\Delta, x :_i A[\sigma]$, using \cref{lem:annirr-basic}(2) to weaken the assumption on $\sigma$ and $\sigma'$.
-\end{proof}
+\subsection{Compatibility with expansions}
 
 Expansions along the same head, or, assuming \cref{hyp:injectivity}, along heads of the same type, preserve annotation irrelevance.
 
@@ -1345,7 +1414,7 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
 
 \subsection{Parallel $\beta$-reduction of long normal forms}\label{sec:normal-outside}
 
-The long normal forms of \cref{sec:nf} may contain $\beta$-redexes in their annotations. Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, but not the arguments of type formers nor the motives of recursors.
+The long normal forms of \cref{sec:nf} may contain $\beta$-redexes in their annotations.
 In the simply typed report, a long normal form was only $\Redb$-reduced to itself. Here, a long normal form can only reduce its annotations, which gives the following.
 
 \begin{lemma}\label{lem:normal-annirr}
@@ -1358,17 +1427,6 @@ In the simply typed report, a long normal form was only $\Redb$-reduced to itsel
 \begin{proof}
   (1) By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$, generalising over $w$. The case of the conversion rules follows from the induction hypothesis. In the other cases, $v$ is not a $\beta$-redex, so the derivation of $v \Redb w$ ends with a congruence rule. The immediate subterms of $v$ which are not annotations are long normal forms or neutral forms in the contexts of the premises of $v$, so the induction hypothesis applies to them, and each annotation is well typed by the premises of $v$, and thus convertible to its reduct by \cref{lem:pbeta-sr}. We conclude by the rules of $\annirr$, using context conversion under binders (\cref{lem:annirr-basic}(3)) and \cref{lem:annirr-equiv}.
   (2) By induction on the length of $u \mathrel{\Red_\beta^*} w$. If it is empty, this is the assumption. Otherwise, $u \Redb u_1 \mathrel{\Red_\beta^*} w$. By \cref{lem:annirr-equiv}, $\Gamma \vdash v \annirr u$, so by \cref{lem:annirr-pbeta}, $v \Redb v_1$ and $\Gamma \vdash v_1 \annirr u_1$ for some $v_1$. By (1), $\Gamma \vdash v_1 \annirr v$, so $\Gamma \vdash u_1 \annirr v$ by \cref{lem:annirr-equiv}, the terms being well typed by \cref{lem:annirr-typing} and \cref{lem:pbeta-sr}. We conclude by the induction hypothesis.
-\end{proof}
-
-Conversely, annotation irrelevance preserves long normal forms, since their annotations are arbitrary.
-
-\begin{lemma}\label{lem:annirr-nf}
-  If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash v \annirr v'$, then $\Gamma \vdashnf_l v' : T$, and if $\Gamma \vdashne_l n : T$ and $\Gamma \vdash n \annirr n'$, then $\Gamma \vdashne_l n' : T$.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l n : T$, generalising over $v'$ or $n'$. The conversion rules follow from the induction hypothesis. Otherwise, $v'$ has the same constructor and levels as $v$, its immediate subterms which are not annotations are related to the ones of $v$, and its annotations are convertible to the ones of $v$, and thus well typed by validity.
-  By \cref{lem:annirr-typing}, the subterms of $v'$ are convertible to the ones of $v$, so by \cref{lem:conv-premises}, the premises of $v'$ are obtained from the ones of $v$ by converting their contexts and types, and its canonical type is convertible to the one of $v$.
-  The induction hypothesis gives that the immediate subterms of $v'$ which are not annotations are long normal forms or neutral forms at the premises of $v$, and thus at the ones of $v'$ by context conversion and the conversion rules. We conclude with the rule for $v'$ and the conversion rule; the side conditions of the rule from neutral to long normal forms only depend on $T$.
 \end{proof}
 
 \section{$\eta$-postponement}\label{sec:postponement}
@@ -1584,6 +1642,15 @@ In the simply typed report, complete developments undid the expansions of long n
   Since $v$ and $v'$ are long normal forms, \cref{lem:normal-annirr}(2) gives $\Gamma \vdash w' \annirr v$ and $\Gamma \vdash w' \annirr v'$, and we conclude by \cref{lem:annirr-equiv}.
 \end{proof}
 
+Together with \cref{prop:erasure}, uniqueness shows that long normal forms can be compared after erasure.
+
+\begin{corollary}\label{cor:erasure-conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
+\end{corollary}
+\begin{proof}
+  If $|v| = |v'|$, then $\Gamma \vdash v \annirr v'$ by \cref{prop:erasure}(1), so $v$ and $v'$ are convertible by \cref{lem:annirr-typing}. Conversely, if they are convertible, then $\Gamma \vdash v \annirr v'$ by \cref{cor:long-unique}, so $|v| = |v'|$ by \cref{prop:erasure}(4).
+\end{proof}
+
 Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: in \cref{rem:postponement-annirr}, $t$ and $u$ are distinct convertible long normal forms.
 Putting together the results of the previous sections, we can now show that a term convertible to a long normal form reaches it, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
 
@@ -1594,62 +1661,6 @@ Putting together the results of the previous sections, we can now show that a te
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
   By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
   Since $u$ is a long normal form, we conclude by \cref{thm:normal-postponement}.
-\end{proof}
-
-\subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
-
-Since long normal forms are only unique up to annotation irrelevance, comparing them requires comparing their annotations up to conversion. We now show that this is not needed: it suffices to compare them after erasing their annotations, including their levels. As a consequence, to decide the conversion of two terms, it will suffice to normalise them with the algorithm of \cref{sec:algorithm} and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
-
-\begin{definition}[Erasure]\label{def:erasure}
-  The \emph{erasure} $|t|$ of a term $t$ is obtained by removing the type annotations of abstractions, applications, pairs and projections, and all the level annotations, while keeping the motives of recursors and the levels of universes and of unit types: for instance,
-  \begin{gather*}
-    |\lam{i}{j}{x}{A}{B}{t}| := \lambda x.\,|t| \qquad
-    |\app{i}{j}{x}{A}{B}{t}{u}| := |t|\,|u| \qquad
-    |\Pit{i}{j}{x}{A}{B}| := \Pi(x : |A|).\,|B| \\
-    |\rec{l}{z}{P}{t}{a}{x}{y}{b}| := \mathsf{rec}_{z.|P|}(|t|, |a|, x.y.|b|) \qquad
-    |\Univ{l}| := \Univ{l} \qquad
-    |\Unitl{l}| := \Unitl{l} \qquad
-    |\tunitl{l}| := \tunit
-  \end{gather*}
-  and similarly for the other constructors.
-\end{definition}
-
-The motives of recursors cannot be erased. For instance, let $\Gamma := H :_1 \Nat \to \Univ{0},\ g :_0 \Nat \to \Nat,\ c :_0 H\,(g\,\zero)$, and consider the motives $P := z.\,H\,z \to \Nat$ and $P' := z.\,H\,(g\,\zero) \to \Nat$, which are not convertible, assuming that distinct neutral terms are not convertible. Then
-\[
-  \mathsf{rec}_{z.P}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
-  \qquad\text{and}\qquad
-  \mathsf{rec}_{z.P'}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
-\]
-are long normal forms of type $\Nat$, where the abstractions are annotated with $H\,\zero$, $H\,(\suc\,x)$, and $H\,(g\,\zero)$ respectively, and the applications to $c$ with $H\,(g\,\zero)$, since $P[g\,\zero/z] = P'[g\,\zero/z]$. They differ only in their annotations, but they are not related by annotation irrelevance, since $P$ and $P'$ are not convertible; in fact, they are not convertible. This is why the algorithm normalises motives.
-
-\begin{proposition}\label{prop:erasure}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T'$, $\Gamma \vdash T \equiv T' : \Univ{l}$ and $|v| = |v'|$, then $\Gamma \vdash v \annirr v'$.
-    \item If $\Gamma \vdashnf V : \Univ{k}$, $\Gamma \vdashnf V' : \Univ{k'}$ and $|V| = |V'|$, then $k = k'$.
-    \item If $\Gamma \vdashne_l n : T$, $\Gamma \vdashne_{l'} n' : T'$ and $|n| = |n'|$, then $\Gamma \vdash n \annirr n'$, $l = l'$ and $\Gamma \vdash T \equiv T' : \Univ{l}$.
-    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash v \annirr v'$, then $|v| = |v'|$.
-  \end{enumerate}
-  Consequently, two long normal forms of the same type are convertible if and only if their erasures are equal.
-\end{proposition}
-\begin{proof}
-  (1), (2) and (3) By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf V : \Univ{k}$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$, $V'$ or $n'$. The conversion rules are handled by the induction hypothesis, since (1) is stated for convertible types, and in (2), the types $\Univ{k}$ and $\Univ{k'}$ are only changed to convertible ones, hence to themselves by \cref{hyp:injectivity}. Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (3). Erasure also keeps the arguments of type formers and the motives of recursors, up to erasure, but not the levels, which we recover from the types: in each case below, we show that the levels of $v$ and $v'$ coincide, which is required by the rules of $\annirr$.
-
-  For (2), $V$ is a type former or a neutral form, since its type is a universe. If $V$ is a neutral form, (3) gives that $\Univ{k}$ and $\Univ{k'}$ are convertible, so $k = k'$ by \cref{hyp:injectivity}. If $V = \Univ{m}$, then $V' = \Univ{m}$, since erasure keeps the levels of universes, so $k = k' = m^+$. If $V = \Nat$, then $k = k' = 0$. If $V = \Unitl{m}$, then $V' = \Unitl{m}$, since erasure keeps the levels of unit types, so $k = k' = m$. If $V = \Pit{i}{j}{x}{A}{B}$, then $V' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$; by (2) for $A$, $i = i'$, so by (1), $A \annirr A'$, and $A$ and $A'$ are convertible; by (2) for $B$ and $B'$, the latter in $\Gamma, x :_i A$ by context conversion, $j = j'$, and thus $k = \max(i,j) = k'$. The case of $\Sigma$ is the same.
-
-  For (1) and (3):
-  \begin{itemize}
-    \item Case of abstractions. Then $v = \lam{i}{j}{x}{A}{B}{w}$ and $v' = \lam{i'}{j'}{x}{A'}{B'}{w'}$ with $|w| = |w'|$, and $T$ and $T'$ are convertible to $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$, so by (1) for $w$ and $w'$, the latter in the context $\Gamma, x :_i A$ by context conversion, $\Gamma, x :_i A \vdash w \annirr w'$, and thus $\Gamma \vdash v \annirr v'$. The case of pairs is similar: the types of the second components are convertible, since the first components are related by $\annirr$, and thus convertible.
-    \item Case of type formers. For instance, $v = \Pit{i}{j}{x}{A}{B}$ and $v' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$. As in the proof of (2), $i = i'$, $j = j'$, $\Gamma \vdash A \annirr A'$, and $\Gamma, x :_i A \vdash B \annirr B'$. The other cases of long normal forms are immediate or follow from the induction hypothesis. In the case $v = \tunitl{m}$ and $v' = \tunitl{m'}$, whose levels are erased, $T$ and $T'$ are convertible to $\Unitl{m}$ and $\Unitl{m'}$, so $m = m'$ by \cref{hyp:injectivity}.
-    \item Case of variables in (3). Then $n = n' = x$, and $T$ and $T'$ are convertible to the type of $x$ in $\Gamma$, at its level.
-    \item Case of applications in (3). Then $n = \app{i}{j}{x}{A}{B}{n_1}{w}$ and $n' = \app{i'}{j'}{x}{A'}{B'}{n_1'}{w'}$, with $|n_1| = |n_1'|$ and $|w| = |w'|$. By (3) for $n_1$, $n_1 \annirr n_1'$ and $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By (1) for $w$, at the convertible types $A$ and $A'$, $w \annirr w'$. Hence $n \annirr n'$, $l = l' = j$, and the types $B[w/x]$ and $B'[w'/x]$ are convertible.
-    \item Case of projections in (3). Similar.
-    \item Case of recursors in (3). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l'}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$. The motives are long normal forms of types $\Univ{l}$ and $\Univ{l'}$, so $l = l'$ by (2), and by (1), $\Gamma, z :_0 \Nat \vdash P \annirr P'$, so $P$ and $P'$ are convertible. By (3) for $n_1$, $n_1 \annirr n_1'$, and by (1) for $w_1$ and $w_2$, at convertible types and in convertible contexts, $w_1 \annirr w_1'$ and $w_2 \annirr w_2'$. Hence $n \annirr n'$, and the types $P[n_1/z]$ and $P'[n_1'/z]$ are convertible.
-  \end{itemize}
-
-  (4) By induction on $v$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, and their immediate subterms which are not annotations are related by $\annirr$, while their annotations are convertible. The erasure removes the levels, which coincide, and all the type annotations except the motives of recursors. The other immediate subterms of long normal forms, including the motives of recursors, are long normal forms or neutral forms, at the types and in the contexts of the corresponding premises, up to conversion; we conclude for them by the induction hypothesis, extended to neutral forms in the same way.
-
-  For the last part, if $v$ and $v'$ are long normal forms of type $T$ with $|v| = |v'|$, then $v \annirr v'$ by (1), so they are convertible by \cref{lem:annirr-typing}. Conversely, if they are convertible, then $v \annirr v'$ by \cref{cor:long-unique}, so $|v| = |v'|$ by (4).
 \end{proof}
 
 \section{Weak head factorisation}\label{sec:w}
@@ -2077,13 +2088,13 @@ We can now state the result announced in the introduction: if the type system en
   If $u'$ is a long normal form convertible to $t$, then $u' \annirr v$ by \cref{cor:long-unique}. Conversely, if $u' \annirr v$ is a long normal form, then it is convertible to $v$, and thus to $t$, by \cref{lem:annirr-typing}.
 \end{proof}
 
-As a consequence of \cref{prop:erasure}, conversion can be decided by normalising and comparing erasures.
+As a consequence of \cref{cor:erasure-conv}, conversion can be decided by normalising and comparing erasures.
 
 \begin{corollary}[Deciding conversion]\label{cor:decide-conversion}
   Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  By \cref{cor:algorithm-total}, there are unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and they are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{prop:erasure}.
+  By \cref{cor:algorithm-total}, there are unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and they are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{cor:erasure-conv}.
 \end{proof}
 
 \begin{remark}
