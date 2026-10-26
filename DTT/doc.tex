@@ -92,6 +92,8 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\annirr}{\approx}
 
 \newcommand{\FV}{\mathrm{FV}}
+\newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
+\newcommand{\vdashne}{\vdash^{\mathsf{ne}}}
 
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
@@ -108,9 +110,9 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{abstract}
   This report extends to dependent type theory the development of a previous report on simply typed theories~\cite{stt2026report}, which shows by purely syntactic means that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form.
-  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, head reduction, the commutation of parallel $\beta$-reduction and parallel $\eta$-expansion, confluence, and $\eta$-postponement.
+  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, head reduction, the commutation of parallel $\beta$-reduction and parallel $\eta$-expansion, confluence, $\eta$-postponement, and the reducts of $\eta$-long $\beta$-normal forms.
   The main new difficulty is that, in dependent type theory, the type of a term is only known up to conversion, so its $\eta$-expansion is not uniquely determined by it.
-  We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations. Parallel $\eta$-expansion nevertheless has the diamond property on the nose, without this assumption, and confluence holds on the nose as well. By contrast, $\eta$-postponement only holds up to the conversion of type annotations.
+  We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations. Parallel $\eta$-expansion nevertheless has the diamond property on the nose, without this assumption, and confluence holds on the nose as well. By contrast, $\eta$-postponement only holds up to the conversion of type annotations, and so does the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary.
 \end{abstract}
 
 \tableofcontents
@@ -137,7 +139,8 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion, shows that it simulates annotation irrelevance, and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, admitted for now, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
-The remaining parts of the development, namely the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
+\Cref{sec:long-forms} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, shows that their reducts $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
+The remaining parts of the development, namely weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
 
 \section{The type system}\label{sec:spec}
 
@@ -1329,45 +1332,224 @@ In the example of \cref{rem:postponement-annirr}, with $t_1 := \etaexp{h}{t}$, w
 
 \subsection{Reductions to $\beta$-normal forms}
 
-A term is \emph{$\beta$-normal} if it has no $\beta$-reduct, that is, if it has no subterm, including in its annotations, of the form of the left-hand side of a rule of \cref{def:beta}.
-As in the simply typed report, if $u$ is $\beta$-normal and $u \Redb w$, then $w = u$, since $u \reddb w$ by \cref{lem:pbeta-basic}(2).
+The long normal forms of \cref{sec:long-forms} may contain $\beta$-redexes in their annotations, so we state postponement for a notion of normality that ignores annotations.
+Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, and $z.P$ in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, but not the arguments of type formers.
+A term is \emph{$\beta$-normal} if it has no $\beta$-reduct, that is, if it has no subterm, including in its annotations, of the form of the left-hand side of a rule of \cref{def:beta}, and it is \emph{$\beta$-normal outside annotations} if it has no such subterm, except possibly inside its annotations, or inside the annotations of its subterms.
+In the simply typed report, a $\beta$-normal term was only $\Redb$-reduced to itself. Here, a term which is $\beta$-normal outside annotations can only reduce its annotations, which gives the following.
+
+\begin{lemma}\label{lem:normal-annirr}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l v : T$, where $v$ is $\beta$-normal outside annotations.
+  \begin{enumerate}
+    \item If $v \Redb w$, then $\Gamma \vdash w \annirr v$.
+    \item If $\Gamma \vdash u \annirr v$ and $u \mathrel{\Red_\beta^*} w$, then $\Gamma \vdash w \annirr v$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on $v$, generalising over $\Gamma$, $l$, $T$ and $w$. Since $v$ is not a $\beta$-redex, the derivation of $v \Redb w$ ends with a congruence rule. The immediate subterms of $v$ which are not annotations are $\beta$-normal outside annotations, and well typed in the contexts of the premises of $v$, so the induction hypothesis applies to them, and each annotation is convertible to its reduct by \cref{lem:pbeta-sr}. We conclude by the rules of $\annirr$, using context conversion under binders (\cref{lem:annirr-basic}(3)) and \cref{lem:annirr-equiv}.
+  (2) By induction on the length of $u \mathrel{\Red_\beta^*} w$. If it is empty, this is the assumption. Otherwise, $u \Redb u_1 \mathrel{\Red_\beta^*} w$. By \cref{lem:annirr-equiv}, $\Gamma \vdash v \annirr u$, so by \cref{lem:annirr-pbeta}, $v \Redb v_1$ and $\Gamma \vdash v_1 \annirr u_1$ for some $v_1$. By (1), $\Gamma \vdash v_1 \annirr v$, so $\Gamma \vdash u_1 \annirr v$ by \cref{lem:annirr-equiv}, the terms being well typed by \cref{lem:annirr-typing} and \cref{lem:pbeta-sr}. We conclude by the induction hypothesis.
+\end{proof}
+
 In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ and $\Red_\eta^m$ for their $n$-fold and $m$-fold compositions. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
-  Assume \cref{hyp:injectivity}, and let $u_0$ be $\beta$-normal.
+  Assume \cref{hyp:injectivity}, and let $u_0$ be $\beta$-normal outside annotations.
   If $\Gamma \vdash_l t \Rede t_1 : T$, $t_1 \mathrel{\Red_\beta^n} b$, $b \mathrel{\Red_\eta^m} u$ and $\Gamma \vdash u \annirr u_0$, then $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$.
 \end{lemma}
 \begin{proof}
-  By induction on $n$, generalising over $t$, $t_1$, $b$, $m$ and $u$.
+  By induction on $n$, generalising over $t$, $t_1$, $b$, $m$ and $u$. Note that $u_0$ is well typed by \cref{lem:annirr-typing}.
   If $n = 0$, we take $v := t$ and $u' := u$, since $t \Rede t_1 = b \mathrel{\Red_\eta^m} u$.
   Otherwise, $t_1 \Redb c \mathrel{\Red_\beta^{n-1}} b$ for some $c$.
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede t_1 \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{t_1}$ and $c \Redb \cd{t_1}$.
     \item By the strip lemma applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{thm:pbeta-diamond}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
-    \item By the strip lemma applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$.
-    By \cref{lem:annirr-equiv}, $\Gamma \vdash u_0 \annirr u$, and $u_0$ is well typed by \cref{lem:annirr-typing}, so by \cref{lem:annirr-pbeta}, $u_0 \Redb e_0$ and $\Gamma \vdash e_0 \annirr e$ for some $e_0$. Since $u_0$ is $\beta$-normal, $e_0 = u_0$, and thus $\Gamma \vdash e \annirr u_0$ by \cref{lem:annirr-equiv}.
+    \item By the strip lemma applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(2), $\Gamma \vdash e \annirr u_0$.
     \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{t_1}$ and $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
     \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash e' \annirr u_0$ by \cref{lem:annirr-equiv}.
   \end{itemize}
   We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$ with $\Gamma \vdash e' \annirr u_0$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$. We conclude since $t \Redb \cd{t}$.
 \end{proof}
 
-As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Moreover, the term $u$ need not be $\beta$-normal either, since its annotations are only convertible to the ones of $u_0$. This is why the lemma is stated for a term $u$ related to a $\beta$-normal term $u_0$, which is needed for the induction.
+As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Moreover, the term $u$ need not be $\beta$-normal outside annotations either, since its annotations are only convertible to the ones of $u_0$. This is why the lemma is stated for a term $u$ related to $u_0$, which is needed for the induction.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \reddbe u : T$ and $u$ is $\beta$-normal, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
+  Assume \cref{hyp:injectivity}, and let $u_0$ be $\beta$-normal outside annotations. If $\Gamma \vdash_l t \reddbe u : T$ and $\Gamma \vdash u \annirr u_0$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$.
+  In particular, if $\Gamma \vdash_l t \reddbe u : T$ and $u$ is $\beta$-normal, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
 \end{theorem}
 \begin{proof}
+  The second part is the case $u_0 := u$ of the first one, by \cref{lem:annirr-basic}(1).
   Let $R$ be the relation of the proof of \cref{thm:confluence}.
   By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $t \mathrel{R^*} u$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
-  Therefore, it suffices to show that $t \mathrel{R^k} u$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$, which we do by induction on $k$.
-  If $k = 0$, we take $v := u' := t$, using \cref{lem:annirr-basic}(1).
-  Otherwise, $t \mathrel{R} a \mathrel{R^{k-1}} u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u$ for some $b$, $u''$, $n$ and $m$.
+  Therefore, it suffices to show that $t \mathrel{R^k} u$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$, which we do by induction on $k$.
+  If $k = 0$, we take $v := u' := t$.
+  Otherwise, $t \mathrel{R} a \mathrel{R^{k-1}} u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u_0$ for some $b$, $u''$, $n$ and $m$.
   If $t \Redb a$, we conclude with $v := b$ and $u' := u''$.
-  If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}, with $u_0 := u$.
+  If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}.
 \end{proof}
 
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $u$ is $\beta$-normal cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, assuming \cref{lem:neg-injectivity}(2) to exclude expansions at $\Nat$.
+By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the normality assumption cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{lem:neg-injectivity}(2) to exclude expansions at $\Nat$.
+
+\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
+
+We now define $\eta$-long $\beta$-normal forms, and show that every $\beta\eta$-reduct of such a form $\beta$-reduces back to it, up to annotation irrelevance.
+In our definition, the annotations of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. As a consequence, long normal forms are only unique up to annotation irrelevance.
+
+\begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
+  \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$, together with a conversion rule for each judgement: if $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash T \equiv T' : \Univ{l}$, then $\Gamma \vdashnf_l v : T'$, and similarly for neutral forms. As for typing, we omit the level when the type is a universe.
+  \begin{mathpar}
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdashnf \Univ{l} : \Univ{l^+}}
+    \and
+    \inferrule
+    {\Gamma \vdashnf A : \Univ{i} \\ \Gamma, x :_i A \vdashnf B : \Univ{j}}
+    {\Gamma \vdashnf \Pit{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    \and
+    \inferrule
+    {\Gamma \vdashnf A : \Univ{i} \\ \Gamma, x :_i A \vdashnf B : \Univ{j}}
+    {\Gamma \vdashnf \Sigt{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    \\
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdashnf \Unit : \Univ{0}}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdashnf \Nat : \Univ{0}}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdashnf_0 \tunit : \Unit}
+    \and
+    \inferrule
+    {\vdash \Gamma}
+    {\Gamma \vdashnf_0 \zero : \Nat}
+    \and
+    \inferrule
+    {\Gamma \vdashnf_0 v : \Nat}
+    {\Gamma \vdashnf_0 \suc\,v : \Nat}
+    \\
+    \inferrule
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma, x :_i A \vdashnf_j v : B}
+    {\Gamma \vdashnf_{\max(i,j)} \lam{i}{j}{x}{A}{B}{v} : \Pit{i}{j}{x}{A}{B}}
+    \and
+    \inferrule
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdashnf_i v_1 : A \\ \Gamma \vdashnf_j v_2 : B[v_1/x]}
+    {\Gamma \vdashnf_{\max(i,j)} \pairt{i}{j}{x}{A}{B}{v_1}{v_2} : \Sigt{i}{j}{x}{A}{B}}
+    \\
+    \inferrule
+    {\Gamma \vdashne_l n : T \\ \text{there is no negative head $h$ such that $\negh{\Gamma}{T}{h}$}}
+    {\Gamma \vdashnf_l n : T}
+    \and
+    \inferrule
+    {\vdash \Gamma \\ (x :_l A) \in \Gamma}
+    {\Gamma \vdashne_l x : A}
+    \\
+    \inferrule
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdashne_{\max(i,j)} n : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdashnf_i v : A}
+    {\Gamma \vdashne_j \app{i}{j}{x}{A}{B}{n}{v} : B[v/x]}
+    \\
+    \inferrule
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdashne_{\max(i,j)} n : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdashne_i \proj{1}{i}{j}{x}{A}{B}{n} : A}
+    \and
+    \inferrule
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdashne_{\max(i,j)} n : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdashne_j \proj{2}{i}{j}{x}{A}{B}{n} : B[\proj{1}{i}{j}{x}{A}{B}{n}/x]}
+    \\
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma \vdashne_0 n : \Nat \\ \Gamma \vdashnf_l v_1 : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdashnf_l v_2 : P[\suc\,x/z]}
+    {\Gamma \vdashne_l \rec{l}{z}{P}{n}{v_1}{x}{y}{v_2} : P[n/z]}
+  \end{mathpar}
+\end{definition}
+
+The annotations, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, and the arguments of type formers are themselves required to be long normal forms.
+The neutral forms of negative type only occur as principal arguments of eliminations, and assuming \cref{hyp:injectivity}, the types $T$ allowed in the rule from neutral to long normal forms are the ones that are not convertible to $\Pi$, $\Sigma$ or $\Unit$, such as $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$.
+By induction on derivations, long normal forms and neutral forms are well typed, and they are $\beta$-normal outside annotations, because a neutral form is never an introduction.
+For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal forms of the same type, which are convertible and related by annotation irrelevance, but distinct.
+
+\begin{remark}
+  As in the simply typed report, the results of this section do not hold for all $\beta$-normal forms.
+  For instance, if $\Gamma = y :_0 \Nat \to \Nat$, then $\Gamma \vdash_0 y \rede \lam{0}{0}{z}{\Nat}{\Nat}{(\app{0}{0}{z}{\Nat}{\Nat}{y}{z})} : \Nat \to \Nat$, and the latter is $\beta$-normal and not related to $y$ by annotation irrelevance, so it does not $\beta$-reduce to a term related to $y$.
+\end{remark}
+
+\begin{lemma}[Complete developments undo expansions of long normal forms]\label{lem:long-cd}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \Rede u : T$, then $\Gamma \vdash \cd{u} \annirr v$.
+    \item If $\Gamma \vdashne_l n : T$ and $\Gamma \vdash_l n \Rede u : T$, then $u = \etaexp{H}{c}$ for some $H$ with $\negh{\Gamma}{T}{H}$ and some $c$ which is not an introduction, such that $\Gamma \vdash_l n \Rede c : T$ and $\Gamma \vdash \cd{c} \annirr n$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashne_l n : T$.
+  For the conversion rules, we apply the induction hypothesis, using the conversion rule of $\Rede$, and, in (2), the fact that $\negh{\Gamma}{T'}{H}$ and $\Gamma \vdash T' \equiv T : \Univ{l}$ imply $\negh{\Gamma}{T}{H}$.
+  In the other cases, \cref{lem:peta-inversion} gives $u = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, where $\Gamma \vdash_l t \Rede c : T$ by a congruence rule followed by conversions, for $t$ the long normal or neutral form under consideration; in particular, $c$ has the same constructor as $t$, and its immediate subterms are $\Rede$-reducts of the ones of $t$ at the premises of $t$. We use without mention that complete developments and $\Rede$ preserve typing and conversion (\cref{lem:triangle,lem:peta-basic}), so that all the annotations considered are convertible to the corresponding annotations of $t$.
+
+  (2) Because $n$ is not an introduction, neither is $c$. We show $\Gamma \vdash \cd{c} \annirr n$ by cases on $n$.
+  \begin{itemize}
+    \item Case $n = x$. Then $c = x = \cd{c}$.
+    \item Case $n = \app{i}{j}{x}{A}{B}{m}{v}$ with $\Gamma \vdashne_{\max(i,j)} m : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdashnf_i v : A$. Then $c = \app{i}{j}{x}{A_1}{B_1}{m_1}{v_1}$ with $\Gamma \vdash_{\max(i,j)} m \Rede m_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i v \Rede v_1 : A$. By the induction hypothesis, $m_1 = \etaexp{K}{d}$ with $d$ not an introduction, well typed, and $\Gamma \vdash \cd{d} \annirr m$, and $\Gamma \vdash \cd{v_1} \annirr v$. Hence, by \cref{lem:cd-eta}(4),
+    \[
+      \Gamma \vdash \cd{c} \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{v_1})} = \app{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{d}}{\cd{v_1}} \annirr \app{i}{j}{x}{A}{B}{m}{v} = n
+    \]
+    where the equality holds because $d$ is not an abstraction, and we conclude by \cref{lem:annirr-equiv}.
+    \item Case $n = \proj{k}{i}{j}{x}{A}{B}{m}$. Similarly, by \cref{lem:cd-eta}(4), since the term $d$ given by the induction hypothesis is not a pair.
+    \item Case $n = \rec{l}{z}{P}{m}{v_1}{x}{y}{v_2}$. Then $c = \rec{l}{z}{P_1}{m_1}{v_1'}{x}{y}{v_2'}$, where $m_1$, $v_1'$ and $v_2'$ are $\Rede$-reducts of $m$, $v_1$ and $v_2$. By the induction hypothesis and \cref{lem:peta-nat}, $m_1 = d$ with $d$ not an introduction and $\Gamma \vdash \cd{m_1} \annirr m$, and $\Gamma \vdash \cd{v_k'} \annirr v_k$ in the corresponding contexts. In particular, $m_1$ is neither $\zero$ nor a successor, so $\cd{c} = \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{v_1'}}{x}{y}{\cd{v_2'}}$, which is related to $n$ by annotation irrelevance.
+  \end{itemize}
+
+  (1) We proceed by cases on the derivation of $\Gamma \vdashnf_l v : T$.
+  \begin{itemize}
+    \item Case $v = \lam{i}{j}{x}{A}{B}{w}$. Then $c = \lam{i}{j}{x}{A_1}{B_1}{w_1}$ with $\Gamma, x :_i A \vdash_j w \Rede w_1 : B$. Because $c$ is an introduction of type $T$, \cref{lem:cd-eta}(3) gives $\Gamma \vdash \cd{u} \annirr \cd{c} = \lam{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{w_1}}$, and by the induction hypothesis, $\Gamma, x :_i A \vdash \cd{w_1} \annirr w$, so $\Gamma \vdash \cd{c} \annirr v$, using context conversion. We conclude by \cref{lem:annirr-equiv}.
+    \item Case of a pair. Similar to the previous case.
+    \item Case $v = \tunit$. Then $c = \tunit$, and $\Gamma \vdash \cd{u} \annirr \tunit$ by \cref{lem:cd-eta}(3).
+    \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it has no negative head, and $H = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ has no negative head. By (2), $u = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, so $H = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+  \end{itemize}
+\end{proof}
+
+In the simply typed report, complete developments undid the expansions of long normal forms on the nose. Here, the annotations of the abstractions and pairs of $\cd{u}$ come from the last expansions performed, and are only convertible to the ones of $v$; this is the situation of \cref{rem:postponement-annirr}.
+
+\begin{lemma}\label{lem:long-back}
+  Assume \cref{hyp:injectivity}, and let $R$ be the relation of the proof of \cref{thm:confluence}, for fixed $\Gamma$, $l$ and $T$. If $\Gamma \vdashnf_l t : T$ and $t \mathrel{R^*} u$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash t' \annirr t$ for some $t'$.
+\end{lemma}
+\begin{proof}
+  We show that $t \mathrel{R^\ell} u$ implies the result, by induction on $\ell$.
+  If $\ell = 0$, then $u = t$, and we take $t' := t$.
+  Otherwise, $t \mathrel{R^{\ell-1}} a \mathrel{R} u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
+  \begin{itemize}
+    \item If $a \Redb u$, then by the strip lemma applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is $\beta$-normal outside annotations, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$.
+    \item If $\Gamma \vdash_l a \Rede u : T$, then by the strip lemma applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$.
+    By \cref{lem:annirr-equiv} and \cref{prop:peta-simulation}, $\Gamma \vdash_l t \Rede d_1 : T$ and $\Gamma \vdash d \annirr d_1$ for some $d_1$, and by \cref{lem:long-cd}(1), $\Gamma \vdash \cd{d_1} \annirr t$.
+    By \cref{lem:triangle}, $d_1 \Redb \cd{d_1}$, so by \cref{lem:annirr-pbeta}, $d \Redb d'$ with $\Gamma \vdash d' \annirr \cd{d_1}$ for some $d'$. We take $t' := d'$, so that $u \mathrel{\Red_\beta^{n}} d \Redb d'$ and $\Gamma \vdash d' \annirr t$ by \cref{lem:annirr-equiv}. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{theorem}\label{thm:long-back}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \reddbe u : T$, then $u \reddb t'$ and $\Gamma \vdash t' \annirr t$ for some $t'$.
+\end{theorem}
+\begin{proof}
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $t \mathrel{R^*} u$, and ${\Red_\beta^*} = {\reddb}$ by \cref{lem:pbeta-basic}(2). We conclude by \cref{lem:long-back}.
+\end{proof}
+
+\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash_l v \equiv v' : T$, then $\Gamma \vdash v \annirr v'$.
+\end{corollary}
+\begin{proof}
+  By \cref{cor:church-rosser}, $\Gamma \vdash_l v \reddbe w : T$ and $\Gamma \vdash_l v' \reddbe w : T$ for some $w$, so by \cref{thm:long-back}, $w \reddb v_1$ and $w \reddb v_1'$ with $\Gamma \vdash v_1 \annirr v$ and $\Gamma \vdash v_1' \annirr v'$.
+  Because $\redb$ is confluent, by \cref{thm:pbeta-diamond} and \cref{lem:pbeta-basic}(2), we have $v_1 \reddb w'$ and $v_1' \reddb w'$ for some $w'$.
+  Since $v$ and $v'$ are $\beta$-normal outside annotations, \cref{lem:normal-annirr}(2) gives $\Gamma \vdash w' \annirr v$ and $\Gamma \vdash w' \annirr v'$, and we conclude by \cref{lem:annirr-equiv}.
+\end{proof}
+
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: in \cref{rem:postponement-annirr}, $t$ and $u$ are distinct convertible long normal forms.
+Putting together the results of the previous sections, we can now show that a term convertible to a long normal form reaches it, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
+
+\begin{theorem}\label{thm:long-factorisation}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
+\end{theorem}
+\begin{proof}
+  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
+  By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
+  Since $u$ is $\beta$-normal outside annotations, we conclude by \cref{thm:normal-postponement}, with $u_0 := u$.
+\end{proof}
 
 \bibliographystyle{alpha}
 \bibliography{ref}
