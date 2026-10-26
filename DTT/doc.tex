@@ -1448,7 +1448,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   \[
     \begin{tikzcd}
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, phantom, "\annirr"] & \cd{t_1}
+      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
     \end{tikzcd}
   \]
 \end{theorem}
@@ -1467,7 +1467,7 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \Rede u : T$, $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$, then $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s$ for some $v'$ and $s'$.
   \[
     \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, phantom, "\rotatebox{90}{$\annirr$}"] \\
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
       v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
     \end{tikzcd}
   \]
@@ -1489,18 +1489,24 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
 As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $s$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u : T$. If $\Gamma \vdash_l t \reddbe u : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \reddbe s : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde s' : T$ and $\Gamma \vdash s' \annirr s$ for some $v$ and $s'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] & & s \arrow[d, dashed, no head, "\annirr"] \\
+      v \arrow[rr, dashed, "\eta^*"'] & & s'
+    \end{tikzcd}
+  \]
 \end{theorem}
 \begin{proof}
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] u : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
-  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] u : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$, which we do by induction on $k$.
-  If $k = 0$, we take $v := u' := t$, using \cref{lem:annirr-basic}(1).
-  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u$ for some $b$, $u''$, $n$ and $m$.
-  If $t \Redb a$, we conclude with $v := b$ and $u' := u''$.
-  If $\Gamma \vdash_l t \Rede a : T$, then $u''$ is a long normal form of type $T$ by \cref{lem:annirr-equiv,lem:annirr-nf}, so \cref{lem:postpone-normal} gives $v$ and $u'$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u''$, and we conclude by \cref{lem:annirr-equiv}.
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] s : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
+  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] s : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s$ for some $v$ and $s'$, which we do by induction on $k$.
+  If $k = 0$, then $t = s$, and we take $v := s' := s$, using \cref{lem:annirr-basic}(1).
+  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] s : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s''$ and $\Gamma \vdash s'' \annirr s$ for some $b$ and $s''$.
+  If $t \Redb a$, we conclude with $v := b$ and $s' := s''$.
+  If $\Gamma \vdash_l t \Rede a : T$, then $s''$ is a long normal form of type $T$ by \cref{lem:annirr-equiv,lem:annirr-nf}, so \cref{lem:postpone-normal} gives $v$ and $s'$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s''$, and we conclude by \cref{lem:annirr-equiv}.
 \end{proof}
 
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $u$ is a long normal form cannot be dropped either, and cannot be weakened to $\beta$-normality: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
+By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $s$ is a long normal form cannot be dropped either, and cannot be weakened to $\beta$-normality: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
