@@ -110,7 +110,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{abstract}
   This report extends to dependent type theory the development of a previous report on simply typed theories~\cite{stt2026report}, which shows by purely syntactic means that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form.
-  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, head reduction, the commutation of parallel $\beta$-reduction and parallel $\eta$-expansion, confluence, $\eta$-postponement, and the reducts of $\eta$-long $\beta$-normal forms.
+  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, head reduction, the commutation of parallel $\beta$-reduction and parallel $\eta$-expansion, confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, and weak head factorisation.
   The main new difficulty is that, in dependent type theory, the type of a term is only known up to conversion, so its $\eta$-expansion is not uniquely determined by it.
   We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations. Parallel $\eta$-expansion nevertheless has the diamond property on the nose, without this assumption, and confluence holds on the nose as well. By contrast, $\eta$-postponement only holds up to the conversion of type annotations, and so does the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary.
 \end{abstract}
@@ -140,7 +140,8 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
 \Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion, shows that it simulates annotation irrelevance, and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, admitted for now, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
 \Cref{sec:long-forms} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, shows that their reducts $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
-The remaining parts of the development, namely weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
+\Cref{sec:w} states the weak head factorisation of $\beta$-reduction, whose proofs are admitted for now, as they are expected to be the same as in the simply typed report.
+The remaining part of the development, namely the normalisation algorithm, will be added in a later version.
 
 \section{The type system}\label{sec:spec}
 
@@ -1550,6 +1551,128 @@ Putting together the results of the previous sections, we can now show that a te
   By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
   Since $u$ is $\beta$-normal outside annotations, we conclude by \cref{thm:normal-postponement}, with $u_0 := u$.
 \end{proof}
+
+\section{Weak head factorisation}\label{sec:w}
+
+In this section, which only concerns $\beta$-reduction, we adapt the weak head factorisation of the simply typed report: every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, which do not change the top-level structure of the term.
+Since $\beta$-reduction is untyped and ignores the annotations of redexes, the development is the same as in the simply typed report, the annotations and the arguments of type formers being treated like the other subterms that are not in weak head position.
+We therefore only state the definitions and results, and admit their proofs for now.
+
+\subsection{Weak head reduction and internal parallel reduction}
+
+\begin{definition}[Weak head reduction]\label{def:w}
+  The relation $\red_{\mathsf{w}}$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \red_{\mathsf{w}} t[u/x]}
+    \and
+    \inferrule
+    { }
+    {\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \red_{\mathsf{w}} t_k}
+    \\
+    \inferrule
+    { }
+    {\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \red_{\mathsf{w}} a}
+    \and
+    \inferrule
+    { }
+    {\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \red_{\mathsf{w}} b[n/x, \rec{l}{z}{P}{n}{a}{x}{y}{b}/y]}
+    \\
+    \inferrule
+    {t \red_{\mathsf{w}} t'}
+    {\app{i}{j}{x}{A}{B}{t}{u} \red_{\mathsf{w}} \app{i}{j}{x}{A}{B}{t'}{u}}
+    \and
+    \inferrule
+    {t \red_{\mathsf{w}} t'}
+    {\proj{k}{i}{j}{x}{A}{B}{t} \red_{\mathsf{w}} \proj{k}{i}{j}{x}{A}{B}{t'}}
+    \and
+    \inferrule
+    {n \red_{\mathsf{w}} n'}
+    {\rec{l}{z}{P}{n}{a}{x}{y}{b} \red_{\mathsf{w}} \rec{l}{z}{P}{n'}{a}{x}{y}{b}}
+  \end{mathpar}
+  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
+\end{definition}
+
+Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal.
+
+\begin{definition}[Internal parallel reduction]\label{def:iota}
+  The relation $\mathrel{\Red_\iota}$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{itemize}
+    \item For variables, type formers and introductions, the congruence rules of $\Redb$: $x \mathrel{\Red_\iota} x$, $\Univ{l} \mathrel{\Red_\iota} \Univ{l}$, $\Unit \mathrel{\Red_\iota} \Unit$, $\Nat \mathrel{\Red_\iota} \Nat$, $\tunit \mathrel{\Red_\iota} \tunit$, $\zero \mathrel{\Red_\iota} \zero$, and, for instance,
+    \begin{mathpar}
+      \inferrule
+      {A \Redb A' \\ B \Redb B'}
+      {\Pit{i}{j}{x}{A}{B} \mathrel{\Red_\iota} \Pit{i}{j}{x}{A'}{B'}}
+      \and
+      \inferrule
+      {A \Redb A' \\ B \Redb B' \\ t \Redb t'}
+      {\lam{i}{j}{x}{A}{B}{t} \mathrel{\Red_\iota} \lam{i}{j}{x}{A'}{B'}{t'}}
+      \and
+      \inferrule
+      {t \Redb t'}
+      {\suc\,t \mathrel{\Red_\iota} \suc\,t'}
+    \end{mathpar}
+    and similarly for $\Sigma$ and pairs.
+    \item For eliminations, the congruence rules of $\Redb$ in which the principal argument is reduced by $\mathrel{\Red_\iota}$:
+    \begin{mathpar}
+      \inferrule
+      {A \Redb A' \\ B \Redb B' \\ t \mathrel{\Red_\iota} t' \\ u \Redb u'}
+      {\app{i}{j}{x}{A}{B}{t}{u} \mathrel{\Red_\iota} \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+      \and
+      \inferrule
+      {A \Redb A' \\ B \Redb B' \\ t \mathrel{\Red_\iota} t'}
+      {\proj{k}{i}{j}{x}{A}{B}{t} \mathrel{\Red_\iota} \proj{k}{i}{j}{x}{A'}{B'}{t'}}
+      \\
+      \inferrule
+      {P \Redb P' \\ n \mathrel{\Red_\iota} n' \\ a \Redb a' \\ b \Redb b'}
+      {\rec{l}{z}{P}{n}{a}{x}{y}{b} \mathrel{\Red_\iota} \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}}
+    \end{mathpar}
+  \end{itemize}
+  We write $\mathrel{\Red_\iota^*}$ for its reflexive-transitive closure.
+\end{definition}
+
+In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted. Annotations and arguments of type formers are reduced by $\Redb$, since they are never in weak head position.
+Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-level constructor and the same levels, so the rules can be inverted from both sides.
+
+\begin{lemma}[Admitted]\label{lem:iota-basic}~
+  \begin{enumerate}
+    \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
+    \item If $s \mathrel{\Red_\iota^*} u$, then $s$ and $u$ have the same top-level constructor and the same levels. Moreover:
+    \begin{itemize}
+      \item if $u$ is a variable or a constructor without arguments, then $s = u$;
+      \item if $u$ is a type former or an introduction, then the immediate subterms of $s$ $\Redb$-reduce in several steps to the corresponding ones of $u$; for instance, if $u = \lam{i}{j}{x}{A}{B}{u'}$, then $s = \lam{i}{j}{x}{A_0}{B_0}{s'}$ with $A_0 \mathrel{\Red_\beta^*} A$, $B_0 \mathrel{\Red_\beta^*} B$ and $s' \mathrel{\Red_\beta^*} u'$;
+      \item if $u$ is an elimination, then the principal argument of $s$ $\mathrel{\Red_\iota^*}$-reduces to the one of $u$, and the other immediate subterms of $s$, including the annotations, $\Redb$-reduce in several steps to the corresponding ones of $u$; for instance, if $u = \app{i}{j}{x}{A}{B}{n}{v}$, then $s = \app{i}{j}{x}{A_0}{B_0}{m}{q}$ with $A_0 \mathrel{\Red_\beta^*} A$, $B_0 \mathrel{\Red_\beta^*} B$, $m \mathrel{\Red_\iota^*} n$ and $q \mathrel{\Red_\beta^*} v$.
+    \end{itemize}
+  \end{enumerate}
+\end{lemma}
+
+\subsection{Factorisation}
+
+\begin{lemma}[Weak head factorisation of $\Redb$, admitted]\label{lem:w-factorisation}
+  If $t \Redb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u$ for some $s$.
+\end{lemma}
+
+As in the simply typed report, the proof is expected to go by induction on the size of the derivation of $t \Redb u$, ordered lexicographically with its height, where the size of a derivation is defined as there, the derivations of the reductions of annotations and of arguments of type formers contributing like the ones of the other premises. In the second recursor $\beta$-rule, the derivation of $P \Redb P'$ contributes to the size of the copy of the recursor made by the substitution: with $D_0 : P \Redb P'$, $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, its size is $|D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot(|D_0| + |D_1| + |D_2| + |D_3|) + 1$. The key step is the analogue of the substitution lemma with size of the simply typed report, which shows that contracting the weak head redex first strictly decreases the size.
+
+\begin{lemma}[Admitted]\label{lem:iota-w}
+  If $t \mathrel{\Red_\iota} s \red_{\mathsf{w}} s'$, then $t \Redb s'$.
+\end{lemma}
+
+\begin{lemma}[Admitted]\label{lem:iota-w-star}
+  If $t \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
+\end{lemma}
+
+\begin{theorem}[Weak head factorisation, admitted]\label{thm:w-factorisation}
+  If $t \reddb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$.
+\end{theorem}
+
+In the simply typed report, \cref{lem:iota-w-star} follows from \cref{lem:iota-w,lem:w-factorisation}, and \cref{thm:w-factorisation} from \cref{lem:w-factorisation,lem:iota-w-star}, by induction on the number of steps; these arguments are purely abstract, and carry over unchanged. Only the proofs of \cref{lem:iota-basic,lem:w-factorisation,lem:iota-w} involve the syntax, and annotations play no special role in them.
+In \cref{lem:iota-w}, for instance, when $s$ is a functional $\beta$-redex $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q}$, inversion gives $t = \app{i}{j}{x}{A_0}{B_0}{(\lam{i'}{j'}{x}{A_0'}{B_0'}{p_0})}{n}$ with $p_0 \Redb p$ and $n \Redb q$, and $t \Redb p[q/x]$ by the functional $\beta$-rule, which ignores the annotations; when $s$ is a second recursor $\beta$-redex with motive $z.P$, then $t$ has a motive $z.P_0$ with $P_0 \Redb P$, which is the motive required in the reduct by the second recursor $\beta$-rule of $\Redb$.
+
+\begin{remark}
+  As in the simply typed report, the size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
+\end{remark}
 
 \bibliographystyle{alpha}
 \bibliography{ref}
