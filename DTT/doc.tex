@@ -53,6 +53,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Red}{\Rrightarrow}
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
+\newcommand{\Redbe}[1][]{\mathrel{\Red_{\beta\vee\eta}^{#1}}}
 \newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
 \newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
@@ -627,7 +628,7 @@ As in the simply typed report, the expansion rule can be applied several times i
 \begin{lemma}[Basic properties of $\Rede$]\label{lem:peta-basic}~
   \begin{enumerate}
     \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash_l t \Rede t : T$.
-    \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
+    \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t \equiv t' : T$, so that, by validity, $t$ and $t'$ have type $T$ in $\Gamma$.
     \item $\Rede$ is stable under weakening and context conversion: if $\Gamma, \Delta \vdash_l t \Rede t' : T$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$, and if $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash_l t \Rede t' : T$.
     \item If $\Gamma \vdash_l t \rede t' : T$, then $\Gamma \vdash_l t \Rede t' : T$.
     \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t \redde t' : T$.
@@ -774,7 +775,7 @@ Like $\beta$-reduction, parallel $\beta$-reduction is defined on raw terms, and 
   As in the simply typed report: (1) by induction on the term; (2) by induction on the context of the contracted redex, using (1), and by induction on the derivation, first reducing the premises and then contracting the redex; (3) only one rule applies to introductions and type formers; (4) by induction on the derivation of $t \Redb t'$, using that $t'[u'/x][\sigma'] = t'[\sigma'][u'[\sigma']/x]$ for the functional $\beta$-rule, and similarly for the second recursor $\beta$-rule; (5) by induction on $H$, using the congruence rules and reflexivity for the annotations given by the heads, as in \cref{lem:stacking}(2); on the $\beta$ side, the redexes created by the expansions are not contracted.
 \end{proof}
 
-Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity.
+Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity. This use of \cref{hyp:injectivity} is not essential, as explained in \cref{rem:confluence-hyp}.
 
 \begin{lemma}[Subject reduction]\label{lem:pbeta-sr}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \Redb t'$, then $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
@@ -973,24 +974,53 @@ Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:p
   For a congruence rule, the induction hypothesis gives sequences relating the corresponding immediate subterms, at the corresponding premises, and we replace the subterms one after the other, as in the proof of \cref{lem:peta-basic}(5). By the converse implication, the intermediate terms of these sequences are well typed and convertible to the original subterms. Hence, by \cref{lem:conv-premises} and context conversion, each step for a subterm is lifted to a step for the whole term: by the compatible closure for $\beta$-steps, and by a congruence rule of $\rede$ followed by the conversion rule for $\eta$-steps.
 \end{proof}
 
-We will show confluence by applying the abstract results of the simply typed report to the following relation, which is also used in the rest of this report.
+We will show confluence by applying the following abstract results to the union of the two parallel reductions, which is also used in the rest of this report.
 
 \begin{definition}\label{def:R}
-  For fixed $\Gamma$, $l$ and $T$, we write $t \mathrel{R} u$ if either $\Gamma \vdash_l t : T$ and $t \Redb u$, or $\Gamma \vdash_l t \Rede u : T$. We write $R^k$ and $R^*$ for its $k$-fold composition and its reflexive-transitive closure.
+  We write $\Gamma \vdash_l t \Redbe u : T$ if either $\Gamma \vdash_l t : T$ and $t \Redb u$, or $\Gamma \vdash_l t \Rede u : T$. For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbe[k] u : T$ and $\Gamma \vdash_l t \Redbe[*] u : T$ for the $k$-fold composition and the reflexive-transitive closure of this relation.
 \end{definition}
 
-By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \redbe u : T$ implies $t \mathrel{R} u$, and by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(5), $t \mathrel{R} u$ implies $\Gamma \vdash_l t \reddbe u : T$, assuming \cref{hyp:injectivity}. Hence $R^*$ is the relation $\Gamma \vdash_l {-} \reddbe {-} : T$.
+By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \redbe u : T$ implies $\Gamma \vdash_l t \Redbe u : T$, and by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(5), $\Gamma \vdash_l t \Redbe u : T$ implies $\Gamma \vdash_l t \reddbe u : T$, assuming \cref{hyp:injectivity}. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbe[*] {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
+
+We recall some standard notions and results of abstract rewriting~\cite{bezem2003term}, which are also used in the simply typed report. For a relation $R$, we write $R^n$ for its $n$-fold composition and $R^*$ for its reflexive-transitive closure.
+A relation $R$ has the \emph{diamond property} if $a \mathrel{R} b$ and $a \mathrel{R} c$ imply $b \mathrel{R} d$ and $c \mathrel{R} d$ for some $d$, and it is \emph{confluent} if $R^*$ has the diamond property.
+Two relations $R$ and $S$ \emph{commute} if $a \mathrel{R} b$ and $a \mathrel{S} c$ imply $b \mathrel{S} d$ and $c \mathrel{R} d$ for some $d$. This notion is symmetric in $R$ and $S$, and $R$ has the diamond property if and only if it commutes with itself.
+
+\begin{lemma}[Strip]\label{lem:strip}
+  If $R$ and $S$ commute, then $a \mathrel{R} b$ and $a \mathrel{S^n} c$ imply $b \mathrel{S^n} d$ and $c \mathrel{R} d$ for some $d$.
+\end{lemma}
+\begin{proof}
+  By induction on $n$.
+  If $n = 0$, then $c = a$, and we take $d := b$.
+  Otherwise, $a \mathrel{S} c_1 \mathrel{S^{n-1}} c$. Because $R$ and $S$ commute, $b \mathrel{S} d_1$ and $c_1 \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $c_1 \mathrel{R} d_1$ and $c_1 \mathrel{S^{n-1}} c$, we get $d_1 \mathrel{S^{n-1}} d$ and $c \mathrel{R} d$ for some $d$, and we conclude since $b \mathrel{S} d_1 \mathrel{S^{n-1}} d$.
+\end{proof}
+
+\begin{lemma}[Tiling]\label{lem:tiling}
+  If $R$ has the diamond property, then so does $R^*$.
+\end{lemma}
+\begin{proof}
+  We show that $a \mathrel{R^m} b$ and $a \mathrel{R^*} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R^*} d$ for some $d$, by induction on $m$.
+  If $m = 0$, we take $d := c$.
+  Otherwise, $a \mathrel{R} b_1 \mathrel{R^{m-1}} b$. By \cref{lem:strip} with $S := R$, we have $b_1 \mathrel{R^*} d_1$ and $c \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $b_1 \mathrel{R^{m-1}} b$ and $b_1 \mathrel{R^*} d_1$, we get $b \mathrel{R^*} d$ and $d_1 \mathrel{R^*} d$ for some $d$, and we conclude since $c \mathrel{R} d_1 \mathrel{R^*} d$.
+\end{proof}
+
+The following is the Hindley--Rosen lemma~\cite{bezem2003term}, in the form in which we use it: the original statement asks $R$ and $S$ to be confluent, and $R^*$ and $S^*$ to commute, which follows from the assumptions below by \cref{lem:strip,lem:tiling}.
+
+\begin{lemma}[Hindley--Rosen]\label{lem:hindley-rosen}
+  If $R$ and $S$ have the diamond property and commute, then $R \cup S$ is confluent.
+\end{lemma}
+\begin{proof}
+  The relation $R \cup S$ has the diamond property: if $a \mathrel{(R \cup S)} b$ and $a \mathrel{(R \cup S)} c$, the four cases are given by the diamond property of $R$, the one of $S$, and the commutation of $R$ and $S$, in one direction or the other. We conclude by \cref{lem:tiling}.
+\end{proof}
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \reddbe t_1 : T$ and $\Gamma \vdash_l t \reddbe t_2 : T$, then $\Gamma \vdash_l t_1 \reddbe t_3 : T$ and $\Gamma \vdash_l t_2 \reddbe t_3 : T$ for some $t_3$.
 \end{theorem}
 \begin{proof}
-  Let $R$ be the relation of \cref{def:R}, for $\Gamma$, $l$ and $T$. Since ${\redbe} \subseteq R \subseteq {\reddbe}$, as in the simply typed report, by the strip and tiling lemmas, it suffices to show that $R$ has the diamond property.
-  Let $t \mathrel{R} t_1$ and $t \mathrel{R} t_2$.
-  If $t \Redb t_1$ and $t \Redb t_2$, we conclude by \cref{thm:pbeta-diamond}, the results being well typed by \cref{lem:pbeta-sr}.
-  If $\Gamma \vdash_l t \Rede t_1 : T$ and $\Gamma \vdash_l t \Rede t_2 : T$, we conclude by \cref{thm:peta-diamond}.
-  If $t \Redb t_1$ and $\Gamma \vdash_l t \Rede t_2 : T$, then by \cref{thm:commutation}, $\Gamma \vdash_l t_1 \Rede t_3 : T$ and $t_2 \Redb t_3$ for some $t_3$, so $t_1 \mathrel{R} t_3$ and $t_2 \mathrel{R} t_3$, since $t_2$ is well typed by \cref{lem:peta-basic}(2).
-  The remaining case is symmetric.
+  For fixed $\Gamma$, $l$ and $T$, let $R$ be the restriction of $\Redb$ to terms of type $T$ in $\Gamma$, at level $l$, and let $S$ be the relation $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbe {-} : T$ is $R \cup S$.
+  By \cref{thm:pbeta-diamond}, $R$ has the diamond property, the results being well typed by \cref{lem:pbeta-sr}, and by \cref{thm:peta-diamond}, so does $S$.
+  By \cref{thm:commutation}, $R$ and $S$ commute, since the targets of $S$ are well typed by \cref{lem:peta-basic}(2).
+  By \cref{lem:hindley-rosen}, $R \cup S$ is confluent, and we conclude since $\Gamma \vdash_l {-} \Redbe[*] {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 \end{proof}
 
 \begin{corollary}[Church--Rosser]\label{cor:church-rosser}
@@ -1003,8 +1033,9 @@ By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \r
   If $\Gamma \vdash_l u' \redbe u : T$, \cref{thm:confluence} gives $w$ with $\Gamma \vdash_l w' \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$.
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:confluence-hyp}
   As in the simply typed report, the proof does not rely on normalisation. Unlike there, it relies on \cref{hyp:injectivity}, through the subject reduction of $\Redb$, which is needed to keep the terms of the relation $R$ well typed, and through the inversion lemmas used in the proof of \cref{thm:commutation}.
+  The first use is not essential: we could instead define a typed parallel $\beta$-reduction, which checks the conversion of the annotations of the introduction and of the elimination in its $\beta$-rules, as in the work of Adams~\cite{adams2006pure}, Siles and Herbelin~\cite{siles2012pure} and Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, so that subject reduction holds without \cref{hyp:injectivity}. However, this hypothesis is anyway needed for the commutation of $\beta$-reduction and $\eta$-expansion, so there is no reason to pay the price of further complicating the proofs here.
   In dependent type theories without $\eta$-rules, injectivity of type formers is usually derived from the confluence of an untyped $\beta$-reduction. This route is not available here: $\eta$-expansion is type-directed, so confluence is a property of well-typed terms, and the $\beta$-rules, which ignore annotations, only preserve typing given injectivity.
 \end{remark}
 
@@ -1343,8 +1374,8 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   Otherwise, $t_1 \Redb c \mathrel{\Red_\beta^{n-1}} b$ for some $c$.
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede t_1 \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{t_1}$ and $c \Redb \cd{t_1}$.
-    \item By the strip lemma applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{thm:pbeta-diamond}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
-    \item By the strip lemma applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(2), $\Gamma \vdash e \annirr u_0$.
+    \item By \cref{lem:strip} applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{thm:pbeta-diamond}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
+    \item By \cref{lem:strip} applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(2), $\Gamma \vdash e \annirr u_0$.
     \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{t_1}$ and $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
     \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash e' \annirr u_0$ by \cref{lem:annirr-equiv}.
   \end{itemize}
@@ -1359,11 +1390,10 @@ As in the simply typed report, the intermediate terms need not be $\beta$-normal
 \end{theorem}
 \begin{proof}
   The second part is the case $u_0 := u$ of the first one, by \cref{lem:annirr-basic}(1).
-  Let $R$ be the relation of \cref{def:R}.
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $t \mathrel{R^*} u$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
-  Therefore, it suffices to show that $t \mathrel{R^k} u$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$, which we do by induction on $k$.
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] u : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
+  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] u : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$, which we do by induction on $k$.
   If $k = 0$, we take $v := u' := t$.
-  Otherwise, $t \mathrel{R} a \mathrel{R^{k-1}} u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u_0$ for some $b$, $u''$, $n$ and $m$.
+  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u_0$ for some $b$, $u''$, $n$ and $m$.
   If $t \Redb a$, we conclude with $v := b$ and $u' := u''$.
   If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}.
 \end{proof}
@@ -1500,15 +1530,15 @@ For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal
 In the simply typed report, complete developments undid the expansions of long normal forms on the nose. Here, the annotations of the abstractions and pairs of $\cd{u}$ come from the last expansions performed, and are only convertible to the ones of $v$; this is the situation of \cref{rem:postponement-annirr}.
 
 \begin{lemma}\label{lem:long-back}
-  Assume \cref{hyp:injectivity}, and let $R$ be the relation of \cref{def:R}, for fixed $\Gamma$, $l$ and $T$. If $\Gamma \vdashnf_l t : T$ and $t \mathrel{R^*} u$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash t' \annirr t$ for some $t'$.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \Redbe[*] u : T$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash t' \annirr t$ for some $t'$.
 \end{lemma}
 \begin{proof}
-  We show that $t \mathrel{R^\ell} u$ implies the result, by induction on $\ell$.
+  We show that $\Gamma \vdash_l t \Redbe[\ell] u : T$ implies the result, by induction on $\ell$.
   If $\ell = 0$, then $u = t$, and we take $t' := t$.
-  Otherwise, $t \mathrel{R^{\ell-1}} a \mathrel{R} u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
+  Otherwise, $\Gamma \vdash_l t \Redbe[\ell-1] a : T$ and $\Gamma \vdash_l a \Redbe u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
   \begin{itemize}
-    \item If $a \Redb u$, then by the strip lemma applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is $\beta$-normal outside annotations, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$.
-    \item If $\Gamma \vdash_l a \Rede u : T$, then by the strip lemma applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$.
+    \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is $\beta$-normal outside annotations, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$.
+    \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$.
     By \cref{lem:annirr-equiv} and \cref{prop:peta-simulation}, $\Gamma \vdash_l t \Rede d_1 : T$ and $\Gamma \vdash d \annirr d_1$ for some $d_1$, and by \cref{lem:long-cd}(1), $\Gamma \vdash \cd{d_1} \annirr t$.
     By \cref{lem:triangle}, $d_1 \Redb \cd{d_1}$, so by \cref{lem:annirr-pbeta}, $d \Redb d'$ with $\Gamma \vdash d' \annirr \cd{d_1}$ for some $d'$. We take $t' := d'$, so that $u \mathrel{\Red_\beta^{n}} d \Redb d'$ and $\Gamma \vdash d' \annirr t$ by \cref{lem:annirr-equiv}. \qedhere
   \end{itemize}
@@ -1518,7 +1548,7 @@ In the simply typed report, complete developments undid the expansions of long n
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \reddbe u : T$, then $u \reddb t'$ and $\Gamma \vdash t' \annirr t$ for some $t'$.
 \end{theorem}
 \begin{proof}
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $t \mathrel{R^*} u$, and ${\Red_\beta^*} = {\reddb}$ by \cref{lem:pbeta-basic}(2). We conclude by \cref{lem:long-back}.
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] u : T$, and ${\Red_\beta^*} = {\reddb}$ by \cref{lem:pbeta-basic}(2). We conclude by \cref{lem:long-back}.
 \end{proof}
 
 \begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique}
@@ -1828,7 +1858,7 @@ The algorithm of \cref{sec:algorithm} computes the weak head normal form of the 
   Otherwise, $t_1 \red_{\mathsf{w}} t_2 \red_{\mathsf{w}}^{n-1} c$. By \cref{lem:eta-w}, $t = t'$ or $t \red_{\mathsf{w}} t'$, with $t' \Rede t_2'$ and $t_2' \annirr t_2$. By \cref{lem:annirr-w}, $t_2' \red_{\mathsf{w}}^{n-1} c''$ with $c'' \annirr c$, so $c''$ is a canonical type with the same type former and levels as $c$, and we conclude by the induction hypothesis applied to $t' \Rede t_2' \red_{\mathsf{w}}^{n-1} c''$.
 
   Now, by \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it has no negative head by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ is a canonical type with the same type former and levels as $C$.
-  Let $R$ be the relation of \cref{def:R}, for $\Gamma$ and $\Univ{l}$. Then $T \mathrel{R^k} w$ for some $k$, and we show that $T \red_{\mathsf{w}}^* C'$ for a suitable $C'$ by induction on $k$. If $k = 0$, we take $C' := T$. Otherwise, $T \mathrel{R} T_1 \mathrel{R^{k-1}} w$, and by the induction hypothesis, $T_1 \red_{\mathsf{w}}^* C_1$ for a canonical type $C_1$ with the same type former and levels as $C$.
+  Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \red_{\mathsf{w}}^* C'$ for a suitable $C'$ by induction on $k$. If $k = 0$, we take $C' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \red_{\mathsf{w}}^* C_1$ for a canonical type $C_1$ with the same type former and levels as $C$.
   If $T \Redb T_1$, then $T \reddb C_1$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C_1$, and $C'$ has the same constructor and levels as $C_1$ by \cref{lem:iota-basic}.
   If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, we conclude by the first part.
 \end{proof}
