@@ -1,6 +1,6 @@
 """Generates the table of the README linking the paper and the formalisation.
 
-Run from the repository root: python3 rocq/tools/gen_readme.py > README.md
+Run from the STT directory: python3 rocq/tools/gen_readme.py > README.md
 """
 import re, sys
 

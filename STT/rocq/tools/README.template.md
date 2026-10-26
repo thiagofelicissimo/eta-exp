@@ -1,6 +1,6 @@
 # From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Simply Typed Theories
 
-This repository contains a technical report ([`proof/doc.tex`](proof/doc.tex), [`proof/doc.pdf`](proof/doc.pdf)) and its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
+This directory contains a technical report ([`proof/doc.tex`](proof/doc.tex), [`proof/doc.pdf`](proof/doc.pdf)) and its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
 
 The report studies the simply typed λ-calculus with products, unit and natural numbers (System T with products and unit).
 It shows, without assuming normalisation, that whenever a term is convertible to an η-long β-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form.

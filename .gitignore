@@ -36,10 +36,10 @@
 *.v.before-timing
 *.v.after-timing
 time-of-build*.log
-rocq/Makefile.coq
-rocq/Makefile.coq.conf
-rocq/.Makefile.coq.d
+STT/rocq/Makefile.coq
+STT/rocq/Makefile.coq.conf
+STT/rocq/.Makefile.coq.d
 *.pdf
 
 # Old formalization, kept locally for reference only
-rocq/old/
+STT/rocq/old/
