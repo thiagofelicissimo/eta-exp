@@ -153,7 +153,9 @@ Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's vari
 \subsection{Typing and conversion}
 
 The type system follows the one of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, restricted to the type formers above, with levels in $\mathbb{N}$, and extended with the unit type and with $\eta$-rules.
-The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$. In particular, $\Gamma \vdash_{l+1} A : \Univ{l}$ means that $A$ is a type at level $l$.
+We write $l^+$ for the successor $l + 1$ of a level $l$.
+The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$.
+When the type of a judgement is a universe $\Univ{i}$, the level of the judgement is necessarily $i^+$, so we omit it: we write $\Gamma \vdash A : \Univ{i}$ for $\Gamma \vdash_{i^+} A : \Univ{i}$, and similarly for the other judgements below. In particular, $\Gamma \vdash A : \Univ{l}$ means that $A$ is a type at level $l$.
 
 \begin{definition}[Typing and conversion]\label{def:typing}
   The judgements $\vdash \Gamma$ (\emph{$\Gamma$ is a context}), $\Gamma \vdash_l t : A$ (\emph{$t$ has type $A$ at level $l$}) and $\Gamma \vdash_l t \equiv u : A$ (\emph{$t$ and $u$ are convertible at type $A$}) are defined simultaneously by the rules of \cref{fig:typing,fig:conv-cong,fig:conv-comp}, where $k \in \{1, 2\}$.
@@ -166,7 +168,7 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     {\vdash \cdot}
     \and
     \inferrule
-    {\vdash \Gamma \\ \Gamma \vdash_{l+1} A : \Univ{l}}
+    {\vdash \Gamma \\ \Gamma \vdash A : \Univ{l}}
     {\vdash \Gamma, x :_l A}
     \and
     \inferrule
@@ -175,39 +177,39 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     \and
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash_{l+2} \Univ{l} : \Univ{l+1}}
+    {\Gamma \vdash \Univ{l} : \Univ{l^+}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j}}
-    {\Gamma \vdash_{\max(i,j)+1} \Pit{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j}}
+    {\Gamma \vdash \Pit{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B}
     {\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A}{B}{t} : \Pit{i}{j}{x}{A}{B}}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
     {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} : B[u/x]}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j}}
-    {\Gamma \vdash_{\max(i,j)+1} \Sigt{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j}}
+    {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} : \Univ{\max(i,j)}}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
     {\Gamma \vdash_{\max(i,j)} \pairt{i}{j}{x}{A}{B}{a}{b} : \Sigt{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
     {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} : A}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
     {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
     \\
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash_1 \Unit : \Univ{0}}
+    {\Gamma \vdash \Unit : \Univ{0}}
     \and
     \inferrule
     {\vdash \Gamma}
@@ -215,7 +217,7 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     \and
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash_1 \Nat : \Univ{0}}
+    {\Gamma \vdash \Nat : \Univ{0}}
     \and
     \inferrule
     {\vdash \Gamma}
@@ -226,11 +228,11 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     {\Gamma \vdash_0 \suc\,t : \Nat}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
     {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} : P[t/z]}
     \\
     \inferrule
-    {\Gamma \vdash_l t : A \\ \Gamma \vdash_{l+1} A \equiv B : \Univ{l}}
+    {\Gamma \vdash_l t : A \\ \Gamma \vdash A \equiv B : \Univ{l}}
     {\Gamma \vdash_l t : B}
   \end{mathpar}
   \caption{Typing rules}\label{fig:typing}
@@ -251,35 +253,35 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     {\Gamma \vdash_l t \equiv v : A}
     \and
     \inferrule
-    {\Gamma \vdash_l t \equiv u : A \\ \Gamma \vdash_{l+1} A \equiv B : \Univ{l}}
+    {\Gamma \vdash_l t \equiv u : A \\ \Gamma \vdash A \equiv B : \Univ{l}}
     {\Gamma \vdash_l t \equiv u : B}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
-    {\Gamma \vdash_{\max(i,j)+1} \Pit{i}{j}{x}{A}{B} \equiv \Pit{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
+    {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \Pit{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash_j t \equiv t' : B}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash_j t \equiv t' : B}
     {\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A}{B}{t} \equiv \lam{i}{j}{x}{A'}{B'}{t'} : \Pit{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \equiv u' : A}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \equiv u' : A}
     {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \equiv \app{i}{j}{x}{A'}{B'}{t'}{u'} : B[u/x]}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
-    {\Gamma \vdash_{\max(i,j)+1} \Sigt{i}{j}{x}{A}{B} \equiv \Sigt{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
+    {\Gamma \vdash \Sigt{i}{j}{x}{A}{B} \equiv \Sigt{i}{j}{x}{A'}{B'} : \Univ{\max(i,j)}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_i a \equiv a' : A \\ \Gamma \vdash_j b \equiv b' : B[a/x]}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\\\ \Gamma \vdash_i a \equiv a' : A \\ \Gamma \vdash_j b \equiv b' : B[a/x]}
     {\Gamma \vdash_{\max(i,j)} \pairt{i}{j}{x}{A}{B}{a}{b} \equiv \pairt{i}{j}{x}{A'}{B'}{a'}{b'} : \Sigt{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
     {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \equiv \proj{1}{i}{j}{x}{A'}{B'}{t'} : A}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \equiv t' : \Sigt{i}{j}{x}{A}{B}}
     {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \equiv \proj{2}{i}{j}{x}{A'}{B'}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
     \\
     \inferrule
@@ -287,7 +289,7 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
     {\Gamma \vdash_0 \suc\,t \equiv \suc\,t' : \Nat}
     \and
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma, z :_0 \Nat \vdash_{l+1} P \equiv P' : \Univ{l} \\ \Gamma \vdash_0 t \equiv t' : \Nat \\\\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
+    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash_0 t \equiv t' : \Nat \\\\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
     {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} \equiv \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'} : P[t/z]}
   \end{mathpar}
   \caption{Conversion: equivalence, conversion of types and congruence rules}\label{fig:conv-cong}
@@ -296,31 +298,31 @@ The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ 
 \begin{figure}
   \begin{mathpar}
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B \\ \Gamma \vdash_i u : A}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma, x :_i A \vdash_j t : B \\ \Gamma \vdash_i u : A}
     {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{(\lam{i}{j}{x}{A}{B}{t})}{u} \equiv t[u/x] : B[u/x]}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
     {\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{\pairt{i}{j}{x}{A}{B}{a}{b}} \equiv a : A}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_i a : A \\ \Gamma \vdash_j b : B[a/x]}
     {\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{\pairt{i}{j}{x}{A}{B}{a}{b}} \equiv b : B[a/x]}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
     {\Gamma \vdash_l \rec{l}{z}{P}{\zero}{a}{x}{y}{b} \equiv a : P[\zero/z]}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash_{l+1} P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
     {\Gamma \vdash_l \rec{l}{z}{P}{\suc\,t}{a}{x}{y}{b} \equiv b[t/x, \rec{l}{z}{P}{t}{a}{x}{y}{b}/y] : P[\suc\,t/z]}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}}
     {\Gamma \vdash_{\max(i,j)} t \equiv \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} : \Pit{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Sigt{i}{j}{x}{A}{B}}
     {\Gamma \vdash_{\max(i,j)} t \equiv \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} : \Sigt{i}{j}{x}{A}{B}}
     \and
     \inferrule
@@ -338,13 +340,19 @@ The $\eta$-rules expand a term along the type former of its type, read off its s
 
 We use the following standard properties of the type system. They are shown for a closely related system by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, and their proofs, by induction on derivations, are not affected by the addition of the unit type and of the $\eta$-rules. We take them for granted in this report, and they remain to be formalised for the present system.
 
+A \emph{substitution} $\sigma$ is a map from variables to terms that is the identity on all but finitely many variables, and $t[\sigma]$ is the capture-avoiding substitution of $\sigma$ in $t$, so that $t[u/x]$ is the case of the substitution mapping $x$ to $u$.
+We write $\Delta \vdash \sigma : \Gamma$ if $\vdash \Delta$ and $\Delta \vdash_k \sigma(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$ if moreover $\Delta \vdash_k \sigma(x) \equiv \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$.
+Here $A[\sigma]$ only depends on the values of $\sigma$ on the variables declared before $x$ in $\Gamma$.
+When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$-renaming, that $x$ is neither in the domain of $\sigma$ nor free in its values.
+
 \begin{proposition}[Basic metatheory]\label{prop:metatheory}~
   \begin{enumerate}
-    \item \emph{Weakening and substitution.} Typing and conversion are stable under weakening and under well-typed substitutions, and conversion is stable under convertible substitutions: if $\Gamma, x :_k C \vdash_l t \equiv t' : A$ and $\Gamma \vdash_k u \equiv u' : C$, then $\Gamma \vdash_l t[u/x] \equiv t'[u'/x] : A[u/x]$, and similarly for several variables.
-    \item \emph{Context conversion.} If $\Gamma, x :_k C \vdash_l t : A$ and $\Gamma \vdash_{k+1} C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C' \vdash_l t : A$, and similarly for conversion.
-    \item \emph{Validity.} If $\Gamma \vdash_l t : A$, then $\vdash \Gamma$ and $\Gamma \vdash_{l+1} A : \Univ{l}$. If $\Gamma \vdash_l t \equiv u : A$, then $\Gamma \vdash_l t : A$ and $\Gamma \vdash_l u : A$.
-    \item \emph{Inversion.} If a term built with a given constructor is well typed, then the premises of the typing rule of this constructor hold, and its type is convertible to the one of the conclusion; for instance, if $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{t}{u} : T$, then $l = j$, $\Gamma \vdash_{i+1} A : \Univ{i}$, $\Gamma, x :_i A \vdash_{j+1} B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i u : A$ and $\Gamma \vdash_{j+1} T \equiv B[u/x] : \Univ{j}$.
-    \item \emph{Uniqueness of types.} If $\Gamma \vdash_l t : A$ and $\Gamma \vdash_{l'} t : A'$, then $l = l'$ and $\Gamma \vdash_{l+1} A \equiv A' : \Univ{l}$.
+    \item \emph{Weakening.} If $\Gamma \vdash_l t : A$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash_l t : A$, and similarly for conversion.
+    \item \emph{Substitution.} If $\Gamma \vdash_l t : A$ and $\Delta \vdash \sigma : \Gamma$, then $\Delta \vdash_l t[\sigma] : A[\sigma]$. If $\Gamma \vdash_l t \equiv t' : A$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \equiv t'[\sigma'] : A[\sigma]$; in particular, conversion is stable under well-typed substitutions.
+    \item \emph{Context conversion.} If $\Gamma, x :_k C \vdash_l t : A$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C' \vdash_l t : A$, and similarly for conversion.
+    \item \emph{Validity.} If $\Gamma \vdash_l t : A$, then $\vdash \Gamma$ and $\Gamma \vdash A : \Univ{l}$. If $\Gamma \vdash_l t \equiv u : A$, then $\Gamma \vdash_l t : A$ and $\Gamma \vdash_l u : A$.
+    \item \emph{Inversion.} If a term built with a given constructor is well typed, then the premises of the typing rule of this constructor hold, and its type is convertible to the one of the conclusion; for instance, if $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{t}{u} : T$, then $l = j$, $\Gamma \vdash A : \Univ{i}$, $\Gamma, x :_i A \vdash B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i u : A$ and $\Gamma \vdash T \equiv B[u/x] : \Univ{j}$.
+    \item \emph{Uniqueness of types.} If $\Gamma \vdash_l t : A$ and $\Gamma \vdash_{l'} t : A'$, then $l = l'$ and $\Gamma \vdash A \equiv A' : \Univ{l}$.
   \end{enumerate}
 \end{proposition}
 
@@ -385,21 +393,21 @@ Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed rep
     \dec{\hsig{i}{j}{x}{A}{B}} &:= \Sigt{i}{j}{x}{A}{B} & |\hsig{i}{j}{x}{A}{B}| &:= \max(i,j) \\
     \dec{\hunit} &:= \Unit & |\hunit| &:= 0
   \end{align*}
-  A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash_{|h|+1} T \equiv \dec{h} : \Univ{|h|}$.
+  A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$.
 \end{definition}
 
 In other words, $\negh{\Gamma}{T}{h}$ states that $T$ is convertible to the negative type former described by $h$, and $h$ records the arguments of this type former. Note that $\negh{\Gamma}{T}{h}$ implies, by validity, that $T$ and $\dec{h}$ are types at level $|h|$.
-A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$, then $\negh{\Gamma}{T}{h'}$. The following notion describes when two heads are interchangeable.
+A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, then $\negh{\Gamma}{T}{h'}$. The following notion describes when two heads are interchangeable.
 
 \begin{definition}[Similar heads]\label{def:similar}
   Two negative heads are \emph{similar} in $\Gamma$, written $\Gamma \vdash h \simh h'$, if they are built with the same constructor and the same levels, and have convertible arguments:
   \begin{mathpar}
     \inferrule
-    {\Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
     {\Gamma \vdash \hpi{i}{j}{x}{A}{B} \simh \hpi{i}{j}{x}{A'}{B'}}
     \and
     \inferrule
-    {\Gamma \vdash_{i+1} A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}}
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
     {\Gamma \vdash \hsig{i}{j}{x}{A}{B} \simh \hsig{i}{j}{x}{A'}{B'}}
     \and
     \inferrule
@@ -408,11 +416,11 @@ A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vd
   \end{mathpar}
 \end{definition}
 
-By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
+By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
 The converse is the injectivity and non-confusion of negative type formers, which we assume.
 
 \begin{hypothesis}[Injectivity and non-confusion of negative type formers]\label{hyp:injectivity}
-  If $h$ and $h'$ are negative heads such that $\Gamma \vdash_{l+1} \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
+  If $h$ and $h'$ are negative heads such that $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
 \end{hypothesis}
 
 This hypothesis states both that distinct negative type formers, or the same type former at distinct levels, are never convertible (non-confusion), and that the arguments of convertible type formers are convertible (injectivity).
@@ -423,8 +431,8 @@ In the simply typed setting, it holds trivially, since types are only equal when
   Assume \cref{hyp:injectivity}. If $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash h \simh h'$.
 \end{lemma}
 \begin{proof}
-  By assumption, $\Gamma \vdash_{|h|+1} T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash_{|h'|+1} T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash_{|h|+1} T : \Univ{|h|}$ and $\Gamma \vdash_{|h'|+1} T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
-  Hence, by symmetry and transitivity, $\Gamma \vdash_{|h|+1} \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}.
+  By assumption, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash T : \Univ{|h|}$ and $\Gamma \vdash T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
+  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}.
 \end{proof}
 
 \subsection{$\eta$-expansion}\label{sec:eta}
@@ -447,10 +455,65 @@ This extends to all heads of the type of $t$.
   If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{h}$, then $l = |h|$, $\Gamma \vdash_l \etaexp{h}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{h}{t} : T$.
 \end{lemma}
 \begin{proof}
-  By validity, $\Gamma \vdash_{l+1} T : \Univ{l}$ and $\Gamma \vdash_{|h|+1} T : \Univ{|h|}$, so $l = |h|$ by uniqueness of types. By the conversion rule, $\Gamma \vdash_l t : \dec{h}$.
-  If $h = \hpi{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash_{i+1} A : \Univ{i}$ and $\Gamma, x :_i A \vdash_{j+1} B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : \dec{h}$, and we conclude with the conversion rule and validity.
+  By validity, $\Gamma \vdash T : \Univ{l}$ and $\Gamma \vdash T : \Univ{|h|}$, so $l = |h|$ by uniqueness of types. By the conversion rule, $\Gamma \vdash_l t : \dec{h}$.
+  If $h = \hpi{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : \dec{h}$, and we conclude with the conversion rule and validity.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
+
+\subsection{Substitution and iterated expansions}\label{sec:iterated}
+
+Heads contain terms, so substitutions act on them, and the relation $\mathsf{neg}$ is stable under substitution.
+
+\begin{definition}[Substitution in heads]\label{def:head-subst}
+  For a negative head $h$ and a substitution $\sigma$, we define the head $h[\sigma]$ by
+  \begin{align*}
+    \hpi{i}{j}{x}{A}{B}[\sigma] &:= \hpi{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
+    \hsig{i}{j}{x}{A}{B}[\sigma] &:= \hsig{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
+    \hunit[\sigma] &:= \hunit
+  \end{align*}
+  where, as usual, $x$ is chosen neither in the domain of $\sigma$ nor free in its values.
+\end{definition}
+
+Clearly, $\dec{h[\sigma]} = \dec{h}[\sigma]$, $|h[\sigma]| = |h|$ and $\etaexp{h}{t}[\sigma] = \etaexp{h[\sigma]}{t[\sigma]}$. For the last equation, if $h = \hpi{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{h}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$.
+
+\begin{lemma}[Stability of $\mathsf{neg}$ under substitution]\label{lem:neg-subst}
+  If $\negh{\Gamma}{T}{h}$ and $\Delta \vdash \sigma : \Gamma$, then we have $\negh{\Delta}{T[\sigma]}{h[\sigma]}$.
+\end{lemma}
+\begin{proof}
+  By definition, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$. From $\Delta \vdash \sigma : \Gamma$, we get $\Delta \vdash \sigma \equiv \sigma : \Gamma$ by reflexivity of conversion. Hence, by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv \dec{h}[\sigma] : \Univ{|h|}[\sigma]$. We conclude since $\dec{h}[\sigma] = \dec{h[\sigma]}$, $\Univ{|h|}[\sigma] = \Univ{|h|}$ and $|h| = |h[\sigma]|$.
+\end{proof}
+
+In the simply typed report, we used iterated expansions $\eta_A^n(t)$, in which the same expansion is applied $n$ times. In the dependent setting, each expansion is along a head, and different heads of the same type can be used at each step, so iterated expansions are indexed by lists of heads.
+
+\begin{definition}[Iterated expansions]\label{def:iterated}
+  Lists of negative heads are given by $H ::= \varepsilon \mid h\,H$. We write $H H'$ for the concatenation of $H$ and $H'$, and $H[\sigma]$ for the list obtained by applying $\sigma$ to every element of $H$.
+  We write $\negh{\Gamma}{T}{H}$ if $\negh{\Gamma}{T}{h}$ for every element $h$ of $H$.
+  For a list of heads $H$ and a term $t$, the term $\etaexp{H}{t}$ is defined by
+  \[
+    \etaexp{\varepsilon}{t} := t
+    \qquad
+    \etaexp{h\,H}{t} := \etaexp{h}{\etaexp{H}{t}}
+  \]
+\end{definition}
+
+Thus $\etaexp{h_1 \ldots h_n}{t} = \etaexp{h_1}{\cdots \etaexp{h_n}{t} \cdots}$: the last head of the list is used first, at the innermost position. The empty list plays the role of $\eta_A^0$, and of the identity expansion at types that are not negative, in the simply typed report.
+
+\begin{lemma}[Properties of iterated expansions]\label{lem:iterated}~
+  \begin{enumerate}
+    \item $\etaexp{H}{\etaexp{H'}{t}} = \etaexp{H H'}{t}$.
+    \item $\etaexp{H}{t}[\sigma] = \etaexp{H[\sigma]}{t[\sigma]}$.
+    \item If $\negh{\Gamma}{T}{H}$ and $\Delta \vdash \sigma : \Gamma$, then $\negh{\Delta}{T[\sigma]}{H[\sigma]}$.
+    \item If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{H}$, then $\Gamma \vdash_l \etaexp{H}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{H}{t} : T$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on $H$. If $H = \varepsilon$, both sides are $\etaexp{H'}{t}$. If $H = h\,H_0$, then $\etaexp{h\,H_0}{\etaexp{H'}{t}} = \etaexp{h}{\etaexp{H_0}{\etaexp{H'}{t}}} = \etaexp{h}{\etaexp{H_0 H'}{t}} = \etaexp{h\,H_0 H'}{t}$, by the induction hypothesis.
+  (2) By induction on $H$. If $H = h\,H_0$, then $\etaexp{h}{\etaexp{H_0}{t}}[\sigma] = \etaexp{h[\sigma]}{\etaexp{H_0}{t}[\sigma]} = \etaexp{h[\sigma]}{\etaexp{H_0[\sigma]}{t[\sigma]}}$, by the remark after \cref{def:head-subst} and the induction hypothesis.
+  (3) By \cref{lem:neg-subst}, applied to every element of $H$.
+  (4) By induction on $H$. If $H = h\,H_0$, the induction hypothesis gives $\Gamma \vdash_l \etaexp{H_0}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{H_0}{t} : T$, and \cref{lem:eta-typing} applied to $\etaexp{H_0}{t}$ and $h$ gives $\Gamma \vdash_l \etaexp{h}{\etaexp{H_0}{t}} : T$ and $\Gamma \vdash_l \etaexp{H_0}{t} \equiv \etaexp{h}{\etaexp{H_0}{t}} : T$. We conclude by transitivity.
+\end{proof}
+
+\subsection{The $\eta$-expansion relation}\label{sec:eta-rel}
 
 \begin{definition}[$\eta$-expansion]\label{def:eta}
   $\eta$-expansion $\Gamma \vdash_l t \rede u : T$ is the typed relation defined by the following rules.
@@ -462,7 +525,7 @@ This extends to all heads of the type of $t$.
       {\Gamma \vdash_l t \rede \etaexp{h}{t} : T}
       \and
       \inferrule
-      {\Gamma \vdash_l t \rede u : T \\ \Gamma \vdash_{l+1} T \equiv T' : \Univ{l}}
+      {\Gamma \vdash_l t \rede u : T \\ \Gamma \vdash T \equiv T' : \Univ{l}}
       {\Gamma \vdash_l t \rede u : T'}
     \end{mathpar}
     \item For each typing rule of \cref{fig:typing} except the conversion rule, with conclusion $\Gamma \vdash_l c : T$ for a term $c$ built with some constructor, and for each premise $\Delta \vdash_k s : S$ of this rule where $s$ is an immediate subterm of $c$, a \emph{congruence rule} obtained by replacing this premise with $\Delta \vdash_k s \rede s' : S$, and the conclusion with $\Gamma \vdash_l c \rede c' : T$, where $c'$ is obtained from $c$ by replacing $s$ with $s'$.
@@ -472,19 +535,19 @@ This extends to all heads of the type of $t$.
 For instance, the congruence rules for the function, the argument and the annotation $A$ of an application, and for the motive of a recursor, are
 \begin{mathpar}
   \inferrule
-  {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \rede t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+  {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \rede t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
   {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A}{B}{t'}{u} : B[u/x]}
   \\
   \inferrule
-  {\Gamma \vdash_{i+1} A : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \rede u' : A}
+  {\Gamma \vdash A : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \rede u' : A}
   {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A}{B}{t}{u'} : B[u/x]}
   \\
   \inferrule
-  {\Gamma \vdash_{i+1} A \rede A' : \Univ{i} \\ \Gamma, x :_i A \vdash_{j+1} B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
+  {\Gamma \vdash A \rede A' : \Univ{i} \\ \Gamma, x :_i A \vdash B : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u : A}
   {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \rede \app{i}{j}{x}{A'}{B}{t}{u} : B[u/x]}
   \\
   \inferrule
-  {\Gamma, z :_0 \Nat \vdash_{l+1} P \rede P' : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
+  {\Gamma, z :_0 \Nat \vdash P \rede P' : \Univ{l} \\ \Gamma \vdash_0 t : \Nat \\ \Gamma \vdash_l a : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b : P[\suc\,x/z]}
   {\Gamma \vdash_l \rec{l}{z}{P}{t}{a}{x}{y}{b} \rede \rec{l}{z}{P'}{t}{a}{x}{y}{b} : P[t/z]}
 \end{mathpar}
 In each congruence rule, the type in the conclusion is the type of the source term, and the premises for the other subterms are the typing premises of the corresponding typing rule, about the source term.
@@ -560,7 +623,7 @@ Two expansions of the same term along similar heads are not syntactically equal,
     {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash_{l+1} P \equiv P' : \Univ{l} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
+    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
     {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \annirr \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
   \end{mathpar}
 \end{definition}
@@ -571,7 +634,7 @@ Under binders, the context is extended with the annotation of the left-hand side
 \begin{lemma}\label{lem:annirr-basic}~
   \begin{enumerate}
     \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
-    \item If $\Gamma \vdash t \annirr t'$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash t \annirr t'$ for every $C$ such that $\Gamma \vdash_{k+1} C : \Univ{k}$.
+    \item If $\Gamma \vdash t \annirr t'$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash t \annirr t'$ for every $C$ such that $\Gamma \vdash C : \Univ{k}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -587,7 +650,7 @@ We can now state the main property of this section: two expansions of the same t
 \begin{proof}
   By \cref{lem:head-irrelevance}, $\Gamma \vdash h \simh h'$, and by \cref{lem:annirr-basic}(1), $\Gamma \vdash t \annirr t$. We proceed by cases on $\Gamma \vdash h \simh h'$.
   \begin{itemize}
-    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash_{i+1} A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash_{j+1} B \equiv B' : \Univ{j}$, where $x$ is not free in $t$. By validity, $\Gamma \vdash_{i+1} A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr t$. Moreover, by weakening, the heads $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
+    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr t$. Moreover, by weakening, the heads $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
     \[
       \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{t}{x}
     \]
