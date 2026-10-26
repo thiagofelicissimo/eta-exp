@@ -430,25 +430,44 @@ A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vd
 \end{definition}
 
 By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
-The converse is the injectivity and non-confusion of negative type formers, which we assume.
+The converse is a consequence of the injectivity and non-confusion of type formers, which we assume.
+We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unit$ or $\Nat$.
 
-\begin{hypothesis}[Injectivity and non-confusion of negative type formers]\label{hyp:injectivity}~
+\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
+  If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
+  \begin{itemize}
+    \item $C = \Pit{i}{j}{x}{A}{B}$ and $C' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
+    \item $C = \Sigt{i}{j}{x}{A}{B}$ and $C' = \Sigt{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
+    \item $C = C' = \Univ{k}$ for some $k$;
+    \item $C = C' = \Unit$;
+    \item $C = C' = \Nat$.
+  \end{itemize}
+\end{hypothesis}
+
+In other words, convertible canonical types are built with the same type former and the same levels (non-confusion), and their arguments are convertible (injectivity).
+It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
+In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
+For negative heads, it has the following consequences.
+
+\begin{lemma}\label{lem:neg-injectivity}
+  Assume \cref{hyp:injectivity}.
   \begin{enumerate}
     \item If $h$ and $h'$ are negative heads such that $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
     \item There is no negative head $h$ such that $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$.
   \end{enumerate}
-\end{hypothesis}
+\end{lemma}
+\begin{proof}
+  The types $\dec{h}$, $\dec{h'}$ and $\Nat$ are canonical. (1) By \cref{hyp:injectivity}, $h$ and $h'$ are built with the same constructor and levels, and have convertible arguments; if they are both $\hunit$, then $\Gamma \vdash h \simh h'$ since $\vdash \Gamma$ by validity. (2) By \cref{hyp:injectivity}, $\dec{h}$ would have to be $\Nat$, which is not of the form $\dec{h}$.
+\end{proof}
 
-The first part states both that distinct negative type formers, or the same type former at distinct levels, are never convertible (non-confusion), and that the arguments of convertible type formers are convertible (injectivity). The second part states that natural numbers are not convertible to a negative type former, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
-It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
-In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
+The second part implies that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
 \begin{lemma}[Irrelevance of negative heads]\label{lem:head-irrelevance}
   Assume \cref{hyp:injectivity}. If $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash h \simh h'$.
 \end{lemma}
 \begin{proof}
   By assumption, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash T : \Univ{|h|}$ and $\Gamma \vdash T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
-  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}(1).
+  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{lem:neg-injectivity}(1).
 \end{proof}
 
 \subsection{$\eta$-expansion}\label{sec:eta}
@@ -844,7 +863,7 @@ Note the role of the annotations in the last part of the lemma: the premises of 
   In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
 \end{lemma}
 \begin{proof}
-  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, contradicting \cref{hyp:injectivity}(2). The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, contradicting \cref{lem:neg-injectivity}(2). The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{proof}
 
 \subsection{Simulation of annotation irrelevance}
@@ -1088,7 +1107,7 @@ As in the simply typed report, parallel $\beta$-reduction and parallel $\eta$-ex
     Since the subterms of $t'$ are convertible to the ones of $t$, \cref{lem:conv-premises}, context conversion and the conversion rule of $\Rede$ turn the reductions $s' \Rede s'''$ into reductions at the premises of $t'$, so the congruence rule of $\Rede$ gives $\Gamma \vdash_l t' \Rede c''' : T_{t'}$, and $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule.
 
     \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{r}$ and $t' = s'[r'/x]$ with $s \Redb s'$ and $r \Redb r'$.
-    By typing and \cref{hyp:injectivity}(1), as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
+    By typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
     Moreover, $c = \app{i}{j}{x}{A_1}{B_1}{v}{r_1}$ with $\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A'}{B'}{s} \Rede v : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i r \Rede r_1 : A$.
     By \cref{lem:inversion-intro}(1), $v = \lam{i}{j}{x}{A''}{B''}{s''}$ with $\Gamma, x :_i A' \vdash_j s \Rede s_1 : B'$ and $s'' \reddh s_1$ for some $s_1$.
     By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s'''$ with $\Gamma, x :_i A' \vdash_j s' \Rede s''' : B'$ and $s_1 \Redb s'''$, and by \cref{lem:absorption}, $s'' \Redb s'''$.
@@ -1100,7 +1119,7 @@ As in the simply typed report, parallel $\beta$-reduction and parallel $\eta$-ex
     \item Case of a product $\beta$-rule. Then $t = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $t' = a_k'$ with $a_k \Redb a_k'$.
     Moreover, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{v}$ with $\Gamma \vdash_{\max(i,j)} \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} \Rede v : \Sigt{i}{j}{x}{A}{B}$, and by \cref{lem:inversion-intro}(2), $v = \pairt{i}{j}{x}{A''}{B''}{a_1''}{a_2''}$, with $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair and $a_k'' \reddh a_k^1$.
     By the induction hypothesis, we get $a_k'''$ with $a_k' \Rede a_k'''$ at this type and $a_k^1 \Redb a_k'''$, and $a_k'' \Redb a_k'''$ by \cref{lem:absorption}.
-    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by the product $\beta$-rule of $\Redb$, and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}(1), and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
+    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by the product $\beta$-rule of $\Redb$, and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}, and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
 
     \item Case of the first recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\zero}{a}{x}{y}{b}$ and $t' = a'$ with $a \Redb a'$.
     By \cref{lem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
@@ -1195,7 +1214,7 @@ In the dependent setting, both results only hold up to annotation irrelevance: a
   \]
   and $u$ is $\beta$-normal.
   However, there is no $v$ such that $t \reddb v$ and $\Gamma \vdash_0 v \redde u : \Pit{0}{0}{x}{A}{\Nat}$.
-  Indeed, since $t$ is $\beta$-normal, we would have $v = t$. Assuming \cref{hyp:injectivity}, every $\eta$-reduct of $t$ is an abstraction whose body is $\zero$ and whose annotation is an $\eta$-reduct of $A$, or an abstraction whose body is an application: the second case arises when the root is expanded, and the body then has a type convertible to $\Nat$, so it is never expanded at its root by \cref{hyp:injectivity}(2), and remains an application.
+  Indeed, since $t$ is $\beta$-normal, we would have $v = t$. Assuming \cref{hyp:injectivity}, every $\eta$-reduct of $t$ is an abstraction whose body is $\zero$ and whose annotation is an $\eta$-reduct of $A$, or an abstraction whose body is an application: the second case arises when the root is expanded, and the body then has a type convertible to $\Nat$, so it is never expanded at its root by \cref{lem:neg-injectivity}(2), and remains an application.
   Moreover, $C$ is not an $\eta$-reduct of $A$: the $\eta$-reducts of $A$ are either introductions, when their root is expanded, or applications whose argument is an $\eta$-reduct of the abstraction $\lambda y.\,g\,y$, and thus an introduction, whereas the argument of $F$ in $C$ is the variable $g$.
   Hence, $u$ is not an $\eta$-reduct of $t$.
   On the other hand, $\Gamma \vdash t \annirr u$, since $A$ and $C$ are convertible.
@@ -1213,7 +1232,7 @@ To state and prove postponement up to annotation irrelevance, we need to transpo
   \begin{itemize}
     \item Case of a congruence rule. By definition of $\annirr$, $t$ has the same constructor and levels as $u$. For each immediate subterm $s$ of $t$ which is not an annotation, the induction hypothesis, applied in the context of the corresponding premise of $t$, gives $s'$ with $s \Redb s'$ and $s' \annirr p'$, where $p'$ is the corresponding subterm of $u'$. Let $t'$ be obtained from $t$ by replacing each such $s$ by $s'$, and keeping the annotations of $t$. Then $t \Redb t'$, by the congruence rule and reflexivity of $\Redb$. Moreover, each annotation $a$ of $t$ is convertible to the corresponding annotation $b$ of $u$, which is convertible to its reduct $b'$ in $u'$ by \cref{lem:pbeta-sr}, so that $\Gamma \vdash t' \annirr u'$.
     \item Case of the functional $\beta$-rule. Then $u = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q}$ and $u' = p'[q'/x]$ with $p \Redb p'$ and $q \Redb q'$. By definition of $\annirr$, $t = \app{i}{j}{x}{A_0}{B_0}{(\lam{i'}{j'}{x}{A_0'}{B_0'}{p_0})}{q_0}$ with $\Gamma, x :_{i'} A_0' \vdash p_0 \annirr p$ and $\Gamma \vdash q_0 \annirr q$.
-    By inversion and \cref{hyp:injectivity}(1), as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $\Gamma \vdash A_0 \equiv A_0' : \Univ{i}$, $\Gamma, x :_i A_0' \vdash_j p_0 : B_0'$ and $\Gamma \vdash_i q_0 : A_0$.
+    By inversion and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $\Gamma \vdash A_0 \equiv A_0' : \Univ{i}$, $\Gamma, x :_i A_0' \vdash_j p_0 : B_0'$ and $\Gamma \vdash_i q_0 : A_0$.
     By the induction hypothesis, $p_0 \Redb p_0'$ with $\Gamma, x :_i A_0' \vdash p_0' \annirr p'$, and $q_0 \Redb q_0'$ with $\Gamma \vdash q_0' \annirr q'$.
     We take $t' := p_0'[q_0'/x]$, so that $t \Redb t'$ by the functional $\beta$-rule. Since $\Gamma \vdash_i q_0' : A_0'$ by \cref{lem:pbeta-sr} and the conversion rule, and $p_0'$ is well typed by \cref{lem:pbeta-sr}, \cref{lem:annirr-subst} gives $\Gamma \vdash t' \annirr p'[q'/x] = u'$.
     \item Case of a product $\beta$-rule. Then $u = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{p_1}{p_2}}$ and $u' = p_k'$ with $p_k \Redb p_k'$, and $t = \proj{k}{i}{j}{x}{A_0}{B_0}{\pairt{i'}{j'}{x}{A_0'}{B_0'}{q_1}{q_2}}$ with $\Gamma \vdash q_k \annirr p_k$. By the induction hypothesis, $q_k \Redb q_k'$ with $\Gamma \vdash q_k' \annirr p_k'$, and we take $t' := q_k'$.
@@ -1241,7 +1260,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By inversion and \cref{hyp:injectivity}(1), $m$ is an introduction of the type former of $h$, with the same levels, and with annotations convertible to the components of $h$.
+  (1) By inversion and \cref{hyp:injectivity}, $m$ is an introduction of the type former of $h$, with the same levels, and with annotations convertible to the components of $h$.
   If $h = \hpi{i}{j}{x}{C}{D}$, then $m = \lam{i}{j}{y}{A}{B}{r}$ with $\Gamma \vdash A \equiv C : \Univ{i}$ and $\Gamma, y :_i A \vdash B \equiv D[y/x] : \Univ{j}$. As $x \notin \FV(m)$, we have $\cd{(\app{i}{j}{x}{C}{D}{m}{x})} = \cd{r}[x/y]$, and thus, by $\alpha$-equivalence,
   \[
     \cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{r}[x/y]} = \lam{i}{j}{y}{\cd{C}}{\cd{D}[y/x]}{\cd{r}}
@@ -1257,11 +1276,11 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
 
   (3) If $H = \varepsilon$, this is \cref{lem:annirr-basic}(1). Otherwise, let $H = h_1 \ldots h_n$. For $1 \leq k < n$, the term $\etaexp{h_{k+1} \ldots h_n}{m}$ is an introduction of type $T$ in $\Gamma$, by \cref{lem:iterated}(4), so by (1), $\Gamma \vdash \cd{\etaexp{h_k \ldots h_n}{m}} \annirr \cd{\etaexp{h_{k+1} \ldots h_n}{m}}$. By transitivity (\cref{lem:annirr-equiv}), $\Gamma \vdash \cd{\etaexp{H}{m}} \annirr \cd{\etaexp{h_n}{m}}$, and we conclude by (1) if $m$ is an introduction, and by (2) otherwise.
 
-  (4) By induction on $H$. If $H = \varepsilon$, this is reflexivity. Otherwise, let $H = h\,H_0$. By inversion and \cref{hyp:injectivity}(1), $\etaexp{h}{\etaexp{H_0}{m}}$ is an abstraction, so $h = \hpi{i}{j}{x}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, and
+  (4) By induction on $H$. If $H = \varepsilon$, this is reflexivity. Otherwise, let $H = h\,H_0$. By inversion and \cref{hyp:injectivity}, $\etaexp{h}{\etaexp{H_0}{m}}$ is an abstraction, so $h = \hpi{i}{j}{x}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, and
   \[
     \cd{(\app{i}{j}{x}{A}{B}{\etaexp{H}{m}}{q})} = \cd{(\app{i}{j}{x}{C}{D}{\etaexp{H_0}{m}}{x})}[\cd{q}/x].
   \]
-  If $\etaexp{H_0}{m}$ is an abstraction $\lam{i}{j}{y}{C'}{D'}{r}$, which is the case if $H_0 \neq \varepsilon$, by typing and \cref{hyp:injectivity}(1), this is $\cd{r}[x/y][\cd{q}/x] = \cd{r}[\cd{q}/y] = \cd{(\app{i}{j}{x}{A}{B}{\etaexp{H_0}{m}}{q})}$, and we conclude by the induction hypothesis.
+  If $\etaexp{H_0}{m}$ is an abstraction $\lam{i}{j}{y}{C'}{D'}{r}$, which is the case if $H_0 \neq \varepsilon$, by typing and \cref{hyp:injectivity}, this is $\cd{r}[x/y][\cd{q}/x] = \cd{r}[\cd{q}/y] = \cd{(\app{i}{j}{x}{A}{B}{\etaexp{H_0}{m}}{q})}$, and we conclude by the induction hypothesis.
   Otherwise, $H_0 = \varepsilon$ and $m$ is not an abstraction, and this is $\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{\cd{q}}$, which is related by $\annirr$ to $\app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{m}}{\cd{q}} = \cd{(\app{i}{j}{x}{A}{B}{m}{q})}$, since their annotations are convertible.
   Projections are treated in the same way, using that $\cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{h}{p}})} = \cd{(\proj{k}{i}{j}{x}{C}{D}{p})}$ for $h = \hsig{i}{j}{x}{C}{D}$.
 \end{proof}
@@ -1282,7 +1301,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
     \item Case of a type former, of an introduction, or of a recursor whose principal argument is neither $\zero$ nor of the form $\suc\,m$. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and similarly for $c$, whose principal argument is then neither $\zero$ nor a successor by \cref{lem:peta-nat}. For each immediate subterm $s$ of $t$ which is not an annotation, the induction hypothesis applied to $s \Rede s_1$, where $s_1$ is the corresponding subterm of $c$, gives $w_s$ with $\cd{s} \Rede w_s$ and $w_s \annirr \cd{s_1}$. We let $w_c$ be obtained from $\cd{t}$ by replacing each $\cd{s}$ by $w_s$, and conclude by the congruence rules of $\Rede$ and $\annirr$.
     \item Case $t = \app{i}{j}{x}{A}{B}{s}{q}$. Then $c = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1}$ with $\Gamma \vdash_{\max(i,j)} s \Rede s_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $s_1 = \etaexp{K}{d}$ for some $K$ and some $d$ such that $\Gamma \vdash_{\max(i,j)} s \Rede d : \Pit{i}{j}{x}{A}{B}$ by a congruence rule followed by conversions, so $d$ has the same constructor as $s$. By \cref{lem:cd-eta}(4), $\Gamma \vdash \cd{c} \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})}$, and these terms are equal if $d$ is an abstraction.
     \begin{itemize}
-      \item If $s = \lam{i'}{j'}{x}{A'}{B'}{p}$, then $d = \lam{i'}{j'}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_{i'} A' \vdash_{j'} p \Rede p_1 : B'$, and by \cref{hyp:injectivity}(1), $i = i'$, $j = j'$ and $A'$ is convertible to $A$. Thus $\cd{t} = \cd{p}[\cd{q}/x]$ and $\cd{c} = \cd{p_1}[\cd{q_1}/x]$.
+      \item If $s = \lam{i'}{j'}{x}{A'}{B'}{p}$, then $d = \lam{i'}{j'}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_{i'} A' \vdash_{j'} p \Rede p_1 : B'$, and by \cref{hyp:injectivity}, $i = i'$, $j = j'$ and $A'$ is convertible to $A$. Thus $\cd{t} = \cd{p}[\cd{q}/x]$ and $\cd{c} = \cd{p_1}[\cd{q_1}/x]$.
       By the induction hypothesis, $\Gamma, x :_i A' \vdash_j \cd{p} \Rede w_p : B'$ with $w_p \annirr \cd{p_1}$, and $\Gamma \vdash_i \cd{q} \Rede w_q : A$ with $w_q \annirr \cd{q_1}$. We take $w_c := w_p[w_q/x]$. Then $\Gamma \vdash_l \cd{t} \Rede w_c : T$ by \cref{lem:peta-subst} and the conversion rule, and $\Gamma \vdash w_c \annirr \cd{c}$ by \cref{lem:annirr-subst}.
       \item Otherwise, $s$ and $d$ are not abstractions, so $\cd{t} = \app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{s}}{\cd{q}}$ and $\cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} = \app{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{d}}{\cd{q_1}}$. The induction hypothesis, applied to $s \Rede d$ and $q \Rede q_1$, gives $w_s$ and $w_q$, and we take $w_c := \app{i}{j}{x}{\cd{A}}{\cd{B}}{w_s}{w_q}$. Then $\cd{t} \Rede w_c$ by the congruence rule, and $w_c \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} \annirr \cd{c}$.
     \end{itemize}
@@ -1348,7 +1367,7 @@ As in the simply typed report, the intermediate terms need not be $\beta$-normal
   If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}, with $u_0 := u$.
 \end{proof}
 
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $u$ is $\beta$-normal cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, assuming \cref{hyp:injectivity}(2) to exclude expansions at $\Nat$.
+By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $u$ is $\beta$-normal cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, assuming \cref{lem:neg-injectivity}(2) to exclude expansions at $\Nat$.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
