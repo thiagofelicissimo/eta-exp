@@ -1464,24 +1464,29 @@ In the simply typed report, $\eta$-postponement was shown for reductions to $\be
 In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ and $\Red_\eta^m$ for their $n$-fold and $m$-fold compositions. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u : T$.
-  If $\Gamma \vdash_l t \Rede t_1 : T$, $t_1 \mathrel{\Red_\beta^n} b$ and $b \mathrel{\Red_\eta^m} u$, then $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \Rede u : T$, $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$, then $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s$ for some $v'$ and $s'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, phantom, "\rotatebox{90}{$\annirr$}"] \\
+      v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
+    \end{tikzcd}
+  \]
 \end{lemma}
 \begin{proof}
-  By induction on $n$, generalising over $t$, $t_1$, $b$, $m$ and $u$.
-  If $n = 0$, we take $v := t$ and $u' := u$, since $t \Rede t_1 = b \mathrel{\Red_\eta^m} u$ and $\Gamma \vdash u \annirr u$ by \cref{lem:annirr-basic}(1).
-  Otherwise, $t_1 \Redb c \mathrel{\Red_\beta^{n-1}} b$ for some $c$.
+  Let $n$ and $m$ be the numbers of steps of $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$. We proceed by induction on $n$, generalising over $t$, $u$, $v$, $m$ and $s$.
+  If $n = 0$, we take $v' := t$ and $s' := s$, since $t \Rede u = v \mathrel{\Red_\eta^m} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
+  Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$.
   \begin{itemize}
-    \item By \cref{thm:parallel-postponement} applied to $t \Rede t_1 \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{t_1}$ and $c \Redb \cd{t_1}$.
-    \item By \cref{lem:strip} applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{thm:pbeta-diamond}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
-    \item By \cref{lem:strip} applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr u$.
-    \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{t_1}$ and $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
-    \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash u \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
+    \item By \cref{thm:parallel-postponement} applied to $t \Rede u \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{u}$ and $c \Redb \cd{u}$.
+    \item By \cref{lem:strip} applied to $c \Redb \cd{u}$ and $c \mathrel{\Red_\beta^{n-1}} v$, using \cref{thm:pbeta-diamond}, we have $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $v \Redb d$ for some $d$.
+    \item By \cref{lem:strip} applied to $v \Redb d$ and $v \mathrel{\Red_\eta^m} s$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $s \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr s$.
+    \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{u}$ and $\cd{u} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
+    \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash s \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
   \end{itemize}
-  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr e'$ for some $v$ and $u'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash u' \annirr u$ by \cref{lem:annirr-equiv}.
+  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr e'$ for some $v'$ and $s'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
-As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $u$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
+As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $s$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u : T$. If $\Gamma \vdash_l t \reddbe u : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
