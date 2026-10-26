@@ -1290,9 +1290,7 @@ By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \r
 
 In this section, we show that reductions can be transported along annotation irrelevance (\cref{sec:annirr-def}). This is used in \cref{sec:postponement}, where annotation irrelevance is needed to state $\eta$-postponement.
 
-\subsection{Simulation of reductions}
-
-Reductions can be transported along annotation irrelevance. For parallel $\eta$-expansion, the annotations introduced by the expansions are the same on both sides.
+For parallel $\eta$-expansion, the annotations introduced by the expansions are the same on both sides.
 
 
 \begin{proposition}[Simulation]\label{prop:peta-simulation}
@@ -1349,23 +1347,6 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
     \]
     and $t = \rec{l}{z}{P_0}{\suc\,n_0}{a_0}{x}{y}{b_0}$ with $\Gamma, z :_0 \Nat \vdash P_0 \annirr P$, $\Gamma \vdash n_0 \annirr n$, $\Gamma \vdash a_0 \annirr a$ and $\Gamma, x :_0 \Nat, y :_l P_0[x/z] \vdash b_0 \annirr b$. The induction hypothesis gives $P_0'$, $n_0'$, $a_0'$ and $b_0'$, and we take $t' := b_0'[n_0'/x, \rec{l}{z}{P_0'}{n_0'}{a_0'}{x}{y}{b_0'}/y]$, so that $t \Redb t'$ by the second recursor $\beta$-rule. The two recursors are related by $\annirr$, using \cref{lem:annirr-basic}(3) and the convertibility of $P_0$ and $P_0'$ for the context of $b_0'$, and we conclude by \cref{lem:annirr-subst}. \qedhere
   \end{itemize}
-\end{proof}
-
-\subsection{Parallel $\beta$-reduction of long normal forms}\label{sec:normal-outside}
-
-The long normal forms of \cref{sec:nf} may contain $\beta$-redexes in their annotations.
-In the simply typed report, a long normal form was only $\Redb$-reduced to itself. Here, a long normal form can only reduce its annotations, which gives the following.
-
-\begin{lemma}\label{lem:normal-annirr}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$.
-  \begin{enumerate}
-    \item If $v \Redb w$, then $\Gamma \vdash_l w \annirr v : T$.
-    \item If $\Gamma \vdash_l u \annirr v : T$ and $u \mathrel{\Red_\beta^*} w$, then $\Gamma \vdash_l w \annirr v : T$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$, generalising over $w$. The case of the conversion rules follows from the induction hypothesis. In the other cases, $v$ is not a $\beta$-redex, so the derivation of $v \Redb w$ ends with a congruence rule. The immediate subterms of $v$ which are not annotations are long normal forms or neutral forms in the contexts of the premises of $v$, so the induction hypothesis applies to them, and each annotation is well typed by the premises of $v$, and thus convertible to its reduct by \cref{lem:pbeta-sr}. We conclude by the rules of $\annirr$, using context conversion under binders (\cref{lem:annirr-basic}(3)) and \cref{lem:annirr-equiv}.
-  (2) By induction on the length of $u \mathrel{\Red_\beta^*} w$. If it is empty, this is the assumption. Otherwise, $u \Redb u_1 \mathrel{\Red_\beta^*} w$. By \cref{lem:annirr-equiv}, $\Gamma \vdash v \annirr u$, so by \cref{lem:annirr-pbeta}, $v \Redb v_1$ and $\Gamma \vdash v_1 \annirr u_1$ for some $v_1$. By (1), $\Gamma \vdash v_1 \annirr v$, so $\Gamma \vdash u_1 \annirr v$ by \cref{lem:annirr-equiv}, the terms being well typed by \cref{lem:annirr-basic}(4) and \cref{lem:pbeta-sr}. We conclude by the induction hypothesis.
 \end{proof}
 
 \section{$\eta$-postponement}\label{sec:postponement}
@@ -1470,9 +1451,23 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
 
 In the example of \cref{rem:postponement-annirr}, with $t_1 := \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x$, we have $\cd{t} = t = \cd{t_1}$, so the diagram closes on the nose with $w := t$, because the annotation $A'$ of the head $\beta$-reduces to the annotation $A$ of $t$. The final annotation irrelevance step is needed when the components of the head are only convertible to the annotations of the expanded introduction.
 
-\subsection{Reductions to long normal forms}
+\subsection{Reductions to long normal forms}\label{sec:normal-outside}
 
-In the simply typed report, $\eta$-postponement was shown for reductions to $\beta$-normal forms. Here, we state it for reductions to long normal forms, whose annotations may contain $\beta$-redexes, using \cref{lem:normal-annirr}.
+In the simply typed report, $\eta$-postponement was shown for reductions to $\beta$-normal forms. Here, we state it for reductions to long normal forms, whose annotations may contain $\beta$-redexes.
+In the simply typed report, a long normal form was only $\Redb$-reduced to itself. Here, a long normal form can only reduce its annotations, which gives the following.
+
+\begin{lemma}\label{lem:normal-annirr}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$.
+  \begin{enumerate}
+    \item If $v \Redb w$, then $\Gamma \vdash_l w \annirr v : T$.
+    \item If $\Gamma \vdash_l u \annirr v : T$ and $u \mathrel{\Red_\beta^*} w$, then $\Gamma \vdash_l w \annirr v : T$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$, generalising over $w$. The case of the conversion rules follows from the induction hypothesis. In the other cases, $v$ is not a $\beta$-redex, so the derivation of $v \Redb w$ ends with a congruence rule. The immediate subterms of $v$ which are not annotations are long normal forms or neutral forms in the contexts of the premises of $v$, so the induction hypothesis applies to them, and each annotation is well typed by the premises of $v$, and thus convertible to its reduct by \cref{lem:pbeta-sr}. We conclude by the rules of $\annirr$, using context conversion under binders (\cref{lem:annirr-basic}(3)) and \cref{lem:annirr-equiv}.
+  (2) By induction on the length of $u \mathrel{\Red_\beta^*} w$. If it is empty, this is the assumption. Otherwise, $u \Redb u_1 \mathrel{\Red_\beta^*} w$. By \cref{lem:annirr-equiv}, $\Gamma \vdash v \annirr u$, so by \cref{lem:annirr-pbeta}, $v \Redb v_1$ and $\Gamma \vdash v_1 \annirr u_1$ for some $v_1$. By (1), $\Gamma \vdash v_1 \annirr v$, so $\Gamma \vdash u_1 \annirr v$ by \cref{lem:annirr-equiv}, the terms being well typed by \cref{lem:annirr-basic}(4) and \cref{lem:pbeta-sr}. We conclude by the induction hypothesis.
+\end{proof}
+
 In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ for the $n$-fold composition of the first one. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
