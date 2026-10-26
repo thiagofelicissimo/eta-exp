@@ -618,7 +618,7 @@ Under binders, the context is extended with the annotation of the left-hand side
 Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
 
 \begin{lemma}[Annotation irrelevance preserves typing]\label{lem:annirr-typing}
-  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l t \equiv u : T$, so that, by validity, $u$ has type $T$ in $\Gamma$.
+  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l t \equiv u : T$.
 \end{lemma}
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $l$ and $T$. In each case, inversion gives the premises of the typing rule of $t$, and the convertibility of $T$ with the type in its conclusion.
@@ -907,7 +907,7 @@ As in the simply typed report, the expansion rule can be applied several times i
 \begin{lemma}[Basic properties of $\Rede$]\label{lem:peta-basic}~
   \begin{enumerate}
     \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash_l t \Rede t : T$.
-    \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t \equiv t' : T$, so that, by validity, $t$ and $t'$ have type $T$ in $\Gamma$.
+    \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t \equiv t' : T$.
     \item $\Rede$ is stable under weakening and context conversion: if $\Gamma, \Delta \vdash_l t \Rede t' : T$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$, and if $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash_l t \Rede t' : T$.
     \item If $\Gamma \vdash_l t \rede t' : T$, then $\Gamma \vdash_l t \Rede t' : T$.
     \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t \redde t' : T$.
