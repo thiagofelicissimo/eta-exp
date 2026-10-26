@@ -1422,7 +1422,7 @@ We now define $\eta$-long $\beta$-normal forms, and show that every $\beta\eta$-
 In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. As a consequence, long normal forms are only unique up to annotation irrelevance. The motives of recursors, on the other hand, are required to be long normal forms, as they will be normalised by the algorithm of \cref{sec:algorithm}; this plays a role only in \cref{sec:erasure}.
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
-  \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$, together with a conversion rule for each judgement: if $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash T \equiv T' : \Univ{l}$, then $\Gamma \vdashnf_l v : T'$, and similarly for neutral forms. As for typing, we omit the level when the type is a universe.
+  \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
   \begin{mathpar}
     \inferrule
     {\vdash \Gamma}
@@ -1487,6 +1487,14 @@ In our definition, the annotations of the abstractions, applications, pairs and 
     \inferrule
     {\Gamma, z :_0 \Nat \vdashnf P : \Univ{l} \\ \Gamma \vdashne_0 n : \Nat \\ \Gamma \vdashnf_l v_1 : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdashnf_l v_2 : P[\suc\,x/z]}
     {\Gamma \vdashne_l \rec{l}{z}{P}{n}{v_1}{x}{y}{v_2} : P[n/z]}
+    \\
+    \inferrule
+    {\Gamma \vdashnf_l v : T \\ \Gamma \vdash T \equiv T' : \Univ{l}}
+    {\Gamma \vdashnf_l v : T'}
+    \and
+    \inferrule
+    {\Gamma \vdashne_l n : T \\ \Gamma \vdash T \equiv T' : \Univ{l}}
+    {\Gamma \vdashne_l n : T'}
   \end{mathpar}
 \end{definition}
 
