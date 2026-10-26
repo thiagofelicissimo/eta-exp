@@ -1461,7 +1461,7 @@ In the example of \cref{rem:postponement-annirr}, with $t_1 := \lambda x{:}A'.\,
 \subsection{Reductions to long normal forms}
 
 In the simply typed report, $\eta$-postponement was shown for reductions to $\beta$-normal forms. Here, we state it for reductions to long normal forms, whose annotations may contain $\beta$-redexes, using \cref{lem:normal-annirr}.
-In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ and $\Red_\eta^m$ for their $n$-fold and $m$-fold compositions. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
+In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ for the $n$-fold composition of the first one. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \Rede u : T$, $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$, then $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s$ for some $v'$ and $s'$.
@@ -1473,17 +1473,17 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   \]
 \end{lemma}
 \begin{proof}
-  Let $n$ and $m$ be the numbers of steps of $u \mathrel{\Red_\beta^*} v$ and $v \mathrel{\Red_\eta^*} s$. We proceed by induction on $n$, generalising over $t$, $u$, $v$, $m$ and $s$.
-  If $n = 0$, we take $v' := t$ and $s' := s$, since $t \Rede u = v \mathrel{\Red_\eta^m} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
+  Let $n$ be the number of steps of $u \mathrel{\Red_\beta^*} v$. We proceed by induction on $n$, generalising over $t$, $u$, $v$ and $s$.
+  If $n = 0$, we take $v' := t$ and $s' := s$, since $t \Rede u = v \mathrel{\Red_\eta^*} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
   Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$.
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede u \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{u}$ and $c \Redb \cd{u}$.
     \item By \cref{lem:strip} applied to $c \Redb \cd{u}$ and $c \mathrel{\Red_\beta^{n-1}} v$, using \cref{thm:pbeta-diamond}, we have $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $v \Redb d$ for some $d$.
-    \item By \cref{lem:strip} applied to $v \Redb d$ and $v \mathrel{\Red_\eta^m} s$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $s \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr s$.
+    \item By \cref{lem:strip} applied to $v \Redb d$ and $v \mathrel{\Red_\eta^*} s$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^*} e$ and $s \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr s$.
     \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{u}$ and $\cd{u} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
-    \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash s \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
+    \item By \cref{prop:peta-simulation} applied to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and to each step of $d \mathrel{\Red_\eta^*} e$, we have $d' \mathrel{\Red_\eta^*} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash s \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
   \end{itemize}
-  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr e'$ for some $v'$ and $s'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}.
+  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^*} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr e'$ for some $v'$ and $s'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
 As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $s$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
