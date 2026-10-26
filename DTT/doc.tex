@@ -1013,14 +1013,16 @@ By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \r
 Up to now, all the results hold on the nose: the diamond properties, the commutation and confluence relate terms by syntactic equality. This is no longer the case for $\eta$-postponement and for the reducts of long normal forms. The reason is that an expansion along a head can replace the annotations of an introduction by the components of the head, which are only convertible to them, and this change cannot be reproduced by reducing the source, as the following example shows.
 
 \begin{remark}\label{rem:postponement-annirr}
-  Let $A := \Nat$ and $A' := (\lambda y.\,y)\,\Nat$, where we leave the annotations of the abstraction and the application implicit, so that $A' \redb A$ and $\vdash A \equiv A' : \Univ{0}$.
-  Let $t := \lam{0}{0}{x}{A}{\Nat}{x}$, of type $\Pit{0}{0}{x}{A}{\Nat}$. Since $h := \Pit{0}{0}{x}{A'}{\Nat}$ is a head of this type,
+  In this example, we only write the annotations $A$ and $A'$, and leave the other annotations and the levels implicit.
+  Let $A := \Nat$ and $A' := (\lambda y.\,y)\,\Nat$, so that $A' \redb A$ and $\vdash A \equiv A' : \Univ{0}$, and let $t := \lambda x{:}A.\,x$, of type $\Pi(x : A).\,\Nat$. Since $\Pi(x : A').\,\Nat$ is a head of this type,
   \[
-    \vdash_0 t \rede \etaexp{h}{t} = \lam{0}{0}{x}{A'}{\Nat}{(\app{0}{0}{x}{A'}{\Nat}{t}{x})} : \Pit{0}{0}{x}{A}{\Nat}
-    \qquad\text{and}\qquad
-    \etaexp{h}{t} \redb \lam{0}{0}{x}{A'}{\Nat}{x} =: u.
+    \lambda x{:}A.\,x
+    \;\rede\;
+    \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x
+    \;\redb\;
+    \lambda x{:}A'.\,x =: u.
   \]
-  However, there is no $v$ such that $t \reddb v$ and $\vdash_0 v \redde u : \Pit{0}{0}{x}{A}{\Nat}$.
+  However, there is no $v$ such that $t \reddb v \redde u$.
   Indeed, $t$ is $\beta$-normal, so $v = t$, and assuming \cref{hyp:injectivity}, the subterms of $t$, of types $\Univ{0}$ and $\Nat$, are never expanded, so the $\eta$-reducts of $t$ are $t$ itself and abstractions whose body is an application.
   On the other hand, $\vdash t \annirr u$, since $A$ and $A'$ are convertible.
 \end{remark}
@@ -1324,7 +1326,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   We have $t \Redb \cd{t}$ and $u \Redb \cd{t_1}$ by \cref{lem:triangle}, and we conclude by \cref{prop:cd-eta}.
 \end{proof}
 
-In the example of \cref{rem:postponement-annirr}, with $t_1 := \etaexp{h}{t}$, we have $\cd{t} = t = \cd{t_1}$, so the diagram closes on the nose with $w := t$, because the annotation $A'$ of the head $\beta$-reduces to the annotation $A$ of $t$. The final annotation irrelevance step is needed when the components of the head are only convertible to the annotations of the expanded introduction.
+In the example of \cref{rem:postponement-annirr}, with $t_1 := \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x$, we have $\cd{t} = t = \cd{t_1}$, so the diagram closes on the nose with $w := t$, because the annotation $A'$ of the head $\beta$-reduces to the annotation $A$ of $t$. The final annotation irrelevance step is needed when the components of the head are only convertible to the annotations of the expanded introduction.
 
 \subsection{Reductions to $\beta$-normal forms}
 
