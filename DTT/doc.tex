@@ -141,11 +141,11 @@ We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which i
 Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type are \emph{similar}: they have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}, \cref{rem:eta-irrelevance}).
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, admitted for now, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
 \Cref{sec:annotation-irrelevance} then introduces annotation irrelevance, shows the irrelevance properties described above, and shows that reductions can be transported along it, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
 \Cref{sec:long-forms} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, shows that their reducts $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
-\Cref{sec:w} states the weak head factorisation of $\beta$-reduction, whose proofs are admitted for now, as they are expected to be the same as in the simply typed report, and shows that $\eta$-expansions do not help weak head reduction, so that types convertible to canonical types reach weak head normal forms of the same shape.
+\Cref{sec:w} adapts the weak head factorisation of $\beta$-reduction of the simply typed report, and shows that $\eta$-expansions do not help weak head reduction, so that types convertible to canonical types reach weak head normal forms of the same shape.
 \Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their annotations and levels, except the motives of recursors, this shows that conversion can be decided by normalising and comparing erasures.
 
 \section{The type system}\label{sec:spec}
@@ -841,11 +841,24 @@ As in the simply typed report, parallel $\beta$-reduction has the diamond proper
   For a negative head $h$, we write $\cd{h}$ for the head obtained by applying $\cd{(-)}$ to its components: $\cd{\hpi{i}{j}{x}{A}{B}} := \hpi{i}{j}{x}{\cd{A}}{\cd{B}}$, similarly for $\mathsf{sig}$, and $\cd{\hunit} := \hunit$.
 \end{definition}
 
-\begin{lemma}[Triangle property, admitted]\label{lem:triangle}
+\begin{lemma}[Triangle property]\label{lem:triangle}
   If $t \Redb t'$, then $t' \Redb \cd{t}$. In particular, $t \Redb \cd{t}$.
 \end{lemma}
+\begin{proof}
+  The second part follows from the first, by reflexivity of $\Redb$.
+  We show the first part by induction on the derivation of $t \Redb t'$, as in the simply typed report.
+  \begin{itemize}
+    \item Cases of the congruence rules for variables, type formers and introductions. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and we conclude by the induction hypotheses and the same congruence rule.
+    \item Case $\app{i}{j}{x}{A}{B}{s}{u} \Redb \app{i}{j}{x}{A'}{B'}{s'}{u'}$ by the congruence rule. If $s$ is not an abstraction, we conclude by the induction hypotheses and the congruence rule. If $s = \lam{i'}{j'}{x}{A_0}{B_0}{p}$, then the derivation of $s \Redb s'$ ends with the congruence rule for abstractions, so $s' = \lam{i'}{j'}{x}{A_0'}{B_0'}{p'}$ with $p \Redb p'$. The induction hypothesis gives $p' \Redb \cd{p}$ and $u' \Redb \cd{u}$, so $\app{i}{j}{x}{A'}{B'}{s'}{u'} \Redb \cd{p}[\cd{u}/x] = \cd{t}$ by the functional $\beta$-rule, which ignores the annotations.
+    \item Case of the congruence rule for projections. Similarly, distinguishing whether the principal argument is a pair.
+    \item Case $\rec{l}{z}{P}{n}{a}{x}{y}{b} \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$ by the congruence rule. The induction hypothesis gives $P' \Redb \cd{P}$, $n' \Redb \cd{n}$, $a' \Redb \cd{a}$ and $b' \Redb \cd{b}$. If $n$ is neither $\zero$ nor a successor, we conclude by the congruence rule. If $n = \zero$, then $n' = \zero$, and $\rec{l}{z}{P'}{\zero}{a'}{x}{y}{b'} \Redb \cd{a} = \cd{t}$. If $n = \suc\,m$, then $n' = \suc\,m'$ with $m \Redb m'$, and the induction hypothesis gives $m' \Redb \cd{m}$, so by the second recursor $\beta$-rule, using $P' \Redb \cd{P}$ for the motive of the reduct, $\rec{l}{z}{P'}{\suc\,m'}{a'}{x}{y}{b'} \Redb \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y] = \cd{t}$.
+    \item Case of the functional $\beta$-rule, $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{u} \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$. The induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $s'[u'/x] \Redb \cd{s}[\cd{u}/x] = \cd{t}$ by \cref{lem:pbeta-basic}(4).
+    \item Cases of the product $\beta$-rule and of the first recursor $\beta$-rule. Immediate by the induction hypothesis.
+    \item Case of the second recursor $\beta$-rule, $\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \Redb b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y]$. The induction hypothesis and the congruence rule for recursors give $b' \Redb \cd{b}$, $n' \Redb \cd{n}$ and $\rec{l}{z}{P'}{n'}{a'}{x}{y}{b'} \Redb \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}}$, and we conclude by \cref{lem:pbeta-basic}(4). \qedhere
+  \end{itemize}
+\end{proof}
 
-The proof is the one of the simply typed report, by induction on the derivation of $t \Redb t'$, using \cref{lem:pbeta-basic}(4) for the $\beta$-rules; we admit it for now. Since $\Redb$ does not create free variables, it implies that $\FV(\cd{t}) \subseteq \FV(t)$, and, assuming \cref{hyp:injectivity}, that $\Gamma \vdash_l \cd{t} : T$ and $\Gamma \vdash_l t \equiv \cd{t} : T$ whenever $\Gamma \vdash_l t : T$, by \cref{lem:pbeta-sr}.
+Since $\Redb$ does not create free variables, the triangle property implies that $\FV(\cd{t}) \subseteq \FV(t)$, and, assuming \cref{hyp:injectivity}, that $\Gamma \vdash_l \cd{t} : T$ and $\Gamma \vdash_l t \equiv \cd{t} : T$ whenever $\Gamma \vdash_l t : T$, by \cref{lem:pbeta-sr}.
 
 \begin{theorem}[Diamond property for $\Redb$]\label{thm:pbeta-diamond}
   If $t \Redb t_1$ and $t \Redb t_2$, then $t_1 \Redb t_3$ and $t_2 \Redb t_3$ for some $t_3$.
@@ -1031,7 +1044,6 @@ By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \r
 \begin{remark}
   As in the simply typed report, the proof does not rely on normalisation. Unlike there, it relies on \cref{hyp:injectivity}, through the subject reduction of $\Redb$, which is needed to keep the terms of the relation $R$ well typed, and through the inversion lemmas used in the proof of \cref{thm:commutation}.
   In dependent type theories without $\eta$-rules, injectivity of type formers is usually derived from the confluence of an untyped $\beta$-reduction. This route is not available here: $\eta$-expansion is type-directed, so confluence is a property of well-typed terms, and the $\beta$-rules, which ignore annotations, only preserve typing given injectivity.
-  The proof also relies on the triangle property of complete developments, which is admitted for now (\cref{lem:triangle}).
 \end{remark}
 
 \section{Annotation irrelevance}\label{sec:annotation-irrelevance}
@@ -1626,7 +1638,6 @@ are long normal forms of type $\Nat$, where the abstractions are annotated with 
 
 In this section, which only concerns $\beta$-reduction, we adapt the weak head factorisation of the simply typed report: every $\beta$-reduction can be factorised into weak head reduction steps followed by internal steps, which do not change the top-level structure of the term.
 Since $\beta$-reduction is untyped and ignores the annotations of redexes, the development is the same as in the simply typed report, the annotations and the arguments of type formers being treated like the other subterms that are not in weak head position.
-We therefore only state the definitions and results, and admit their proofs for now.
 
 \subsection{Weak head reduction and internal parallel reduction}
 
@@ -1705,7 +1716,7 @@ Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak he
 In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted. Annotations and arguments of type formers are reduced by $\Redb$, since they are never in weak head position.
 Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-level constructor and the same levels, so the rules can be inverted from both sides.
 
-\begin{lemma}[Admitted]\label{lem:iota-basic}~
+\begin{lemma}\label{lem:iota-basic}~
   \begin{enumerate}
     \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
     \item If $s \mathrel{\Red_\iota^*} u$, then $s$ and $u$ have the same top-level constructor and the same levels. Moreover:
@@ -1716,29 +1727,100 @@ Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-
     \end{itemize}
   \end{enumerate}
 \end{lemma}
+\begin{proof}
+  (1) By induction on the derivation: each rule of $\mathrel{\Red_\iota}$ is a congruence rule of $\Redb$, in which the premise for the principal argument of an elimination is given by the induction hypothesis.
+  (2) By induction on the number of steps. For a single step, the rule is determined by the constructor of the target, since each rule has a source and a target with the same constructor and levels, and its premises give the result. For several steps, we compose the reductions of the immediate subterms.
+\end{proof}
 
 \subsection{Factorisation}
 
-\begin{lemma}[Weak head factorisation of $\Redb$, admitted]\label{lem:w-factorisation}
+As in the simply typed report, we handle the substitutions performed by the $\beta$-rules through a size measure on derivations of $\Redb$.
+We write $\#_x(t)$ for the number of free occurrences of $x$ in $t$, including in its annotations.
+For a derivation $D$ of $t \Redb t'$, we define its \emph{size} $|D| \in \mathbb{N}$ by induction on $D$: it is $0$ for the rules of variables and of constructors without arguments; it is the sum of the sizes of the premises for the other congruence rules, including the premises for annotations and for arguments of type formers; and
+\begin{gather*}
+  \left|\inferrule{D_1 : t \Redb t' \\ D_2 : u \Redb u'}{\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \Redb t'[u'/x]}\right| := |D_1| + \#_x(t')\cdot|D_2| + 1
+  \\[1ex]
+  \left|\inferrule{D_1 : t_k \Redb t_k'}{\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \Redb t_k'}\right| := |D_1| + 1
+  \qquad
+  \left|\inferrule{D_1 : a \Redb a'}{\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \Redb a'}\right| := |D_1| + 1
+\end{gather*}
+and, for the second recursor $\beta$-rule, with premises $D_0 : P \Redb P'$, $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, and conclusion $\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \Redb b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y]$,
+\[
+  |D| := |D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot\big(|D_0| + |D_1| + |D_2| + |D_3|\big) + 1.
+\]
+The weights account for the copies of the derivations of $n \Redb n'$ and of $\rec{l}{z}{P}{n}{a}{x}{y}{b} \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, which has size $|D_0| + |D_1| + |D_2| + |D_3|$, that are made by the substitutions. Compared to the simply typed report, the motive contributes to the size of the copy of the recursor, and the annotations contribute to the sizes of the congruence rules; the annotations of the redexes contracted by the $\beta$-rules have no premises, and do not contribute.
+
+\begin{lemma}[Substitution with size]\label{lem:subst-size}
+  Let $D : t \Redb t'$, and $E_j : u_j \Redb u_j'$ for $j = 1, 2$, and write $\sigma := [u_1/x_1, u_2/x_2]$ and $\sigma' := [u_1'/x_1, u_2'/x_2]$.
+  Then there is a derivation $D' : t[\sigma] \Redb t'[\sigma']$ with $|D'| \leq |D| + \#_{x_1}(t')\cdot|E_1| + \#_{x_2}(t')\cdot|E_2|$, and similarly for a single variable.
+\end{lemma}
+\begin{proof}
+  By induction on $D$, following the proof of \cref{lem:pbeta-basic}(4). We write $\#(r)$ for $\#_{x_1}(r)\cdot|E_1| + \#_{x_2}(r)\cdot|E_2|$, which is additive over the immediate subterms of $r$, including its annotations.
+  \begin{itemize}
+    \item Case of the rule for variables. If $t = t' = x_j$, we take $D' := E_j$. Otherwise, $t[\sigma] = t = t'[\sigma']$, and we take $D' := D$. The constructors without arguments are similar.
+    \item Cases of the other congruence rules. We apply the induction hypothesis to the premises, below binders if needed, and the same rule; the bound follows because $\#$ is additive.
+    \item Case of the functional $\beta$-rule, with $D_1 : s \Redb s'$ and $D_2 : q \Redb q'$, so that $t = \app{i}{j}{y}{A}{B}{(\lam{i'}{j'}{y}{A'}{B'}{s})}{q}$ and $t' = s'[q'/y]$. By the induction hypothesis, we have $D_1' : s[\sigma] \Redb s'[\sigma']$ and $D_2' : q[\sigma] \Redb q'[\sigma']$ with $|D_1'| \leq |D_1| + \#(s')$ and $|D_2'| \leq |D_2| + \#(q')$. Applying the functional $\beta$-rule, we get $D'$ with conclusion $t[\sigma] \Redb s'[\sigma'][q'[\sigma']/y] = t'[\sigma']$. Since $y$ is not free in $u_1'$ and $u_2'$, $\#_y(s'[\sigma']) = \#_y(s')$, so
+    \[
+      |D'| = |D_1'| + \#_y(s')\cdot|D_2'| + 1 \leq |D_1| + \#_y(s')\cdot|D_2| + 1 + \#(s') + \#_y(s')\cdot\#(q') = |D| + \#(t').
+    \]
+    \item Cases of the product $\beta$-rule and of the first recursor $\beta$-rule. By the induction hypothesis for the premise, and the same rule.
+    \item Case of the second recursor $\beta$-rule, with $D_0, D_1, D_2, D_3$ as above, so that $t' = b'[n'/x, r'/y]$ with $r' := \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$. The induction hypothesis gives $D_0', \ldots, D_3'$ with $|D_k'| \leq |D_k| + \#(p_k')$, where $p_0', \ldots, p_3'$ are $P', n', a', b'$, and applying the same rule gives $D'$ with
+    \begin{align*}
+      |D'| &= |D_3'| + \#_x(b')\cdot|D_1'| + \#_y(b')\cdot\big(|D_0'| + |D_1'| + |D_2'| + |D_3'|\big) + 1 \\
+      &\leq |D| + \#(b') + \#_x(b')\cdot\#(n') + \#_y(b')\cdot\#(r') = |D| + \#(t'),
+    \end{align*}
+    using that $\#(r') = \#(P') + \#(n') + \#(a') + \#(b')$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}[Weak head factorisation of $\Redb$]\label{lem:w-factorisation}
   If $t \Redb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u$ for some $s$.
 \end{lemma}
+\begin{proof}
+  Let $D$ be a derivation of $t \Redb u$. We proceed by induction on the pair formed by $|D|$ and the height of $D$, ordered lexicographically.
+  \begin{itemize}
+    \item Cases of the congruence rules for variables, type formers and introductions. We take $s := t$, and $t \mathrel{\Red_\iota} u$ by the corresponding rule of $\mathrel{\Red_\iota}$.
+    \item Cases of the congruence rules for eliminations, for instance $\app{i}{j}{x}{A}{B}{t_1}{t_2} \Redb \app{i}{j}{x}{A'}{B'}{u_1}{u_2}$ with $D_1 : t_1 \Redb u_1$. Since $|D_1| \leq |D|$ and $D_1$ is smaller than $D$, the induction hypothesis gives $t_1 \red_{\mathsf{w}}^* s_1 \mathrel{\Red_\iota} u_1$. Hence $t \red_{\mathsf{w}}^* \app{i}{j}{x}{A}{B}{s_1}{t_2} \mathrel{\Red_\iota} \app{i}{j}{x}{A'}{B'}{u_1}{u_2}$. Projections and recursors are similar, using the induction hypothesis for the principal argument.
+    \item Case of the functional $\beta$-rule, $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t_1})}{t_2} \Redb u_1[u_2/x]$ with $D_1 : t_1 \Redb u_1$ and $D_2 : t_2 \Redb u_2$. Then $t \red_{\mathsf{w}} t_1[t_2/x]$, and by \cref{lem:subst-size}, there is $D' : t_1[t_2/x] \Redb u_1[u_2/x]$ with $|D'| \leq |D_1| + \#_x(u_1)\cdot|D_2| < |D|$. We conclude by the induction hypothesis applied to $D'$.
+    \item Cases of the product $\beta$-rule and of the first recursor $\beta$-rule. Then $t \red_{\mathsf{w}} t_k$ or $t \red_{\mathsf{w}} a$, and we conclude by the induction hypothesis applied to the premise, whose size is $|D| - 1$.
+    \item Case of the second recursor $\beta$-rule, with $D_0, D_1, D_2, D_3$ as above. Let $r := \rec{l}{z}{P}{n}{a}{x}{y}{b}$, so that $t \red_{\mathsf{w}} b[n/x, r/y]$. The congruence rule gives a derivation of $r \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$ of size $|D_0| + |D_1| + |D_2| + |D_3|$, so by \cref{lem:subst-size}, there is a derivation $D'$ of $b[n/x, r/y] \Redb u$ with
+    \[
+      |D'| \leq |D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot(|D_0| + |D_1| + |D_2| + |D_3|) < |D|.
+    \] We conclude by the induction hypothesis applied to $D'$. \qedhere
+  \end{itemize}
+\end{proof}
 
-As in the simply typed report, the proof is expected to go by induction on the size of the derivation of $t \Redb u$, ordered lexicographically with its height, where the size of a derivation is defined as there, the derivations of the reductions of annotations and of arguments of type formers contributing like the ones of the other premises. In the second recursor $\beta$-rule, the derivation of $P \Redb P'$ contributes to the size of the copy of the recursor made by the substitution: with $D_0 : P \Redb P'$, $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, its size is $|D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot(|D_0| + |D_1| + |D_2| + |D_3|) + 1$. The key step is the analogue of the substitution lemma with size of the simply typed report, which shows that contracting the weak head redex first strictly decreases the size.
-
-\begin{lemma}[Admitted]\label{lem:iota-w}
+\begin{lemma}\label{lem:iota-w}
   If $t \mathrel{\Red_\iota} s \red_{\mathsf{w}} s'$, then $t \Redb s'$.
 \end{lemma}
+\begin{proof}
+  By induction on the derivation of $s \red_{\mathsf{w}} s'$, inverting $t \mathrel{\Red_\iota} s$ with \cref{lem:iota-basic}.
+  \begin{itemize}
+    \item Case $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q} \red_{\mathsf{w}} p[q/x]$. Then $t = \app{i}{j}{x}{A_0}{B_0}{m}{n}$ with $m \mathrel{\Red_\iota} \lam{i'}{j'}{x}{A'}{B'}{p}$ and $n \Redb q$, and $m = \lam{i'}{j'}{x}{A_0'}{B_0'}{p_0}$ with $p_0 \Redb p$. Hence $t \Redb p[q/x]$ by the functional $\beta$-rule, which ignores the annotations.
+    \item Case of a product $\beta$-redex. Similarly, $t = \proj{k}{i}{j}{x}{A_0}{B_0}{\pairt{i'}{j'}{x}{A_0'}{B_0'}{a_1^0}{a_2^0}}$ with $a_k^0 \Redb a_k$, and $t \Redb a_k$.
+    \item Case $\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \red_{\mathsf{w}} a$. Then $t = \rec{l}{z}{P_0}{\zero}{a_0}{x}{y}{b_0}$ with $a_0 \Redb a$, so $t \Redb a$.
+    \item Case $\rec{l}{z}{P}{\suc\,m}{a}{x}{y}{b} \red_{\mathsf{w}} b[m/x, r/y]$, where $r := \rec{l}{z}{P}{m}{a}{x}{y}{b}$. Then $t = \rec{l}{z}{P_0}{\suc\,m_0}{a_0}{x}{y}{b_0}$ with $P_0 \Redb P$, $m_0 \Redb m$, $a_0 \Redb a$ and $b_0 \Redb b$, so $t \Redb b[m/x, r/y]$ by the second recursor $\beta$-rule, whose reduct has the motive $P$, a reduct of $P_0$.
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $\app{i}{j}{x}{A}{B}{s_1}{q} \red_{\mathsf{w}} \app{i}{j}{x}{A}{B}{s_1'}{q}$ with $s_1 \red_{\mathsf{w}} s_1'$. Then $t = \app{i}{j}{x}{A_0}{B_0}{m}{n}$ with $m \mathrel{\Red_\iota} s_1$, $n \Redb q$, and annotations reducing to $A$ and $B$. By the induction hypothesis, $m \Redb s_1'$, so $t \Redb \app{i}{j}{x}{A}{B}{s_1'}{q}$ by the congruence rule. \qedhere
+  \end{itemize}
+\end{proof}
 
-\begin{lemma}[Admitted]\label{lem:iota-w-star}
+\begin{lemma}\label{lem:iota-w-star}
   If $t \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
 \end{lemma}
+\begin{proof}
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$. If it is zero, we take $t' := t$.
+  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* a'$. By \cref{lem:iota-w}, $t \Redb a_1$, so by \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_1 \mathrel{\Red_\iota} a_1$ for some $t_1$, and we conclude by the induction hypothesis applied to $t_1 \mathrel{\Red_\iota} a_1 \red_{\mathsf{w}}^* a'$.
+\end{proof}
 
-\begin{theorem}[Weak head factorisation, admitted]\label{thm:w-factorisation}
+\begin{theorem}[Weak head factorisation]\label{thm:w-factorisation}
   If $t \reddb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$.
 \end{theorem}
-
-In the simply typed report, \cref{lem:iota-w-star} follows from \cref{lem:iota-w,lem:w-factorisation}, and \cref{thm:w-factorisation} from \cref{lem:w-factorisation,lem:iota-w-star}, by induction on the number of steps; these arguments are purely abstract, and carry over unchanged. Only the proofs of \cref{lem:iota-basic,lem:w-factorisation,lem:iota-w} involve the syntax, and annotations play no special role in them.
-In \cref{lem:iota-w}, for instance, when $s$ is a functional $\beta$-redex $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q}$, inversion gives $t = \app{i}{j}{x}{A_0}{B_0}{(\lam{i'}{j'}{x}{A_0'}{B_0'}{p_0})}{n}$ with $p_0 \Redb p$ and $n \Redb q$, and $t \Redb p[q/x]$ by the functional $\beta$-rule, which ignores the annotations; when $s$ is a second recursor $\beta$-redex with motive $z.P$, then $t$ has a motive $z.P_0$ with $P_0 \Redb P$, which is the motive required in the reduct by the second recursor $\beta$-rule of $\Redb$.
+\begin{proof}
+  By \cref{lem:pbeta-basic}(2), $t \mathrel{\Red_\beta^n} u$ for some $n$. We proceed by induction on $n$. If $n = 0$, we take $s := t$.
+  Otherwise, $t \Redb a \mathrel{\Red_\beta^{n-1}} u$, and by the induction hypothesis, $a \red_{\mathsf{w}}^* a' \mathrel{\Red_\iota^*} u$ for some $a'$.
+  By \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a$ for some $t'$, and by \cref{lem:iota-w-star}, $t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a'$ for some $s$.
+  Hence $t \red_{\mathsf{w}}^* t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a' \mathrel{\Red_\iota^*} u$.
+\end{proof}
 
 \begin{remark}
   As in the simply typed report, the size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
