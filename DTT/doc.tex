@@ -2062,11 +2062,17 @@ We can now state the result announced in the introduction: if the type system en
 As a consequence of \cref{prop:erasure}, conversion can be decided by normalising and comparing erasures.
 
 \begin{corollary}[Deciding conversion]\label{cor:decide-conversion}
-  Under the assumptions of \cref{cor:algorithm-total}, let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
+  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
   By \cref{cor:algorithm-total}, there are unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and they are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{prop:erasure}.
 \end{proof}
+
+\begin{remark}
+  The corollary suggests two refinements of the algorithm, which we do not study here.
+  First, apart from the motives of recursors, the algorithm never reads the annotations of its input: the annotations it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts. It could therefore be defined directly on terms whose abstractions, applications, pairs and projections are not annotated, as anticipated in \cref{sec:algorithm}, and it would then compute the erasures of the normal forms.
+  Second, instead of normalising $t$ and $t'$ separately and comparing the results, one could define a type-directed algorithm that compares two terms at a type, in the style of the conversion checking algorithms of Coquand, Harper and Pfenning, and Abel, Öhman and Vezzosi: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. Its correctness is expected to follow from the results of this report, along the lines of the conversion checking algorithm of the simply typed report.
+\end{remark}
 
 \bibliographystyle{alpha}
 \bibliography{ref}
