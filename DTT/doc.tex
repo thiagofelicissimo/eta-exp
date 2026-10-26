@@ -1297,6 +1297,12 @@ Reductions can be transported along annotation irrelevance. For parallel $\eta$-
 
 \begin{proposition}[Simulation]\label{prop:peta-simulation}
   If $\Gamma \vdash_l t \Rede t' : T$ and $\Gamma \vdash_l t \annirr u : T$, then $\Gamma \vdash_l u \Rede u' : T$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $u'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
+      u \arrow[r, Rightarrow, dashed, "\eta"'] & u'
+    \end{tikzcd}
+  \]
 \end{proposition}
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
@@ -1320,6 +1326,12 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
 
 \begin{lemma}[Simulation of $\Redb$]\label{lem:annirr-pbeta}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \annirr u : T$ and $u \Redb u'$, then $t \Redb t'$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $t'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, dashed, "\beta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
+      u \arrow[r, Rightarrow, "\beta"'] & u'
+    \end{tikzcd}
+  \]
 \end{lemma}
 \begin{proof}
   By induction on the derivation of $u \Redb u'$, generalising over $\Gamma$, $l$, $T$ and $t$. By \cref{lem:annirr-basic}(4), $u$ is well typed, and so is $u'$ by \cref{lem:pbeta-sr}.
@@ -1803,6 +1815,12 @@ The algorithm of \cref{sec:algorithm} computes the weak head normal form of the 
 
 \begin{lemma}[Simulation of $\red_{\mathsf{w}}$]\label{lem:annirr-w}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l a \annirr b : S$ and $b \red_{\mathsf{w}} b'$, then $a \red_{\mathsf{w}} a'$ and $\Gamma \vdash_l a' \annirr b' : S$ for some $a'$.
+  \[
+    \begin{tikzcd}
+      a \arrow[r, dashed, "\mathsf{w}"] \arrow[d, no head, "\annirr"'] & a' \arrow[d, dashed, no head, "\annirr"] \\
+      b \arrow[r, "\mathsf{w}"'] & b'
+    \end{tikzcd}
+  \]
 \end{lemma}
 \begin{proof}
   As for \cref{lem:annirr-pbeta}, by induction on the derivation of $b \red_{\mathsf{w}} b'$: $a$ has the same constructors as $b$ along the weak head position, so the same redex can be contracted in $a$, ignoring its annotations, and the results are related by \cref{lem:annirr-subst}.
