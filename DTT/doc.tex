@@ -1562,16 +1562,36 @@ In the simply typed report, complete developments undid the expansions of long n
 
 \begin{lemma}\label{lem:long-back}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \Redbe[*] u : T$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash_l t' \annirr t : T$ for some $t'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "(\beta\vee\eta)^*"] \arrow[dr, dashed, no head, "\annirr"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      & t'
+    \end{tikzcd}
+  \]
 \end{lemma}
 \begin{proof}
   We show that $\Gamma \vdash_l t \Redbe[\ell] u : T$ implies the result, by induction on $\ell$.
   If $\ell = 0$, then $u = t$, and we take $t' := t$.
   Otherwise, $\Gamma \vdash_l t \Redbe[\ell-1] a : T$ and $\Gamma \vdash_l a \Redbe u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
   \begin{itemize}
-    \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is a long normal form, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$.
+    \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is a long normal form, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$:
+    \[
+      \begin{tikzcd}
+        & a \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta^n"'] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
+        t \arrow[ur, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[r, no head, "\annirr"'] \arrow[rr, dashed, no head, bend right=35, "\annirr"'] & t'' \arrow[r, Rightarrow, dashed, "\beta"'] & d
+      \end{tikzcd}
+    \]
     \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$.
     By \cref{lem:annirr-equiv} and \cref{prop:peta-simulation}, $\Gamma \vdash_l t \Rede d_1 : T$ and $\Gamma \vdash d \annirr d_1$ for some $d_1$, and by \cref{lem:long-cd}(1), $\Gamma \vdash \cd{d_1} \annirr t$.
-    By \cref{lem:triangle}, $d_1 \Redb \cd{d_1}$, so by \cref{lem:annirr-pbeta}, $d \Redb d'$ with $\Gamma \vdash d' \annirr \cd{d_1}$ for some $d'$. We take $t' := d'$, so that $u \mathrel{\Red_\beta^{n}} d \Redb d'$ and $\Gamma \vdash d' \annirr t$ by \cref{lem:annirr-equiv}. \qedhere
+    By \cref{lem:triangle}, $d_1 \Redb \cd{d_1}$, so by \cref{lem:annirr-pbeta}, $d \Redb d'$ with $\Gamma \vdash d' \annirr \cd{d_1}$ for some $d'$. We take $t' := d'$, so that $u \mathrel{\Red_\beta^{n}} d \Redb d'$ and $\Gamma \vdash d' \annirr t$ by \cref{lem:annirr-equiv}:
+    \[
+      \begin{tikzcd}
+        & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"'] & u \arrow[d, Rightarrow, dashed, "\beta^n"] & \\
+        t \arrow[ur, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[r, no head, "\annirr"'] \arrow[drr, Rightarrow, dashed, "\eta"'] & t'' \arrow[r, Rightarrow, dashed, "\eta"'] & d \arrow[r, Rightarrow, dashed, "\beta"] \arrow[d, dashed, no head, "\annirr"] & d' \arrow[d, dashed, no head, "\annirr"] \\
+        & & d_1 \arrow[r, Rightarrow, dashed, "\beta"'] & \cd{d_1} \arrow[r, dashed, no head, "\annirr"] & t
+      \end{tikzcd}
+    \]
+    \qedhere
   \end{itemize}
 \end{proof}
 
