@@ -481,28 +481,7 @@ We call \emph{canonical types} the terms built with a type former, that is, the 
 In other words, convertible canonical types are built with the same type former and the same levels (non-confusion), and their arguments are convertible (injectivity).
 It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
 In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
-For negative heads, it has the following consequences.
-
-\begin{lemma}\label{lem:neg-injectivity}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $h$ and $h'$ are negative heads such that $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
-    \item There is no negative head $h$ such that $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  The types $\dec{h}$, $\dec{h'}$ and $\Nat$ are canonical. (1) By \cref{hyp:injectivity}, $h$ and $h'$ are built with the same constructor and levels, and have convertible arguments; if they are both unit heads, then they are $\hunitl{k}$ for the same $k$, and $\Gamma \vdash h \simh h'$ since $\vdash \Gamma$ by validity. (2) By \cref{hyp:injectivity}, $\dec{h}$ would have to be $\Nat$, which is not of the form $\dec{h}$.
-\end{proof}
-
-The second part implies that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
-
-\begin{lemma}[Irrelevance of negative heads]\label{lem:head-irrelevance}
-  Assume \cref{hyp:injectivity}. If $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash h \simh h'$.
-\end{lemma}
-\begin{proof}
-  By assumption, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash T : \Univ{|h|}$ and $\Gamma \vdash T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
-  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{lem:neg-injectivity}(1).
-\end{proof}
+Since the types $\dec{h}$ are canonical, \cref{hyp:injectivity} applies to them: if $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$, and $\dec{h}$ is never convertible to $\Nat$, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
 \subsection{$\eta$-expansion}\label{sec:eta}
 
@@ -750,7 +729,7 @@ Note the role of the annotations in the last part of the lemma: the premises of 
   In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
 \end{lemma}
 \begin{proof}
-  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, contradicting \cref{lem:neg-injectivity}(2). The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $|h| = 0$ and $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $\dec{h}$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{proof}
 
 We will also need the following inversion property for sequences of $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction.
@@ -933,7 +912,7 @@ In the simply typed report, every expansion of an abstraction was again an abstr
   \begin{itemize}
     \item Case of the congruence rule. Then $v = \lam{i}{j}{x}{A_1}{B_1}{s_1}$ with $\Gamma \vdash A \Rede A_1 : \Univ{i}$, $\Gamma, x :_i A \vdash B \Rede B_1 : \Univ{j}$ and $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$. We take $s'' := s_1$, and $A_1$ and $B_1$ are convertible to $A$ and $B$ by \cref{lem:peta-basic}(2).
     \item Case of the conversion rule. By the induction hypothesis.
-    \item Case of the expansion rule. Then $v = \etaexp{h}{w}$ with $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede w : T$ and $\negh{\Gamma}{T}{h}$. By inversion of typing, $\Gamma \vdash T \equiv \Pit{i}{j}{x}{A}{B} : \Univ{l}$, so $\negh{\Gamma}{T}{\hpi{i}{j}{x}{A}{B}}$, and by \cref{lem:head-irrelevance}, $h = \hpi{i}{j}{x}{A''}{B''}$ with $\Gamma \vdash A \equiv A'' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$.
+    \item Case of the expansion rule. Then $v = \etaexp{h}{w}$ with $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede w : T$ and $\negh{\Gamma}{T}{h}$. By inversion of typing, $\Gamma \vdash T \equiv \Pit{i}{j}{x}{A}{B} : \Univ{l}$, and by \cref{lem:eta-typing}, $l = |h|$, so $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \dec{h} : \Univ{l}$. Hence, by \cref{hyp:injectivity}, $h = \hpi{i}{j}{x}{A''}{B''}$ with $\Gamma \vdash A \equiv A'' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$.
     By the induction hypothesis, $w = \lam{i}{j}{x}{A_1}{B_1}{r''}$ with $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$ and $r'' \reddh s_1$ for some $s_1$.
     Because $x$ is not in $\Gamma$ and $w$ is typed in $\Gamma$, we can choose $x$ as the bound variable of $\etaexp{h}{w}$, so that $v = \lam{i}{j}{x}{A''}{B''}{(\app{i}{j}{x}{A''}{B''}{w}{x})}$. We take $s'' := \app{i}{j}{x}{A''}{B''}{w}{x}$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$.
   \end{itemize}
@@ -1092,7 +1071,7 @@ Up to now, all the results hold on the nose: the diamond properties, the commuta
   \]
   and $u$ is $\beta$-normal.
   However, there is no $v$ such that $t \reddb v$ and $\Gamma \vdash_0 v \redde u : \Pit{0}{0}{x}{A}{\Nat}$.
-  Indeed, since $t$ is $\beta$-normal, we would have $v = t$. Assuming \cref{hyp:injectivity}, every $\eta$-reduct of $t$ is an abstraction whose body is $\zero$ and whose annotation is an $\eta$-reduct of $A$, or an abstraction whose body is an application: the second case arises when the root is expanded, and the body then has a type convertible to $\Nat$, so it is never expanded at its root by \cref{lem:neg-injectivity}(2), and remains an application.
+  Indeed, since $t$ is $\beta$-normal, we would have $v = t$. Assuming \cref{hyp:injectivity}, every $\eta$-reduct of $t$ is an abstraction whose body is $\zero$ and whose annotation is an $\eta$-reduct of $A$, or an abstraction whose body is an application: the second case arises when the root is expanded, and the body then has a type convertible to $\Nat$, so it is never expanded at its root by \cref{hyp:injectivity}, and remains an application.
   Moreover, $C$ is not an $\eta$-reduct of $A$: the $\eta$-reducts of $A$ are either introductions, when their root is expanded, or applications whose argument is an $\eta$-reduct of the abstraction $\lambda y.\,g\,y$, and thus an introduction, whereas the argument of $F$ in $C$ is the variable $g$.
   Hence, $u$ is not an $\eta$-reduct of $t$.
   On the other hand, $\Gamma \vdash t \annirr u$, since $A$ and $C$ are convertible.
@@ -1241,7 +1220,7 @@ Similar heads give related expansions, which, together with the irrelevance of n
 \end{proof}
 
 \begin{remark}\label{rem:eta-irrelevance}
-  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, $\Gamma \vdash h \simh h'$ by \cref{lem:head-irrelevance}, and $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}. This is the sense in which the choice of a head does not matter.
+  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, by \cref{lem:eta-typing}, $|h| = l = |h'|$, so $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, and thus $\Gamma \vdash h \simh h'$ by \cref{hyp:injectivity}. Moreover, $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}. This is the sense in which the choice of a head does not matter.
 \end{remark}
 
 \subsection{Simulation of reductions}
@@ -1439,7 +1418,7 @@ As in the simply typed report, the intermediate terms need not be $\beta$-normal
   If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}.
 \end{proof}
 
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the normality assumption cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{lem:neg-injectivity}(2) to exclude expansions at $\Nat$.
+By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the normality assumption cannot be dropped either: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
