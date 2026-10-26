@@ -145,7 +145,7 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
 \Cref{sec:long-forms} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, shows that their reducts $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} states the weak head factorisation of $\beta$-reduction, whose proofs are admitted for now, as they are expected to be the same as in the simply typed report.
-\Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance.
+\Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. \Cref{sec:erasure} shows that two long normal forms of the same type are convertible exactly when they are equal after erasing their annotations, except the motives of recursors, so that conversion can be decided by normalising and comparing erasures.
 
 \section{The type system}\label{sec:spec}
 
@@ -1396,7 +1396,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
 We now define $\eta$-long $\beta$-normal forms, and show that every $\beta\eta$-reduct of such a form $\beta$-reduces back to it, up to annotation irrelevance.
-In our definition, the annotations of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. As a consequence, long normal forms are only unique up to annotation irrelevance.
+In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. As a consequence, long normal forms are only unique up to annotation irrelevance. The motives of recursors, on the other hand, are required to be long normal forms, as they will be normalised by the algorithm of \cref{sec:algorithm}; this plays a role only in \cref{sec:erasure}.
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$, together with a conversion rule for each judgement: if $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash T \equiv T' : \Univ{l}$, then $\Gamma \vdashnf_l v : T'$, and similarly for neutral forms. As for typing, we omit the level when the type is a universe.
@@ -1462,12 +1462,12 @@ In our definition, the annotations of long normal forms can be arbitrary well-ty
     {\Gamma \vdashne_j \proj{2}{i}{j}{x}{A}{B}{n} : B[\proj{1}{i}{j}{x}{A}{B}{n}/x]}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash P : \Univ{l} \\ \Gamma \vdashne_0 n : \Nat \\ \Gamma \vdashnf_l v_1 : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdashnf_l v_2 : P[\suc\,x/z]}
+    {\Gamma, z :_0 \Nat \vdashnf P : \Univ{l} \\ \Gamma \vdashne_0 n : \Nat \\ \Gamma \vdashnf_l v_1 : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdashnf_l v_2 : P[\suc\,x/z]}
     {\Gamma \vdashne_l \rec{l}{z}{P}{n}{v_1}{x}{y}{v_2} : P[n/z]}
   \end{mathpar}
 \end{definition}
 
-The annotations, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, and the arguments of type formers are themselves required to be long normal forms.
+The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
 The neutral forms of negative type only occur as principal arguments of eliminations, and assuming \cref{hyp:injectivity}, the types $T$ allowed in the rule from neutral to long normal forms are the ones that are not convertible to $\Pi$, $\Sigma$ or $\Unit$, such as $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$.
 Moreover, this rule requires the type of the neutral form to be convertible to a long normal form. In the simply typed report, this was automatic, since types are normal. Here, the type of a variable is taken from the context, where it can be an arbitrary type, and the normalisation algorithm of \cref{sec:algorithm} computes the weak head normal form of the type of every term it normalises, so a neutral form can only be returned at a type which has one. The types of introductions and type formers need no such condition, since they are convertible to canonical types (\cref{lem:canonical-whnf}).
 By induction on derivations, long normal forms and neutral forms are well typed, they are $\beta$-normal outside annotations, because a neutral form is never an introduction, and they are stable under context conversion, with derivations of the same height.
@@ -1763,8 +1763,8 @@ The new aspect is that the type at which a term is normalised need not be syntac
     {\nfne{\Gamma}{\proj{2}{i'}{j'}{x}{A'}{B'}{m}}{\proj{2}{i}{j}{x}{A}{B}{n}}{B[\proj{1}{i}{j}{x}{A}{B}{m}/x]}}
     \\
     \inferrule
-    {\nfnew{\Gamma}{m}{n}{\Nat} \\ \nf{\Gamma}{a}{v_1}{P[\zero/z]} \\ \nf{\Gamma, x :_0 \Nat, y :_l P[x/z]}{b}{v_2}{P[\suc\,x/z]}}
-    {\nfne{\Gamma}{\rec{l}{z}{P}{m}{a}{x}{y}{b}}{\rec{l}{z}{P}{n}{v_1}{x}{y}{v_2}}{P[m/z]}}
+    {\nfnew{\Gamma}{m}{n}{\Nat} \\ \nf{\Gamma, z :_0 \Nat}{P}{V}{\Univ{l}} \\\\ \nf{\Gamma}{a}{v_1}{P[\zero/z]} \\ \nf{\Gamma, x :_0 \Nat, y :_l P[x/z]}{b}{v_2}{P[\suc\,x/z]}}
+    {\nfne{\Gamma}{\rec{l}{z}{P}{m}{a}{x}{y}{b}}{\rec{l}{z}{V}{n}{v_1}{x}{y}{v_2}}{P[m/z]}}
   \end{mathpar}
   In the rule for dependent function types, $x$ is chosen fresh, by renaming the bound variable of $\Pit{i}{j}{x}{A}{B}$ if necessary.
 \end{definition}
@@ -1775,9 +1775,9 @@ The rule for neutral terms applies at every weak head normal type which is not a
 For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the weak head normal form of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
 As in the simply typed report, if $\nfne{\Gamma}{h}{n}{T}$, then $h$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $h$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
 
-The algorithm does not normalise annotations, and it does not read the annotations of abstractions, pairs, applications and projections: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
-Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their annotation.
-The annotations of the long normal forms produced by the algorithm are thus arbitrary, which is why the long normal forms of \cref{def:long-nf} have arbitrary annotations. On the other hand, the arguments of type formers are normalised, at the universes given by their levels.
+The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
+Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their annotation. Unlike the other annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
+The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}. On the other hand, the arguments of type formers and the motives of recursors are normalised.
 As in the simply typed report, the rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
 \subsection{Weak head normal forms of types}
@@ -1863,7 +1863,7 @@ The lemma also applies to a term $t$ convertible to a type former, since such a 
     Moreover, $q \reddb w_2 \redde v_1' \annirr v_1$, so $\Gamma \vdash_i q \equiv v_1 : A$, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $v_1'' \annirr v_1$.
     By the application rule, $\nfne{\Gamma}{m}{\app{i}{j}{x}{A}{B}{n_1''}{v_1''}}{B[q/x]}$, and the result is related to $n$ by $\annirr$, since $A$ and $B$ are convertible to $A_0$ and $B_0$. Finally, $B[q/x]$ is convertible to $B_m[q/x]$, and thus to $T$, by inversion of the typing of $m$.
     \item Case of projections. Similar, with the type $\Sigt{i}{j}{x}{A}{B}$ given by \cref{lem:canonical-whnf}; for the second projection, the synthesised type $B[\proj{1}{i}{j}{x}{A}{B}{m_1}/x]$ is convertible to $B_m[\proj{1}{i}{j}{x}{A_m}{B_m}{m_1}/x]$, and thus to $T$.
-    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \red_{\mathsf{w}}^* \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $P_m$ and the type $P_m[m_1/z]$.
+    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \red_{\mathsf{w}}^* \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for the motive $P_0$, in the context $\Gamma, z :_0 \Nat$, we get $\nf{\Gamma, z :_0 \Nat}{P_m}{V}{\Univ{l}}$ with $V \annirr P_0$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $V$, convertible to $P_0$, and the type $P_m[m/z]$, convertible to $T$.
   \end{itemize}
 
   (P) By cases on the last rule of the derivation of $\Gamma \vdashnf_l u : T_0$.
@@ -1880,6 +1880,92 @@ The lemma also applies to a term $t$ convertible to a type former, since such a 
 
 In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form, up to annotation irrelevance.
 The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
+
+\subsection{Soundness}
+
+Conversely, on well-typed inputs, the algorithm only returns long normal forms convertible to its input. The rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form, which the algorithm does not check, as it only computes the weak head normal form of this type; we therefore assume that types have long normal forms. This is a consequence of the assumption of \cref{cor:algorithm-total} below.
+
+\begin{lemma}[Soundness of the algorithm]\label{lem:algorithm-soundness}
+  Assume \cref{hyp:injectivity}, and that for every type $\Gamma \vdash A : \Univ{k}$, there is $V$ such that $\Gamma \vdashnf V : \Univ{k}$ and $\Gamma \vdash A \equiv V : \Univ{k}$.
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$ and $\nf{\Gamma}{t}{v}{T}$, then $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l t \equiv v : T$.
+    \item If $\Gamma \vdash_l t : C$ and $\nfw{\Gamma}{t}{v}{C}$, then $\Gamma \vdashnf_l v : C$ and $\Gamma \vdash_l t \equiv v : C$.
+    \item If $\Gamma \vdash_l m : T_0$ and $\nfne{\Gamma}{m}{n}{T}$, then $\Gamma \vdash T \equiv T_0 : \Univ{l}$, $\Gamma \vdashne_l n : T_0$ and $\Gamma \vdash_l m \equiv n : T_0$.
+    \item If $\Gamma \vdash_l m : T_0$ and $\nfnew{\Gamma}{m}{n}{C}$, then $\Gamma \vdash C \equiv T_0 : \Univ{l}$, $\Gamma \vdashne_l n : T_0$ and $\Gamma \vdash_l m \equiv n : T_0$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By simultaneous induction on the derivations of the algorithm, using the conversion rules of typing, conversion and long normal and neutral forms, and the facts that $\red_{\mathsf{w}}$ preserves typing and conversion (\cref{lem:pbeta-sr}).
+  \begin{itemize}
+    \item Rule for $\nf{\Gamma}{t}{v}{T}$, from $T \red_{\mathsf{w}}^* C$ and $\nfw{\Gamma}{t}{v}{C}$. Then $\Gamma \vdash T \equiv C : \Univ{l}$, so $\Gamma \vdash_l t : C$, and we conclude by (2) and the conversion rules. The rule for $\nfnew{\Gamma}{m}{n}{C}$ is similar.
+    \item Rule for $\Pi$. Then $C = \Pit{i}{j}{x}{A}{B}$, and by validity and inversion, $l = \max(i,j)$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, so $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} : B$, using weakening. By the induction hypothesis, $\Gamma, x :_i A \vdashnf_j v : B$ and $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv v : B$. Hence $\Gamma \vdashnf_l \lam{i}{j}{x}{A}{B}{v} : C$, and $\Gamma \vdash_l t \equiv \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \equiv \lam{i}{j}{x}{A}{B}{v} : C$ by the $\eta$-rule, since $x \notin \FV(t)$, and the congruence rule.
+    \item Rules for $\Sigma$ and $\Unit$. Similarly, by the $\eta$-rules.
+    \item Rules for $\Nat$. Then $t \reddb \zero$, or $t \reddb \suc\,m$ with $\Gamma \vdash_0 m : \Nat$ by inversion, and we conclude by the induction hypothesis in the second case.
+    \item Rules for universes. For instance, if $t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash_l t \equiv \Pit{i}{j}{x}{A}{B} : \Univ{k}$, where $C = \Univ{k}$, so by inversion and uniqueness of types, $k = \max(i,j)$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$. By the induction hypothesis, $v_A$ and $v_B$ are long normal forms convertible to $A$ and $B$, the latter in $\Gamma, x :_i v_A$ by context conversion, and we conclude by the congruence rule for $\Pi$. The other type formers are similar, using \cref{hyp:injectivity} for $\Univ{k'}$, whose type $\Univ{k'^+}$ must be convertible to $\Univ{k}$.
+    \item Rule for neutral terms. Then $t \red_{\mathsf{w}}^* h$ and $\nfne{\Gamma}{h}{n}{T}$, and $\Gamma \vdash_l h : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv h \equiv n : C$. Moreover, $C$ has no negative head: otherwise, by \cref{lem:canonical-whnf}, $C$ would weak head reduce to a negative type former, and since $C$ has no $\red_{\mathsf{w}}$-step, it would be one. Since $C$ is a type, it is convertible to a long normal form by assumption, so $\Gamma \vdashnf_l n : C$.
+    \item Rule for variables. By inversion, $\Gamma \vdash A \equiv T_0 : \Univ{l}$.
+    \item Rule for applications. Then $m = \app{i'}{j'}{x}{A'}{B'}{m_1}{q}$, and by inversion, $l = j'$, $\Gamma \vdash_{\max(i',j')} m_1 : \Pit{i'}{j'}{x}{A'}{B'}$, $\Gamma \vdash_{i'} q : A'$ and $\Gamma \vdash T_0 \equiv B'[q/x] : \Univ{l}$. By the induction hypothesis, $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \Pit{i'}{j'}{x}{A'}{B'} : \Univ{\max(i',j')}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. Moreover, $n_1$ is a neutral form convertible to $m_1$, and by the induction hypothesis for $q$ at type $A$, $v$ is a long normal form of type $A$ convertible to $q$. Hence $\app{i}{j}{x}{A}{B}{n_1}{v}$ is a neutral form of type $B[v/x]$, which is convertible to $B'[q/x]$ and to $T_0$, and it is convertible to $m$ by the congruence rule. Finally, the synthesised type $B[q/x]$ is convertible to $T_0$.
+    \item Rules for projections and recursors. Similar; for recursors, the induction hypothesis gives that the motive $V$ is a long normal form convertible to $P$, and the synthesised type $P[m_1/z]$ is the type of $m$ given by inversion, up to conversion. \qedhere
+  \end{itemize}
+\end{proof}
+
+We can now state the result announced in the introduction: if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term.
+
+\begin{corollary}[Reduction-free normalisation implies algorithmic normalisation]\label{cor:algorithm-total}
+  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l t : T$ is convertible to a long normal form $\Gamma \vdashnf_l u : T$. Then, for every term $\Gamma \vdash_l t : T$, there is a unique $v$ such that $\nf{\Gamma}{t}{v}{T}$. Moreover, $v$ is a long normal form convertible to $t$, and the long normal forms convertible to $t$ are exactly the long normal forms related to $v$ by annotation irrelevance.
+\end{corollary}
+\begin{proof}
+  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique since the algorithm is deterministic. The assumption of \cref{lem:algorithm-soundness} holds, since types are terms, so $v$ is a long normal form convertible to $t$.
+  If $u'$ is a long normal form convertible to $t$, then $u' \annirr v$ by \cref{cor:long-unique}. Conversely, if $u' \annirr v$ is a long normal form, then it is convertible to $v$, and thus to $t$, by \cref{lem:annirr-typing}.
+\end{proof}
+
+\section{Deciding conversion by erasure}\label{sec:erasure}
+
+Since long normal forms are only unique up to annotation irrelevance, comparing them requires comparing their annotations up to conversion. We now show that this is not needed: it suffices to compare them after erasing their annotations. As a consequence, to decide the conversion of two terms, it suffices to normalise them and to compare the results syntactically, after erasure. This also justifies the later removal of these annotations from the syntax.
+
+\begin{definition}[Erasure]\label{def:erasure}
+  The \emph{erasure} $|t|$ of a term $t$ is obtained by removing the type annotations of abstractions, applications, pairs and projections, keeping their levels, and keeping the motives of recursors: for instance, $|\lam{i}{j}{x}{A}{B}{t}| := \lambda^{i,j} x.\,|t|$, $|\app{i}{j}{x}{A}{B}{t}{u}| := |t| \mathbin{@^{i,j}} |u|$, and $|\rec{l}{z}{P}{t}{a}{x}{y}{b}| := \mathsf{rec}^l_{z.|P|}(|t|, |a|, x.y.|b|)$.
+\end{definition}
+
+The motives of recursors cannot be erased. For instance, let $\Gamma := H :_1 \Nat \to \Univ{0},\ g :_0 \Nat \to \Nat,\ c :_0 H\,(g\,\zero)$, and consider the motives $P := z.\,H\,z \to \Nat$ and $P' := z.\,H\,(g\,\zero) \to \Nat$, which are not convertible, assuming that distinct neutral terms are not convertible. Then
+\[
+  \mathsf{rec}_{z.P}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
+  \qquad\text{and}\qquad
+  \mathsf{rec}_{z.P'}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
+\]
+are long normal forms of type $\Nat$, where the abstractions are annotated with $H\,\zero$, $H\,(\suc\,x)$, and $H\,(g\,\zero)$ respectively, and the applications to $c$ with $H\,(g\,\zero)$, since $P[g\,\zero/z] = P'[g\,\zero/z]$. They differ only in their annotations, but they are not related by annotation irrelevance, since $P$ and $P'$ are not convertible; in fact, they are not convertible. This is why the algorithm normalises motives.
+
+\begin{proposition}\label{prop:erasure}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T'$, $\Gamma \vdash T \equiv T' : \Univ{l}$ and $|v| = |v'|$, then $\Gamma \vdash v \annirr v'$.
+    \item If $\Gamma \vdashne_l n : T$, $\Gamma \vdashne_{l'} n' : T'$ and $|n| = |n'|$, then $\Gamma \vdash n \annirr n'$, $l = l'$ and $\Gamma \vdash T \equiv T' : \Univ{l}$.
+    \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash v \annirr v'$, then $|v| = |v'|$.
+  \end{enumerate}
+  Consequently, two long normal forms of the same type are convertible if and only if their erasures are equal.
+\end{proposition}
+\begin{proof}
+  (1) and (2) By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$ or $n'$. The conversion rules are handled by the induction hypothesis, since (1) is stated for convertible types. Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (2). Erasure also keeps the levels, the arguments of type formers and the motives of recursors, up to erasure.
+  \begin{itemize}
+    \item Case of abstractions. Then $v = \lam{i}{j}{x}{A}{B}{w}$ and $v' = \lam{i}{j}{x}{A'}{B'}{w'}$ with $|w| = |w'|$, and $T$ and $T'$ are convertible to $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i}{j}{x}{A'}{B'}$. By \cref{hyp:injectivity}, $A$ and $B$ are convertible to $A'$ and $B'$, so by (1) for $w$ and $w'$, the latter in the context $\Gamma, x :_i A$ by context conversion, $\Gamma, x :_i A \vdash w \annirr w'$, and thus $\Gamma \vdash v \annirr v'$. The case of pairs is similar: the types of the second components are convertible, since the first components are related by $\annirr$, and thus convertible.
+    \item Case of type formers. For instance, $v = \Pit{i}{j}{x}{A}{B}$ and $v' = \Pit{i}{j}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$. By (1), $\Gamma \vdash A \annirr A'$, so $A$ and $A'$ are convertible, and by (1) again, in the context $\Gamma, x :_i A$, $\Gamma, x :_i A \vdash B \annirr B'$. The other cases of long normal forms are immediate or follow from the induction hypothesis.
+    \item Case of variables in (2). Then $n = n' = x$, and $T$ and $T'$ are convertible to the type of $x$ in $\Gamma$, at its level.
+    \item Case of applications in (2). Then $n = \app{i}{j}{x}{A}{B}{n_1}{w}$ and $n' = \app{i}{j}{x}{A'}{B'}{n_1'}{w'}$, with $|n_1| = |n_1'|$ and $|w| = |w'|$. By (2) for $n_1$, $n_1 \annirr n_1'$ and $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i}{j}{x}{A'}{B'}$, so by \cref{hyp:injectivity}, $A$ and $B$ are convertible to $A'$ and $B'$. By (1) for $w$, at the convertible types $A$ and $A'$, $w \annirr w'$. Hence $n \annirr n'$, $l = l' = j$, and the types $B[w/x]$ and $B'[w'/x]$ are convertible.
+    \item Case of projections in (2). Similar.
+    \item Case of recursors in (2). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$. By (1) for the motives, which are long normal forms, $\Gamma, z :_0 \Nat \vdash P \annirr P'$, so $P$ and $P'$ are convertible. By (2) for $n_1$, $n_1 \annirr n_1'$, and by (1) for $w_1$ and $w_2$, at convertible types and in convertible contexts, $w_1 \annirr w_1'$ and $w_2 \annirr w_2'$. Hence $n \annirr n'$, and the types $P[n_1/z]$ and $P'[n_1'/z]$ are convertible.
+  \end{itemize}
+
+  (3) By induction on $v$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, and their immediate subterms which are not annotations are related by $\annirr$, while their annotations are convertible. The erasure removes all the annotations except the motives of recursors. The other immediate subterms of long normal forms are long normal forms or neutral forms, at the types and in the contexts of the corresponding premises, up to conversion; we conclude for them by the induction hypothesis, extended to neutral forms in the same way. For the motives $P$ and $P'$ of recursors, which are convertible long normal forms of the same type, \cref{cor:long-unique} gives $P \annirr P'$, and we conclude by the induction hypothesis, since $P$ is a subterm of $v$.
+
+  For the last part, if $v$ and $v'$ are long normal forms of type $T$ with $|v| = |v'|$, then $v \annirr v'$ by (1), so they are convertible by \cref{lem:annirr-typing}. Conversely, if they are convertible, then $v \annirr v'$ by \cref{cor:long-unique}, so $|v| = |v'|$ by (3).
+\end{proof}
+
+\begin{corollary}[Deciding conversion]\label{cor:decide-conversion}
+  Under the assumptions of \cref{cor:algorithm-total}, let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$, and let $v$ and $v'$ be the results of the algorithm, $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. Then $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
+\end{corollary}
+\begin{proof}
+  By \cref{cor:algorithm-total}, $v$ and $v'$ are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{prop:erasure}.
+\end{proof}
 
 \bibliographystyle{alpha}
 \bibliography{ref}
