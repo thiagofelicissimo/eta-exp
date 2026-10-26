@@ -2062,10 +2062,10 @@ We can now state the result announced in the introduction: if the type system en
 As a consequence of \cref{prop:erasure}, conversion can be decided by normalising and comparing erasures.
 
 \begin{corollary}[Deciding conversion]\label{cor:decide-conversion}
-  Under the assumptions of \cref{cor:algorithm-total}, let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$, and let $v$ and $v'$ be the results of the algorithm, $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. Then $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
+  Under the assumptions of \cref{cor:algorithm-total}, let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  By \cref{cor:algorithm-total}, $v$ and $v'$ are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{prop:erasure}.
+  By \cref{cor:algorithm-total}, there are unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and they are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{prop:erasure}.
 \end{proof}
 
 \bibliographystyle{alpha}
