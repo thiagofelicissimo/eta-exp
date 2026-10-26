@@ -84,11 +84,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 % NEGATIVE HEADS
 
-\newcommand{\hpi}[5]{\mathsf{pi}^{#1,#2}(#4, #3.#5)}
-\newcommand{\hsig}[5]{\mathsf{sig}^{#1,#2}(#4, #3.#5)}
-\newcommand{\hunit}{\mathsf{unit}}
-\newcommand{\hunitl}[1]{\mathsf{unit}_{#1}}
-\newcommand{\dec}[1]{\ulcorner #1 \urcorner}
 \newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
 \newcommand{\etaexp}[2]{\eta_{#1}(#2)}
 \newcommand{\annirr}{\approx}
@@ -139,7 +134,7 @@ In the simply typed setting, the $\eta$-expansion $\etaexp{A}{t}$ of a term $t$ 
 In dependent type theory, two difficulties arise.
 First, a term does not have a unique type, but only a unique type up to conversion, and this type need not be syntactically a type former: a term $t : T$ can be $\eta$-expanded as a function as soon as $T$ is \emph{convertible} to a dependent function type $\Pit{i}{j}{x}{A}{B}$.
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
-We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which is a negative type former together with its arguments, such as $\hpi{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $h$ if $T$ is convertible to the type represented by $h$ (\cref{sec:heads}).
+We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which is a canonical type built with a negative type former, such as $\Pit{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $h$ if $T$ is convertible to $h$ (\cref{sec:heads}).
 Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}, \cref{rem:eta-irrelevance}).
 
 \paragraph{Outline.}
@@ -448,69 +443,51 @@ Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed rep
 \subsection{Negative heads and $\eta$-expansion}\label{sec:heads}
 
 \begin{definition}[Negative heads]\label{def:heads}
-  \emph{Negative heads} are given by the grammar
+  \emph{Negative heads} are the canonical types built with a negative type former:
   \[
-    h ::= \hpi{i}{j}{x}{A}{B} \mid \hsig{i}{j}{x}{A}{B} \mid \hunitl{l}
+    h ::= \Pit{i}{j}{x}{A}{B} \mid \Sigt{i}{j}{x}{A}{B} \mid \Unitl{l}
   \]
-  where $A$ and $B$ are terms, and $x$ is bound in $B$.
-  The type $\dec{h}$ represented by a negative head $h$, and its level $|h|$, are defined by
-  \begin{align*}
-    \dec{\hpi{i}{j}{x}{A}{B}} &:= \Pit{i}{j}{x}{A}{B} & |\hpi{i}{j}{x}{A}{B}| &:= \max(i,j) \\
-    \dec{\hsig{i}{j}{x}{A}{B}} &:= \Sigt{i}{j}{x}{A}{B} & |\hsig{i}{j}{x}{A}{B}| &:= \max(i,j) \\
-    \dec{\hunitl{l}} &:= \Unitl{l} & |\hunitl{l}| &:= l
-  \end{align*}
-  A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$.
+  The \emph{level} $l_h$ of a negative head $h$ is $\max(i,j)$ if $h$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $h = \Unitl{l}$.
+  A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash T \equiv h : \Univ{l_h}$.
 \end{definition}
 
-In other words, $\negh{\Gamma}{T}{h}$ states that $T$ is convertible to the negative type former described by $h$, and $h$ records the arguments of this type former. Note that $\negh{\Gamma}{T}{h}$ implies, by validity, that $T$ and $\dec{h}$ are types at level $|h|$.
+In other words, $\negh{\Gamma}{T}{h}$ states that $T$ is convertible to the negative type former $h$, whose arguments are recorded by $h$. Note that $\negh{\Gamma}{T}{h}$ implies, by validity, that $T$ and $h$ are types at level $l_h$, which is the only level at which $h$ can be typed.
 A type can have several negative heads, whose components are only determined up to conversion.
 
 \begin{definition}[$\eta$-expansion of a term along a head]\label{def:eta-exp}
   For a negative head $h$ and a term $t$, we define the term $\etaexp{h}{t}$ by
   \begin{align*}
-    \etaexp{\hpi{i}{j}{x}{A}{B}}{t} &:= \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \quad \text{where $x$ is fresh} \\
-    \etaexp{\hsig{i}{j}{x}{A}{B}}{t} &:= \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} \\
-    \etaexp{\hunitl{l}}{t} &:= \tunitl{l}
+    \etaexp{\Pit{i}{j}{x}{A}{B}}{t} &:= \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \quad \text{where $x$ is fresh} \\
+    \etaexp{\Sigt{i}{j}{x}{A}{B}}{t} &:= \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} \\
+    \etaexp{\Unitl{l}}{t} &:= \tunitl{l}
   \end{align*}
 \end{definition}
 
-The annotations of $\etaexp{h}{t}$ are given by $h$, and not by the type of $t$. For instance, if $t$ has type $T$ and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$, then $\etaexp{\hpi{i}{j}{x}{A}{B}}{t}$ is annotated with $A$ and $x.B$, which do not appear in $T$.
+The annotations of $\etaexp{h}{t}$ are given by $h$, and not by the type of $t$. For instance, if $t$ has type $T$ and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$, then $\etaexp{\Pit{i}{j}{x}{A}{B}}{t}$ is annotated with $A$ and $x.B$, which do not appear in $T$.
 Compared to the simply typed setting, where $\etaexp{A}{t}$ is determined by the type $A$ of $t$, we thus need to choose a head, and different choices of heads give different expansions.
-The $\eta$-rules of conversion correspond to the case where the head is read off the syntactic type of $t$: for instance, if $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, the $\eta$-rule gives $\Gamma \vdash_{\max(i,j)} t \equiv \etaexp{\hpi{i}{j}{x}{A}{B}}{t} : \Pit{i}{j}{x}{A}{B}$.
+The $\eta$-rules of conversion correspond to the case where the head is read off the syntactic type of $t$: for instance, if $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, the $\eta$-rule gives $\Gamma \vdash_{\max(i,j)} t \equiv \etaexp{\Pit{i}{j}{x}{A}{B}}{t} : \Pit{i}{j}{x}{A}{B}$.
 This extends to all heads of the type of $t$.
 
 \begin{lemma}[Typing of $\eta$-expansions]\label{lem:eta-typing}
-  If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{h}$, then $l = |h|$, $\Gamma \vdash_l \etaexp{h}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{h}{t} : T$.
+  If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{h}$, then $l = l_h$, $\Gamma \vdash_l \etaexp{h}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{h}{t} : T$.
 \end{lemma}
 \begin{proof}
-  By validity, $\Gamma \vdash T : \Univ{l}$ and $\Gamma \vdash T : \Univ{|h|}$, so $l = |h|$ by uniqueness of types. By the conversion rule, $\Gamma \vdash_l t : \dec{h}$.
-  If $h = \hpi{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : \dec{h}$, and we conclude with the conversion rule and validity.
+  By validity, $\Gamma \vdash T : \Univ{l}$ and $\Gamma \vdash T : \Univ{l_h}$, so $l = l_h$ by uniqueness of types. By the conversion rule, $\Gamma \vdash_l t : h$.
+  If $h = \Pit{i}{j}{x}{A}{B}$, then by validity and inversion, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, so the $\eta$-rule for dependent functions gives $\Gamma \vdash_l t \equiv \etaexp{h}{t} : h$, and we conclude with the conversion rule and validity.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
 
-Since the types $\dec{h}$ are canonical, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $h$ and $h'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ has a negative head, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
+Since negative heads are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $h$ and $h'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ has a negative head, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
 \subsection{Substitution and iterated expansions}\label{sec:iterated}
 
-Heads contain terms, so substitutions act on them, and the relation $\mathsf{neg}$ is stable under substitution.
-
-\begin{definition}[Substitution in heads]\label{def:head-subst}
-  For a negative head $h$ and a substitution $\sigma$, we define the head $h[\sigma]$ by
-  \begin{align*}
-    \hpi{i}{j}{x}{A}{B}[\sigma] &:= \hpi{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
-    \hsig{i}{j}{x}{A}{B}[\sigma] &:= \hsig{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
-    \hunitl{l}[\sigma] &:= \hunitl{l}
-  \end{align*}
-  where, as usual, $x$ is chosen neither in the domain of $\sigma$ nor free in its values.
-\end{definition}
-
-Clearly, $\dec{h[\sigma]} = \dec{h}[\sigma]$, $|h[\sigma]| = |h|$ and $\etaexp{h}{t}[\sigma] = \etaexp{h[\sigma]}{t[\sigma]}$. For the last equation, if $h = \hpi{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{h}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$.
+Negative heads are stable under substitution, with $l_{h[\sigma]} = l_h$, and $\etaexp{h}{t}[\sigma] = \etaexp{h[\sigma]}{t[\sigma]}$: if $h = \Pit{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{h}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$.
 
 \begin{lemma}[Stability of $\mathsf{neg}$ under substitution]\label{lem:neg-subst}
   If $\negh{\Gamma}{T}{h}$ and $\Delta \vdash \sigma : \Gamma$, then we have $\negh{\Delta}{T[\sigma]}{h[\sigma]}$.
 \end{lemma}
 \begin{proof}
-  By definition, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$. From $\Delta \vdash \sigma : \Gamma$, we get $\Delta \vdash \sigma \equiv \sigma : \Gamma$ by reflexivity of conversion. Hence, by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv \dec{h}[\sigma] : \Univ{|h|}[\sigma]$. We conclude since $\dec{h}[\sigma] = \dec{h[\sigma]}$, $\Univ{|h|}[\sigma] = \Univ{|h|}$ and $|h| = |h[\sigma]|$.
+  By definition, $\Gamma \vdash T \equiv h : \Univ{l_h}$. From $\Delta \vdash \sigma : \Gamma$, we get $\Delta \vdash \sigma \equiv \sigma : \Gamma$ by reflexivity of conversion. Hence, by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv h[\sigma] : \Univ{l_h}[\sigma]$. We conclude since $\Univ{l_h}[\sigma] = \Univ{l_h}$ and $l_h = l_{h[\sigma]}$.
 \end{proof}
 
 In the simply typed report, we used iterated expansions $\eta_A^n(t)$, in which the same expansion is applied $n$ times. In the dependent setting, each expansion is along a head, and different heads of the same type can be used at each step, so iterated expansions are indexed by lists of heads.
@@ -538,7 +515,7 @@ Thus $\etaexp{h_1 \ldots h_n}{t} = \etaexp{h_1}{\cdots \etaexp{h_n}{t} \cdots}$:
 \end{lemma}
 \begin{proof}
   (1) By induction on $H$. If $H = \varepsilon$, both sides are $\etaexp{H'}{t}$. If $H = h\,H_0$, then $\etaexp{h\,H_0}{\etaexp{H'}{t}} = \etaexp{h}{\etaexp{H_0}{\etaexp{H'}{t}}} = \etaexp{h}{\etaexp{H_0 H'}{t}} = \etaexp{h\,H_0 H'}{t}$, by the induction hypothesis.
-  (2) By induction on $H$. If $H = h\,H_0$, then $\etaexp{h}{\etaexp{H_0}{t}}[\sigma] = \etaexp{h[\sigma]}{\etaexp{H_0}{t}[\sigma]} = \etaexp{h[\sigma]}{\etaexp{H_0[\sigma]}{t[\sigma]}}$, by the remark after \cref{def:head-subst} and the induction hypothesis.
+  (2) By induction on $H$. If $H = h\,H_0$, then $\etaexp{h}{\etaexp{H_0}{t}}[\sigma] = \etaexp{h[\sigma]}{\etaexp{H_0}{t}[\sigma]} = \etaexp{h[\sigma]}{\etaexp{H_0[\sigma]}{t[\sigma]}}$, by the remark before \cref{lem:neg-subst} and the induction hypothesis.
   (3) By \cref{lem:neg-subst}, applied to every element of $H$.
   (4) By induction on $H$. If $H = h\,H_0$, the induction hypothesis gives $\Gamma \vdash_l \etaexp{H_0}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{H_0}{t} : T$, and \cref{lem:eta-typing} applied to $\etaexp{H_0}{t}$ and $h$ gives $\Gamma \vdash_l \etaexp{h}{\etaexp{H_0}{t}} : T$ and $\Gamma \vdash_l \etaexp{H_0}{t} \equiv \etaexp{h}{\etaexp{H_0}{t}} : T$. We conclude by transitivity.
 \end{proof}
@@ -674,10 +651,10 @@ As in the simply typed report, the expansion rule can be applied several times i
 \end{lemma}
 \begin{proof}
   (1) By induction on $H$, applying the expansion rule once for each head.
-  (2) By induction on $H$, using \cref{lem:iterated}(4) to type the intermediate terms. It suffices to show that $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : T$ when $\negh{\Gamma}{T}{h}$. By \cref{lem:eta-typing}, $l = |h|$, and by the conversion rule, $\Gamma \vdash_l t \Rede t' : \dec{h}$.
-  If $h = \hpi{i}{j}{x}{A}{B}$, then $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$ by validity and inversion, so $A$ and $B$ expand to themselves by \cref{lem:peta-basic}(1). By weakening, $\Gamma, x :_i A \vdash_l t \Rede t' : \dec{h}$, and $\Gamma, x :_i A \vdash_i x \Rede x : A$ by the congruence rule for variables. The congruence rule for applications gives $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \Rede \app{i}{j}{x}{A}{B}{t'}{x} : B$, and the one for abstractions gives $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : \dec{h}$. We conclude with the conversion rule.
-  If $h = \hsig{i}{j}{x}{A}{B}$, the congruence rules for projections give $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \Rede \proj{1}{i}{j}{x}{A}{B}{t'} : A$ and $\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \Rede \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, which are the premises of the congruence rule for the pair $\etaexp{h}{t}$.
-  If $h = \hunitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
+  (2) By induction on $H$, using \cref{lem:iterated}(4) to type the intermediate terms. It suffices to show that $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : T$ when $\negh{\Gamma}{T}{h}$. By \cref{lem:eta-typing}, $l = l_h$, and by the conversion rule, $\Gamma \vdash_l t \Rede t' : h$.
+  If $h = \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$ by validity and inversion, so $A$ and $B$ expand to themselves by \cref{lem:peta-basic}(1). By weakening, $\Gamma, x :_i A \vdash_l t \Rede t' : h$, and $\Gamma, x :_i A \vdash_i x \Rede x : A$ by the congruence rule for variables. The congruence rule for applications gives $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \Rede \app{i}{j}{x}{A}{B}{t'}{x} : B$, and the one for abstractions gives $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : h$. We conclude with the conversion rule.
+  If $h = \Sigt{i}{j}{x}{A}{B}$, the congruence rules for projections give $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \Rede \proj{1}{i}{j}{x}{A}{B}{t'} : A$ and $\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \Rede \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, which are the premises of the congruence rule for the pair $\etaexp{h}{t}$.
+  If $h = \Unitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
 
 For a substitution $\sigma$, we write $\Delta \vdash \sigma \Rede \sigma' : \Gamma$ if $\Delta \vdash_k \sigma(x) \Rede \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\sigma(x) = \sigma'(x)$ for the other variables.
@@ -711,7 +688,7 @@ Note the role of the annotations in the last part of the lemma: the premises of 
   In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
 \end{lemma}
 \begin{proof}
-  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $|h| = 0$ and $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $\dec{h}$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $l_h = 0$ and $\Gamma \vdash \Nat \equiv h : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $h$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{proof}
 
 We will also need the following inversion property for sequences of $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction.
@@ -823,8 +800,7 @@ As in the simply typed report, parallel $\beta$-reduction has the diamond proper
     \cd{\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}} &:= \cd{b}[\cd{n}/x, \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}}/y] \\
     \cd{\rec{l}{z}{P}{n}{a}{x}{y}{b}} &:= \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}} \quad \text{if $n$ is neither $\zero$ nor of the form $\suc\,m$}
   \end{align*}
-  and, for variables, type formers and introductions, by applying $\cd{(-)}$ to all immediate subterms, including annotations; for instance, $\cd{x} := x$ and $\cd{(\lam{i}{j}{x}{A}{B}{t})} := \lam{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}}$.
-  For a negative head $h$, we write $\cd{h}$ for the head obtained by applying $\cd{(-)}$ to its components: $\cd{\hpi{i}{j}{x}{A}{B}} := \hpi{i}{j}{x}{\cd{A}}{\cd{B}}$, similarly for $\mathsf{sig}$, and $\cd{\hunitl{l}} := \hunitl{l}$.
+  and, for variables, type formers and introductions, by applying $\cd{(-)}$ to all immediate subterms, including annotations; for instance, $\cd{x} := x$ and $\cd{(\lam{i}{j}{x}{A}{B}{t})} := \lam{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}}$. In particular, the complete development of a negative head $h$ is a negative head $\cd{h}$, with $l_{\cd{h}} = l_h$.
 \end{definition}
 
 \begin{lemma}[Triangle property]\label{lem:triangle}
@@ -894,11 +870,11 @@ In the simply typed report, every expansion of an abstraction was again an abstr
   \begin{itemize}
     \item Case of the congruence rule. Then $v = \lam{i}{j}{x}{A_1}{B_1}{s_1}$ with $\Gamma \vdash A \Rede A_1 : \Univ{i}$, $\Gamma, x :_i A \vdash B \Rede B_1 : \Univ{j}$ and $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$. We take $s'' := s_1$, and $A_1$ and $B_1$ are convertible to $A$ and $B$ by \cref{lem:peta-basic}(2).
     \item Case of the conversion rule. By the induction hypothesis.
-    \item Case of the expansion rule. Then $v = \etaexp{h}{w}$ with $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede w : T$ and $\negh{\Gamma}{T}{h}$. By inversion of typing, $\Gamma \vdash T \equiv \Pit{i}{j}{x}{A}{B} : \Univ{l}$, and by \cref{lem:eta-typing}, $l = |h|$, so $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \dec{h} : \Univ{l}$. Hence, by \cref{hyp:injectivity}, $h = \hpi{i}{j}{x}{A''}{B''}$ with $\Gamma \vdash A \equiv A'' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$.
+    \item Case of the expansion rule. Then $v = \etaexp{h}{w}$ with $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede w : T$ and $\negh{\Gamma}{T}{h}$. By inversion of typing, $\Gamma \vdash T \equiv \Pit{i}{j}{x}{A}{B} : \Univ{l}$, and by \cref{lem:eta-typing}, $l = l_h$, so $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv h : \Univ{l}$. Hence, by \cref{hyp:injectivity}, $h = \Pit{i}{j}{x}{A''}{B''}$ with $\Gamma \vdash A \equiv A'' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$.
     By the induction hypothesis, $w = \lam{i}{j}{x}{A_1}{B_1}{r''}$ with $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$ and $r'' \reddh s_1$ for some $s_1$.
     Because $x$ is not in $\Gamma$ and $w$ is typed in $\Gamma$, we can choose $x$ as the bound variable of $\etaexp{h}{w}$, so that $v = \lam{i}{j}{x}{A''}{B''}{(\app{i}{j}{x}{A''}{B''}{w}{x})}$. We take $s'' := \app{i}{j}{x}{A''}{B''}{w}{x}$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$.
   \end{itemize}
-  (2) Similarly, by induction on the derivation. In the case of the expansion rule, $h = \hsig{i}{j}{x}{A''}{B''}$ with $A''$ and $B''$ convertible to $A$ and $B$, and the induction hypothesis gives $w = \pairt{i}{j}{x}{A_1}{B_1}{r''}{q''}$ with $r'' \reddh a_1$ and $q'' \reddh b_1$. We take $a'' := \proj{1}{i}{j}{x}{A''}{B''}{w}$ and $b'' := \proj{2}{i}{j}{x}{A''}{B''}{w}$, so that $a'' \redh r'' \reddh a_1$ and $b'' \redh q'' \reddh b_1$.
+  (2) Similarly, by induction on the derivation. In the case of the expansion rule, $h = \Sigt{i}{j}{x}{A''}{B''}$ with $A''$ and $B''$ convertible to $A$ and $B$, and the induction hypothesis gives $w = \pairt{i}{j}{x}{A_1}{B_1}{r''}{q''}$ with $r'' \reddh a_1$ and $q'' \reddh b_1$. We take $a'' := \proj{1}{i}{j}{x}{A''}{B''}{w}$ and $b'' := \proj{2}{i}{j}{x}{A''}{B''}{w}$, so that $a'' \redh r'' \reddh a_1$ and $b'' \redh q'' \reddh b_1$.
 \end{proof}
 
 Unlike in the simply typed report, the annotations $A''$ and $B''$ of $v$ are not reducts of $A$ and $B$ in general: when the derivation ends with the expansion rule, they are the components of the last head, which are only convertible to $A$ and $B$. We only use this lemma for introductions in the principal position of a $\beta$-redex, where these annotations disappear when the redex is contracted (\cref{thm:commutation}).
@@ -993,7 +969,7 @@ Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:p
 
   For the direct implication, we proceed by induction on the derivation of $\Gamma \vdash_l t \equiv u : T$.
   The equivalence rules are immediate, and the rule of conversion of types follows from the fact that both kinds of steps are closed under the conversion of types, by the conversion rule of typing for $\beta$-steps and by the conversion rule of $\rede$ for $\eta$-steps.
-  The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the head read off the type: for instance, the $\eta$-rule for dependent functions is the expansion along $\hpi{i}{j}{x}{A}{B}$.
+  The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the head read off the type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$.
   For a congruence rule, the induction hypothesis gives sequences relating the corresponding immediate subterms, at the corresponding premises, and we replace the subterms one after the other, as in the proof of \cref{lem:peta-basic}(5). By the converse implication, the intermediate terms of these sequences are well typed and convertible to the original subterms. Hence, by \cref{lem:conv-premises} and context conversion, each step for a subterm is lifted to a step for the whole term: by the compatible closure for $\beta$-steps, and by a congruence rule of $\rede$ followed by the conversion rule for $\eta$-steps.
 \end{proof}
 
@@ -1045,7 +1021,7 @@ Up to now, all the results hold on the nose: the diamond properties, the commuta
   \]
   where we leave the annotations of abstractions and applications implicit. They are $\beta$-normal, and $\Gamma \vdash A \equiv C : \Univ{0}$, by the $\eta$-rule for $g$.
   Let $t := \lam{0}{0}{x}{A}{\Nat}{\zero}$, of type $\Pit{0}{0}{x}{A}{\Nat}$, which is $\beta$-normal.
-  Since $h := \hpi{0}{0}{x}{C}{\Nat}$ is a head of this type,
+  Since $h := \Pit{0}{0}{x}{C}{\Nat}$ is a head of this type,
   \[
     \Gamma \vdash_0 t \rede \etaexp{h}{t} = \lam{0}{0}{x}{C}{\Nat}{(\app{0}{0}{x}{C}{\Nat}{t}{x})} : \Pit{0}{0}{x}{A}{\Nat}
     \qquad\text{and}\qquad
@@ -1184,25 +1160,25 @@ Expansions along the same head, or, assuming \cref{hyp:injectivity}, along heads
 \begin{lemma}[Compatibility with expansions]\label{lem:annirr-eta}
   Let $\Gamma \vdash t \annirr u$.
   \begin{enumerate}
-    \item If $\Gamma \vdash \dec{h} : \Univ{|h|}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h}{u}$.
-    \item Assume \cref{hyp:injectivity}. If $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$.
+    \item If $\Gamma \vdash h : \Univ{l_h}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h}{u}$.
+    \item Assume \cref{hyp:injectivity}. If $\Gamma \vdash h \equiv h' : \Univ{l}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
   In both cases, $h$ and $h'$ (with $h' := h$ in the first case) are built with the same constructor and levels, and their components are convertible: in the first case by inversion and reflexivity of conversion, and in the second case by \cref{hyp:injectivity}.
   \begin{itemize}
-    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr u$, and by weakening, these conversions also hold in $\Gamma, x :_i A$. Hence
+    \item If $h = \Pit{i}{j}{x}{A}{B}$ and $h' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr u$, and by weakening, these conversions also hold in $\Gamma, x :_i A$. Hence
     \[
       \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{u}{x}
     \]
     and thus $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$ by the rule for abstractions.
-    \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{u}$ for $k = 1, 2$, and we conclude with the rule for pairs.
-    \item If $h = h' = \hunitl{l}$, then $\etaexp{h}{t} = \tunitl{l} = \etaexp{h'}{u}$. \qedhere
+    \item If $h = \Sigt{i}{j}{x}{A}{B}$ and $h' = \Sigt{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{u}$ for $k = 1, 2$, and we conclude with the rule for pairs.
+    \item If $h = h' = \Unitl{l}$, then $\etaexp{h}{t} = \tunitl{l} = \etaexp{h'}{u}$. \qedhere
   \end{itemize}
 \end{proof}
 
 \begin{remark}\label{rem:eta-irrelevance}
-  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, by \cref{lem:eta-typing}, $|h| = l = |h'|$, so $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$. Moreover, $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
+  Assuming \cref{hyp:injectivity}, two expansions of the same term along heads of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$. Indeed, by \cref{lem:eta-typing}, $l_h = l = l_{h'}$, so $\Gamma \vdash h \equiv h' : \Univ{l}$. Moreover, $\Gamma \vdash t \annirr t$ by \cref{lem:annirr-basic}(1), so we conclude by \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
 \end{remark}
 
 \subsection{Simulation of reductions}
@@ -1216,7 +1192,7 @@ Reductions can be transported along annotation irrelevance. For parallel $\eta$-
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
   \begin{itemize}
-    \item Expansion rule: $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash t_0 \annirr u_0$ for some $u_0$. We take $u' := \etaexp{h}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash t' \annirr u'$ by \cref{lem:annirr-eta}(1), since $\dec{h}$ is well typed by validity.
+    \item Expansion rule: $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash t_0 \annirr u_0$ for some $u_0$. We take $u' := \etaexp{h}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash t' \annirr u'$ by \cref{lem:annirr-eta}(1), since $h$ is well typed by validity.
     \item Conversion rule: we apply the induction hypothesis and the conversion rule.
     \item Congruence rules: $t' = c$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $\Delta \vdash_k s \Rede s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$, and $T$ is the canonical type of $t$.
     By definition of $\annirr$, $u$ has the same constructor and levels as $t$. For each immediate subterm $s$ of $t$ which is not an annotation, the corresponding subterm $p$ of $u$ satisfies $\Delta \vdash s \annirr p$, where $\Delta$ is the context of the corresponding premise of $t$. By the induction hypothesis, $\Delta \vdash_k p \Rede p' : S$ and $\Delta \vdash s' \annirr p'$ for some $p'$.
@@ -1281,7 +1257,7 @@ In the dependent setting, both results only hold up to annotation irrelevance, a
 \subsection{Complete developments and expansions}
 
 In the simply typed report, the witnesses of postponement are complete developments, which absorb the expansions of introductions: $\cd{\etaexp{A}{m}} = \cd{m}$ if $m$ is an introduction. In the dependent setting, this only holds up to annotation irrelevance, because the annotations of $\cd{\etaexp{h}{m}}$ come from the head $h$, and not from $m$.
-In the rest of this section, we use without mention that, assuming \cref{hyp:injectivity}, well-typed terms are convertible to their complete developments (\cref{lem:triangle}). In particular, if $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash \dec{h} \equiv \dec{\cd{h}} : \Univ{|h|}$ and $\negh{\Gamma}{T}{\cd{h}}$, since the components of $h$ are well typed by validity and inversion.
+In the rest of this section, we use without mention that, assuming \cref{hyp:injectivity}, well-typed terms are convertible to their complete developments (\cref{lem:triangle}). In particular, if $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash h \equiv \cd{h} : \Univ{l_h}$ and $\negh{\Gamma}{T}{\cd{h}}$, since the components of $h$ are well typed by validity and inversion.
 
 \begin{lemma}[Complete developments absorb expansions]\label{lem:cd-eta}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l m : T$.
@@ -1294,28 +1270,28 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
 \end{lemma}
 \begin{proof}
   (1) By inversion and \cref{hyp:injectivity}, $m$ is an introduction of the type former of $h$, with the same levels, and with annotations convertible to the components of $h$.
-  If $h = \hpi{i}{j}{x}{C}{D}$, then $m = \lam{i}{j}{y}{A}{B}{r}$ with $\Gamma \vdash A \equiv C : \Univ{i}$ and $\Gamma, y :_i A \vdash B \equiv D[y/x] : \Univ{j}$. As $x \notin \FV(m)$, we have $\cd{(\app{i}{j}{x}{C}{D}{m}{x})} = \cd{r}[x/y]$, and thus, by $\alpha$-equivalence,
+  If $h = \Pit{i}{j}{x}{C}{D}$, then $m = \lam{i}{j}{y}{A}{B}{r}$ with $\Gamma \vdash A \equiv C : \Univ{i}$ and $\Gamma, y :_i A \vdash B \equiv D[y/x] : \Univ{j}$. As $x \notin \FV(m)$, we have $\cd{(\app{i}{j}{x}{C}{D}{m}{x})} = \cd{r}[x/y]$, and thus, by $\alpha$-equivalence,
   \[
     \cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{r}[x/y]} = \lam{i}{j}{y}{\cd{C}}{\cd{D}[y/x]}{\cd{r}}
     \qquad
     \cd{m} = \lam{i}{j}{y}{\cd{A}}{\cd{B}}{\cd{r}}
   \]
   whose annotations are convertible. Moreover, $\cd{r}$ is well typed in $\Gamma, y :_i A$, and thus in $\Gamma, y :_i \cd{C}$ by context conversion, so $\Gamma, y :_i \cd{C} \vdash \cd{r} \annirr \cd{r}$ by \cref{lem:annirr-basic}(1), and $\Gamma \vdash \cd{\etaexp{h}{m}} \annirr \cd{m}$.
-  If $h = \hsig{i}{j}{x}{C}{D}$, then $m = \pairt{i}{j}{x}{A}{B}{a}{b}$, and $\cd{\etaexp{h}{m}} = \pairt{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{a}}{\cd{b}}$, while $\cd{m} = \pairt{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{a}}{\cd{b}}$.
-  If $h = \hunitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
+  If $h = \Sigt{i}{j}{x}{C}{D}$, then $m = \pairt{i}{j}{x}{A}{B}{a}{b}$, and $\cd{\etaexp{h}{m}} = \pairt{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{a}}{\cd{b}}$, while $\cd{m} = \pairt{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{a}}{\cd{b}}$.
+  If $h = \Unitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
 
-  (2) If $h = \hpi{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{h}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\mathsf{sig}$ is similar, and if $h = \hunit$, both sides are $\tunit$.
-  The second part follows by \cref{lem:annirr-eta}(2), since $\Gamma \vdash \dec{\cd{h}} \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash \cd{m} \annirr \cd{m}$.
+  (2) If $h = \Pit{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{h}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\Sigma$ is similar, and if $h = \Unitl{l}$, both sides are $\tunitl{l}$.
+  The second part follows by \cref{lem:annirr-eta}(2), since $\Gamma \vdash \cd{h} \equiv h : \Univ{l_h}$ and $\Gamma \vdash \cd{m} \annirr \cd{m}$.
 
   (3) If $H = \varepsilon$, this is \cref{lem:annirr-basic}(1). Otherwise, let $H = h_1 \ldots h_n$. For $1 \leq k < n$, the term $\etaexp{h_{k+1} \ldots h_n}{m}$ is an introduction of type $T$ in $\Gamma$, by \cref{lem:iterated}(4), so by (1), $\Gamma \vdash \cd{\etaexp{h_k \ldots h_n}{m}} \annirr \cd{\etaexp{h_{k+1} \ldots h_n}{m}}$. By transitivity (\cref{lem:annirr-equiv}), $\Gamma \vdash \cd{\etaexp{H}{m}} \annirr \cd{\etaexp{h_n}{m}}$, and we conclude by (1) if $m$ is an introduction, and by (2) otherwise.
 
-  (4) By induction on $H$. If $H = \varepsilon$, this is reflexivity. Otherwise, let $H = h\,H_0$. By inversion and \cref{hyp:injectivity}, $\etaexp{h}{\etaexp{H_0}{m}}$ is an abstraction, so $h = \hpi{i}{j}{x}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, and
+  (4) By induction on $H$. If $H = \varepsilon$, this is reflexivity. Otherwise, let $H = h\,H_0$. By inversion and \cref{hyp:injectivity}, $\etaexp{h}{\etaexp{H_0}{m}}$ is an abstraction, so $h = \Pit{i}{j}{x}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, and
   \[
     \cd{(\app{i}{j}{x}{A}{B}{\etaexp{H}{m}}{q})} = \cd{(\app{i}{j}{x}{C}{D}{\etaexp{H_0}{m}}{x})}[\cd{q}/x].
   \]
   If $\etaexp{H_0}{m}$ is an abstraction $\lam{i}{j}{y}{C'}{D'}{r}$, which is the case if $H_0 \neq \varepsilon$, by typing and \cref{hyp:injectivity}, this is $\cd{r}[x/y][\cd{q}/x] = \cd{r}[\cd{q}/y] = \cd{(\app{i}{j}{x}{A}{B}{\etaexp{H_0}{m}}{q})}$, and we conclude by the induction hypothesis.
   Otherwise, $H_0 = \varepsilon$ and $m$ is not an abstraction, and this is $\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{\cd{q}}$, which is related by $\annirr$ to $\app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{m}}{\cd{q}} = \cd{(\app{i}{j}{x}{A}{B}{m}{q})}$, since their annotations are convertible.
-  Projections are treated in the same way, using that $\cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{h}{p}})} = \cd{(\proj{k}{i}{j}{x}{C}{D}{p})}$ for $h = \hsig{i}{j}{x}{C}{D}$.
+  Projections are treated in the same way, using that $\cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{h}{p}})} = \cd{(\proj{k}{i}{j}{x}{C}{D}{p})}$ for $h = \Sigt{i}{j}{x}{C}{D}$.
 \end{proof}
 
 \begin{proposition}\label{prop:cd-eta}
@@ -1843,7 +1819,7 @@ The algorithm of \cref{sec:algorithm} computes the weak head normal form of the 
     \item Case of the functional $\beta$-rule of $\red_{\mathsf{w}}$. Then $t = \app{i}{j}{x}{A}{B}{s}{q}$ and $t_1 = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1}$, where $s_1$ is an abstraction, $\Gamma \vdash_{\max(i,j)} s \Rede s_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $s_1 = \etaexp{K}{d}$, where $\Gamma \vdash s \Rede d$ by a congruence rule followed by conversions.
     \begin{itemize}
       \item If $K = \varepsilon$, then $d = s_1$ is an abstraction, and so is $s$: $s = \lam{i}{j}{x}{A'}{B'}{p}$ and $s_1 = \lam{i}{j}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_i A' \vdash_j p \Rede p_1 : B'$, where $A'$ is convertible to $A$ by \cref{hyp:injectivity}. Then $t \red_{\mathsf{w}} p[q/x]$ and $t_2 = p_1[q_1/x]$, and we take $t' := p[q/x]$ and $t_2' := t_2$, using \cref{lem:peta-subst} and the conversion rule.
-      \item Otherwise, $K = h\,K'$, where $h = \hpi{i}{j}{z}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, by \cref{hyp:injectivity}, so $s_1 = \lam{i}{j}{z}{C}{D}{(\app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{z})}$ and $t_2 = \app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{q_1}$. The redex contracted in $t_1$ was created by the expansion. We take $t' := t$ and $t_2' := \app{i}{j}{x}{A_1}{B_1}{\etaexp{K'}{d}}{q_1}$, so that $\Gamma \vdash_l t \Rede t_2' : S$ by the congruence rule for applications, using \cref{lem:stacking}(1) for $s \Rede \etaexp{K'}{d}$, and $\Gamma \vdash t_2' \annirr t_2$, since their annotations are convertible.
+      \item Otherwise, $K = h\,K'$, where $h = \Pit{i}{j}{z}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, by \cref{hyp:injectivity}, so $s_1 = \lam{i}{j}{z}{C}{D}{(\app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{z})}$ and $t_2 = \app{i}{j}{z}{C}{D}{\etaexp{K'}{d}}{q_1}$. The redex contracted in $t_1$ was created by the expansion. We take $t' := t$ and $t_2' := \app{i}{j}{x}{A_1}{B_1}{\etaexp{K'}{d}}{q_1}$, so that $\Gamma \vdash_l t \Rede t_2' : S$ by the congruence rule for applications, using \cref{lem:stacking}(1) for $s \Rede \etaexp{K'}{d}$, and $\Gamma \vdash t_2' \annirr t_2$, since their annotations are convertible.
     \end{itemize}
     \item Case of a product $\beta$-rule. Similarly: if the pair in $t_1$ is not created by an expansion, then $t$ contracts the corresponding redex, and otherwise, $t' := t$ and $t_2'$ is obtained from $t_1$ by removing the last expansion of the principal argument, with the annotations of $t_1$.
     \item Case of a recursor $\beta$-rule. By \cref{lem:peta-nat}, the principal argument of $t_1$ is obtained from the one of $t$ without expansion at its root, so it is $\zero$ or a successor if and only if the one of $t$ is. Then $t$ contracts the corresponding redex, and we take for $t'$ its contractum and $t_2' := t_2$, using \cref{lem:peta-subst} for the second recursor $\beta$-rule, as in the case $K = \varepsilon$ above.
@@ -1929,7 +1905,7 @@ The new aspect is that the type at which a term is normalised need not be syntac
   Neutral terms:
   \begin{mathpar}
     \inferrule
-    {\text{$C$ has no $\red_{\mathsf{w}}$-step and is not of the form $\Pi$, $\Sigma$ or $\Unit$} \\ t \red_{\mathsf{w}}^* h \\ \nfne{\Gamma}{h}{n}{T}}
+    {\text{$C$ has no $\red_{\mathsf{w}}$-step and is not of the form $\Pi$, $\Sigma$ or $\Unit$} \\ t \red_{\mathsf{w}}^* s \\ \nfne{\Gamma}{s}{n}{T}}
     {\nfw{\Gamma}{t}{n}{C}}
     \\
     \inferrule
@@ -1959,7 +1935,7 @@ A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the a
 The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the weak head normal form $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds as the algorithm of the simply typed report: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the weak head normal form of $t$.
 The rule for neutral terms applies at every weak head normal type which is not a negative type former, such as $\Nat$, a universe, or a neutral type like $F\,x$ with $F : \Nat \to \Univ{0}$; at $\Nat$ and at universes, it handles the terms whose weak head normal form is neutral, such as type variables.
 For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the weak head normal form of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
-As in the simply typed report, if $\nfne{\Gamma}{h}{n}{T}$, then $h$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $h$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
+As in the simply typed report, if $\nfne{\Gamma}{s}{n}{T}$, then $s$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $s$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
 
 The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
 Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their annotation. Unlike the other annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
@@ -2038,7 +2014,7 @@ Conversely, on well-typed inputs, the algorithm only returns long normal forms c
     \item Rules for $\Sigma$ and $\Unit$. Similarly, by the $\eta$-rules.
     \item Rules for $\Nat$. Then $t \reddb \zero$, or $t \reddb \suc\,m$ with $\Gamma \vdash_0 m : \Nat$ by inversion, and we conclude by the induction hypothesis in the second case.
     \item Rules for universes. For instance, if $t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash_l t \equiv \Pit{i}{j}{x}{A}{B} : \Univ{k}$, where $C = \Univ{k}$, so by inversion and uniqueness of types, $k = \max(i,j)$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$. By the induction hypothesis, $v_A$ and $v_B$ are long normal forms convertible to $A$ and $B$, the latter in $\Gamma, x :_i v_A$ by context conversion, and we conclude by the congruence rule for $\Pi$. The other type formers are similar, using \cref{hyp:injectivity} for $\Univ{k'}$ and $\Unitl{k'}$, whose types $\Univ{k'^+}$ and $\Univ{k'}$ must be convertible to $\Univ{k}$, so that $k = k'^+$ and $k = k'$, respectively.
-    \item Rule for neutral terms. Then $t \red_{\mathsf{w}}^* h$ and $\nfne{\Gamma}{h}{n}{T}$, and $\Gamma \vdash_l h : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv h \equiv n : C$. Moreover, $C$ has no negative head: otherwise, by \cref{lem:canonical-whnf}, $C$ would weak head reduce to a negative type former, and since $C$ has no $\red_{\mathsf{w}}$-step, it would be one. Since $C$ is a type, it is convertible to a long normal form by assumption, so $\Gamma \vdashnf_l n : C$.
+    \item Rule for neutral terms. Then $t \red_{\mathsf{w}}^* s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. Moreover, $C$ has no negative head: otherwise, by \cref{lem:canonical-whnf}, $C$ would weak head reduce to a negative type former, and since $C$ has no $\red_{\mathsf{w}}$-step, it would be one. Since $C$ is a type, it is convertible to a long normal form by assumption, so $\Gamma \vdashnf_l n : C$.
     \item Rule for variables. By inversion, $\Gamma \vdash A \equiv T_0 : \Univ{l}$.
     \item Rule for applications. Then $m = \app{i'}{j'}{x}{A'}{B'}{m_1}{q}$, and by inversion, $l = j'$, $\Gamma \vdash_{\max(i',j')} m_1 : \Pit{i'}{j'}{x}{A'}{B'}$, $\Gamma \vdash_{i'} q : A'$ and $\Gamma \vdash T_0 \equiv B'[q/x] : \Univ{l}$. By the induction hypothesis, $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \Pit{i'}{j'}{x}{A'}{B'} : \Univ{\max(i',j')}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. Moreover, $n_1$ is a neutral form convertible to $m_1$, and by the induction hypothesis for $q$ at type $A$, $v$ is a long normal form of type $A$ convertible to $q$. Hence $\app{i}{j}{x}{A}{B}{n_1}{v}$ is a neutral form of type $B[v/x]$, which is convertible to $B'[q/x]$ and to $T_0$, and it is convertible to $m$ by the congruence rule. Finally, the synthesised type $B[q/x]$ is convertible to $T_0$.
     \item Rules for projections and recursors. Similar; for recursors, the induction hypothesis gives that the motive $V$ is a long normal form convertible to $P$, and the synthesised type $P[m_1/z]$ is the type of $m$ given by inversion, up to conversion. \qedhere
