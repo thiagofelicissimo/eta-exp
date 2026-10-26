@@ -97,6 +97,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nf}[4]{#1 \vdash #2 \searrow #3 : #4}
 \newcommand{\nfw}[4]{#1 \vdash #2 \searrow_{\mathsf{wh}} #3 : #4}
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
+\newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
 
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
@@ -1681,14 +1682,18 @@ In \cref{lem:iota-w}, for instance, when $s$ is a functional $\beta$-redex $\app
 
 We finally study a type-directed normalisation algorithm, adapting the one of the simply typed report.
 At a negative type it $\eta$-expands the term, and at other types it computes a weak head normal form, and recursively normalises its subterms.
-The new aspect is that the type at which a term is normalised need not be syntactically a type former, but only convertible to one. The main judgement therefore first computes the weak head normal form of the type, and then proceeds according to its shape, as in the simply typed report.
+The new aspect is that the type at which a term is normalised need not be syntactically a type former, but only convertible to one. Each judgement of the simply typed report is therefore duplicated: the main judgement first computes the weak head normal form of the type, and then proceeds according to its shape, as in the simply typed report; and the judgement for neutral terms, which synthesises their types, computes the weak head normal form of the synthesised type before eliminating a neutral term.
 
 \begin{definition}[Normalisation algorithm]\label{def:algorithm}
-  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}) and $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) by the following rules, where $k \in \{1, 2\}$.
+  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the spine $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
   \begin{mathpar}
     \inferrule
     {T \red_{\mathsf{w}}^* C \\ \nfw{\Gamma}{t}{v}{C}}
     {\nf{\Gamma}{t}{v}{T}}
+    \and
+    \inferrule
+    {\nfne{\Gamma}{m}{n}{T} \\ T \red_{\mathsf{w}}^* C}
+    {\nfnew{\Gamma}{m}{n}{C}}
   \end{mathpar}
   Negative types:
   \begin{mathpar}
@@ -1745,19 +1750,19 @@ The new aspect is that the type at which a term is normalised need not be syntac
     {\nfne{\Gamma}{x}{x}{A}}
     \and
     \inferrule
-    {\nfne{\Gamma}{m}{n}{T} \\ \nf{\Gamma}{q}{v}{A}}
-    {\nfne{\Gamma}{\app{i}{j}{x}{A}{B}{m}{q}}{\app{i}{j}{x}{A}{B}{n}{v}}{B[q/x]}}
+    {\nfnew{\Gamma}{m}{n}{\Pit{i}{j}{x}{A}{B}} \\ \nf{\Gamma}{q}{v}{A}}
+    {\nfne{\Gamma}{\app{i'}{j'}{x}{A'}{B'}{m}{q}}{\app{i}{j}{x}{A}{B}{n}{v}}{B[q/x]}}
     \\
     \inferrule
-    {\nfne{\Gamma}{m}{n}{T}}
-    {\nfne{\Gamma}{\proj{1}{i}{j}{x}{A}{B}{m}}{\proj{1}{i}{j}{x}{A}{B}{n}}{A}}
+    {\nfnew{\Gamma}{m}{n}{\Sigt{i}{j}{x}{A}{B}}}
+    {\nfne{\Gamma}{\proj{1}{i'}{j'}{x}{A'}{B'}{m}}{\proj{1}{i}{j}{x}{A}{B}{n}}{A}}
     \and
     \inferrule
-    {\nfne{\Gamma}{m}{n}{T}}
-    {\nfne{\Gamma}{\proj{2}{i}{j}{x}{A}{B}{m}}{\proj{2}{i}{j}{x}{A}{B}{n}}{B[\proj{1}{i}{j}{x}{A}{B}{m}/x]}}
+    {\nfnew{\Gamma}{m}{n}{\Sigt{i}{j}{x}{A}{B}}}
+    {\nfne{\Gamma}{\proj{2}{i'}{j'}{x}{A'}{B'}{m}}{\proj{2}{i}{j}{x}{A}{B}{n}}{B[\proj{1}{i}{j}{x}{A}{B}{m}/x]}}
     \\
     \inferrule
-    {\nfne{\Gamma}{m}{n}{T} \\ \nf{\Gamma}{a}{v_1}{P[\zero/z]} \\ \nf{\Gamma, x :_0 \Nat, y :_l P[x/z]}{b}{v_2}{P[\suc\,x/z]}}
+    {\nfnew{\Gamma}{m}{n}{\Nat} \\ \nf{\Gamma}{a}{v_1}{P[\zero/z]} \\ \nf{\Gamma, x :_0 \Nat, y :_l P[x/z]}{b}{v_2}{P[\suc\,x/z]}}
     {\nfne{\Gamma}{\rec{l}{z}{P}{m}{a}{x}{y}{b}}{\rec{l}{z}{P}{n}{v_1}{x}{y}{v_2}}{P[m/z]}}
   \end{mathpar}
   In the rule for dependent function types, $x$ is chosen fresh, by renaming the bound variable of $\Pit{i}{j}{x}{A}{B}$ if necessary.
@@ -1766,11 +1771,12 @@ The new aspect is that the type at which a term is normalised need not be syntac
 A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the algorithm on $t$ at type $T$, returning $v$.
 The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the weak head normal form $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds as the algorithm of the simply typed report: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the weak head normal form of $t$.
 The rule for neutral terms applies at every weak head normal type which is not a negative type former, such as $\Nat$, a universe, or a neutral type like $F\,x$ with $F : \Nat \to \Univ{0}$; at $\Nat$ and at universes, it handles the terms whose weak head normal form is neutral, such as type variables.
-For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output, read off the context and the annotations of $m$.
+For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the weak head normal form of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
 As in the simply typed report, if $\nfne{\Gamma}{h}{n}{T}$, then $h$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $h$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
 
-The algorithm does not normalise annotations: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type, and the annotations of the eliminations of neutral terms are copied from the input. This is why the long normal forms of \cref{def:long-nf} have arbitrary annotations. On the other hand, the arguments of type formers are normalised, at the universes given by their levels.
-Since the type of a neutral term is read off its annotations, the judgement $\nfne{\Gamma}{m}{n}{T}$ never needs to normalise a type: unlike in the simply typed report, its type is not used to determine the rules for eliminations, and it is not compared with the type at which the neutral term is normalised.
+The algorithm does not normalise annotations, and it does not read the annotations of abstractions, pairs, applications and projections: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
+Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their annotation.
+The annotations of the long normal forms produced by the algorithm are thus arbitrary, which is why the long normal forms of \cref{def:long-nf} have arbitrary annotations. On the other hand, the arguments of type formers are normalised, at the universes given by their levels.
 As in the simply typed report, the rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
 \bibliographystyle{alpha}
