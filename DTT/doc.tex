@@ -75,6 +75,8 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\proj}[7]{\pi_{#1}{}^{#2,#3}_{#5,\,#4.#6}\,#7}
 \newcommand{\Unit}{\mathbf{1}}
 \newcommand{\tunit}{\star}
+\newcommand{\Unitl}[1]{\mathbf{1}_{#1}}
+\newcommand{\tunitl}[1]{\star_{#1}}
 \newcommand{\Nat}{\mathsf{N}}
 \newcommand{\zero}{\mathsf{0}}
 \newcommand{\suc}{\mathsf{S}}
@@ -85,6 +87,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\hpi}[5]{\mathsf{pi}^{#1,#2}(#4, #3.#5)}
 \newcommand{\hsig}[5]{\mathsf{sig}^{#1,#2}(#4, #3.#5)}
 \newcommand{\hunit}{\mathsf{unit}}
+\newcommand{\hunitl}[1]{\mathsf{unit}_{#1}}
 \newcommand{\dec}[1]{\ulcorner #1 \urcorner}
 \newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
 \newcommand{\simh}{\sim}
@@ -158,13 +161,13 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
     A, B, P, a, b, t, u, v ::={}& x \mid \Univ{l}
       \mid \Pit{i}{j}{x}{A}{B} \mid \lam{i}{j}{x}{A}{B}{t} \mid \app{i}{j}{x}{A}{B}{t}{u} \\
       \mid{}& \Sigt{i}{j}{x}{A}{B} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \proj{1}{i}{j}{x}{A}{B}{t} \mid \proj{2}{i}{j}{x}{A}{B}{t} \\
-      \mid{}& \Unit \mid \tunit \mid \Nat \mid \zero \mid \suc\,t \mid \rec{l}{z}{P}{t}{a}{x}{y}{b}
+      \mid{}& \Unitl{l} \mid \tunitl{l} \mid \Nat \mid \zero \mid \suc\,t \mid \rec{l}{z}{P}{t}{a}{x}{y}{b}
   \end{align*}
   where $x$ is bound in $B$ in all the constructions where $x.B$ or $(x : A).\,B$ appears, $x$ is moreover bound in $t$ in $\lam{i}{j}{x}{A}{B}{t}$, $z$ is bound in $P$ and $x, y$ are bound in $b$ in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$.
   Contexts are given by $\Gamma ::= \cdot \mid \Gamma, x :_l A$, where the level $l$ records the universe of $A$.
 \end{definition}
 
-The superscripts are \emph{level annotations}, and the subscripts are \emph{type annotations}: in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, the annotations $A$ and $x.B$ describe the dependent function or pair type being introduced or eliminated, and in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, the annotation $z.P$ is the motive of the recursor.
+The superscripts are \emph{level annotations}, and the subscripts are \emph{type annotations}: in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, the annotations $A$ and $x.B$ describe the dependent function or pair type being introduced or eliminated, and in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, the annotation $z.P$ is the motive of the recursor. The level $l$ of $\Unitl{l}$ is a proper argument of this type former, like the one of $\Univ{l}$, while the level of $\tunitl{l}$ is a level annotation.
 By contrast, $A$ and $B$ are proper arguments of the type formers $\Pit{i}{j}{x}{A}{B}$ and $\Sigt{i}{j}{x}{A}{B}$.
 As in the simply typed report, we write the principal argument $t$ of the recursor first.
 When they play no role, we leave the level and type annotations implicit, and write for instance $\lambda x.t$, $t\,u$, $\pair{a}{b}$, $\pi_k\,t$ and $\mathsf{rec}(t, a, x.y.b)$.
@@ -231,11 +234,11 @@ When the type of a judgement is a universe $\Univ{i}$, the level of the judgemen
     \\
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash \Unit : \Univ{0}}
+    {\Gamma \vdash \Unitl{l} : \Univ{l}}
     \and
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash_0 \tunit : \Unit}
+    {\Gamma \vdash_l \tunitl{l} : \Unitl{l}}
     \and
     \inferrule
     {\vdash \Gamma}
@@ -348,8 +351,8 @@ When the type of a judgement is a universe $\Univ{i}$, the level of the judgemen
     {\Gamma \vdash_{\max(i,j)} t \equiv \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} : \Sigt{i}{j}{x}{A}{B}}
     \and
     \inferrule
-    {\Gamma \vdash_0 t : \Unit}
-    {\Gamma \vdash_0 t \equiv \tunit : \Unit}
+    {\Gamma \vdash_l t : \Unitl{l}}
+    {\Gamma \vdash_l t \equiv \tunitl{l} : \Unitl{l}}
   \end{mathpar}
   where $x$ is fresh in the $\eta$-rule for dependent functions.
   \caption{Conversion: computation rules ($\beta$) and extensionality rules ($\eta$)}\label{fig:conv-comp}
@@ -357,6 +360,28 @@ When the type of a judgement is a universe $\Univ{i}$, the level of the judgemen
 
 Note that the $\beta$-rules only apply when the annotations of the introduction and of the elimination coincide syntactically. Together with the congruence rules, this gives for instance $\Gamma \vdash_j \app{i}{j}{x}{A}{B}{(\lam{i}{j}{x}{A'}{B'}{t})}{u} \equiv t[u/x] : B[u/x]$ when $A \equiv A'$ and $B \equiv B'$.
 The $\eta$-rules expand a term along the type former of its type, read off its syntactic type; we generalise them in \cref{sec:eta} to types that are only convertible to a negative type former.
+
+Unlike the other base types, the unit type is universe polymorphic: there is a unit type $\Unitl{l}$ at every level $l$, with its own introduction $\tunitl{l}$ and $\eta$-rule.
+
+\begin{remark}[Lifting]\label{rem:lift}
+  The unit types allow us to define lifts of types to higher universes. For $\Gamma \vdash A : \Univ{i}$ and $j \geq i$, for instance $j = i^+$, let
+  \[
+    \mathsf{Lift}^j(A) := \Sigt{j}{i}{x}{\Unitl{j}}{A}
+    \qquad
+    \mathsf{lift}^j(a) := \pairt{j}{i}{x}{\Unitl{j}}{A}{\tunitl{j}}{a}
+    \qquad
+    \mathsf{lower}^j(t) := \proj{2}{j}{i}{x}{\Unitl{j}}{A}{t}
+  \]
+  where $x$ is not free in $A$. Then $\Gamma \vdash \mathsf{Lift}^j(A) : \Univ{j}$, since $\max(j, i) = j$, and if $\Gamma \vdash_i a : A$ and $\Gamma \vdash_j t : \mathsf{Lift}^j(A)$, then $\Gamma \vdash_j \mathsf{lift}^j(a) : \mathsf{Lift}^j(A)$ and $\Gamma \vdash_i \mathsf{lower}^j(t) : A$. These derived constructs satisfy both a $\beta$-rule and an $\eta$-rule:
+  \[
+    \Gamma \vdash_i \mathsf{lower}^j(\mathsf{lift}^j(a)) \equiv a : A
+    \qquad
+    \Gamma \vdash_j \mathsf{lift}^j(\mathsf{lower}^j(t)) \equiv t : \mathsf{Lift}^j(A)
+  \]
+  The first one is the $\beta$-rule of the second projection. For the second one, the $\eta$-rule of $\Sigma$ gives $t \equiv \pairt{j}{i}{x}{\Unitl{j}}{A}{\proj{1}{j}{i}{x}{\Unitl{j}}{A}{t}}{\mathsf{lower}^j(t)}$, and the $\eta$-rule of $\Unitl{j}$ gives $\proj{1}{j}{i}{x}{\Unitl{j}}{A}{t} \equiv \tunitl{j}$.
+  Hence $\mathsf{lift}^j$ and $\mathsf{lower}^j$ form an isomorphism between $A$ and $\mathsf{Lift}^j(A)$, up to conversion, which allows us to simulate a weak form of cumulativity: a type at level $i$ can be used at any higher level $j$, at the price of explicit coercions, which can be omitted when reasoning up to conversion.
+  This would not be possible with a single unit type at level $0$, since the first component of a dependent pair type determines the lower bound $j$ of its level $\max(j, i)$.
+\end{remark}
 
 \subsection{Basic metatheory}\label{sec:metatheory}
 
@@ -406,14 +431,14 @@ Ignoring annotations keeps $\beta$-reduction untyped, as in the simply typed rep
 \begin{definition}[Negative heads]\label{def:heads}
   \emph{Negative heads} are given by the grammar
   \[
-    h ::= \hpi{i}{j}{x}{A}{B} \mid \hsig{i}{j}{x}{A}{B} \mid \hunit
+    h ::= \hpi{i}{j}{x}{A}{B} \mid \hsig{i}{j}{x}{A}{B} \mid \hunitl{l}
   \]
   where $A$ and $B$ are terms, and $x$ is bound in $B$.
   The type $\dec{h}$ represented by a negative head $h$, and its level $|h|$, are defined by
   \begin{align*}
     \dec{\hpi{i}{j}{x}{A}{B}} &:= \Pit{i}{j}{x}{A}{B} & |\hpi{i}{j}{x}{A}{B}| &:= \max(i,j) \\
     \dec{\hsig{i}{j}{x}{A}{B}} &:= \Sigt{i}{j}{x}{A}{B} & |\hsig{i}{j}{x}{A}{B}| &:= \max(i,j) \\
-    \dec{\hunit} &:= \Unit & |\hunit| &:= 0
+    \dec{\hunitl{l}} &:= \Unitl{l} & |\hunitl{l}| &:= l
   \end{align*}
   A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$.
 \end{definition}
@@ -434,13 +459,13 @@ A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vd
     \and
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdash \hunit \simh \hunit}
+    {\Gamma \vdash \hunitl{l} \simh \hunitl{l}}
   \end{mathpar}
 \end{definition}
 
 By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
 The converse is a consequence of the injectivity and non-confusion of type formers, which we assume.
-We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unit$ or $\Nat$.
+We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$.
 
 \begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
   If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
@@ -448,7 +473,7 @@ We call \emph{canonical types} the terms built with a type former, that is, the 
     \item $C = \Pit{i}{j}{x}{A}{B}$ and $C' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
     \item $C = \Sigt{i}{j}{x}{A}{B}$ and $C' = \Sigt{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
     \item $C = C' = \Univ{k}$ for some $k$;
-    \item $C = C' = \Unit$;
+    \item $C = C' = \Unitl{k}$ for some $k$;
     \item $C = C' = \Nat$.
   \end{itemize}
 \end{hypothesis}
@@ -466,7 +491,7 @@ For negative heads, it has the following consequences.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  The types $\dec{h}$, $\dec{h'}$ and $\Nat$ are canonical. (1) By \cref{hyp:injectivity}, $h$ and $h'$ are built with the same constructor and levels, and have convertible arguments; if they are both $\hunit$, then $\Gamma \vdash h \simh h'$ since $\vdash \Gamma$ by validity. (2) By \cref{hyp:injectivity}, $\dec{h}$ would have to be $\Nat$, which is not of the form $\dec{h}$.
+  The types $\dec{h}$, $\dec{h'}$ and $\Nat$ are canonical. (1) By \cref{hyp:injectivity}, $h$ and $h'$ are built with the same constructor and levels, and have convertible arguments; if they are both unit heads, then they are $\hunitl{k}$ for the same $k$, and $\Gamma \vdash h \simh h'$ since $\vdash \Gamma$ by validity. (2) By \cref{hyp:injectivity}, $\dec{h}$ would have to be $\Nat$, which is not of the form $\dec{h}$.
 \end{proof}
 
 The second part implies that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
@@ -486,7 +511,7 @@ The second part implies that, as in the simply typed setting, terms of type $\Na
   \begin{align*}
     \etaexp{\hpi{i}{j}{x}{A}{B}}{t} &:= \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \quad \text{where $x$ is fresh} \\
     \etaexp{\hsig{i}{j}{x}{A}{B}}{t} &:= \pairt{i}{j}{x}{A}{B}{\proj{1}{i}{j}{x}{A}{B}{t}}{\proj{2}{i}{j}{x}{A}{B}{t}} \\
-    \etaexp{\hunit}{t} &:= \tunit
+    \etaexp{\hunitl{l}}{t} &:= \tunitl{l}
   \end{align*}
 \end{definition}
 
@@ -513,7 +538,7 @@ Heads contain terms, so substitutions act on them, and the relation $\mathsf{neg
   \begin{align*}
     \hpi{i}{j}{x}{A}{B}[\sigma] &:= \hpi{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
     \hsig{i}{j}{x}{A}{B}[\sigma] &:= \hsig{i}{j}{x}{A[\sigma]}{B[\sigma]} \\
-    \hunit[\sigma] &:= \hunit
+    \hunitl{l}[\sigma] &:= \hunitl{l}
   \end{align*}
   where, as usual, $x$ is chosen neither in the domain of $\sigma$ nor free in its values.
 \end{definition}
@@ -691,7 +716,7 @@ As in the simply typed report, the expansion rule can be applied several times i
   (2) By induction on $H$, using \cref{lem:iterated}(4) to type the intermediate terms. It suffices to show that $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : T$ when $\negh{\Gamma}{T}{h}$. By \cref{lem:eta-typing}, $l = |h|$, and by the conversion rule, $\Gamma \vdash_l t \Rede t' : \dec{h}$.
   If $h = \hpi{i}{j}{x}{A}{B}$, then $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$ by validity and inversion, so $A$ and $B$ expand to themselves by \cref{lem:peta-basic}(1). By weakening, $\Gamma, x :_i A \vdash_l t \Rede t' : \dec{h}$, and $\Gamma, x :_i A \vdash_i x \Rede x : A$ by the congruence rule for variables. The congruence rule for applications gives $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \Rede \app{i}{j}{x}{A}{B}{t'}{x} : B$, and the one for abstractions gives $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : \dec{h}$. We conclude with the conversion rule.
   If $h = \hsig{i}{j}{x}{A}{B}$, the congruence rules for projections give $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \Rede \proj{1}{i}{j}{x}{A}{B}{t'} : A$ and $\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \Rede \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, which are the premises of the congruence rule for the pair $\etaexp{h}{t}$.
-  If $h = \hunit$, then $\Gamma \vdash_0 \tunit \Rede \tunit : \Unit$, and we conclude with the conversion rule.
+  If $h = \hunitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
 
 For a substitution $\sigma$, we write $\Delta \vdash \sigma \Rede \sigma' : \Gamma$ if $\Delta \vdash_k \sigma(x) \Rede \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\sigma(x) = \sigma'(x)$ for the other variables.
@@ -776,7 +801,7 @@ Like $\beta$-reduction, parallel $\beta$-reduction is defined on raw terms, and 
       {A \Redb A' \\ B \Redb B' \\ t \Redb t' \\ u \Redb u'}
       {\app{i}{j}{x}{A}{B}{t}{u} \Redb \app{i}{j}{x}{A'}{B'}{t'}{u'}}
     \end{mathpar}
-    and $\Univ{l} \Redb \Univ{l}$, $\Unit \Redb \Unit$, $\tunit \Redb \tunit$, $\Nat \Redb \Nat$ and $\zero \Redb \zero$.
+    and $\Univ{l} \Redb \Univ{l}$, $\Unitl{l} \Redb \Unitl{l}$, $\tunitl{l} \Redb \tunitl{l}$, $\Nat \Redb \Nat$ and $\zero \Redb \zero$.
     \item \emph{$\beta$-rules}:
     \begin{mathpar}
       \inferrule
@@ -838,7 +863,7 @@ As in the simply typed report, parallel $\beta$-reduction has the diamond proper
     \cd{\rec{l}{z}{P}{n}{a}{x}{y}{b}} &:= \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}} \quad \text{if $n$ is neither $\zero$ nor of the form $\suc\,m$}
   \end{align*}
   and, for variables, type formers and introductions, by applying $\cd{(-)}$ to all immediate subterms, including annotations; for instance, $\cd{x} := x$ and $\cd{(\lam{i}{j}{x}{A}{B}{t})} := \lam{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}}$.
-  For a negative head $h$, we write $\cd{h}$ for the head obtained by applying $\cd{(-)}$ to its components: $\cd{\hpi{i}{j}{x}{A}{B}} := \hpi{i}{j}{x}{\cd{A}}{\cd{B}}$, similarly for $\mathsf{sig}$, and $\cd{\hunit} := \hunit$.
+  For a negative head $h$, we write $\cd{h}$ for the head obtained by applying $\cd{(-)}$ to its components: $\cd{\hpi{i}{j}{x}{A}{B}} := \hpi{i}{j}{x}{\cd{A}}{\cd{B}}$, similarly for $\mathsf{sig}$, and $\cd{\hunitl{l}} := \hunitl{l}$.
 \end{definition}
 
 \begin{lemma}[Triangle property]\label{lem:triangle}
@@ -1092,11 +1117,11 @@ Two expansions of the same term along similar heads are not syntactically equal,
     \and
     \inferrule
     { }
-    {\Gamma \vdash \Unit \annirr \Unit}
+    {\Gamma \vdash \Unitl{l} \annirr \Unitl{l}}
     \and
     \inferrule
     { }
-    {\Gamma \vdash \tunit \annirr \tunit}
+    {\Gamma \vdash \tunitl{l} \annirr \tunitl{l}}
     \and
     \inferrule
     { }
@@ -1210,7 +1235,7 @@ Similar heads give related expansions, which, together with the irrelevance of n
     \]
     and thus $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$ by the rule for abstractions.
     \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{u}$ for $k = 1, 2$, and we conclude with the rule for pairs.
-    \item If $h = h' = \hunit$, then $\etaexp{h}{t} = \tunit = \etaexp{h'}{u}$.
+    \item If $h = h' = \hunitl{l}$, then $\etaexp{h}{t} = \tunitl{l} = \etaexp{h'}{u}$.
   \end{itemize}
   The second part follows by induction on $n$.
 \end{proof}
@@ -1316,7 +1341,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   \]
   whose annotations are convertible. Moreover, $\cd{r}$ is well typed in $\Gamma, y :_i A$, and thus in $\Gamma, y :_i \cd{C}$ by context conversion, so $\Gamma, y :_i \cd{C} \vdash \cd{r} \annirr \cd{r}$ by \cref{lem:annirr-basic}(1), and $\Gamma \vdash \cd{\etaexp{h}{m}} \annirr \cd{m}$.
   If $h = \hsig{i}{j}{x}{C}{D}$, then $m = \pairt{i}{j}{x}{A}{B}{a}{b}$, and $\cd{\etaexp{h}{m}} = \pairt{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{a}}{\cd{b}}$, while $\cd{m} = \pairt{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{a}}{\cd{b}}$.
-  If $h = \hunit$, then $m = \tunit$, and both sides are $\tunit$.
+  If $h = \hunitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
 
   (2) If $h = \hpi{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{h}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{h}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\mathsf{sig}$ is similar, and if $h = \hunit$, both sides are $\tunit$.
   The second part follows by \cref{lem:annirr-eta}, since $\Gamma \vdash \cd{h} \simh h$ and $\Gamma \vdash \cd{m} \annirr \cd{m}$.
@@ -1438,7 +1463,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
     \\
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdashnf \Unit : \Univ{0}}
+    {\Gamma \vdashnf \Unitl{l} : \Univ{l}}
     \and
     \inferrule
     {\vdash \Gamma}
@@ -1446,7 +1471,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
     \and
     \inferrule
     {\vdash \Gamma}
-    {\Gamma \vdashnf_0 \tunit : \Unit}
+    {\Gamma \vdashnf_l \tunitl{l} : \Unitl{l}}
     \and
     \inferrule
     {\vdash \Gamma}
@@ -1537,7 +1562,7 @@ For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal
   \begin{itemize}
     \item Case $v = \lam{i}{j}{x}{A}{B}{w}$. Then $c = \lam{i}{j}{x}{A_1}{B_1}{w_1}$ with $\Gamma, x :_i A \vdash_j w \Rede w_1 : B$. Because $c$ is an introduction of type $T$, \cref{lem:cd-eta}(3) gives $\Gamma \vdash \cd{u} \annirr \cd{c} = \lam{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{w_1}}$, and by the induction hypothesis, $\Gamma, x :_i A \vdash \cd{w_1} \annirr w$, so $\Gamma \vdash \cd{c} \annirr v$, using context conversion. We conclude by \cref{lem:annirr-equiv}.
     \item Case of a pair. Similar to the previous case.
-    \item Case $v = \tunit$. Then $c = \tunit$, and $\Gamma \vdash \cd{u} \annirr \tunit$ by \cref{lem:cd-eta}(3).
+    \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
     \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it has no negative head, and $H = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
     \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ has no negative head. By (2), $u = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, so $H = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
@@ -1593,13 +1618,15 @@ Putting together the results of the previous sections, we can now show that a te
 Since long normal forms are only unique up to annotation irrelevance, comparing them requires comparing their annotations up to conversion. We now show that this is not needed: it suffices to compare them after erasing their annotations, including their levels. As a consequence, to decide the conversion of two terms, it will suffice to normalise them with the algorithm of \cref{sec:algorithm} and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
 
 \begin{definition}[Erasure]\label{def:erasure}
-  The \emph{erasure} $|t|$ of a term $t$ is obtained by removing the type annotations of abstractions, applications, pairs and projections, and all the level annotations, while keeping the motives of recursors and the levels of universes: for instance,
+  The \emph{erasure} $|t|$ of a term $t$ is obtained by removing the type annotations of abstractions, applications, pairs and projections, and all the level annotations, while keeping the motives of recursors and the levels of universes and of unit types: for instance,
   \begin{gather*}
     |\lam{i}{j}{x}{A}{B}{t}| := \lambda x.\,|t| \qquad
     |\app{i}{j}{x}{A}{B}{t}{u}| := |t|\,|u| \qquad
     |\Pit{i}{j}{x}{A}{B}| := \Pi(x : |A|).\,|B| \\
     |\rec{l}{z}{P}{t}{a}{x}{y}{b}| := \mathsf{rec}_{z.|P|}(|t|, |a|, x.y.|b|) \qquad
-    |\Univ{l}| := \Univ{l}
+    |\Univ{l}| := \Univ{l} \qquad
+    |\Unitl{l}| := \Unitl{l} \qquad
+    |\tunitl{l}| := \tunit
   \end{gather*}
   and similarly for the other constructors.
 \end{definition}
@@ -1625,7 +1652,7 @@ are long normal forms of type $\Nat$, where the abstractions are annotated with 
 \begin{proof}
   (1), (2) and (3) By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf V : \Univ{k}$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$, $V'$ or $n'$. The conversion rules are handled by the induction hypothesis, since (1) is stated for convertible types, and in (2), the types $\Univ{k}$ and $\Univ{k'}$ are only changed to convertible ones, hence to themselves by \cref{hyp:injectivity}. Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (3). Erasure also keeps the arguments of type formers and the motives of recursors, up to erasure, but not the levels, which we recover from the types: in each case below, we show that the levels of $v$ and $v'$ coincide, which is required by the rules of $\annirr$.
 
-  For (2), $V$ is a type former or a neutral form, since its type is a universe. If $V$ is a neutral form, (3) gives that $\Univ{k}$ and $\Univ{k'}$ are convertible, so $k = k'$ by \cref{hyp:injectivity}. If $V = \Univ{m}$, then $V' = \Univ{m}$, since erasure keeps the levels of universes, so $k = k' = m^+$. If $V = \Nat$ or $V = \Unit$, then $k = k' = 0$. If $V = \Pit{i}{j}{x}{A}{B}$, then $V' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$; by (2) for $A$, $i = i'$, so by (1), $A \annirr A'$, and $A$ and $A'$ are convertible; by (2) for $B$ and $B'$, the latter in $\Gamma, x :_i A$ by context conversion, $j = j'$, and thus $k = \max(i,j) = k'$. The case of $\Sigma$ is the same.
+  For (2), $V$ is a type former or a neutral form, since its type is a universe. If $V$ is a neutral form, (3) gives that $\Univ{k}$ and $\Univ{k'}$ are convertible, so $k = k'$ by \cref{hyp:injectivity}. If $V = \Univ{m}$, then $V' = \Univ{m}$, since erasure keeps the levels of universes, so $k = k' = m^+$. If $V = \Nat$, then $k = k' = 0$. If $V = \Unitl{m}$, then $V' = \Unitl{m}$, since erasure keeps the levels of unit types, so $k = k' = m$. If $V = \Pit{i}{j}{x}{A}{B}$, then $V' = \Pit{i'}{j'}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$; by (2) for $A$, $i = i'$, so by (1), $A \annirr A'$, and $A$ and $A'$ are convertible; by (2) for $B$ and $B'$, the latter in $\Gamma, x :_i A$ by context conversion, $j = j'$, and thus $k = \max(i,j) = k'$. The case of $\Sigma$ is the same.
 
   For (1) and (3):
   \begin{itemize}
@@ -1688,7 +1715,7 @@ Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak he
 \begin{definition}[Internal parallel reduction]\label{def:iota}
   The relation $\mathrel{\Red_\iota}$ is defined by the following rules, where $k \in \{1, 2\}$.
   \begin{itemize}
-    \item For variables, type formers and introductions, the congruence rules of $\Redb$: $x \mathrel{\Red_\iota} x$, $\Univ{l} \mathrel{\Red_\iota} \Univ{l}$, $\Unit \mathrel{\Red_\iota} \Unit$, $\Nat \mathrel{\Red_\iota} \Nat$, $\tunit \mathrel{\Red_\iota} \tunit$, $\zero \mathrel{\Red_\iota} \zero$, and, for instance,
+    \item For variables, type formers and introductions, the congruence rules of $\Redb$: $x \mathrel{\Red_\iota} x$, $\Univ{l} \mathrel{\Red_\iota} \Univ{l}$, $\Unitl{l} \mathrel{\Red_\iota} \Unitl{l}$, $\Nat \mathrel{\Red_\iota} \Nat$, $\tunitl{l} \mathrel{\Red_\iota} \tunitl{l}$, $\zero \mathrel{\Red_\iota} \zero$, and, for instance,
     \begin{mathpar}
       \inferrule
       {A \Redb A' \\ B \Redb B'}
@@ -1902,7 +1929,7 @@ The new aspect is that the type at which a term is normalised need not be syntac
     \and
     \inferrule
     { }
-    {\nfw{\Gamma}{t}{\tunit}{\Unit}}
+    {\nfw{\Gamma}{t}{\tunitl{l}}{\Unitl{l}}}
     \\
     \inferrule
     {\nf{\Gamma}{\proj{1}{i}{j}{x}{A}{B}{t}}{v_1}{A} \\ \nf{\Gamma}{\proj{2}{i}{j}{x}{A}{B}{t}}{v_2}{B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}}
@@ -1923,8 +1950,8 @@ The new aspect is that the type at which a term is normalised need not be syntac
     {\nfw{\Gamma}{t}{\Univ{k}}{\Univ{l}}}
     \and
     \inferrule
-    {t \red_{\mathsf{w}}^* \Unit}
-    {\nfw{\Gamma}{t}{\Unit}{\Univ{l}}}
+    {t \red_{\mathsf{w}}^* \Unitl{k}}
+    {\nfw{\Gamma}{t}{\Unitl{k}}{\Univ{l}}}
     \and
     \inferrule
     {t \red_{\mathsf{w}}^* \Nat}
@@ -2018,7 +2045,7 @@ The algorithm computes the weak head normal form of the type of every term it no
   \begin{itemize}
     \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{u'}$ with $\Gamma, x :_i A_0 \vdashnf_j u' : B_0$, where we may assume $x \notin \FV(t)$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By weakening, compatibility and the $\beta$-rule of conversion, preceded by the conversion of the annotations, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv u' : B$. By (P) for $u'$, in the context $\Gamma, x :_i A$, we get $\nf{\Gamma, x :_i A}{\app{i}{j}{x}{A}{B}{t}{x}}{v'}{B}$ with $v' \annirr u'$, and we conclude with the rule for dependent function types, since $\lam{i}{j}{x}{A}{B}{v'} \annirr u$.
     \item Case $u = \pairt{i}{j}{x}{A_0}{B_0}{u_1}{u_2}$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Sigt{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. As above, $\proj{1}{i}{j}{x}{A}{B}{t} \equiv u_1 : A$ and $\proj{2}{i}{j}{x}{A}{B}{t} \equiv u_2 : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, where the latter type is convertible to $B_0[u_1/x]$, the type of $u_2$ in its premise. We conclude by (P) for $u_1$ and $u_2$, and the rule for dependent pair types.
-    \item Case $u = \tunit$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Unit$, and we conclude with the unit rule.
+    \item Case $u = \tunitl{k}$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Unitl{k}$, and we conclude with the unit rule.
     \item Case $u = \zero$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Nat$. By \cref{thm:long-factorisation}, $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $u' \annirr \zero$, so $u' = \zero$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$. Then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u_1$. As in the previous case, $T \red_{\mathsf{w}}^* \Nat$, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $v \redde u' \annirr u$. By \cref{lem:eta-inv-elim,lem:iota-basic}, $u' = \suc\,u_1'$, $v = \suc\,v_1$ and $s = \suc\,s_1$, with $s_1 \mathrel{\Red_\beta^*} v_1 \redde u_1' \annirr u_1$, so $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:canonical-whnf}, applied to $T$ and to $t$, $T \red_{\mathsf{w}}^* \Univ{k}$ and $t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $v_A \annirr A_0$ and $v_B \annirr B_0$, and we conclude with the corresponding rule, since $\Pit{i}{j}{x}{v_A}{v_B} \annirr u$, using context conversion. The other type formers are similar.
