@@ -102,7 +102,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{abstract}
   This report extends to dependent type theory the development of a previous report on simply typed theories~\cite{stt2026report}, which shows by purely syntactic means that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form.
-  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, and head reduction.
+  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, parallel $\eta$-expansion together with its diamond property, parallel $\beta$-reduction, head reduction, and the commutation of parallel $\beta$-reduction and parallel $\eta$-expansion.
   The main new difficulty is that, in dependent type theory, the type of a term is only known up to conversion, so its $\eta$-expansion is not uniquely determined by it.
   We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations. Parallel $\eta$-expansion nevertheless has the diamond property on the nose, without this assumption.
 \end{abstract}
@@ -129,8 +129,8 @@ We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which i
 Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type are \emph{similar}: they have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}).
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion, shows that it simulates annotation irrelevance, and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property is admitted for now, and \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions.
-The remaining parts of the development, namely the commutation with $\beta$-reduction and confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
+\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion, shows that it simulates annotation irrelevance, and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property is admitted for now, \cref{sec:head} adapts the notion of head reduction used in the simply typed report to absorb the redexes created by expansions, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+The remaining parts of the development, namely confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
 
 \section{The type system}\label{sec:spec}
 
@@ -425,11 +425,14 @@ A type can have several negative heads: if $\negh{\Gamma}{T}{h}$ and $\Gamma \vd
 By the congruence rules of conversion, similar heads represent convertible types: if $\Gamma \vdash h \simh h'$, then $|h| = |h'|$ and $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$.
 The converse is the injectivity and non-confusion of negative type formers, which we assume.
 
-\begin{hypothesis}[Injectivity and non-confusion of negative type formers]\label{hyp:injectivity}
-  If $h$ and $h'$ are negative heads such that $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
+\begin{hypothesis}[Injectivity and non-confusion of negative type formers]\label{hyp:injectivity}~
+  \begin{enumerate}
+    \item If $h$ and $h'$ are negative heads such that $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{l}$, then $\Gamma \vdash h \simh h'$.
+    \item There is no negative head $h$ such that $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$.
+  \end{enumerate}
 \end{hypothesis}
 
-This hypothesis states both that distinct negative type formers, or the same type former at distinct levels, are never convertible (non-confusion), and that the arguments of convertible type formers are convertible (injectivity).
+The first part states both that distinct negative type formers, or the same type former at distinct levels, are never convertible (non-confusion), and that the arguments of convertible type formers are convertible (injectivity). The second part states that natural numbers are not convertible to a negative type former, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 It is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and it is the only assumption of this kind that we need so far.
 In the simply typed setting, it holds trivially, since types are only equal when they are syntactically equal.
 
@@ -438,7 +441,7 @@ In the simply typed setting, it holds trivially, since types are only equal when
 \end{lemma}
 \begin{proof}
   By assumption, $\Gamma \vdash T \equiv \dec{h} : \Univ{|h|}$ and $\Gamma \vdash T \equiv \dec{h'} : \Univ{|h'|}$. By validity, $\Gamma \vdash T : \Univ{|h|}$ and $\Gamma \vdash T : \Univ{|h'|}$, so $|h| = |h'|$ by uniqueness of types.
-  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}.
+  Hence, by symmetry and transitivity, $\Gamma \vdash \dec{h} \equiv \dec{h'} : \Univ{|h|}$, and we conclude by \cref{hyp:injectivity}(1).
 \end{proof}
 
 \subsection{$\eta$-expansion}\label{sec:eta}
@@ -773,6 +776,20 @@ As in the simply typed report, the expansion rule can be applied several times i
   If $h = \hunit$, then $\Gamma \vdash_0 \tunit \Rede \tunit : \Unit$, and we conclude with the conversion rule.
 \end{proof}
 
+For a substitution $\sigma$, we write $\Delta \vdash \sigma \Rede \sigma' : \Gamma$ if $\Delta \vdash_k \sigma(x) \Rede \sigma'(x) : A[\sigma]$ for every $(x :_k A) \in \Gamma$, and $\sigma(x) = \sigma'(x)$ for the other variables.
+
+\begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
+  If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
+\end{lemma}
+\begin{proof}
+  By \cref{lem:peta-basic}(2), $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$.
+  We proceed by induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $\Delta$, $\sigma$ and $\sigma'$.
+  For the congruence rule of a variable $x$ of $\Gamma$, we use $\Delta \vdash_l \sigma(x) \Rede \sigma'(x) : T[\sigma]$.
+  For the other congruence rules, the premises of $t[\sigma]$ in $\Delta$ are the premises of $t$ in $\Gamma$ with $\sigma$ applied, extended below binders, so we conclude by the induction hypothesis, applied below binders to the substitutions extended with $x \mapsto x$, using weakening.
+  For the conversion rule, we use stability of conversion under substitution.
+  For the expansion rule, $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:neg-subst} gives $\negh{\Delta}{T[\sigma']}{h[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{h[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{h[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{h[\sigma']}{t_0[\sigma']} = \etaexp{h}{t_0}[\sigma'] = t'[\sigma']$.
+\end{proof}
+
 \begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion}
   If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{H}{c}$ for some list of heads $H$ with $\negh{\Gamma}{T}{H}$ and some term $c$ such that $\Gamma \vdash_l t \Rede c : T$ is derivable by a congruence rule followed by applications of the conversion rule.
   In particular, $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$.
@@ -784,6 +801,14 @@ As in the simply typed report, the expansion rule can be applied several times i
 \end{proof}
 
 Note the role of the annotations in the last part of the lemma: the premises of $t$ are determined by $t$, so they are the same for all the expansions of $t$. In the simply typed report, the corresponding argument required uniqueness of types.
+
+\begin{lemma}[No expansions at $\Nat$]\label{lem:peta-nat}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $H$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions.
+  In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
+\end{lemma}
+\begin{proof}
+  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give $\Gamma \vdash \Nat \equiv \dec{h} : \Univ{0}$, contradicting \cref{hyp:injectivity}(2). The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+\end{proof}
 
 \subsection{Simulation of annotation irrelevance}
 
@@ -839,7 +864,7 @@ As a consequence, the diamond property also holds in the weaker form where the t
 \end{proof}
 
 \begin{remark}\label{rem:next}
-  Annotation irrelevance is therefore not needed for the diamond property of $\Rede$. We expect it to be needed in the interaction between $\eta$-expansion and $\beta$-reduction, since the $\beta$-rules ignore annotations, and \cref{prop:peta-simulation} provides the corresponding property of $\Rede$.
+  Annotation irrelevance is therefore not needed for the diamond property of $\Rede$, and it turns out not to be needed for the commutation of $\Rede$ with parallel $\beta$-reduction either (\cref{thm:commutation}). \Cref{prop:peta-simulation} is not used in the rest of this report.
 \end{remark}
 
 \section{Parallel $\beta$-reduction}\label{sec:parallel-beta}
@@ -887,10 +912,11 @@ Like $\beta$-reduction, parallel $\beta$-reduction is defined on raw terms, and 
     \item ${\redb} \subseteq {\Redb} \subseteq {\reddb}$.
     \item If $t \Redb v$ and $t$ is an introduction or a type former, then $v$ is built with the same constructor and the same levels, and its immediate subterms are $\Redb$-reducts of the ones of $t$.
     \item \emph{Substitution.} If $t \Redb t'$ and $\sigma(x) \Redb \sigma'(x)$ for every variable $x$, then $t[\sigma] \Redb t'[\sigma']$.
+    \item \emph{Stacking.} If $t \Redb t'$, then $\etaexp{H}{t} \Redb \etaexp{H}{t'}$ for every list of heads $H$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  As in the simply typed report: (1) by induction on the term; (2) by induction on the context of the contracted redex, using (1), and by induction on the derivation, first reducing the premises and then contracting the redex; (3) only one rule applies to introductions and type formers; (4) by induction on the derivation of $t \Redb t'$, using that $t'[u'/x][\sigma'] = t'[\sigma'][u'[\sigma']/x]$ for the functional $\beta$-rule, and similarly for the second recursor $\beta$-rule.
+  As in the simply typed report: (1) by induction on the term; (2) by induction on the context of the contracted redex, using (1), and by induction on the derivation, first reducing the premises and then contracting the redex; (3) only one rule applies to introductions and type formers; (4) by induction on the derivation of $t \Redb t'$, using that $t'[u'/x][\sigma'] = t'[\sigma'][u'[\sigma']/x]$ for the functional $\beta$-rule, and similarly for the second recursor $\beta$-rule; (5) by induction on $H$, using the congruence rules and reflexivity for the annotations given by the heads, as in \cref{lem:stacking}(2); on the $\beta$ side, the redexes created by the expansions are not contracted.
 \end{proof}
 
 Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity.
@@ -960,7 +986,7 @@ In the simply typed report, every expansion of an abstraction was again an abstr
   (2) Similarly, by induction on the derivation. In the case of the expansion rule, $h = \hsig{i}{j}{x}{A''}{B''}$ with $A''$ and $B''$ convertible to $A$ and $B$, and the induction hypothesis gives $w = \pairt{i}{j}{x}{A_1}{B_1}{r''}{q''}$ with $r'' \reddh a_1$ and $q'' \reddh b_1$. We take $a'' := \proj{1}{i}{j}{x}{A''}{B''}{w}$ and $b'' := \proj{2}{i}{j}{x}{A''}{B''}{w}$, so that $a'' \redh r'' \reddh a_1$ and $b'' \redh q'' \reddh b_1$.
 \end{proof}
 
-Unlike in the simply typed report, the annotations $A''$ and $B''$ of $v$ are not reducts of $A$ and $B$ in general: when the derivation ends with the expansion rule, they are the components of the last head, which are only convertible to $A$ and $B$. This is where we expect annotation irrelevance to be needed in the commutation of $\Redb$ and $\Rede$.
+Unlike in the simply typed report, the annotations $A''$ and $B''$ of $v$ are not reducts of $A$ and $B$ in general: when the derivation ends with the expansion rule, they are the components of the last head, which are only convertible to $A$ and $B$. We only use this lemma for introductions in the principal position of a $\beta$-redex, where these annotations disappear when the redex is contracted (\cref{thm:commutation}).
 
 \begin{lemma}[$\Redb$ absorbs head reduction]\label{lem:absorption}
   If $s \reddh r$ and $r \Redb p$, then $s \Redb p$.
@@ -978,6 +1004,60 @@ Since $\Redb$ and $\redh$ ignore annotations, this lemma holds on raw terms, wit
 \begin{remark}
   As in the simply typed report, the restriction of $\redh$ to the root and to variable arguments is essential for \cref{lem:absorption}: head reduction steps under eliminations, or with arbitrary arguments, can create redexes, which $\Redb$ cannot contract. For instance, $(\lambda x.\lambda w.w)\,y\,v \redd v$ by two such steps, while every $\Redb$-reduct of $(\lambda x.\lambda w.w)\,y\,v$ is an application.
 \end{remark}
+
+\section{Commutation}\label{sec:commutation}
+
+As in the simply typed report, parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+
+\begin{theorem}[Commutation]\label{thm:commutation}
+  Assume \cref{hyp:injectivity}. If $t \Redb t'$ and $\Gamma \vdash_l t \Rede t'' : T$, then $\Gamma \vdash_l t' \Rede t''' : T$ and $t'' \Redb t'''$ for some $t'''$.
+\end{theorem}
+\begin{proof}
+  By induction on the derivation of $t \Redb t'$, generalising over $\Gamma$, $l$, $T$ and $t''$.
+  By \cref{lem:peta-inversion}, $t'' = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, where $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$, the corresponding subterm $s''$ of $c$ satisfies $\Delta \vdash_k s \Rede s'' : S$.
+  By \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, $t'$ and $t''$ are well typed and convertible to $t$, and so are their subterms.
+  In each case, we construct $c'''$ with $\Gamma \vdash_l t' \Rede c''' : T$ and $c \Redb c'''$, and we take $t''' := \etaexp{H}{c'''}$. Then $\Gamma \vdash_l t' \Rede t''' : T$ by \cref{lem:stacking}(1), and $t'' = \etaexp{H}{c} \Redb \etaexp{H}{c'''} = t'''$ by \cref{lem:pbeta-basic}(5).
+  In other words, on the $\beta$ side we do not contract the redexes created by the expansions of $H$, and on the $\eta$ side we perform the same expansions, along the same heads.
+  \begin{itemize}
+    \item Case of a variable or of a constructor without arguments. Then $t' = t = c$, and we take $c''' := c$. We have $\Gamma \vdash_l t \Rede c : T$ by inversion, and $c \Redb c$ by reflexivity.
+
+    \item Case of a congruence rule of $\Redb$, for any constructor, including abstractions and pairs. Then $t'$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $s \Redb s'$.
+    For each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis applied to $s \Redb s'$ and $\Delta \vdash_k s \Rede s'' : S$ gives $s'''$ with $\Delta \vdash_k s' \Rede s''' : S$ and $s'' \Redb s'''$.
+    Let $c'''$ be obtained from $t$ by replacing each $s$ by $s'''$. Then $c \Redb c'''$ by the congruence rule of $\Redb$.
+    Since the subterms of $t'$ are convertible to the ones of $t$, \cref{lem:conv-premises}, context conversion and the conversion rule of $\Rede$ turn the reductions $s' \Rede s'''$ into reductions at the premises of $t'$, so the congruence rule of $\Rede$ gives $\Gamma \vdash_l t' \Rede c''' : T_{t'}$, and $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule.
+
+    \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{r}$ and $t' = s'[r'/x]$ with $s \Redb s'$ and $r \Redb r'$.
+    By typing and \cref{hyp:injectivity}(1), as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
+    Moreover, $c = \app{i}{j}{x}{A_1}{B_1}{v}{r_1}$ with $\Gamma \vdash_{\max(i,j)} \lam{i}{j}{x}{A'}{B'}{s} \Rede v : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i r \Rede r_1 : A$.
+    By \cref{lem:inversion-intro}(1), $v = \lam{i}{j}{x}{A''}{B''}{s''}$ with $\Gamma, x :_i A' \vdash_j s \Rede s_1 : B'$ and $s'' \reddh s_1$ for some $s_1$.
+    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s'''$ with $\Gamma, x :_i A' \vdash_j s' \Rede s''' : B'$ and $s_1 \Redb s'''$, and by \cref{lem:absorption}, $s'' \Redb s'''$.
+    By the induction hypothesis applied to $r \Redb r'$ and $r \Rede r_1$, we get $r'''$ with $\Gamma \vdash_i r' \Rede r''' : A$ and $r_1 \Redb r'''$.
+    We take $c''' := s'''[r'''/x]$.
+    By the functional $\beta$-rule of $\Redb$, which ignores annotations, $c = \app{i}{j}{x}{A_1}{B_1}{(\lam{i}{j}{x}{A''}{B''}{s''})}{r_1} \Redb s'''[r'''/x]$.
+    By \cref{lem:peta-subst}, using the conversion rule to move $r' \Rede r'''$ to type $A'$, we get $\Gamma \vdash_j s'[r'/x] \Rede s'''[r'''/x] : B'[r'/x]$, and thus $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule, since $T$ is convertible to $B[r/x]$, hence to $B'[r'/x]$.
+
+    \item Case of a product $\beta$-rule. Then $t = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $t' = a_k'$ with $a_k \Redb a_k'$.
+    Moreover, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{v}$ with $\Gamma \vdash_{\max(i,j)} \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} \Rede v : \Sigt{i}{j}{x}{A}{B}$, and by \cref{lem:inversion-intro}(2), $v = \pairt{i}{j}{x}{A''}{B''}{a_1''}{a_2''}$, with $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair and $a_k'' \reddh a_k^1$.
+    By the induction hypothesis, we get $a_k'''$ with $a_k' \Rede a_k'''$ at this type and $a_k^1 \Redb a_k'''$, and $a_k'' \Redb a_k'''$ by \cref{lem:absorption}.
+    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by the product $\beta$-rule of $\Redb$, and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}(1), and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
+
+    \item Case of the first recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\zero}{a}{x}{y}{b}$ and $t' = a'$ with $a \Redb a'$.
+    By \cref{lem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
+    By the induction hypothesis, we get $a'''$ with $\Gamma \vdash_l a' \Rede a''' : P[\zero/z]$ and $a_1 \Redb a'''$.
+    We take $c''' := a'''$, so that $c \Redb a'''$ by the first recursor $\beta$-rule, and $\Gamma \vdash_l t' \Rede a''' : T$ by the conversion rule.
+
+    \item Case of the second recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}$ and $t' = b'[n'/x, r'/y]$, where $r' := \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, with $P \Redb P'$, $n \Redb n'$, $a \Redb a'$ and $b \Redb b'$.
+    By \cref{lem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{a_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $a_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $a$ and $b$ at the corresponding premises.
+    By the induction hypothesis, we get $P''', n''', a'''$ and $b'''$ joining these reductions.
+    Let $r''' := \rec{l}{z}{P'''}{n'''}{a'''}{x}{y}{b'''}$ and $c''' := b'''[n'''/x, r'''/y]$.
+    By the second recursor $\beta$-rule, $c \Redb c'''$.
+    As in the case of congruence rules, $\Gamma \vdash_l r' \Rede r''' : P[n/z]$, so $\Gamma \vdash_l t' \Rede c''' : T$ by \cref{lem:peta-subst} and the conversion rule. \qedhere
+  \end{itemize}
+\end{proof}
+
+Annotation irrelevance is thus not needed for the commutation either.
+This relies on two features of the proof. First, in the congruence cases, including the ones of abstractions and pairs, the expansions $H$ of $t$ are performed on both sides, along the same heads, so the annotations they introduce are syntactically the same. Second, in the functional and product $\beta$-redex cases, the annotations of the expanded introduction, which are the components of a head and are only convertible to the original annotations by \cref{lem:inversion-intro}, disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
+By contrast, following the simply typed report more closely, and treating the abstraction case with \cref{lem:inversion-intro} and \cref{lem:absorption}, would join the two sides only up to annotation irrelevance, since the annotations of an expanded abstraction come from a head on one side, and from the reducts of the original annotations on the other side.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
