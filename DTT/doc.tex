@@ -699,7 +699,7 @@ Erasure identifies terms related by annotation irrelevance.
   By induction on the derivation of $\Gamma \vdash v \annirr v'$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, their immediate subterms which are not annotations, including the arguments of type formers and the motives of recursors, are related by $\annirr$, and their other subterms are annotations, which erasure removes. We conclude by the induction hypothesis.
 \end{proof}
 
-The converse holds for long normal forms of the same type.
+The converse holds for long normal forms of the same type. Its proof follows the one of the corresponding result of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}.
 
 \begin{proposition}\label{prop:erasure}
   Assume \cref{hyp:injectivity}.
