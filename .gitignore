@@ -39,6 +39,9 @@ time-of-build*.log
 STT/rocq/Makefile.coq
 STT/rocq/Makefile.coq.conf
 STT/rocq/.Makefile.coq.d
+DTT/rocq/Makefile.coq
+DTT/rocq/Makefile.coq.conf
+DTT/rocq/.Makefile.coq.d
 *.pdf
 
 # Old formalization, kept locally for reference only
