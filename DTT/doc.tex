@@ -401,8 +401,6 @@ When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$
 Uniqueness of types relies on the annotations: for instance, the type of an application $\app{i}{j}{x}{A}{B}{t}{u}$ is determined by its annotation $x.B$ and its argument $u$, and not by the type of $t$, which is only known up to conversion.
 In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in the next section.
 
-\subsection{Premises of a term}
-
 Because all introductions and eliminations are annotated, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
 
 \begin{definition}[Premises and canonical type]\label{def:premises}
@@ -769,13 +767,6 @@ Expansions along the same head, or, assuming \cref{hyp:injectivity}, along heads
 
 Negative heads are stable under substitution, with $l_{h[\sigma]} = l_h$, and $\etaexp{h}{t}[\sigma] = \etaexp{h[\sigma]}{t[\sigma]}$: if $h = \Pit{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{h}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$.
 
-\begin{lemma}[Stability of $\mathsf{neg}$ under substitution]\label{lem:neg-subst}
-  If $\negh{\Gamma}{T}{h}$ and $\Delta \vdash \sigma : \Gamma$, then we have $\negh{\Delta}{T[\sigma]}{h[\sigma]}$.
-\end{lemma}
-\begin{proof}
-  By definition, $\Gamma \vdash T \equiv h : \Univ{l_h}$. From $\Delta \vdash \sigma : \Gamma$, we get $\Delta \vdash \sigma \equiv \sigma : \Gamma$ by reflexivity of conversion. Hence, by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv h[\sigma] : \Univ{l_h}[\sigma]$. We conclude since $\Univ{l_h}[\sigma] = \Univ{l_h}$ and $l_h = l_{h[\sigma]}$.
-\end{proof}
-
 In the simply typed report, we used iterated expansions $\eta_A^n(t)$, in which the same expansion is applied $n$ times. In the dependent setting, each expansion is along a head, and different heads of the same type can be used at each step, so iterated expansions are indexed by lists of heads.
 
 \begin{definition}[Iterated expansions]\label{def:iterated}
@@ -801,8 +792,8 @@ Thus $\etaexp{h_1 \ldots h_n}{t} = \etaexp{h_1}{\cdots \etaexp{h_n}{t} \cdots}$:
 \end{lemma}
 \begin{proof}
   (1) By induction on $H$. If $H = \varepsilon$, both sides are $\etaexp{H'}{t}$. If $H = h\,H_0$, then $\etaexp{h\,H_0}{\etaexp{H'}{t}} = \etaexp{h}{\etaexp{H_0}{\etaexp{H'}{t}}} = \etaexp{h}{\etaexp{H_0 H'}{t}} = \etaexp{h\,H_0 H'}{t}$, by the induction hypothesis.
-  (2) By induction on $H$. If $H = h\,H_0$, then $\etaexp{h}{\etaexp{H_0}{t}}[\sigma] = \etaexp{h[\sigma]}{\etaexp{H_0}{t}[\sigma]} = \etaexp{h[\sigma]}{\etaexp{H_0[\sigma]}{t[\sigma]}}$, by the remark before \cref{lem:neg-subst} and the induction hypothesis.
-  (3) By \cref{lem:neg-subst}, applied to every element of $H$.
+  (2) By induction on $H$. If $H = h\,H_0$, then $\etaexp{h}{\etaexp{H_0}{t}}[\sigma] = \etaexp{h[\sigma]}{\etaexp{H_0}{t}[\sigma]} = \etaexp{h[\sigma]}{\etaexp{H_0[\sigma]}{t[\sigma]}}$, by the remark at the beginning of \cref{sec:iterated} and the induction hypothesis.
+  (3) Let $h$ be an element of $H$. By definition, $\Gamma \vdash T \equiv h : \Univ{l_h}$, so by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv h[\sigma] : \Univ{l_h}$, and we conclude since $l_h = l_{h[\sigma]}$.
   (4) By induction on $H$. If $H = h\,H_0$, the induction hypothesis gives $\Gamma \vdash_l \etaexp{H_0}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{H_0}{t} : T$, and \cref{lem:eta-typing} applied to $\etaexp{H_0}{t}$ and $h$ gives $\Gamma \vdash_l \etaexp{h}{\etaexp{H_0}{t}} : T$ and $\Gamma \vdash_l \etaexp{H_0}{t} \equiv \etaexp{h}{\etaexp{H_0}{t}} : T$. We conclude by transitivity.
 \end{proof}
 
@@ -929,7 +920,7 @@ As in the simply typed report, the expansion rule can be applied several times i
   For the congruence rule of a variable $x$ of $\Gamma$, we use $\Delta \vdash_l \sigma(x) \Rede \sigma'(x) : T[\sigma]$.
   For the other congruence rules, the premises of $t[\sigma]$ in $\Delta$ are the premises of $t$ in $\Gamma$ with $\sigma$ applied, extended below binders, so we conclude by the induction hypothesis, applied below binders to the substitutions extended with $x \mapsto x$, using weakening.
   For the conversion rule, we use stability of conversion under substitution.
-  For the expansion rule, $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:neg-subst} gives $\negh{\Delta}{T[\sigma']}{h[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{h[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{h[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{h[\sigma']}{t_0[\sigma']} = \etaexp{h}{t_0}[\sigma'] = t'[\sigma']$.
+  For the expansion rule, $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:iterated}(3), applied to the list $h$, gives $\negh{\Delta}{T[\sigma']}{h[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{h[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{h[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{h[\sigma']}{t_0[\sigma']} = \etaexp{h}{t_0}[\sigma'] = t'[\sigma']$.
 \end{proof}
 
 \begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion}
