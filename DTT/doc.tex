@@ -1470,7 +1470,8 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$ with $\Gamma \vdash e' \annirr u_0$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$. We conclude since $t \Redb \cd{t}$.
 \end{proof}
 
-As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Moreover, the term $u$ need not be a long normal form either, since its annotations are only convertible to the ones of $u_0$. This is why the lemma is stated for a term $u$ related to $u_0$, which is needed for the induction.
+As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. The lemma is stated for a term $u$ related to $u_0$, and not for $u_0$ itself, because of the induction: in the inductive step, the $\eta$-expansions given by \cref{prop:peta-simulation} end on a term $e'$ which is only related to $u_0$ by annotation irrelevance.
+Such a term $u$ is almost a long normal form: by induction on the derivation of $\Gamma \vdashnf_l u_0 : T$, replacing the annotations of abstractions, applications, pairs and projections by convertible well-typed ones preserves long normal forms. However, the motives of recursors are only related by conversion, so the motives of $u$ need not be long normal forms, and \cref{lem:normal-annirr} would not apply to $u$.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u_0 : T$. If $\Gamma \vdash_l t \reddbe u : T$ and $\Gamma \vdash u \annirr u_0$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$.
