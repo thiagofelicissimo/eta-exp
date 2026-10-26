@@ -618,7 +618,7 @@ Under binders, the context is extended with the annotation of the left-hand side
 Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
 
 \begin{lemma}[Annotation irrelevance preserves typing]\label{lem:annirr-typing}
-  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
+  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l t \equiv u : T$, so that, by validity, $u$ has type $T$ in $\Gamma$.
 \end{lemma}
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $l$ and $T$. In each case, inversion gives the premises of the typing rule of $t$, and the convertibility of $T$ with the type in its conclusion.
