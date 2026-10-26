@@ -1402,7 +1402,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
 \begin{theorem}[Parallel $\eta$-postponement]\label{thm:parallel-postponement}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : T$ and $t_1 \Redb u$, then $t \Redb \cd{t}$, $\Gamma \vdash_l \cd{t} \Rede w : T$, $\Gamma \vdash_l w \annirr \cd{t_1} : T$ and $u \Redb \cd{t_1}$ for some $w$.
   \[
-    \begin{tikzcd}
+    \begin{tikzcd}[row sep=large, column sep=large]
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
       \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
     \end{tikzcd}
@@ -1411,8 +1411,8 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
 \begin{proof}
   By \cref{lem:triangle}, $t \Redb \cd{t}$, and since $t_1 \Redb u$, the triangle property gives $u \Redb \cd{t_1}$:
   \[
-    \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dotted, "\beta"' near end] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+    \begin{tikzcd}[row sep=large, column sep=large]
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, densely dotted, "\beta" description] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
       \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
     \end{tikzcd}
   \]
