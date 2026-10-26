@@ -49,6 +49,8 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\redb}{\mathrel{\red_\beta}}
 \newcommand{\rede}{\mathrel{\red_\eta}}
 \newcommand{\reddb}{\mathrel{\red_\beta^*}}
+\newcommand{\Red}{\Rrightarrow}
+\newcommand{\Rede}{\mathrel{\Red_\eta}}
 
 % SYNTAX
 % Levels are written as superscripts, type annotations as subscripts.
@@ -96,9 +98,9 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{abstract}
   This report extends to dependent type theory the development of a previous report on simply typed theories~\cite{stt2026report}, which shows by purely syntactic means that, if a term is convertible to an $\eta$-long $\beta$-normal form, then a type-directed normalisation algorithm terminates on it and returns this normal form.
-  The present version only contains the first part of this extension: the type system, $\beta$-reduction and type-directed $\eta$-expansion.
+  The present version only contains the first part of this extension: the type system, $\beta$-reduction, type-directed $\eta$-expansion, and parallel $\eta$-expansion together with its diamond property.
   The main new difficulty is that, in dependent type theory, the type of a term is only known up to conversion, so its $\eta$-expansion is not uniquely determined by it.
-  We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations.
+  We address it by parametrising $\eta$-expansion by a \emph{negative head}, which describes a negative type former together with its arguments, and we show that, assuming injectivity and non-confusion of type formers, two expansions of the same term only differ by the conversion of their type annotations. Parallel $\eta$-expansion nevertheless has the diamond property on the nose, without this assumption.
 \end{abstract}
 
 \tableofcontents
@@ -123,8 +125,8 @@ We therefore parametrise $\eta$-expansion by a \emph{negative head} $h$, which i
 Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ for the same type are \emph{similar}: they have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annotation-irrelevance}).
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above.
-The remaining parts of the development, namely confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
+\Cref{sec:spec} defines the type system and its conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative heads, $\eta$-expansion and annotation irrelevance, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion, shows that it simulates annotation irrelevance, and proves its diamond property.
+The remaining parts of the development, namely the commutation with $\beta$-reduction and confluence, $\eta$-postponement, the reducts of $\eta$-long $\beta$-normal forms, weak head factorisation and the normalisation algorithm, will be added gradually in later versions.
 
 \section{The type system}\label{sec:spec}
 
@@ -347,9 +349,9 @@ When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$
 
 \begin{proposition}[Basic metatheory]\label{prop:metatheory}~
   \begin{enumerate}
-    \item \emph{Weakening.} If $\Gamma \vdash_l t : A$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash_l t : A$, and similarly for conversion.
+    \item \emph{Weakening.} If $\Gamma, \Delta \vdash_l t : A$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash_l t : A$, and similarly for conversion.
     \item \emph{Substitution.} If $\Gamma \vdash_l t : A$ and $\Delta \vdash \sigma : \Gamma$, then $\Delta \vdash_l t[\sigma] : A[\sigma]$. If $\Gamma \vdash_l t \equiv t' : A$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \equiv t'[\sigma'] : A[\sigma]$; in particular, conversion is stable under well-typed substitutions.
-    \item \emph{Context conversion.} If $\Gamma, x :_k C \vdash_l t : A$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C' \vdash_l t : A$, and similarly for conversion.
+    \item \emph{Context conversion.} If $\Gamma, x :_k C, \Delta \vdash_l t : A$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash_l t : A$, and similarly for conversion.
     \item \emph{Validity.} If $\Gamma \vdash_l t : A$, then $\vdash \Gamma$ and $\Gamma \vdash A : \Univ{l}$. If $\Gamma \vdash_l t \equiv u : A$, then $\Gamma \vdash_l t : A$ and $\Gamma \vdash_l u : A$.
     \item \emph{Inversion.} If a term built with a given constructor is well typed, then the premises of the typing rule of this constructor hold, and its type is convertible to the one of the conclusion; for instance, if $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{t}{u} : T$, then $l = j$, $\Gamma \vdash A : \Univ{i}$, $\Gamma, x :_i A \vdash B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i u : A$ and $\Gamma \vdash T \equiv B[u/x] : \Univ{j}$.
     \item \emph{Uniqueness of types.} If $\Gamma \vdash_l t : A$ and $\Gamma \vdash_{l'} t : A'$, then $l = l'$ and $\Gamma \vdash A \equiv A' : \Univ{l}$.
@@ -631,40 +633,209 @@ Two expansions of the same term along similar heads are not syntactically equal,
 In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. The arguments of type formers are not annotations, and are compared structurally.
 Under binders, the context is extended with the annotation of the left-hand side; the context only matters for the conversion of the annotations below the binder.
 
-\begin{lemma}\label{lem:annirr-basic}~
+\begin{lemma}[Basic properties of annotation irrelevance]\label{lem:annirr-basic}~
   \begin{enumerate}
     \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash t \annirr t$.
-    \item If $\Gamma \vdash t \annirr t'$ and $x$ is not in $\Gamma$, then $\Gamma, x :_k C \vdash t \annirr t'$ for every $C$ such that $\Gamma \vdash C : \Univ{k}$.
+    \item If $\Gamma, \Delta \vdash t \annirr t'$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash t \annirr t'$.
+    \item If $\Gamma, x :_k C, \Delta \vdash t \annirr t'$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash t \annirr t'$.
+    \item If $\negh{\Gamma}{T}{h}$, then $\Gamma \vdash h \simh h$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
   (1) By induction on the derivation of $\Gamma \vdash_l t : T$. In the case of the conversion rule, we apply the induction hypothesis to its premise. In the other cases, the annotations are well typed by the premises of the typing rule, so they are convertible to themselves by reflexivity, and we apply the induction hypothesis to the other premises.
-  (2) By induction on the derivation, using weakening for conversion.
+  (2) and (3) By induction on the derivation, using weakening and context conversion for conversion.
+  (4) By validity, $\Gamma \vdash \dec{h} : \Univ{|h|}$. If $h = \hpi{i}{j}{x}{A}{B}$, inversion gives $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$, and we conclude by reflexivity of conversion. The other cases are similar.
 \end{proof}
 
-We can now state the main property of this section: two expansions of the same term are related by annotation irrelevance.
+Annotation irrelevance does not change types: this follows from the congruence rules of conversion, and does not require injectivity.
+
+\begin{lemma}[Annotation irrelevance preserves typing]\label{lem:annirr-typing}
+  If $\Gamma \vdash_l t : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdash t \annirr u$, generalising over $l$ and $T$. In each case, inversion gives the premises of the typing rule of $t$, and the convertibility of $T$ with the type in its conclusion.
+  For instance, let $t = \app{i}{j}{x}{A}{B}{s}{r}$ and $u = \app{i}{j}{x}{A'}{B'}{s'}{r'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$, $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, $\Gamma \vdash s \annirr s'$ and $\Gamma \vdash r \annirr r'$. By inversion, $l = j$, $\Gamma \vdash_{\max(i,j)} s : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i r : A$ and $\Gamma \vdash T \equiv B[r/x] : \Univ{j}$. By the induction hypothesis, $s'$ and $r'$ have the same types and are convertible to $s$ and $r$.
+  By the congruence rule for $\Pi$ and the conversion rule, $\Gamma \vdash_{\max(i,j)} s' : \Pit{i}{j}{x}{A'}{B'}$ and $\Gamma \vdash_i r' : A'$, and by context conversion $\Gamma, x :_i A' \vdash B' : \Univ{j}$, so $\Gamma \vdash_j u : B'[r'/x]$.
+  Moreover, $\Gamma \vdash B'[r'/x] \equiv B[r/x] : \Univ{j}$, by stability of conversion under convertible substitutions, so $\Gamma \vdash_j u : T$, and $\Gamma \vdash_j t \equiv u : T$ follows from the congruence rule for applications and the conversion rule.
+  The other cases are similar: under binders, we use context conversion; for the second projection, we also use the convertibility of the first projections; and for variables and constants, $u = t$.
+\end{proof}
+
+Similar heads give related expansions, which, together with the irrelevance of negative heads, shows that two expansions of the same term are related by annotation irrelevance.
+
+\begin{lemma}[Compatibility with expansions]\label{lem:annirr-eta}
+  If $\Gamma \vdash h \simh h'$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$.
+  Consequently, if $H = h_1 \ldots h_n$ and $H' = h_1' \ldots h_n'$ are lists of heads with $\Gamma \vdash h_k \simh h_k'$ for every $k$, then $\Gamma \vdash \etaexp{H}{t} \annirr \etaexp{H'}{u}$.
+\end{lemma}
+\begin{proof}
+  We proceed by cases on $\Gamma \vdash h \simh h'$.
+  \begin{itemize}
+    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr u$. Moreover, by weakening, $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
+    \[
+      \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{u}{x}
+    \]
+    and thus $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{u}$ by the rule for abstractions.
+    \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{u}$ for $k = 1, 2$, and we conclude with the rule for pairs.
+    \item If $h = h' = \hunit$, then $\etaexp{h}{t} = \tunit = \etaexp{h'}{u}$.
+  \end{itemize}
+  The second part follows by induction on $n$.
+\end{proof}
 
 \begin{proposition}[Irrelevance of expansions]\label{prop:eta-irrelevance}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{h}$ and $\negh{\Gamma}{T}{h'}$, then $\Gamma \vdash \etaexp{h}{t} \annirr \etaexp{h'}{t}$.
 \end{proposition}
 \begin{proof}
-  By \cref{lem:head-irrelevance}, $\Gamma \vdash h \simh h'$, and by \cref{lem:annirr-basic}(1), $\Gamma \vdash t \annirr t$. We proceed by cases on $\Gamma \vdash h \simh h'$.
+  By \cref{lem:head-irrelevance}, $\Gamma \vdash h \simh h'$, and by \cref{lem:annirr-basic}(1), $\Gamma \vdash t \annirr t$. We conclude by \cref{lem:annirr-eta}.
+\end{proof}
+
+\section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
+
+\subsection{Premises of a term}
+
+Because all introductions and eliminations are annotated, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
+
+\begin{definition}[Premises and canonical type]\label{def:premises}
+  Let $c$ be a term which is not a variable, and consider the typing rule of \cref{fig:typing} for its constructor, instantiated with the levels and immediate subterms of $c$, in a context $\Gamma$.
+  The \emph{premises of $c$ in $\Gamma$} are the premises $\Delta \vdash_k s : S$ of this rule in which $s$ is an immediate subterm of $c$, and the \emph{canonical type} $T_c$ of $c$ is the type in its conclusion.
+  The contexts $\Delta$ extend $\Gamma$ with at most two variables, whose types are built from the subterms of $c$.
+  For instance, the premises of $\app{i}{j}{x}{A}{B}{t}{u}$ in $\Gamma$ are $\Gamma \vdash A : \Univ{i}$, $\Gamma, x :_i A \vdash B : \Univ{j}$, $\Gamma \vdash_{\max(i,j)} t : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i u : A$, and its canonical type is $B[u/x]$.
+  For a variable $x$ with $(x :_l A) \in \Gamma$, there are no premises, and the canonical type is $A$.
+\end{definition}
+
+By inversion, if $\Gamma \vdash_l c : T$, then all the premises of $c$ in $\Gamma$ hold, and $\Gamma \vdash T \equiv T_c : \Univ{l}$.
+The premises are stable under the replacement of the subterms of $c$ by convertible ones, in the following sense.
+
+\begin{lemma}[Convertible premises]\label{lem:conv-premises}
+  Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$. Then, for each such premise, the corresponding premise of $c'$ is of the form $\Delta' \vdash_k s' : S'$, where $\Delta'$ is obtained from $\Delta$ by replacing the types of the variables bound by $c$ by convertible ones, and $\Delta \vdash S \equiv S' : \Univ{k}$. Moreover, $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$, and all the premises of $c'$ hold.
+\end{lemma}
+\begin{proof}
+  The types in $\Delta'$, the type $S'$ and $T_{c'}$ are obtained from the ones of $c$ by replacing subterms of $c$ by the corresponding subterms of $c'$, possibly below a substitution, as in $B[u/x]$. They are thus convertible by the congruence rules of conversion and stability of conversion under convertible substitutions.
+  The premises of $c'$ hold by validity, context conversion and the conversion rule.
+\end{proof}
+
+\subsection{Definition and basic properties}
+
+\begin{definition}[Parallel $\eta$-expansion]\label{def:peta}
+  Parallel $\eta$-expansion $\Gamma \vdash_l t \Rede t' : T$ is the typed relation defined by the following rules.
   \begin{itemize}
-    \item If $h = \hpi{i}{j}{x}{A}{B}$ and $h' = \hpi{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2), $\Gamma, x :_i A \vdash t \annirr t$. Moreover, by weakening, the heads $h$ and $h'$ are similar in $\Gamma, x :_i A$. Hence
-    \[
-      \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \annirr \app{i}{j}{x}{A'}{B'}{t}{x}
-    \]
-    and thus $\Gamma \vdash \lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})} \annirr \lam{i}{j}{x}{A'}{B'}{(\app{i}{j}{x}{A'}{B'}{t}{x})}$.
-    \item If $h = \hsig{i}{j}{x}{A}{B}$ and $h' = \hsig{i}{j}{x}{A'}{B'}$, then $\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t}$ for $k = 1, 2$, and we conclude with the rule for pairs.
-    \item If $h = h' = \hunit$, then $\etaexp{h}{t} = \tunit = \etaexp{h'}{t}$. \qedhere
+    \item The \emph{expansion rule}, and a conversion rule:
+    \begin{mathpar}
+      \inferrule
+      {\Gamma \vdash_l t \Rede t' : T \\ \negh{\Gamma}{T}{h}}
+      {\Gamma \vdash_l t \Rede \etaexp{h}{t'} : T}
+      \and
+      \inferrule
+      {\Gamma \vdash_l t \Rede t' : T \\ \Gamma \vdash T \equiv T' : \Univ{l}}
+      {\Gamma \vdash_l t \Rede t' : T'}
+    \end{mathpar}
+    \item For each typing rule of \cref{fig:typing} except the conversion rule, a \emph{congruence rule}, obtained by replacing every premise $\Delta \vdash_k s : S$ about an immediate subterm $s$ of the term $c$ in the conclusion by $\Delta \vdash_k s \Rede s' : S$, and the conclusion $\Gamma \vdash_l c : T$ by $\Gamma \vdash_l c \Rede c' : T$, where $c'$ is obtained from $c$ by replacing each such $s$ by $s'$. The other premises, $\vdash \Gamma$ and $(x :_l A) \in \Gamma$, are kept.
+  \end{itemize}
+\end{definition}
+
+In other words, the congruence rule for a term $c$ has as premises the premises of $c$, with $\Rede$ in place of typing, and the canonical type of $c$ as type. For instance, the congruence rule for applications is
+\begin{mathpar}
+  \inferrule
+  {\Gamma \vdash A \Rede A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \Rede B' : \Univ{j} \\ \Gamma \vdash_{\max(i,j)} t \Rede t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \Rede u' : A}
+  {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \Rede \app{i}{j}{x}{A'}{B'}{t'}{u'} : B[u/x]}
+\end{mathpar}
+As in the simply typed report, the expansion rule can be applied several times in a row, so $\Rede$ allows nested expansions at the same position, possibly along different heads.
+
+\begin{lemma}[Basic properties of $\Rede$]\label{lem:peta-basic}~
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$, then $\Gamma \vdash_l t \Rede t : T$.
+    \item If $\Gamma \vdash_l t \Rede t' : T$, then $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
+    \item $\Rede$ is stable under weakening and context conversion: if $\Gamma, \Delta \vdash_l t \Rede t' : T$, $\Gamma \vdash C : \Univ{k}$ and $x$ is not in $\Gamma, \Delta$, then $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$, and if $\Gamma, x :_k C, \Delta \vdash_l t \Rede t' : T$ and $\Gamma \vdash C \equiv C' : \Univ{k}$, then $\Gamma, x :_k C', \Delta \vdash_l t \Rede t' : T$.
+    \item If $\Gamma \vdash_l t \rede t' : T$, then $\Gamma \vdash_l t \Rede t' : T$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the derivation of $\Gamma \vdash_l t : T$, using the congruence rules, and the conversion rule of $\Rede$ for the conversion rule of typing.
+  (2) By induction on the derivation. For the expansion rule, we use \cref{lem:eta-typing} and transitivity. For a congruence rule, the source is well typed by its premises, and $\Gamma \vdash_l c \equiv c' : T$ follows from the induction hypotheses and the corresponding congruence rule of conversion, together with the conversion rule when a subterm appears in a type, as in $B[u/x]$; the target is then well typed by validity.
+  (3) By induction on the derivation, using \cref{prop:metatheory} and \cref{lem:iterated}(3) for the expansion rule.
+  (4) By induction on the derivation of $\Gamma \vdash_l t \rede t' : T$, using (1) for the subterms that are not reduced, and, for the expansion rule of $\rede$, the expansion rule of $\Rede$ applied to $\Gamma \vdash_l t \Rede t : T$.
+\end{proof}
+
+\begin{lemma}[Stacking expansions]\label{lem:stacking}
+  Let $\Gamma \vdash_l t \Rede t' : T$ and $\negh{\Gamma}{T}{H}$.
+  \begin{enumerate}
+    \item $\Gamma \vdash_l t \Rede \etaexp{H}{t'} : T$.
+    \item $\Gamma \vdash_l \etaexp{H}{t} \Rede \etaexp{H}{t'} : T$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on $H$, applying the expansion rule once for each head.
+  (2) By induction on $H$, using \cref{lem:iterated}(4) to type the intermediate terms. It suffices to show that $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : T$ when $\negh{\Gamma}{T}{h}$. By \cref{lem:eta-typing}, $l = |h|$, and by the conversion rule, $\Gamma \vdash_l t \Rede t' : \dec{h}$.
+  If $h = \hpi{i}{j}{x}{A}{B}$, then $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$ by validity and inversion, so $A$ and $B$ expand to themselves by \cref{lem:peta-basic}(1). By weakening, $\Gamma, x :_i A \vdash_l t \Rede t' : \dec{h}$, and $\Gamma, x :_i A \vdash_i x \Rede x : A$ by the congruence rule for variables. The congruence rule for applications gives $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \Rede \app{i}{j}{x}{A}{B}{t'}{x} : B$, and the one for abstractions gives $\Gamma \vdash_l \etaexp{h}{t} \Rede \etaexp{h}{t'} : \dec{h}$. We conclude with the conversion rule.
+  If $h = \hsig{i}{j}{x}{A}{B}$, the congruence rules for projections give $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{t} \Rede \proj{1}{i}{j}{x}{A}{B}{t'} : A$ and $\Gamma \vdash_j \proj{2}{i}{j}{x}{A}{B}{t} \Rede \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, which are the premises of the congruence rule for the pair $\etaexp{h}{t}$.
+  If $h = \hunit$, then $\Gamma \vdash_0 \tunit \Rede \tunit : \Unit$, and we conclude with the conversion rule.
+\end{proof}
+
+\begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion}
+  If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{H}{c}$ for some list of heads $H$ with $\negh{\Gamma}{T}{H}$ and some term $c$ such that $\Gamma \vdash_l t \Rede c : T$ is derivable by a congruence rule followed by applications of the conversion rule.
+  In particular, $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation. If it ends with a congruence rule, we take $H := \varepsilon$ and $c := v$.
+  If it ends with the conversion rule, from $\Gamma \vdash_l t \Rede v : T'$ with $\Gamma \vdash T' \equiv T : \Univ{l}$, we apply the induction hypothesis and use that $\negh{\Gamma}{T'}{h}$ implies $\negh{\Gamma}{T}{h}$, by transitivity of conversion.
+  If it ends with the expansion rule, then $v = \etaexp{h}{v'}$ with $\Gamma \vdash_l t \Rede v' : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $v' = \etaexp{H'}{c}$, so $v = \etaexp{h\,H'}{c}$.
+\end{proof}
+
+Note the role of the annotations in the last part of the lemma: the premises of $t$ are determined by $t$, so they are the same for all the expansions of $t$. In the simply typed report, the corresponding argument required uniqueness of types.
+
+\subsection{Simulation of annotation irrelevance}
+
+\begin{proposition}[Simulation]\label{prop:peta-simulation}
+  If $\Gamma \vdash_l t \Rede t' : T$ and $\Gamma \vdash t \annirr u$, then $\Gamma \vdash_l u \Rede u' : T$ and $\Gamma \vdash t' \annirr u'$ for some $u'$.
+\end{proposition}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
+  \begin{itemize}
+    \item Expansion rule: $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash t_0 \annirr u_0$ for some $u_0$. We take $u' := \etaexp{h}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash t' \annirr u'$ by \cref{lem:annirr-basic}(4) and \cref{lem:annirr-eta}.
+    \item Conversion rule: we apply the induction hypothesis and the conversion rule.
+    \item Congruence rules: $t' = c$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $\Delta \vdash_k s \Rede s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$, and $T$ is the canonical type of $t$.
+    By definition of $\annirr$, $u$ has the same constructor and levels as $t$. For each immediate subterm $s$ of $t$ which is not an annotation, the corresponding subterm $p$ of $u$ satisfies $\Delta \vdash s \annirr p$, where $\Delta$ is the context of the corresponding premise of $t$. By the induction hypothesis, $\Delta \vdash_k p \Rede p' : S$ and $\Delta \vdash s' \annirr p'$ for some $p'$.
+    For each annotation $a$ of $t$, the corresponding annotation $b$ of $u$ satisfies $\Delta \vdash a \equiv b : \Univ{k}$, and we take $b' := b$, so that $\Delta \vdash b \Rede b' : \Univ{k}$ by \cref{lem:peta-basic}(1).
+    Let $u'$ be obtained from $u$ by replacing each $p$ by $p'$, so that its annotations are the ones of $u$.
+
+    By \cref{lem:annirr-typing}, the subterms of $u$ are convertible to the corresponding ones of $t$, so by \cref{lem:conv-premises}, the premises of $u$ are obtained from the ones of $t$ by converting their contexts and types. By context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}(3)), the reductions of the subterms of $u$ hold at the premises of $u$, so the congruence rule gives $\Gamma \vdash_l u \Rede u' : T_u$, and $\Gamma \vdash_l u \Rede u' : T$ by the conversion rule, since $\Gamma \vdash T_u \equiv T : \Univ{l}$ by \cref{lem:conv-premises}.
+
+    It remains to show $\Gamma \vdash t' \annirr u'$. The contexts of the rule of $\annirr$ for $t'$ are built from the annotations of $t'$, which are convertible to the ones of $t$ by \cref{lem:peta-basic}(2). Hence, by \cref{lem:annirr-basic}(3), $\Delta' \vdash s' \annirr p'$ for the corresponding contexts $\Delta'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. \qedhere
   \end{itemize}
 \end{proof}
 
+For instance, if $t = \app{i}{j}{x}{A}{B}{s}{r}$ and $u = \app{i}{j}{x}{A_1}{B_1}{q}{p}$ with $\Gamma \vdash t \annirr u$, and $t$ is reduced by the congruence rule to $\app{i}{j}{x}{A'}{B'}{s'}{r'}$, then $u$ is reduced to $\app{i}{j}{x}{A_1}{B_1}{q'}{p'}$, where $q'$ and $p'$ are given by the induction hypothesis, and the annotations $A_1$ and $B_1$ are kept, since they are convertible to $A'$ and $B'$.
+
+\subsection{The diamond property}
+
+\begin{theorem}[Diamond property for $\Rede$]\label{thm:peta-diamond}
+  If $\Gamma \vdash_l t \Rede t_1 : T$ and $\Gamma \vdash_l t \Rede t_2 : T$, then $\Gamma \vdash_l t_1 \Rede t_3 : T$ and $\Gamma \vdash_l t_2 \Rede t_3 : T$ for some $t_3$.
+\end{theorem}
+\begin{proof}
+  By induction on $t$, generalising over $\Gamma$, $l$, $T$, $t_1$ and $t_2$.
+  By \cref{lem:peta-inversion}, $t_1 = \etaexp{H_1}{c_1}$ and $t_2 = \etaexp{H_2}{c_2}$ with $\negh{\Gamma}{T}{H_1}$ and $\negh{\Gamma}{T}{H_2}$, where $c_1$ and $c_2$ have the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$, the corresponding subterms $s_1$ of $c_1$ and $s_2$ of $c_2$ satisfy $\Delta \vdash_k s \Rede s_1 : S$ and $\Delta \vdash_k s \Rede s_2 : S$.
+
+  We first show that $\Gamma \vdash_l c_1 \Rede c_3 : T$ and $\Gamma \vdash_l c_2 \Rede c_3 : T$ for some $c_3$.
+  If $t$ has no immediate subterms, then $c_1 = c_2 = t$, and we take $c_3 := t$, using \cref{lem:peta-basic}(1).
+  Otherwise, for each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis gives $s_3$ with $\Delta \vdash_k s_1 \Rede s_3 : S$ and $\Delta \vdash_k s_2 \Rede s_3 : S$, and we let $c_3$ be obtained from $t$ by replacing each $s$ by $s_3$.
+  By \cref{lem:peta-basic}(2), the subterms of $c_1$ are convertible to the ones of $t$, so by \cref{lem:conv-premises}, the premises of $c_1$ are obtained from the ones of $t$ by converting their contexts and types. By \cref{lem:peta-basic}(3) and the conversion rule, the reductions $s_1 \Rede s_3$ hold at the premises of $c_1$, so the congruence rule gives $\Gamma \vdash_l c_1 \Rede c_3 : T_{c_1}$, and thus $\Gamma \vdash_l c_1 \Rede c_3 : T$, since $T_{c_1}$ is convertible to $T_t$, which is convertible to $T$. Similarly, $\Gamma \vdash_l c_2 \Rede c_3 : T$.
+
+  We now take $t_3 := \etaexp{H_2 H_1}{c_3}$.
+  From $\Gamma \vdash_l c_1 \Rede c_3 : T$, \cref{lem:stacking}(2) gives $\Gamma \vdash_l \etaexp{H_1}{c_1} \Rede \etaexp{H_1}{c_3} : T$, and then \cref{lem:stacking}(1) gives $\Gamma \vdash_l t_1 \Rede \etaexp{H_2}{\etaexp{H_1}{c_3}} : T$.
+  From $\Gamma \vdash_l c_2 \Rede c_3 : T$, \cref{lem:stacking}(1) gives $\Gamma \vdash_l c_2 \Rede \etaexp{H_1}{c_3} : T$, and then \cref{lem:stacking}(2) gives $\Gamma \vdash_l t_2 \Rede \etaexp{H_2}{\etaexp{H_1}{c_3}} : T$.
+  We conclude since $\etaexp{H_2}{\etaexp{H_1}{c_3}} = \etaexp{H_2 H_1}{c_3}$ by \cref{lem:iterated}(1).
+\end{proof}
+
+The heads of $H_1$ and $H_2$ need not be similar, and the proof does not use injectivity: the expansions performed on one side are simply performed on the other side as well, which is possible because they are heads of the common type $T$.
+As a consequence, the diamond property also holds in the weaker form where the two sides are only joined up to a final annotation irrelevance step.
+
+\begin{corollary}\label{cor:peta-diamond-annirr}
+  If $\Gamma \vdash_l t \Rede t_1 : T$ and $\Gamma \vdash_l t \Rede t_2 : T$, then $\Gamma \vdash_l t_1 \Rede t_3 : T$, $\Gamma \vdash_l t_2 \Rede t_4 : T$ and $\Gamma \vdash t_3 \annirr t_4$ for some $t_3, t_4$.
+\end{corollary}
+\begin{proof}
+  By \cref{thm:peta-diamond}, taking $t_4 := t_3$, since $\Gamma \vdash t_3 \annirr t_3$ by \cref{lem:peta-basic}(2) and \cref{lem:annirr-basic}(1).
+\end{proof}
+
 \begin{remark}\label{rem:next}
-  \Cref{prop:eta-irrelevance} shows that, in the dependent setting, the diamond property of parallel $\eta$-expansion can at best hold up to annotation irrelevance: two expansions of a term $t$ along different heads of its type cannot be joined syntactically by further expansions, since expansions never change existing annotations.
-  There are two natural ways of dealing with this in the next steps of the development.
-  The first one is to prove confluence modulo $\annirr$, which requires showing that $\beta$-reduction and $\eta$-expansion are compatible with $\annirr$.
-  The second one is to let the parallel reductions themselves change annotations into convertible ones, as in the typed parallel reduction of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, whose congruence rules for introductions and eliminations allow replacing annotations by convertible ones. With this choice, two expansions along similar heads would be joinable by a single parallel step, and $\annirr$ would be contained in parallel reduction.
+  Annotation irrelevance is therefore not needed for the diamond property of $\Rede$. We expect it to be needed in the interaction between $\eta$-expansion and $\beta$-reduction, since the $\beta$-rules ignore annotations, and \cref{prop:peta-simulation} provides the corresponding property of $\Rede$.
 \end{remark}
 
 \bibliographystyle{alpha}
