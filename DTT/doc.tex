@@ -1584,14 +1584,14 @@ In the simply typed report, complete developments undid the expansions of long n
     \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is a long normal form, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$:
     \[
       \begin{tikzcd}[row sep=large, column sep=large]
-        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[drr, dashed, no head, bend right=60, looseness=1.3, "\annirr"'] & a \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
+        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[drr, dashed, no head, bend right=60, looseness=1.3, "\annirr"'] & a \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
         & t'' \arrow[r, Rightarrow, dashed, "\beta"'] & d
       \end{tikzcd}
     \]
     \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$. Since $\Gamma \vdash t'' \annirr t$, the term $t''$ is a long normal form of type $T$ by \cref{lem:annirr-nf}, so $\Gamma \vdash \cd{d} \annirr t''$ by \cref{lem:long-cd}. We take $t' := \cd{d}$, so that $u \mathrel{\Red_\beta^n} d \Redb \cd{d}$ by \cref{lem:triangle}, and $\Gamma \vdash \cd{d} \annirr t$ by \cref{lem:annirr-equiv}:
     \[
       \begin{tikzcd}[row sep=large, column sep=large]
-        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[ddrr, dashed, no head, bend right=40, "\annirr"'] & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
+        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[ddrr, dashed, no head, bend right=40, "\annirr"'] & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
         & t'' \arrow[r, Rightarrow, dashed, "\eta"'] & d \arrow[d, Rightarrow, dashed, "\beta"] \\
         & & \cd{d}
       \end{tikzcd}
