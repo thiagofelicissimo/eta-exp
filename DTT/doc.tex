@@ -162,7 +162,7 @@ Assuming injectivity and non-confusion of type formers, any two heads $h, h'$ fo
   Contexts are given by $\Gamma ::= \cdot \mid \Gamma, x :_l A$, where the level $l$ records the universe of $A$.
 \end{definition}
 
-The superscripts are \emph{level annotations}, and the subscripts are \emph{type annotations}: in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, the annotations $A$ and $x.B$ describe the dependent function or pair type being introduced or eliminated, and in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, the annotation $z.P$ is the motive of the recursor. The level $l$ of $\Unitl{l}$ is a proper argument of this type former, like the one of $\Univ{l}$, while the level of $\tunitl{l}$ is a level annotation.
+The superscripts are \emph{level annotations}, and the subscripts are \emph{type annotations}: in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, the annotations $A$ and $x.B$ describe the dependent function or pair type being introduced or eliminated. In $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, the subscript $z.P$ is the motive of the recursor; it cannot be recovered from the types of the other arguments, and we do not consider it as a type annotation, but as a proper argument of the recursor. The level $l$ of $\Unitl{l}$ is a proper argument of this type former, like the one of $\Univ{l}$, while the level of $\tunitl{l}$ is a level annotation.
 By contrast, $A$ and $B$ are proper arguments of the type formers $\Pit{i}{j}{x}{A}{B}$ and $\Sigt{i}{j}{x}{A}{B}$.
 As in the simply typed report, we write the principal argument $t$ of the recursor first.
 When they play no role, we leave the level and type annotations implicit, and write for instance $\lambda x.t$, $t\,u$, $\pair{a}{b}$, $\pi_k\,t$ and $\mathsf{rec}(t, a, x.y.b)$.
@@ -1210,12 +1210,12 @@ Two expansions of the same term along different heads of its type are not syntac
     {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \annirr \proj{k}{i}{j}{x}{A'}{B'}{t'}}
     \\
     \inferrule
-    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
+    {\Gamma, z :_0 \Nat \vdash P \annirr P' \\ \Gamma \vdash t \annirr t' \\ \Gamma \vdash a \annirr a' \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b'}
     {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \annirr \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
   \end{mathpar}
 \end{definition}
 
-In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. In particular, related terms have the same constructors and levels, and annotation irrelevance relates spines (\cref{sec:parallel-eta}) to spines. The arguments of type formers are not annotations, and are compared structurally.
+In other words, $\Gamma \vdash t \annirr t'$ holds when $t$ and $t'$ are syntactically equal, except for their type annotations, which are convertible. In particular, related terms have the same constructors and levels, and annotation irrelevance relates spines (\cref{sec:parallel-eta}) to spines. The arguments of type formers and the motives of recursors are not annotations, and are compared structurally.
 Under binders, the context is extended with the annotation of the left-hand side; the context only matters for the conversion of the annotations below the binder.
 
 \begin{lemma}[Basic properties of annotation irrelevance]\label{lem:annirr-basic}~
@@ -1314,7 +1314,7 @@ Reductions can be transported along annotation irrelevance. For parallel $\eta$-
 
     By \cref{lem:annirr-typing}, the subterms of $u$ are convertible to the corresponding ones of $t$, so by \cref{lem:conv-premises}, the premises of $u$ are obtained from the ones of $t$ by converting their contexts and types. By context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}(3)), the reductions of the subterms of $u$ hold at the premises of $u$, so the congruence rule gives $\Gamma \vdash_l u \Rede u' : T_u$, and $\Gamma \vdash_l u \Rede u' : T$ by the conversion rule, since $\Gamma \vdash T_u \equiv T : \Univ{l}$ by \cref{lem:conv-premises}.
 
-    It remains to show $\Gamma \vdash t' \annirr u'$. The contexts of the rule of $\annirr$ for $t'$ are built from the annotations of $t'$, which are convertible to the ones of $t$ by \cref{lem:peta-basic}(2). Hence, by \cref{lem:annirr-basic}(3), $\Delta' \vdash s' \annirr p'$ for the corresponding contexts $\Delta'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. \qedhere
+    It remains to show $\Gamma \vdash t' \annirr u'$. The contexts of the rule of $\annirr$ for $t'$ are built from the annotations and the motive of $t'$, which are convertible to the ones of $t$ by \cref{lem:peta-basic}(2). Hence, by \cref{lem:annirr-basic}(3), $\Delta' \vdash s' \annirr p'$ for the corresponding contexts $\Delta'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1339,13 +1339,13 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
     \[
       u' = b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y],
     \]
-    and $t = \rec{l}{z}{P_0}{\suc\,n_0}{a_0}{x}{y}{b_0}$ with $\Gamma, z :_0 \Nat \vdash P_0 \equiv P : \Univ{l}$, $\Gamma \vdash n_0 \annirr n$, $\Gamma \vdash a_0 \annirr a$ and $\Gamma, x :_0 \Nat, y :_l P_0[x/z] \vdash b_0 \annirr b$. The induction hypothesis gives $n_0'$, $a_0'$ and $b_0'$, and we take $t' := b_0'[n_0'/x, \rec{l}{z}{P_0}{n_0'}{a_0'}{x}{y}{b_0'}/y]$, so that $t \Redb t'$ by the second recursor $\beta$-rule, using $P_0 \Redb P_0$. Since $P_0$ is convertible to $P$, and thus to $P'$, the two recursors are related by $\annirr$, and we conclude by \cref{lem:annirr-subst}. \qedhere
+    and $t = \rec{l}{z}{P_0}{\suc\,n_0}{a_0}{x}{y}{b_0}$ with $\Gamma, z :_0 \Nat \vdash P_0 \annirr P$, $\Gamma \vdash n_0 \annirr n$, $\Gamma \vdash a_0 \annirr a$ and $\Gamma, x :_0 \Nat, y :_l P_0[x/z] \vdash b_0 \annirr b$. The induction hypothesis gives $P_0'$, $n_0'$, $a_0'$ and $b_0'$, and we take $t' := b_0'[n_0'/x, \rec{l}{z}{P_0'}{n_0'}{a_0'}{x}{y}{b_0'}/y]$, so that $t \Redb t'$ by the second recursor $\beta$-rule. The two recursors are related by $\annirr$, using \cref{lem:annirr-basic}(3) and the convertibility of $P_0$ and $P_0'$ for the context of $b_0'$, and we conclude by \cref{lem:annirr-subst}. \qedhere
   \end{itemize}
 \end{proof}
 
 \subsection{Parallel $\beta$-reduction of long normal forms}\label{sec:normal-outside}
 
-The long normal forms of \cref{sec:nf} may contain $\beta$-redexes in their annotations. Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, and $z.P$ in $\rec{l}{z}{P}{t}{a}{x}{y}{b}$, but not the arguments of type formers.
+The long normal forms of \cref{sec:nf} may contain $\beta$-redexes in their annotations. Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, but not the arguments of type formers nor the motives of recursors.
 In the simply typed report, a long normal form was only $\Redb$-reduced to itself. Here, a long normal form can only reduce its annotations, which gives the following.
 
 \begin{lemma}\label{lem:normal-annirr}
@@ -1358,6 +1358,17 @@ In the simply typed report, a long normal form was only $\Redb$-reduced to itsel
 \begin{proof}
   (1) By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l v : T$, generalising over $w$. The case of the conversion rules follows from the induction hypothesis. In the other cases, $v$ is not a $\beta$-redex, so the derivation of $v \Redb w$ ends with a congruence rule. The immediate subterms of $v$ which are not annotations are long normal forms or neutral forms in the contexts of the premises of $v$, so the induction hypothesis applies to them, and each annotation is well typed by the premises of $v$, and thus convertible to its reduct by \cref{lem:pbeta-sr}. We conclude by the rules of $\annirr$, using context conversion under binders (\cref{lem:annirr-basic}(3)) and \cref{lem:annirr-equiv}.
   (2) By induction on the length of $u \mathrel{\Red_\beta^*} w$. If it is empty, this is the assumption. Otherwise, $u \Redb u_1 \mathrel{\Red_\beta^*} w$. By \cref{lem:annirr-equiv}, $\Gamma \vdash v \annirr u$, so by \cref{lem:annirr-pbeta}, $v \Redb v_1$ and $\Gamma \vdash v_1 \annirr u_1$ for some $v_1$. By (1), $\Gamma \vdash v_1 \annirr v$, so $\Gamma \vdash u_1 \annirr v$ by \cref{lem:annirr-equiv}, the terms being well typed by \cref{lem:annirr-typing} and \cref{lem:pbeta-sr}. We conclude by the induction hypothesis.
+\end{proof}
+
+Conversely, annotation irrelevance preserves long normal forms, since their annotations are arbitrary.
+
+\begin{lemma}\label{lem:annirr-nf}
+  If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash v \annirr v'$, then $\Gamma \vdashnf_l v' : T$, and if $\Gamma \vdashne_l n : T$ and $\Gamma \vdash n \annirr n'$, then $\Gamma \vdashne_l n' : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l n : T$, generalising over $v'$ or $n'$. The conversion rules follow from the induction hypothesis. Otherwise, $v'$ has the same constructor and levels as $v$, its immediate subterms which are not annotations are related to the ones of $v$, and its annotations are convertible to the ones of $v$, and thus well typed by validity.
+  By \cref{lem:annirr-typing}, the subterms of $v'$ are convertible to the ones of $v$, so by \cref{lem:conv-premises}, the premises of $v'$ are obtained from the ones of $v$ by converting their contexts and types, and its canonical type is convertible to the one of $v$.
+  The induction hypothesis gives that the immediate subterms of $v'$ which are not annotations are long normal forms or neutral forms at the premises of $v$, and thus at the ones of $v'$ by context conversion and the conversion rules. We conclude with the rule for $v'$ and the conversion rule; the side conditions of the rule from neutral to long normal forms only depend on $T$.
 \end{proof}
 
 \section{$\eta$-postponement}\label{sec:postponement}
@@ -1428,7 +1439,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
     \item Case $t = \proj{k}{i}{j}{x}{A}{B}{s}$. Similarly, by \cref{lem:peta-inversion} and \cref{lem:cd-eta}(4), distinguishing whether $s$ is a pair or not.
     \item Case $t = \rec{l}{z}{P}{n}{a}{x}{y}{b}$ with $n = \zero$ or $n = \suc\,m$. Then $c = \rec{l}{z}{P_1}{n_1}{a_1}{x}{y}{b_1}$, and by \cref{lem:peta-nat}, $n_1 = \zero$ if $n = \zero$, and $n_1 = \suc\,m_1$ with $\Gamma \vdash_0 m \Rede m_1 : \Nat$ if $n = \suc\,m$.
     In the first case, $\cd{t} = \cd{a}$ and $\cd{c} = \cd{a_1}$, and we conclude by the induction hypothesis and the conversion rule.
-    In the second case, $\cd{t} = \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y]$ and $\cd{c} = \cd{b_1}[\cd{m_1}/x, \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{a_1}}{x}{y}{\cd{b_1}}/y]$. The induction hypothesis gives $w_m$, $w_a$ and $w_b$, and we take $w_c := w_b[w_m/x, \rec{l}{z}{\cd{P}}{w_m}{w_a}{x}{y}{w_b}/y]$. We conclude by the congruence rule for recursors and \cref{lem:peta-subst} for $\Rede$, and by the rule for recursors and \cref{lem:annirr-subst} for $\annirr$. \qedhere
+    In the second case, $\cd{t} = \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y]$ and $\cd{c} = \cd{b_1}[\cd{m_1}/x, \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{a_1}}{x}{y}{\cd{b_1}}/y]$. The induction hypothesis gives $w_P$, $w_m$, $w_a$ and $w_b$, and we take $w_c := w_b[w_m/x, \rec{l}{z}{w_P}{w_m}{w_a}{x}{y}{w_b}/y]$. We conclude by the congruence rule for recursors and \cref{lem:peta-subst} for $\Rede$, and by the rule for recursors and \cref{lem:annirr-subst} for $\annirr$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1453,39 +1464,38 @@ In the simply typed report, $\eta$-postponement was shown for reductions to $\be
 In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ and $\Red_\eta^m$ for their $n$-fold and $m$-fold compositions. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
 
 \begin{lemma}\label{lem:postpone-normal}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u_0 : T$.
-  If $\Gamma \vdash_l t \Rede t_1 : T$, $t_1 \mathrel{\Red_\beta^n} b$, $b \mathrel{\Red_\eta^m} u$ and $\Gamma \vdash u \annirr u_0$, then $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u : T$.
+  If $\Gamma \vdash_l t \Rede t_1 : T$, $t_1 \mathrel{\Red_\beta^n} b$ and $b \mathrel{\Red_\eta^m} u$, then $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
 \end{lemma}
 \begin{proof}
   By induction on $n$, generalising over $t$, $t_1$, $b$, $m$ and $u$.
-  If $n = 0$, we take $v := t$ and $u' := u$, since $t \Rede t_1 = b \mathrel{\Red_\eta^m} u$.
+  If $n = 0$, we take $v := t$ and $u' := u$, since $t \Rede t_1 = b \mathrel{\Red_\eta^m} u$ and $\Gamma \vdash u \annirr u$ by \cref{lem:annirr-basic}(1).
   Otherwise, $t_1 \Redb c \mathrel{\Red_\beta^{n-1}} b$ for some $c$.
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede t_1 \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{t_1}$ and $c \Redb \cd{t_1}$.
     \item By \cref{lem:strip} applied to $c \Redb \cd{t_1}$ and $c \mathrel{\Red_\beta^{n-1}} b$, using \cref{thm:pbeta-diamond}, we have $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$ and $b \Redb d$ for some $d$.
-    \item By \cref{lem:strip} applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(2), $\Gamma \vdash e \annirr u_0$.
+    \item By \cref{lem:strip} applied to $b \Redb d$ and $b \mathrel{\Red_\eta^m} u$, using \cref{thm:commutation}, we have $d \mathrel{\Red_\eta^m} e$ and $u \Redb e$ for some $e$. By \cref{lem:normal-annirr}(1), $\Gamma \vdash e \annirr u$.
     \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\Gamma \vdash w \annirr \cd{t_1}$ and $\cd{t_1} \mathrel{\Red_\beta^{n-1}} d$, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d' \annirr d$ for some $d'$.
-    \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash e' \annirr u_0$ by \cref{lem:annirr-equiv}.
+    \item By \cref{prop:peta-simulation} applied $m$ times to $\Gamma \vdash d \annirr d'$, which holds by \cref{lem:annirr-equiv}, and $d \mathrel{\Red_\eta^m} e$, we have $d' \mathrel{\Red_\eta^m} e'$ and $\Gamma \vdash e \annirr e'$ for some $e'$, so that $\Gamma \vdash u \annirr e'$ by \cref{lem:annirr-equiv}, and $e'$ is a long normal form of type $T$ by \cref{lem:annirr-nf}.
   \end{itemize}
-  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$ with $\Gamma \vdash e' \annirr u_0$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$. We conclude since $t \Redb \cd{t}$.
+  We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^m} e'$, so by the induction hypothesis applied to the long normal form $e'$, $\cd{t} \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr e'$ for some $v$ and $u'$. We conclude since $t \Redb \cd{t}$ and $\Gamma \vdash u' \annirr u$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
-As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. The lemma is stated for a term $u$ related to $u_0$, and not for $u_0$ itself, because of the induction: in the inductive step, the $\eta$-expansions given by \cref{prop:peta-simulation} end on a term $e'$ which is only related to $u_0$ by annotation irrelevance.
-Such a term $u$ is almost a long normal form: by induction on the derivation of $\Gamma \vdashnf_l u_0 : T$, replacing the annotations of abstractions, applications, pairs and projections by convertible well-typed ones preserves long normal forms. However, the motives of recursors are only related by conversion, so the motives of $u$ need not be long normal forms, and \cref{lem:normal-annirr} would not apply to $u$.
+As in the simply typed report, the intermediate terms need not be $\beta$-normal, since unit expansions can erase redexes. Unlike there, the induction hypothesis is applied to a long normal form $e'$ which is only related to $u$ by annotation irrelevance, which is why we need \cref{lem:annirr-nf}.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u_0 : T$. If $\Gamma \vdash_l t \reddbe u : T$ and $\Gamma \vdash u \annirr u_0$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l u : T$. If $\Gamma \vdash_l t \reddbe u : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$.
 \end{theorem}
 \begin{proof}
   By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] u : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
-  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] u : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u_0$ for some $v$ and $u'$, which we do by induction on $k$.
-  If $k = 0$, we take $v := u' := t$.
-  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u_0$ for some $b$, $u''$, $n$ and $m$.
+  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] u : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u$ for some $v$ and $u'$, which we do by induction on $k$.
+  If $k = 0$, we take $v := u' := t$, using \cref{lem:annirr-basic}(1).
+  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} b \mathrel{\Red_\eta^m} u''$ and $\Gamma \vdash u'' \annirr u$ for some $b$, $u''$, $n$ and $m$.
   If $t \Redb a$, we conclude with $v := b$ and $u' := u''$.
-  If $\Gamma \vdash_l t \Rede a : T$, we conclude by \cref{lem:postpone-normal}.
+  If $\Gamma \vdash_l t \Rede a : T$, then $u''$ is a long normal form of type $T$ by \cref{lem:annirr-equiv,lem:annirr-nf}, so \cref{lem:postpone-normal} gives $v$ and $u'$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} u'$ and $\Gamma \vdash u' \annirr u''$, and we conclude by \cref{lem:annirr-equiv}.
 \end{proof}
 
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption on $u_0$ cannot be dropped either, and cannot be weakened to $\beta$-normality: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
+By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. As in the simply typed report, the assumption that $u$ is a long normal form cannot be dropped either, and cannot be weakened to $\beta$-normality: the counterexample given there, with $y_1, y_2 :_0 \Nat$ and $t := \pairt{0}{0}{x}{\Nat}{\Nat}{y_1}{y_2}$, carries over, using \cref{hyp:injectivity} to exclude expansions at $\Nat$.
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
@@ -1517,7 +1527,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \]
     where the equality holds because $d$ is not an abstraction, and we conclude by \cref{lem:annirr-equiv}.
     \item Case $n = \proj{k}{i}{j}{x}{A}{B}{m}$. Similarly, by \cref{lem:cd-eta}(4), since the term $d$ given by the induction hypothesis is not a pair.
-    \item Case $n = \rec{l}{z}{P}{m}{v_1}{x}{y}{v_2}$. Then $c = \rec{l}{z}{P_1}{m_1}{v_1'}{x}{y}{v_2'}$, where $m_1$, $v_1'$ and $v_2'$ are $\Rede$-reducts of $m$, $v_1$ and $v_2$. By the induction hypothesis and \cref{lem:peta-nat}, $m_1 = d$ with $d$ not an introduction and $\Gamma \vdash \cd{m_1} \annirr m$, and $\Gamma \vdash \cd{v_k'} \annirr v_k$ in the corresponding contexts. In particular, $m_1$ is neither $\zero$ nor a successor, so $\cd{c} = \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{v_1'}}{x}{y}{\cd{v_2'}}$, which is related to $n$ by annotation irrelevance.
+    \item Case $n = \rec{l}{z}{P}{m}{v_1}{x}{y}{v_2}$. Then $c = \rec{l}{z}{P_1}{m_1}{v_1'}{x}{y}{v_2'}$, where $m_1$, $v_1'$ and $v_2'$ are $\Rede$-reducts of $m$, $v_1$ and $v_2$. By the induction hypothesis and \cref{lem:peta-nat}, $m_1 = d$ with $d$ not an introduction and $\Gamma \vdash \cd{m_1} \annirr m$, and $\Gamma \vdash \cd{v_k'} \annirr v_k$ in the corresponding contexts, and $\Gamma, z :_0 \Nat \vdash \cd{P_1} \annirr P$ by (1) for the motive. In particular, $m_1$ is neither $\zero$ nor a successor, so $\cd{c} = \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{v_1'}}{x}{y}{\cd{v_2'}}$, which is related to $n$ by annotation irrelevance.
   \end{itemize}
 
   (1) We proceed by cases on the derivation of $\Gamma \vdashnf_l v : T$.
@@ -1572,7 +1582,7 @@ Putting together the results of the previous sections, we can now show that a te
 \begin{proof}
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
   By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
-  Since $u$ is a long normal form, we conclude by \cref{thm:normal-postponement}, with $u_0 := u$.
+  Since $u$ is a long normal form, we conclude by \cref{thm:normal-postponement}.
 \end{proof}
 
 \subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
@@ -1626,7 +1636,7 @@ are long normal forms of type $\Nat$, where the abstractions are annotated with 
     \item Case of recursors in (3). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l'}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$. The motives are long normal forms of types $\Univ{l}$ and $\Univ{l'}$, so $l = l'$ by (2), and by (1), $\Gamma, z :_0 \Nat \vdash P \annirr P'$, so $P$ and $P'$ are convertible. By (3) for $n_1$, $n_1 \annirr n_1'$, and by (1) for $w_1$ and $w_2$, at convertible types and in convertible contexts, $w_1 \annirr w_1'$ and $w_2 \annirr w_2'$. Hence $n \annirr n'$, and the types $P[n_1/z]$ and $P'[n_1'/z]$ are convertible.
   \end{itemize}
 
-  (4) By induction on $v$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, and their immediate subterms which are not annotations are related by $\annirr$, while their annotations are convertible. The erasure removes the levels, which coincide, and all the type annotations except the motives of recursors. The other immediate subterms of long normal forms are long normal forms or neutral forms, at the types and in the contexts of the corresponding premises, up to conversion; we conclude for them by the induction hypothesis, extended to neutral forms in the same way. For the motives $P$ and $P'$ of recursors, which are convertible long normal forms of the same type, \cref{cor:long-unique} gives $P \annirr P'$, and we conclude by the induction hypothesis, since $P$ is a subterm of $v$.
+  (4) By induction on $v$. By definition of $\annirr$, $v$ and $v'$ have the same constructors and levels, and their immediate subterms which are not annotations are related by $\annirr$, while their annotations are convertible. The erasure removes the levels, which coincide, and all the type annotations except the motives of recursors. The other immediate subterms of long normal forms, including the motives of recursors, are long normal forms or neutral forms, at the types and in the contexts of the corresponding premises, up to conversion; we conclude for them by the induction hypothesis, extended to neutral forms in the same way.
 
   For the last part, if $v$ and $v'$ are long normal forms of type $T$ with $|v| = |v'|$, then $v \annirr v'$ by (1), so they are convertible by \cref{lem:annirr-typing}. Conversely, if they are convertible, then $v \annirr v'$ by \cref{cor:long-unique}, so $|v| = |v'|$ by (4).
 \end{proof}
@@ -1963,7 +1973,7 @@ For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructo
 As in the simply typed report, if $\nfne{\Gamma}{s}{n}{T}$, then $s$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $s$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic, and it fails or diverges exactly when no derivation exists.
 
 The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
-Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their annotation. Unlike the other annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
+Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; as in the simply typed report, recursors keep their motive. Unlike the annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
 The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}. On the other hand, the arguments of type formers and the motives of recursors are normalised.
 As in the simply typed report, the rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
@@ -2000,7 +2010,7 @@ The algorithm computes the weak head normal form of the type of every term it no
     Moreover, $q \reddb w_2 \redde v_1' \annirr v_1$, so $\Gamma \vdash_i q \equiv v_1 : A$, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $v_1'' \annirr v_1$.
     By the application rule, $\nfne{\Gamma}{m}{\app{i}{j}{x}{A}{B}{n_1''}{v_1''}}{B[q/x]}$, and the result is related to $n$ by $\annirr$, since $A$ and $B$ are convertible to $A_0$ and $B_0$. Finally, $B[q/x]$ is convertible to $B_m[q/x]$, and thus to $T$, by inversion of the typing of $m$.
     \item Case of projections. Similar, with the type $\Sigt{i}{j}{x}{A}{B}$ given by \cref{lem:canonical-whnf}; for the second projection, the synthesised type $B[\proj{1}{i}{j}{x}{A}{B}{m_1}/x]$ is convertible to $B_m[\proj{1}{i}{j}{x}{A_m}{B_m}{m_1}/x]$, and thus to $T$.
-    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \red_{\mathsf{w}}^* \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for the motive $P_0$, in the context $\Gamma, z :_0 \Nat$, we get $\nf{\Gamma, z :_0 \Nat}{P_m}{V}{\Univ{l}}$ with $V \annirr P_0$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $V$, convertible to $P_0$, and the type $P_m[m/z]$, convertible to $T$.
+    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \red_{\mathsf{w}}^* \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for the motive $P_0$, in the context $\Gamma, z :_0 \Nat$, we get $\nf{\Gamma, z :_0 \Nat}{P_m}{V}{\Univ{l}}$ with $V \annirr P_0$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $V$, related to $P_0$ by $\annirr$, and the type $P_m[m/z]$, convertible to $T$.
   \end{itemize}
 
   (P) By cases on the last rule of the derivation of $\Gamma \vdashnf_l u : T_0$.
