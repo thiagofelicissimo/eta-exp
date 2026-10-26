@@ -1409,11 +1409,25 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   Projections are treated in the same way, using that $\cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{h}{p}})} = \cd{(\proj{k}{i}{j}{x}{C}{D}{p})}$ for $h = \Sigt{i}{j}{x}{C}{D}$.
 \end{proof}
 
-\begin{proposition}\label{prop:cd-eta}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : T$, then $\Gamma \vdash_l \cd{t} \Rede w : T$ and $\Gamma \vdash_l w \annirr \cd{t_1} : T$ for some $w$.
-\end{proposition}
+\begin{theorem}[Parallel $\eta$-postponement]\label{thm:parallel-postponement}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : T$ and $t_1 \Redb u$, then $t \Redb \cd{t}$, $\Gamma \vdash_l \cd{t} \Rede w : T$, $\Gamma \vdash_l w \annirr \cd{t_1} : T$ and $u \Redb \cd{t_1}$ for some $w$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
+    \end{tikzcd}
+  \]
+\end{theorem}
 \begin{proof}
-  By induction on the size of $t$, generalising over $\Gamma$, $l$, $T$ and $t_1$.
+  By \cref{lem:triangle}, $t \Redb \cd{t}$, and since $t_1 \Redb u$, the triangle property gives $u \Redb \cd{t_1}$:
+  \[
+    \begin{tikzcd}
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dotted, "\beta"' near end] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
+    \end{tikzcd}
+  \]
+  Therefore, it suffices to prove the left part of the diagram: if $\Gamma \vdash_l t \Rede t_1 : T$, then $\Gamma \vdash_l \cd{t} \Rede w : T$ and $\Gamma \vdash_l w \annirr \cd{t_1} : T$ for some $w$.
+  We show it by induction on the size of $t$, generalising over $\Gamma$, $l$, $T$ and $t_1$.
   By \cref{lem:peta-inversion}, $t_1 = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, where $\Gamma \vdash_l t \Rede c : T$ by a congruence rule followed by conversions.
   We first show that $\Gamma \vdash_l \cd{t} \Rede w_c : T$ and $\Gamma \vdash w_c \annirr \cd{c}$ for some $w_c$.
   Then, by \cref{lem:cd-eta}(3), $\Gamma \vdash \cd{t_1} \annirr \etaexp{H'}{\cd{c}}$, where $H'$ is either empty or the last head of $H$, so that $\negh{\Gamma}{T}{H'}$. We take $w := \etaexp{H'}{w_c}$. Then $\Gamma \vdash_l \cd{t} \Rede w : T$ by \cref{lem:stacking}(1), and $\Gamma \vdash_l w \annirr \etaexp{H'}{\cd{c}} : T$ by \cref{lem:annirr-eta}(1) if $H'$ is not empty, so $\Gamma \vdash w \annirr \cd{t_1}$ by \cref{lem:annirr-equiv}.
@@ -1436,18 +1450,6 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   \end{itemize}
 \end{proof}
 
-\begin{theorem}[Parallel $\eta$-postponement]\label{thm:parallel-postponement}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : T$ and $t_1 \Redb u$, then $t \Redb \cd{t}$, $\Gamma \vdash_l \cd{t} \Rede w : T$, $\Gamma \vdash_l w \annirr \cd{t_1} : T$ and $u \Redb \cd{t_1}$ for some $w$.
-  \[
-    \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
-    \end{tikzcd}
-  \]
-\end{theorem}
-\begin{proof}
-  We have $t \Redb \cd{t}$ and $u \Redb \cd{t_1}$ by \cref{lem:triangle}, and we conclude by \cref{prop:cd-eta}.
-\end{proof}
 
 In the example of \cref{rem:postponement-annirr}, with $t_1 := \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x$, we have $\cd{t} = t = \cd{t_1}$, so the diagram closes on the nose with $w := t$, because the annotation $A'$ of the head $\beta$-reduces to the annotation $A$ of $t$. The final annotation irrelevance step is needed when the components of the head are only convertible to the annotations of the expanded introduction.
 
