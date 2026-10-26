@@ -609,6 +609,16 @@ Moreover, a derivation of $\Gamma \vdash_l t \annirr t' : T$ ends with the congr
   Below a binder $x$ whose annotation in $t$ is $A$, we apply the induction hypothesis to the extensions of $\sigma$ and $\sigma'$ with $x \mapsto x$, in the context $\Delta, x :_i A[\sigma]$, using \cref{lem:annirr-basic}(2) to weaken the assumption on $\sigma$ and $\sigma'$.
 \end{proof}
 
+Annotation irrelevance preserves long normal forms, since their annotations are arbitrary.
+
+\begin{lemma}\label{lem:annirr-nf}
+  If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \annirr v' : T$, then $\Gamma \vdashnf_l v' : T$, and if $\Gamma \vdashne_l n : T$ and $\Gamma \vdash_l n \annirr n' : T$, then $\Gamma \vdashne_l n' : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdashnf_l v : T$ or $\Gamma \vdashne_l n : T$, generalising over $v'$ or $n'$. The conversion rules follow from the induction hypothesis and the conversion rule of $\annirr$. Otherwise, the derivation of $\Gamma \vdash_l v \annirr v' : T$ ends with the congruence rule of the constructor of $v$, followed by conversion rules, so $v'$ has the same constructor and levels as $v$, its immediate subterms which are not annotations are related to the ones of $v$ at the premises of $v$, and its annotations are convertible to the ones of $v$, and thus well typed by validity.
+  The premises of $v'$ are obtained from the ones of $v$ by converting their contexts and types, and its canonical type is convertible to $T$. The induction hypothesis gives that the immediate subterms of $v'$ which are not annotations are long normal forms or neutral forms at the premises of $v$, and thus at the ones of $v'$ by context conversion and the conversion rules. We conclude with the rule for $v'$ and the conversion rule; the side conditions of the rule from neutral to long normal forms only depend on $T$.
+\end{proof}
+
 \subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
 
 Annotation irrelevance compares the annotations of two terms up to conversion. We now show that, for long normal forms of the same type, this is not needed: it suffices to compare them after erasing their type and level annotations. Together with the uniqueness of long normal forms up to annotation irrelevance (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm of \cref{sec:algorithm} and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
@@ -1578,14 +1588,11 @@ In the simply typed report, complete developments undid the expansions of long n
         t \arrow[ur, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[r, no head, "\annirr"'] \arrow[rr, dashed, no head, bend right=35, "\annirr"'] & t'' \arrow[r, Rightarrow, dashed, "\beta"'] & d
       \end{tikzcd}
     \]
-    \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$.
-    By \cref{lem:annirr-equiv} and \cref{prop:peta-simulation}, $\Gamma \vdash_l t \Rede d_1 : T$ and $\Gamma \vdash d \annirr d_1$ for some $d_1$, and by \cref{lem:long-cd}, $\Gamma \vdash \cd{d_1} \annirr t$.
-    By \cref{lem:triangle}, $d_1 \Redb \cd{d_1}$, so by \cref{lem:annirr-pbeta}, $d \Redb d'$ with $\Gamma \vdash d' \annirr \cd{d_1}$ for some $d'$. We take $t' := d'$, so that $u \mathrel{\Red_\beta^{n}} d \Redb d'$ and $\Gamma \vdash d' \annirr t$ by \cref{lem:annirr-equiv}:
+    \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$. Since $\Gamma \vdash t'' \annirr t$, the term $t''$ is a long normal form of type $T$ by \cref{lem:annirr-nf}, so $\Gamma \vdash \cd{d} \annirr t''$ by \cref{lem:long-cd}. We take $t' := \cd{d}$, so that $u \mathrel{\Red_\beta^n} d \Redb \cd{d}$ by \cref{lem:triangle}, and $\Gamma \vdash \cd{d} \annirr t$ by \cref{lem:annirr-equiv}:
     \[
       \begin{tikzcd}
         & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"'] & u \arrow[d, Rightarrow, dashed, "\beta^n"] & \\
-        t \arrow[ur, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[r, no head, "\annirr"'] \arrow[drr, Rightarrow, dashed, "\eta"'] & t'' \arrow[r, Rightarrow, dashed, "\eta"'] & d \arrow[r, Rightarrow, dashed, "\beta"] \arrow[d, dashed, no head, "\annirr"] & d' \arrow[d, dashed, no head, "\annirr"] \\
-        & & d_1 \arrow[r, Rightarrow, dashed, "\beta"'] & \cd{d_1} \arrow[r, dashed, no head, "\annirr"] & t
+        t \arrow[ur, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[r, no head, "\annirr"'] \arrow[rrr, dashed, no head, bend right=35, "\annirr"'] & t'' \arrow[r, Rightarrow, dashed, "\eta"'] & d \arrow[r, Rightarrow, dashed, "\beta"'] & \cd{d}
       \end{tikzcd}
     \]
     \qedhere
