@@ -19,3 +19,4 @@ theories/Erasure.v
 theories/Reduction.v
 theories/Congruence.v
 theories/ParallelEta.v
+theories/ParallelBeta.v
