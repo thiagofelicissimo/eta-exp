@@ -25,3 +25,4 @@ theories/AbstractRewriting.v
 theories/Confluence.v
 theories/Simulation.v
 theories/Postponement.v
+theories/LongForms.v
