@@ -1,7 +1,7 @@
 (** * Typing and conversion (Section 2.2, Definition 2.3)
 
-  The type system of the report, following the presentation of the typed-confluence
-  project: judgements are indexed by the level of the type, and conversion is typed.
+  The type system of the report: judgements are indexed by the level of the type, and
+  conversion is typed. The formalisation is adapted from the typed-confluence project.
   Levels are given by the parameter [L] (Levels.v), and [lsucc l] is the level [l⁺] of
   the report. *)
 
