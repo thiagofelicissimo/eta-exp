@@ -57,7 +57,7 @@ Line numbers refer to the current version of the files.
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
 | Definition 3.1 (η-long β-normal forms) | [`no_neg`](rocq/theories/LongNormalForms.v#L21), [`nf`](rocq/theories/LongNormalForms.v#L29) |
 | Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
-| Lemma 3.3 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_weak`](rocq/theories/AnnotIrr.v#L412), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
+| Lemma 3.3 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
 | Lemma 3.4 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
 | Lemma 3.5 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L341) |
 | Lemma 3.6 | [`annirr_nf`](rocq/theories/AnnotIrr.v#L914), [`annirr_ne`](rocq/theories/AnnotIrr.v#L922) |
@@ -76,7 +76,7 @@ Line numbers refer to the current version of the files.
 | Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L240), [`red_eta_typing_l`](rocq/theories/Reduction.v#L251), [`red_eta_typing_r`](rocq/theories/Reduction.v#L258) |
 | **Section 5: parallel η-expansion** | |
 | Definition 5.1 (parallel η-expansion) | [`peta`](rocq/theories/ParallelEta.v#L27) |
-| Lemma 5.2 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/ParallelEta.v#L122), [`peta_conv_sound`](rocq/theories/ParallelEta.v#L131), [`peta_weak`](rocq/theories/ParallelEta.v#L235), [`peta_conv_ctx`](rocq/theories/ParallelEta.v#L427), [`red_eta_peta`](rocq/theories/ParallelEta.v#L465), [`peta_red_eta`](rocq/theories/ParallelEta.v#L488) |
+| Lemma 5.2 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/ParallelEta.v#L122), [`peta_conv_sound`](rocq/theories/ParallelEta.v#L131), [`peta_ren`](rocq/theories/ParallelEta.v#L217), [`peta_conv_ctx`](rocq/theories/ParallelEta.v#L427), [`red_eta_peta`](rocq/theories/ParallelEta.v#L465), [`peta_red_eta`](rocq/theories/ParallelEta.v#L488) |
 | Lemma 5.3 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L512), [`peta_stack`](rocq/theories/ParallelEta.v#L554) |
 | Lemma 5.4 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L374) |
 | Lemma 5.5 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L570), [`peta_inv`](rocq/theories/ParallelEta.v#L682) |
