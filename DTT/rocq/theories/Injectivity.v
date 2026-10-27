@@ -1,0 +1,82 @@
+(** * Injectivity and non-confusion of type formers (Section 2.4, Hypothesis 2.7)
+
+  The hypothesis is stated as a class, so that the results that rely on it take an
+  instance as argument, in the same way as the paper starts them with
+  "Assume Hypothesis 2.7". *)
+
+From Stdlib Require Import Utf8 List Arith Lia.
+From DTT Require Import
+  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory.
+
+Import ListNotations.
+Import CombineNotations.
+
+Open Scope subst_scope.
+
+Set Default Goal Selector "!".
+
+(** Canonical types: the terms built with a type former. *)
+Inductive canonical : term → Prop :=
+| canonical_sort l : canonical (Sort l)
+| canonical_pi i j A B : canonical (Pi i j A B)
+| canonical_sigma i j A B : canonical (Sigma i j A B)
+| canonical_unit l : canonical (Unit l)
+| canonical_nat : canonical Nat.
+
+#[export] Hint Constructors canonical : core.
+
+(** The situations allowed by Hypothesis 2.7 for convertible canonical types. *)
+Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
+| cc_pi i j A B A' B' :
+    Γ ⊢< S i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+    canonical_conv Γ (Pi i j A B) (Pi i j A' B')
+| cc_sigma i j A B A' B' :
+    Γ ⊢< S i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+    canonical_conv Γ (Sigma i j A B) (Sigma i j A' B')
+| cc_sort k : canonical_conv Γ (Sort k) (Sort k)
+| cc_unit k : canonical_conv Γ (Unit k) (Unit k)
+| cc_nat : canonical_conv Γ Nat Nat.
+
+(** Hypothesis 2.7 *)
+Class Injectivity : Prop :=
+  injectivity :
+    ∀ Γ l C C',
+      canonical C →
+      canonical C' →
+      Γ ⊢< S l > C ≡ C' : Sort l →
+      canonical_conv Γ C C'.
+
+(** Applies Hypothesis 2.7 to a conversion between canonical types in the hypothesis
+  [h], and inverts the result: contradictory cases are discharged, and the levels are
+  identified. *)
+Ltac inj h :=
+  let h' := fresh "hinj" in
+  pose proof h as h' ;
+  eapply injectivity in h' ; [ | solve [ constructor ] | solve [ constructor ] ] ;
+  inversion h' ; subst ; clear h'.
+
+Section Injectivity.
+
+Context `{Injectivity}.
+
+Lemma pi_inj Γ l i j A B i' j' A' B' :
+  Γ ⊢< S l > Pi i j A B ≡ Pi i' j' A' B' : Sort l →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< S i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j.
+Proof.
+  intros h. inj h. auto.
+Qed.
+
+Lemma sigma_inj Γ l i j A B i' j' A' B' :
+  Γ ⊢< S l > Sigma i j A B ≡ Sigma i' j' A' B' : Sort l →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< S i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j.
+Proof.
+  intros h. inj h. auto.
+Qed.
+
+End Injectivity.
