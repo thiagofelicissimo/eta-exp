@@ -5,7 +5,7 @@ From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Ope
 From DTT Require Import
   core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
   MetaUtil Injectivity LongNormalForms Heads AnnotIrr Reduction ParallelEta ParallelBeta
-  Commutation AbstractRewriting Simulation.
+  Commutation AbstractRewriting Congruence Confluence Simulation.
 
 Import ListNotations.
 Import CombineNotations.
@@ -797,3 +797,361 @@ Proof.
 Qed.
 
 End ParallelPostponement.
+
+(** ** Reductions to long normal forms (Section 10.2) *)
+
+Lemma pred_beta_app_inv i j A B t u w :
+  app i j A B t u ⇛β w →
+  is_lam t = false →
+  ∃ A' B' t' u', w = app i j A' B' t' u' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t' ∧ u ⇛β u'.
+Proof.
+  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
+Qed.
+
+Lemma pred_beta_pi1_inv i j A B t w :
+  pi1 i j A B t ⇛β w →
+  is_pair t = false →
+  ∃ A' B' t', w = pi1 i j A' B' t' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t'.
+Proof.
+  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
+Qed.
+
+Lemma pred_beta_pi2_inv i j A B t w :
+  pi2 i j A B t ⇛β w →
+  is_pair t = false →
+  ∃ A' B' t', w = pi2 i j A' B' t' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t'.
+Proof.
+  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
+Qed.
+
+Lemma pred_beta_rec_inv l P t a b w :
+  rec l P t a b ⇛β w →
+  is_nat_intro t = false →
+  ∃ P' t' a' b', w = rec l P' t' a' b' ∧ P ⇛β P' ∧ t ⇛β t' ∧ a ⇛β a' ∧ b ⇛β b'.
+Proof.
+  intros h e. inversion h. all: subst. 2,3: discriminate. eauto 10.
+Qed.
+
+Lemma spine_shape n :
+  spine n →
+  is_lam n = false ∧ is_pair n = false ∧ is_nat_intro n = false.
+Proof.
+  intros h. destruct h. all: auto.
+Qed.
+
+Section NormalAnnirr.
+
+Context `{HI : Injectivity}.
+
+Lemma pbeta_conv_at Γ l t t' T :
+  Γ ⊢< l > t : T →
+  t ⇛β t' →
+  Γ ⊢< l > t ≡ t' : T.
+Proof.
+  intros. eapply pred_beta_conv. all: eassumption.
+Qed.
+
+(** Lemma 10.4(1) *)
+Lemma normal_annirr_gen :
+  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ w, v ⇛β w → Γ ⊢< l > w ≈ v : T) ∧
+  (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ w, n ⇛β w → Γ ⊢< l > w ≈ n : T).
+Proof.
+  apply nf_mutind.
+  all: try solve [ intros ; match goal with h : _ ⇛β _ |- _ =>
+    pose proof (pred_beta_atom_inv _ _ h) as e ; cbn in e ; subst end ;
+    apply annirr_refl ; constructor ; assumption ].
+  - (* Π *)
+    intros Γ i j A B hA ihA hB ihB w hw.
+    destruct (pred_beta_pi_inv _ _ _ _ _ hw) as (A' & B' & -> & hAA & hBB).
+    pose proof (ihA _ hAA) as h1. pose proof (ihB _ hBB) as h2.
+    eapply ai_pi_at. 2,3: eassumption.
+    apply conv_sym. apply annirr_conv. assumption.
+  - (* Σ *)
+    intros Γ i j A B hA ihA hB ihB w hw.
+    destruct (pred_beta_sigma_inv _ _ _ _ _ hw) as (A' & B' & -> & hAA & hBB).
+    pose proof (ihA _ hAA) as h1. pose proof (ihB _ hBB) as h2.
+    eapply ai_sigma_at. 2,3: eassumption.
+    apply conv_sym. apply annirr_conv. assumption.
+  - (* successor *)
+    intros Γ v hv ih w hw.
+    destruct (pred_beta_succ_inv _ _ hw) as (v' & -> & hvv).
+    constructor. auto.
+  - (* λ *)
+    intros Γ i j A B v hA hB hv ih w hw.
+    destruct (pred_beta_lam_inv _ _ _ _ _ _ hw) as (A' & B' & v' & -> & hAA & hBB & hvv).
+    eapply ai_lam_at.
+    + apply pbeta_conv_at. all: assumption.
+    + apply pbeta_conv_at. all: assumption.
+    + apply conv_refl. assumption.
+    + apply conv_refl. assumption.
+    + auto.
+  - (* pair *)
+    intros Γ i j A B a b hA hB ha iha hb ihb w hw.
+    destruct (pred_beta_pair_inv _ _ _ _ _ _ _ hw) as (A' & B' & a' & b' & -> & hAA & hBB & haa & hbb).
+    eapply ai_pair_at.
+    + apply pbeta_conv_at. all: assumption.
+    + apply pbeta_conv_at. all: assumption.
+    + apply conv_refl. assumption.
+    + apply conv_refl. assumption.
+    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ ha) haa).
+    + auto.
+    + auto.
+  - (* neutral *)
+    intros. auto.
+  - (* conversion *)
+    intros Γ l v T T' hv ih hT w hw.
+    eapply annirr_conv_ty. 2: eassumption. auto.
+  - (* application *)
+    intros Γ i j A B n v hA hB hn ihn hv ihv w hw.
+    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (sl & _ & _).
+    destruct (pred_beta_app_inv _ _ _ _ _ _ _ hw sl) as (A' & B' & n' & v' & -> & hAA & hBB & hnn & hvv).
+    eapply (ai_app_at _ _ _ A B v).
+    + apply pbeta_conv_at. all: assumption.
+    + apply pbeta_conv_at. all: assumption.
+    + apply conv_refl. assumption.
+    + apply conv_refl. assumption.
+    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ hv) hvv).
+    + auto.
+    + auto.
+  - (* first projection *)
+    intros Γ i j A B n hA hB hn ihn w hw.
+    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & sp & _).
+    destruct (pred_beta_pi1_inv _ _ _ _ _ _ hw sp) as (A' & B' & n' & -> & hAA & hBB & hnn).
+    eapply (ai_pi1_at _ _ _ A B).
+    + apply pbeta_conv_at. all: assumption.
+    + apply pbeta_conv_at. all: assumption.
+    + apply conv_refl. assumption.
+    + apply conv_refl. assumption.
+    + auto.
+  - (* second projection *)
+    intros Γ i j A B n hA hB hn ihn w hw.
+    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & sp & _).
+    destruct (pred_beta_pi2_inv _ _ _ _ _ _ hw sp) as (A' & B' & n' & -> & hAA & hBB & hnn).
+    eapply (ai_pi2_at _ _ _ A B n).
+    + apply pbeta_conv_at. all: eassumption.
+    + apply pbeta_conv_at. all: eassumption.
+    + apply conv_refl. eassumption.
+    + apply conv_refl. eassumption.
+    + exact (pbeta_conv_at _ _ _ _ _ (ne_typing _ _ _ _ hn) hnn).
+    + auto.
+  - (* recursor *)
+    intros Γ l P n v1 v2 hP ihP hn ihn hv1 ihv1 hv2 ihv2 w hw.
+    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & _ & sn).
+    destruct (pred_beta_rec_inv _ _ _ _ _ _ hw sn) as (P' & n' & a' & b' & -> & hPP & hnn & haa & hbb).
+    eapply (ai_rec_at _ _ P n).
+    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ hP) hPP).
+    + exact (pbeta_conv_at _ _ _ _ _ (ne_typing _ _ _ _ hn) hnn).
+    + auto.
+    + auto.
+    + auto.
+    + auto.
+  - (* conversion *)
+    intros Γ l n T T' hn ih hT w hw.
+    eapply annirr_conv_ty. 2: eassumption. auto.
+Qed.
+
+Lemma normal_annirr Γ l v w T :
+  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
+  v ⇛β w →
+  Γ ⊢< l > w ≈ v : T.
+Proof.
+  intros [h | h] hw.
+  - eapply (proj1 normal_annirr_gen). all: eassumption.
+  - eapply (proj2 normal_annirr_gen). all: eassumption.
+Qed.
+
+Lemma nf_ne_typing' Γ l v T :
+  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
+  Γ ⊢< l > v : T.
+Proof.
+  intros [h | h]. 1: apply nf_typing ; assumption. apply ne_typing. assumption.
+Qed.
+
+(** Lemma 10.4(2) *)
+Lemma normal_annirr_star Γ l u v w T :
+  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
+  Γ ⊢< l > u ≈ v : T →
+  clos_refl_trans term pred_beta u w →
+  Γ ⊢< l > w ≈ v : T.
+Proof.
+  intros hv huv h. apply clos_rt_rt1n_iff in h.
+  induction h as [| u u1 w hu1 h ih].
+  - assumption.
+  - apply ih.
+    destruct (annirr_pbeta _ _ _ _ _ _ (annirr_sym _ _ _ _ _ huv) hu1) as (v1 & hv1 & hv1u1).
+    eapply annirr_trans.
+    + apply annirr_sym. eassumption.
+    + eapply normal_annirr. all: eassumption.
+Qed.
+
+End NormalAnnirr.
+
+(** ** η-postponement (Lemma 10.5 and Theorem 10.6) *)
+
+Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< l > a ⇛η b : T) t u)
+  (at level 50, l, t, u, T at next level).
+
+Notation "t ⇛β* u" := (clos_refl_trans term pred_beta t u) (at level 70).
+
+Section Postponement.
+
+Context `{HI : Injectivity}.
+
+Lemma peta_star_conv Γ l T t u :
+  Γ ⊢< l > t : T →
+  Γ ⊢< l > t ⇛η* u : T →
+  Γ ⊢< l > t ≡ u : T.
+Proof.
+  intros ht h. apply clos_rt_rt1n_iff in h.
+  induction h as [| t t1 u h1 h ih].
+  - apply conv_refl. assumption.
+  - eapply conv_trans. 1: (apply peta_conv_sound ; eassumption).
+    apply ih. eapply peta_typing_r. eassumption.
+Qed.
+
+Lemma pbeta_nsteps_conv Γ l T n t u :
+  Γ ⊢< l > t : T →
+  nsteps pred_beta n t u →
+  Γ ⊢< l > t ≡ u : T.
+Proof.
+  intros ht h. eapply pred_beta_star_conv. 1: eassumption. eapply nsteps_star. eassumption.
+Qed.
+
+Lemma annirr_pbeta_nsteps Γ l T n t u u' :
+  Γ ⊢< l > t ≈ u : T →
+  nsteps pred_beta n u u' →
+  ∃ t', nsteps pred_beta n t t' ∧ Γ ⊢< l > t' ≈ u' : T.
+Proof.
+  intros htu h. induction h as [| n u u1 u' h1 h ih] in t, htu |- *.
+  - exists t. split. 1: constructor. assumption.
+  - destruct (annirr_pbeta _ _ _ _ _ _ htu h1) as (t1 & ht1 & ht1u1).
+    destruct (ih _ ht1u1) as (t' & ht' & ht'u').
+    exists t'. split. 2: assumption. econstructor. all: eassumption.
+Qed.
+
+Lemma annirr_pbeta_star Γ l T t u u' :
+  Γ ⊢< l > t ≈ u : T →
+  u ⇛β* u' →
+  ∃ t', t ⇛β* t' ∧ Γ ⊢< l > t' ≈ u' : T.
+Proof.
+  intros htu h. apply star_nsteps in h as (n & h).
+  destruct (annirr_pbeta_nsteps _ _ _ _ _ _ _ htu h) as (t' & ht' & ht'u').
+  exists t'. split. 2: assumption. eapply nsteps_star. eassumption.
+Qed.
+
+Lemma peta_simulation_star Γ l T t t' u :
+  Γ ⊢< l > t ⇛η* t' : T →
+  Γ ⊢< l > t ≈ u : T →
+  ∃ u', Γ ⊢< l > u ⇛η* u' : T ∧ Γ ⊢< l > t' ≈ u' : T.
+Proof.
+  intros h. apply clos_rt_rt1n_iff in h.
+  induction h as [| t t1 t' h1 h ih] in u |- * ; intros htu.
+  - exists u. split. 1: apply rt_refl. assumption.
+  - destruct (peta_simulation _ _ _ _ _ _ h1 htu) as (u1 & hu1 & ht1u1).
+    destruct (ih _ ht1u1) as (u' & hu' & ht'u').
+    exists u'. split. 2: assumption.
+    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+Qed.
+
+Lemma pbeta_peta_commute Γ l T :
+  commute (λ a b, Γ ⊢< l > a : T ∧ a ⇛β b) (λ a b, Γ ⊢< l > a ⇛η b : T).
+Proof.
+  intros a b c [ha hb] hc.
+  destruct (commutation _ _ _ _ _ _ hb hc) as (d & hbd & hcd).
+  exists d. split. 1: assumption.
+  split. 2: assumption. eapply peta_typing_r. eassumption.
+Qed.
+
+(** Lemma 10.5 *)
+Lemma postpone_normal_n n :
+  ∀ Γ l t u v s T,
+    Γ ⊢< l > t ⇛η u : T →
+    nsteps pred_beta n u v →
+    Γ ⊢< l > v ⇛η* s : T →
+    ∃ v' s' s'', t ⇛β* v' ∧ Γ ⊢< l > v' ⇛η* s' : T ∧ s ⇛β* s'' ∧ Γ ⊢< l > s' ≈ s'' : T.
+Proof.
+  induction n as [| n IH] ; intros Γ l t u v s T htu huv hvs.
+  - inversion huv. subst.
+    exists t, s, s. split. 1: apply rt_refl. split.
+    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+    + split. 1: apply rt_refl.
+      apply annirr_refl. eapply validity_conv_right. eapply peta_star_conv. 2: eassumption.
+      eapply peta_typing_r. eassumption.
+  - inversion huv as [| ? ? c ? huc hcv]. subst.
+    pose proof (peta_typing_l _ _ _ _ _ htu) as ht.
+    pose proof (peta_typing_r _ _ _ _ _ htu) as hu.
+    destruct (parallel_postponement _ _ _ _ _ _ htu huc) as (htcd & hcu & w & htw & hwu).
+    destruct (strip_nsteps _ _ _ (proj1 (diamond_commute _) ltac:(intros ? ? ? ? ? ; eapply pred_beta_diamond ; eassumption))
+      _ _ _ hcu hcv) as (d & hud & hvd).
+    assert (hv : Γ ⊢< l > v : T).
+    { eapply validity_conv_right. eapply pbeta_nsteps_conv. 2: eassumption.
+      eapply pred_beta_typing. 1: exact hu. assumption. }
+    destruct (strip _ _ (pbeta_peta_commute Γ l T) _ _ _ (conj hv hvd) hvs) as (e & hde & [_ hse]).
+    destruct (annirr_pbeta_nsteps _ _ _ _ _ _ _ hwu hud) as (d' & hwd' & hd'd).
+    destruct (peta_simulation_star _ _ _ _ _ _ hde (annirr_sym _ _ _ _ _ hd'd)) as (e' & hd'e' & hee').
+    destruct (IH _ _ _ _ _ _ _ htw hwd' hd'e') as (v' & s' & f & htv' & hv's' & he'f & hs'f).
+    destruct (annirr_pbeta_star _ _ _ _ _ _ hee' he'f) as (s'' & hes'' & hs''f).
+    exists v', s', s''. split. 2: split. 3: split.
+    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+    + assumption.
+    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+    + eapply annirr_trans. 1: eassumption. apply annirr_sym. assumption.
+Qed.
+
+Lemma postpone_normal Γ l t u v s T :
+  Γ ⊢< l > t ⇛η u : T →
+  u ⇛β* v →
+  Γ ⊢< l > v ⇛η* s : T →
+  ∃ v' s' s'', t ⇛β* v' ∧ Γ ⊢< l > v' ⇛η* s' : T ∧ s ⇛β* s'' ∧ Γ ⊢< l > s' ≈ s'' : T.
+Proof.
+  intros htu huv hvs. apply star_nsteps in huv as (n & huv).
+  eapply postpone_normal_n. all: eassumption.
+Qed.
+
+Lemma postponement_par Γ l T t s :
+  Γ ⊢nf< l > s : T →
+  Γ ⊢< l > t →βη* s : T →
+  ∃ v s', t ⇛β* v ∧ Γ ⊢< l > v ⇛η* s' : T ∧ Γ ⊢< l > s' ≈ s : T.
+Proof.
+  intros hs h. apply clos_rt_rt1n_iff in h.
+  induction h as [t | t a s ha h ih].
+  - exists t, t. split. 1: apply rt_refl. split. 1: apply rt_refl.
+    apply annirr_refl. apply nf_typing. assumption.
+  - destruct ih as (b & s2 & hab & hbs2 & hs2s). 1: assumption.
+    destruct ha as [[ht ha] | ha].
+    + exists b, s2. split. 2: split. 2,3: assumption.
+      eapply rt_trans. 2: eassumption.
+      apply rt_step. apply red_beta_pred_beta. assumption.
+    + apply red_eta_peta in ha.
+      destruct (postpone_normal _ _ _ _ _ _ _ ha hab hbs2) as (v & s' & s3 & htv & hvs' & hs2s3 & hs's3).
+      exists v, s'. split. 2: split. 1,2: assumption.
+      eapply annirr_trans. 1: eassumption.
+      eapply normal_annirr_star. 2,3: eassumption. left. assumption.
+Qed.
+
+Lemma peta_star_red_eta_star Γ l T t u :
+  Γ ⊢< l > t ⇛η* u : T →
+  Γ ⊢< l > t →η* u : T.
+Proof.
+  intros h. induction h.
+  - apply peta_red_eta. assumption.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+(** Theorem 10.6 *)
+Theorem normal_postponement Γ l T t s :
+  Γ ⊢nf< l > s : T →
+  Γ ⊢< l > t →βη* s : T →
+  ∃ v s', t →β* v ∧ Γ ⊢< l > v →η* s' : T ∧ Γ ⊢< l > s' ≈ s : T.
+Proof.
+  intros hs h.
+  destruct (postponement_par _ _ _ _ _ hs h) as (v & s' & htv & hvs' & hs's).
+  exists v, s'. split. 2: split.
+  - apply pred_beta_star_red_beta_star. assumption.
+  - apply peta_star_red_eta_star. assumption.
+  - assumption.
+Qed.
+
+End Postponement.
+
