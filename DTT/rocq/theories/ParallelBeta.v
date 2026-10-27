@@ -136,6 +136,8 @@ Inductive pred_beta : term → term → Prop :=
 
 where "t ⇛β u" := (pred_beta t u).
 
+Notation "t ⇛β* u" := (clos_refl_trans term pred_beta t u) (at level 70).
+
 Lemma pb_beta_app' i j A B i' j' A' B' t t' u u' v :
   t ⇛β t' → u ⇛β u' → v = t' <[ u' .. ] →
   app i j A B (lam i' j' A' B' t) u ⇛β v.

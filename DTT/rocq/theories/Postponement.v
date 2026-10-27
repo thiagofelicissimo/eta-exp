@@ -991,8 +991,6 @@ End NormalAnnirr.
 Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< l > a ⇛η b : T) t u)
   (at level 50, l, t, u, T at next level).
 
-Notation "t ⇛β* u" := (clos_refl_trans term pred_beta t u) (at level 70).
-
 Section Postponement.
 
 Context `{HI : Injectivity}.
