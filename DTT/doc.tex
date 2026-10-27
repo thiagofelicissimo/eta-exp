@@ -128,8 +128,8 @@ This report carries out this extension.
 
 \paragraph{The type system.}
 We consider a dependent type theory with a hierarchy of universes, indexed by an abstract structure of levels which includes both the natural numbers and a single universe containing itself (type-in-type), dependent function types, dependent pair types, a unit type and natural numbers (\cref{sec:spec}).
-Following Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation. Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and all introductions and eliminations are annotated with the levels and types of the type former they introduce or eliminate. As in the simply typed report, where recursors had to be annotated with their return type, these annotations make the types of subterms determined by the term, up to conversion.
-In addition to the system of Felicissimo and Winterhalter, conversion contains $\eta$-rules for dependent functions, dependent pairs and the unit type.
+Conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation. Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and all introductions and eliminations are annotated with the levels and types of the type former they introduce or eliminate. As in the simply typed report, where recursors had to be annotated with their return type, these annotations make the types of subterms determined by the term, up to conversion.
+Conversion contains $\eta$-rules for dependent functions, dependent pairs and the unit type.
 
 \paragraph{Negative heads.}
 In the simply typed setting, the $\eta$-expansion $\etaexp{A}{t}$ of a term $t$ of type $A$ is determined by $A$: for instance, $\etaexp{A \to B}{t} = \lambda z^A.\,t\,z$.
@@ -179,7 +179,7 @@ Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's vari
 \begin{remark}[Level structures]\label{rem:levels}
   Levels are abstract: the universe $\Univ{l}$ has type $\Univ{l^+}$, $\Nat$ has type $\Univ{0}$, and dependent function and pair types with domain in $\Univ{i}$ and codomain in $\Univ{j}$ live in $\Univ{i \vee j}$ (\cref{sec:typing}), and apart from the injectivity of the successor, nothing is assumed about these operations. For instance, the following two level structures satisfy these requirements:
   \begin{itemize}
-    \item the natural numbers $\mathbb{N}$, with $0$, $l^+ := l + 1$ and $i \vee j := \max(i, j)$, which give the hierarchy of universes of Felicissimo and Winterhalter~\cite{felicissimo2026confluence};
+    \item the natural numbers $\mathbb{N}$, with $0$, $l^+ := l + 1$ and $i \vee j := \max(i, j)$, which give the usual hierarchy of universes $\Univ{0} : \Univ{1} : \Univ{2} : \cdots$;
     \item a single level $0$, with $0^+ := 0$ and $0 \vee 0 := 0$, which gives a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type).
   \end{itemize}
   Since all the results of this report are shown for an arbitrary level structure, they hold for both. Accordingly, the formalisation is parametrised by a level structure, and instantiated with both.
@@ -188,7 +188,7 @@ Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's vari
 
 \subsection{Typing and conversion}\label{sec:typing}
 
-The type system follows the one of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, restricted to the type formers above, with an arbitrary level structure instead of the natural numbers, and extended with the unit type and with $\eta$-rules.
+The type system is a standard presentation of dependent type theory with typed conversion, for the type formers above, with $\eta$-rules for the negative ones.
 The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$.
 When the type of a judgement is a universe $\Univ{i}$, the level of the judgement is necessarily $i^+$, so we omit it: we write $\Gamma \vdash A : \Univ{i}$ for $\Gamma \vdash_{i^+} A : \Univ{i}$, and similarly for the other judgements below. In particular, $\Gamma \vdash A : \Univ{l}$ means that $A$ is a type at level $l$.
 
@@ -395,7 +395,7 @@ Unlike the other base types, the unit type is universe polymorphic: there is a u
 
 \subsection{Basic metatheory}\label{sec:metatheory}
 
-We use the following standard properties of the type system. They are shown for a closely related system by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, and their proofs, by induction on derivations, are not affected by the addition of the unit type and of the $\eta$-rules. Their proofs are formalised for the present system, following the formalisation of Felicissimo and Winterhalter.
+We use the following standard properties of the type system, whose proofs are by induction on derivations. Their proofs are formalised.
 
 A \emph{substitution} $\sigma$ is a map from variables to terms that is the identity on all but finitely many variables, and $t[\sigma]$ is the capture-avoiding substitution of $\sigma$ in $t$, so that $t[u/x]$ is the case of the substitution mapping $x$ to $u$.
 Typing and conversion extend to substitutions, as usual, by the judgements $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$, which hold when $\vdash \Delta$, and $\Delta \vdash_k \sigma(x) : A[\sigma]$, respectively $\Delta \vdash_k \sigma(x) \equiv \sigma'(x) : A[\sigma]$, for every $(x :_k A) \in \Gamma$; here $A[\sigma]$ only depends on the values of $\sigma$ on the variables declared before $x$ in $\Gamma$.
