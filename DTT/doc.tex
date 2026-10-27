@@ -157,7 +157,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \subsection{Syntax}
 
 \begin{definition}[Levels, terms and contexts]\label{def:syntax}
-  We fix a \emph{level structure}, given by a set $\mathcal{L}$ of \emph{levels}, a level $0 \in \mathcal{L}$, a function $l \mapsto l^+$ from $\mathcal{L}$ to $\mathcal{L}$, the \emph{successor}, which is injective, and a function $\max : \mathcal{L} \times \mathcal{L} \to \mathcal{L}$. Universe levels $i, j, k, l, n, m$ range over $\mathcal{L}$. We fix a countably infinite set of variables, ranged over by $x, y, z$. Terms, which also represent types, are given by
+  We fix a \emph{level structure}, given by a set $\mathcal{L}$ of \emph{levels}, a level $0 \in \mathcal{L}$, an injective function $l \mapsto l^+$ from $\mathcal{L}$ to $\mathcal{L}$, the \emph{successor}, and a function $\max : \mathcal{L} \times \mathcal{L} \to \mathcal{L}$. Universe levels $i, j, k, l, n, m$ range over $\mathcal{L}$. We fix a countably infinite set of variables, ranged over by $x, y, z$. Terms, which also represent types, are given by
   \begin{align*}
     A, B, P, a, b, t, u, v ::={}& x \mid \Univ{l}
       \mid \Pit{i}{j}{x}{A}{B} \mid \lam{i}{j}{x}{A}{B}{t} \mid \app{i}{j}{x}{A}{B}{t}{u} \\
@@ -174,14 +174,16 @@ As in the simply typed report, we write the principal argument $t$ of the recurs
 When they play no role, we leave the level and type annotations implicit, and write for instance $\lambda x.t$, $t\,u$, $\pair{a}{b}$, $\pi_k\,t$ and $\mathsf{rec}(t, a, x.y.b)$.
 We call $\lambda$-abstractions, pairs, $\tunit$, $\zero$ and $\suc\,t$ \emph{introductions}, applications, projections and recursors \emph{eliminations}, and $\Univ{l}$, $\Pi$, $\Sigma$, $\Unit$ and $\Nat$ \emph{type formers}. The type formers $\Pi$, $\Sigma$ and $\Unit$ are \emph{negative}: they are the ones with an $\eta$-rule.
 
-Levels are abstract: the universe $\Univ{l}$ has type $\Univ{l^+}$, $\Nat$ has type $\Univ{0}$, and dependent function and pair types with domain in $\Univ{i}$ and codomain in $\Univ{j}$ live in $\Univ{\max(i,j)}$ (\cref{sec:typing}), and apart from the injectivity of the successor, nothing is assumed about these operations. For instance, the following two level structures satisfy these requirements:
-\begin{itemize}
-  \item the natural numbers $\mathbb{N}$, with $0$, $l^+ := l + 1$ and the maximum $\max$, which give the hierarchy of universes of Felicissimo and Winterhalter~\cite{felicissimo2026confluence};
-  \item a single level $0$, with $0^+ := 0$ and $\max(0, 0) := 0$, which gives a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type).
-\end{itemize}
-Since all the results of this report are shown for an arbitrary level structure, they hold for both. Accordingly, the formalisation is parametrised by a level structure, and instantiated with both.
-
 Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's variable convention. We write $t[u/x]$ for capture-avoiding substitution, and $t[u_1/x_1, u_2/x_2]$ for simultaneous substitution. In examples we write $A \to B$ and $A \times B$ for non-dependent function and pair types.
+
+\begin{remark}[Level structures]\label{rem:levels}
+  Levels are abstract: the universe $\Univ{l}$ has type $\Univ{l^+}$, $\Nat$ has type $\Univ{0}$, and dependent function and pair types with domain in $\Univ{i}$ and codomain in $\Univ{j}$ live in $\Univ{\max(i,j)}$ (\cref{sec:typing}), and apart from the injectivity of the successor, nothing is assumed about these operations. For instance, the following two level structures satisfy these requirements:
+  \begin{itemize}
+    \item the natural numbers $\mathbb{N}$, with $0$, $l^+ := l + 1$ and the maximum $\max$, which give the hierarchy of universes of Felicissimo and Winterhalter~\cite{felicissimo2026confluence};
+    \item a single level $0$, with $0^+ := 0$ and $\max(0, 0) := 0$, which gives a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type).
+  \end{itemize}
+  Since all the results of this report are shown for an arbitrary level structure, they hold for both. Accordingly, the formalisation is parametrised by a level structure, and instantiated with both.
+\end{remark}
 
 \subsection{Typing and conversion}\label{sec:typing}
 

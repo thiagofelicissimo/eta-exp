@@ -1,4 +1,4 @@
-(** * Typing and conversion (Section 2.2, Definition 2.2)
+(** * Typing and conversion (Section 2.2, Definition 2.3)
 
   The type system of the report, following the presentation of the typed-confluence
   project: judgements are indexed by the level of the type, and conversion is typed.

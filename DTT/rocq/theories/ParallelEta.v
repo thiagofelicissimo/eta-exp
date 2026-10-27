@@ -740,7 +740,7 @@ Qed.
 
   The congruence rules of [⇛η] can be applied to a term whose immediate subterms are
   convertible to the ones of a term [t], with reductions at the premises of [t]: by
-  Lemma 2.6, the premises of the former are the ones of [t] up to conversion. *)
+  Lemma 2.7, the premises of the former are the ones of [t] up to conversion. *)
 
 Lemma peta_pi_at Γ i j A A1 A3 B1 B3 :
   Γ ⊢< lsucc i > A ≡ A1 : Sort i →

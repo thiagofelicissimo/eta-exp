@@ -1,4 +1,4 @@
-(** * Instances of the levels (text after Definition 2.1)
+(** * Instances of the levels (Remark 2.2)
 
   The development is a functor over the universe levels (Levels.v). We instantiate it
   with the hierarchy of the report, where levels are natural numbers, and with a single
@@ -42,7 +42,7 @@ Module TypeInTypeExample.
 End TypeInTypeExample.
 
 (** The main results are closed under the global context, in both instances:
-  no axioms. Hypothesis 2.7 appears as the argument [HI]. *)
+  no axioms. Hypothesis 2.8 appears as the argument [HI]. *)
 
 Print Assumptions DTTNat.algo_complete.
 Print Assumptions DTTNat.algo_sound.
