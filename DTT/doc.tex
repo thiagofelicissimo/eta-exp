@@ -427,15 +427,10 @@ Because all introductions and eliminations are annotated, the premises of the ty
 \end{definition}
 
 By inversion, if $\Gamma \vdash_l c : T$, then all the premises of $c$ in $\Gamma$ hold, and $\Gamma \vdash T \equiv T_c : \Univ{l}$.
-The premises are stable under the replacement of the subterms of $c$ by convertible ones, in the following sense.
-
-\begin{lemma}[Convertible premises]\label{lem:conv-premises}
-  Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$. Then, for each such premise, the corresponding premise of $c'$ is of the form $\Delta' \vdash_k s' : S'$, where $\Delta'$ is obtained from $\Delta$ by replacing the types of the variables bound by $c$ by convertible ones, and $\Delta \vdash S \equiv S' : \Univ{k}$. Moreover, $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$, and all the premises of $c'$ hold.
-\end{lemma}
-\begin{proof}
-  The types in $\Delta'$, the type $S'$ and $T_{c'}$ are obtained from the ones of $c$ by replacing subterms of $c$ by the corresponding subterms of $c'$, possibly below a substitution, as in $B[u/x]$. They are thus convertible by the congruence rules of conversion and stability of conversion under convertible substitutions.
-  The premises of $c'$ hold by validity, context conversion and the conversion rule.
-\end{proof}
+The premises are stable under the replacement of the immediate subterms by convertible ones.
+Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$.
+The types in the contexts of the premises of $c'$, the types of these premises and the canonical type $T_{c'}$ are obtained from the ones of $c$ by replacing subterms of $c$ by the corresponding subterms of $c'$, possibly below a substitution, as in $B[u/x]$. They are thus convertible to them, by the congruence rules of conversion and stability of conversion under convertible substitutions (\cref{prop:metatheory}(2)), and the premises of $c'$ hold by validity, context conversion and the conversion rule.
+In other words, the premises of $c'$ are the ones of $c$ up to the conversion of their contexts and types, they hold, and $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$. We use this fact without mention.
 
 \subsection{Injectivity and non-confusion of type formers}\label{sec:injectivity}
 
@@ -599,7 +594,7 @@ We extend annotation irrelevance pointwise to substitutions (\cref{sec:metatheor
 \end{proof}
 
 In particular, annotation irrelevance does not change types, and this does not require injectivity: by (4) and validity, if $\Gamma \vdash_l t \annirr t' : T$, then $t'$ has type $T$ in $\Gamma$.
-Moreover, a derivation of $\Gamma \vdash_l t \annirr t' : T$ ends with the congruence rule of the constructor of $t$, followed by conversion rules, so by \cref{lem:conv-premises}, the premises of $t'$ are obtained from the ones of $t$ by converting their contexts and types, and its canonical type is convertible to $T$; we use this inversion property without mention. Using this, we show that annotation irrelevance is an equivalence relation, and that it is stable under substitution.
+Moreover, a derivation of $\Gamma \vdash_l t \annirr t' : T$ ends with the congruence rule of the constructor of $t$, followed by conversion rules, so the premises of $t'$ are obtained from the ones of $t$ by converting their contexts and types, and its canonical type is convertible to $T$; we use this inversion property without mention. Using this, we show that annotation irrelevance is an equivalence relation, and that it is stable under substitution.
 
 \begin{lemma}[Symmetry and transitivity]\label{lem:annirr-equiv}~
   \begin{enumerate}
@@ -908,7 +903,7 @@ As in the simply typed report, the expansion rule can be applied several times i
   (3) By induction on the derivation, using \cref{prop:metatheory} and \cref{lem:iterated}(3) for the expansion rule.
   (4) By induction on the derivation of $\Gamma \vdash_l t \rede t' : T$, using (1) for the subterms that are not reduced, and, for the expansion rule of $\rede$, the expansion rule of $\Rede$ applied to $\Gamma \vdash_l t \Rede t : T$.
   (5) By induction on the derivation. For the expansion rule, the induction hypothesis gives $\Gamma \vdash_l t \redde t_0 : T$, and $\Gamma \vdash_l t_0 \rede \etaexp{h}{t_0} : T$ by the expansion rule of $\rede$, since $\Gamma \vdash_l t_0 : T$ by (2). For the conversion rule, we use the conversion rule of $\rede$.
-  For a congruence rule, we reduce the immediate subterms one after the other. After some of them have been reduced, the term obtained is well typed, and its premises are the ones of the source up to the conversion of their contexts and types, by (2) and \cref{lem:conv-premises}. The sequence given by the induction hypothesis for the next subterm is thus moved to the corresponding premise by context conversion and the conversion rule of $\rede$, which is stable under context conversion by the same argument as in (3), and lifted by the congruence rules of $\rede$, followed by the conversion rule.
+  For a congruence rule, we reduce the immediate subterms one after the other. After some of them have been reduced, the term obtained is well typed, and its premises are the ones of the source up to the conversion of their contexts and types, by (2). The sequence given by the induction hypothesis for the next subterm is thus moved to the corresponding premise by context conversion and the conversion rule of $\rede$, which is stable under context conversion by the same argument as in (3), and lifted by the congruence rules of $\rede$, followed by the conversion rule.
 \end{proof}
 
 \begin{lemma}[Stacking expansions]\label{lem:stacking}
@@ -970,7 +965,7 @@ Note the role of the annotations in the last part of the lemma: the premises of 
   We first show that $\Gamma \vdash_l c_1 \Rede c_3 : T$ and $\Gamma \vdash_l c_2 \Rede c_3 : T$ for some $c_3$.
   If $t$ has no immediate subterms, then $c_1 = c_2 = t$, and we take $c_3 := t$, using \cref{lem:peta-basic}(1).
   Otherwise, for each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis gives $s_3$ with $\Delta \vdash_k s_1 \Rede s_3 : S$ and $\Delta \vdash_k s_2 \Rede s_3 : S$, and we let $c_3$ be obtained from $t$ by replacing each $s$ by $s_3$.
-  By \cref{lem:peta-basic}(2), the subterms of $c_1$ are convertible to the ones of $t$, so by \cref{lem:conv-premises}, the premises of $c_1$ are obtained from the ones of $t$ by converting their contexts and types. By \cref{lem:peta-basic}(3) and the conversion rule, the reductions $s_1 \Rede s_3$ hold at the premises of $c_1$, so the congruence rule gives $\Gamma \vdash_l c_1 \Rede c_3 : T_{c_1}$, and thus $\Gamma \vdash_l c_1 \Rede c_3 : T$, since $T_{c_1}$ is convertible to $T_t$, which is convertible to $T$. Similarly, $\Gamma \vdash_l c_2 \Rede c_3 : T$.
+  By \cref{lem:peta-basic}(2), the subterms of $c_1$ are convertible to the ones of $t$, so the premises of $c_1$ are obtained from the ones of $t$ by converting their contexts and types. By \cref{lem:peta-basic}(3) and the conversion rule, the reductions $s_1 \Rede s_3$ hold at the premises of $c_1$, so the congruence rule gives $\Gamma \vdash_l c_1 \Rede c_3 : T_{c_1}$, and thus $\Gamma \vdash_l c_1 \Rede c_3 : T$, since $T_{c_1}$ is convertible to $T_t$, which is convertible to $T$. Similarly, $\Gamma \vdash_l c_2 \Rede c_3 : T$.
 
   We now take $t_3 := \etaexp{H_2 H_1}{c_3}$.
   From $\Gamma \vdash_l c_1 \Rede c_3 : T$, \cref{lem:stacking}(2) gives $\Gamma \vdash_l \etaexp{H_1}{c_1} \Rede \etaexp{H_1}{c_3} : T$, and then \cref{lem:stacking}(1) gives $\Gamma \vdash_l t_1 \Rede \etaexp{H_2}{\etaexp{H_1}{c_3}} : T$.
@@ -1038,7 +1033,7 @@ Since the $\beta$-rules ignore annotations, preservation of typing relies on inj
 \end{lemma}
 \begin{proof}
   By induction on the derivation of $t \Redb t'$, generalising over $\Gamma$, $l$ and $T$. By inversion, the premises of $t$ hold and $\Gamma \vdash T \equiv T_t : \Univ{l}$.
-  For the congruence rules, the induction hypothesis gives that the immediate subterms of $t'$ are convertible to the ones of $t$ in the premises of $t$, and we conclude by \cref{lem:conv-premises} and the congruence rules of conversion.
+  For the congruence rules, the induction hypothesis gives that the immediate subterms of $t'$ are convertible to the ones of $t$ in the premises of $t$, and we conclude by the congruence rules of conversion.
   For the functional $\beta$-rule, let $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{u}$. By inversion, $\Gamma \vdash_{i \vee j} \lam{i'}{j'}{x}{A'}{B'}{s} : \Pit{i}{j}{x}{A}{B}$, and by inversion again, $\Gamma, x :_{i'} A' \vdash_{j'} s : B'$ and $\Pit{i'}{j'}{x}{A'}{B'}$ is convertible to $\Pit{i}{j}{x}{A}{B}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, so $\Gamma, x :_i A \vdash_j s : B$ by context conversion and the conversion rule.
   By the congruence rule for abstractions and the $\beta$-rule of conversion, $\Gamma \vdash_j t \equiv s[u/x] : B[u/x]$, and $\Gamma \vdash_j s[u/x] \equiv s'[u'/x] : B[u/x]$ by the induction hypothesis and stability of conversion under convertible substitutions.
   The other $\beta$-rules are similar, using injectivity of $\Sigma$ for projections. For the second recursor $\beta$-rule, no injectivity is needed, since the motive of the recursor in the reduct is a reduct of the motive of the source.
@@ -1174,7 +1169,7 @@ As in the simply typed report, parallel $\beta$-reduction and parallel $\eta$-ex
     \item Case of a congruence rule of $\Redb$, for any constructor, including abstractions and pairs. Then $t'$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $s \Redb s'$.
     For each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis applied to $s \Redb s'$ and $\Delta \vdash_k s \Rede s'' : S$ gives $s'''$ with $\Delta \vdash_k s' \Rede s''' : S$ and $s'' \Redb s'''$.
     Let $c'''$ be obtained from $t$ by replacing each $s$ by $s'''$. Then $c \Redb c'''$ by the congruence rule of $\Redb$.
-    Since the subterms of $t'$ are convertible to the ones of $t$, \cref{lem:conv-premises}, context conversion and the conversion rule of $\Rede$ turn the reductions $s' \Rede s'''$ into reductions at the premises of $t'$, so the congruence rule of $\Rede$ gives $\Gamma \vdash_l t' \Rede c''' : T_{t'}$, and $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule.
+    Since the subterms of $t'$ are convertible to the ones of $t$, context conversion and the conversion rule of $\Rede$ turn the reductions $s' \Rede s'''$ into reductions at the premises of $t'$, so the congruence rule of $\Rede$ gives $\Gamma \vdash_l t' \Rede c''' : T_{t'}$, and $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule.
 
     \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{r}$ and $t' = s'[r'/x]$ with $s \Redb s'$ and $r \Redb r'$.
     By typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
@@ -1284,7 +1279,7 @@ By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \r
     \item Reflexivity, symmetry and the conversion of types. For reflexivity, we take $w := t$, and symmetry follows from the induction hypothesis. The rule of conversion of types follows from the fact that both kinds of steps are closed under the conversion of types, by the conversion rule of typing for $\beta$-steps and by the conversion rule of $\rede$ for $\eta$-steps.
     \item Transitivity. If $\Gamma \vdash_l t \equiv v : T$ and $\Gamma \vdash_l v \equiv u : T$, the induction hypothesis gives $w_1$ and $w_2$ with $\Gamma \vdash_l t \reddbe w_1 : T$, $\Gamma \vdash_l v \reddbe w_1 : T$, $\Gamma \vdash_l v \reddbe w_2 : T$ and $\Gamma \vdash_l u \reddbe w_2 : T$. By \cref{thm:confluence} applied to the two sequences from $v$, $w_1$ and $w_2$ have a common reduct $w$, which is a common reduct of $t$ and $u$.
     \item The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the head read off the type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$. In both cases, we take $w := u$.
-    \item Congruence rules. The induction hypothesis gives common reducts of the corresponding immediate subterms of $t$ and $u$, at the corresponding premises, and we reduce $t$ and $u$ to the same term by replacing their subterms one after the other, as in the proof of \cref{lem:peta-basic}(5). By the remark above, the intermediate terms of these sequences are well typed and convertible to the original subterms. Hence, by \cref{lem:conv-premises} and context conversion, each step for a subterm is lifted to a step for the whole term: by the compatible closure for $\beta$-steps, and by a congruence rule of $\rede$ followed by the conversion rule for $\eta$-steps. \qedhere
+    \item Congruence rules. The induction hypothesis gives common reducts of the corresponding immediate subterms of $t$ and $u$, at the corresponding premises, and we reduce $t$ and $u$ to the same term by replacing their subterms one after the other, as in the proof of \cref{lem:peta-basic}(5). By the remark above, the intermediate terms of these sequences are well typed and convertible to the original subterms. Hence, by context conversion, each step for a subterm is lifted to a step for the whole term: by the compatible closure for $\beta$-steps, and by a congruence rule of $\rede$ followed by the conversion rule for $\eta$-steps. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1329,9 +1324,9 @@ For parallel $\eta$-expansion, the annotations introduced by the expansions are 
     For each annotation $a$ of $t$, the corresponding annotation $b$ of $u$ satisfies $\Delta \vdash a \equiv b : \Univ{k}$, and we take $b' := b$, so that $\Delta \vdash b \Rede b' : \Univ{k}$ by \cref{lem:peta-basic}(1).
     Let $u'$ be obtained from $u$ by replacing each $p$ by $p'$, so that its annotations are the ones of $u$.
 
-    By \cref{lem:annirr-basic}(4), the subterms of $u$ are convertible to the corresponding ones of $t$, so by \cref{lem:conv-premises}, the premises of $u$ are obtained from the ones of $t$ by converting their contexts and types. By context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}(3)), the reductions of the subterms of $u$ hold at the premises of $u$, so the congruence rule gives $\Gamma \vdash_l u \Rede u' : T_u$, and $\Gamma \vdash_l u \Rede u' : T$ by the conversion rule, since $\Gamma \vdash T_u \equiv T : \Univ{l}$ by \cref{lem:conv-premises}.
+    By \cref{lem:annirr-basic}(4), the subterms of $u$ are convertible to the corresponding ones of $t$, so the premises of $u$ are obtained from the ones of $t$ by converting their contexts and types. By context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}(3)), the reductions of the subterms of $u$ hold at the premises of $u$, so the congruence rule gives $\Gamma \vdash_l u \Rede u' : T_u$, and $\Gamma \vdash_l u \Rede u' : T$ by the conversion rule, since $\Gamma \vdash T_u \equiv T : \Univ{l}$.
 
-    It remains to show $\Gamma \vdash_l t' \annirr u' : T$. By \cref{lem:peta-basic}(2) and \cref{lem:conv-premises}, the premises of $t'$ are obtained from the ones of $t$ by converting their contexts and types, and its canonical type is convertible to $T$. Hence, by \cref{lem:annirr-basic}(3) and the conversion rule, $\Delta' \vdash_k s' \annirr p' : S'$ for the corresponding premises $\Delta' \vdash_k s' : S'$ of $t'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. We conclude by the congruence rule for $t'$ and the conversion rule. \qedhere
+    It remains to show $\Gamma \vdash_l t' \annirr u' : T$. By \cref{lem:peta-basic}(2), the premises of $t'$ are obtained from the ones of $t$ by converting their contexts and types, and its canonical type is convertible to $T$. Hence, by \cref{lem:annirr-basic}(3) and the conversion rule, $\Delta' \vdash_k s' \annirr p' : S'$ for the corresponding premises $\Delta' \vdash_k s' : S'$ of $t'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. We conclude by the congruence rule for $t'$ and the conversion rule. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1449,7 +1444,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   We first show that $\Gamma \vdash_l \cd{t} \Rede w_c : T$ and $\Gamma \vdash w_c \annirr \cd{c}$ for some $w_c$.
   Then, by \cref{lem:cd-eta}(3), $\Gamma \vdash \cd{t_1} \annirr \etaexp{H'}{\cd{c}}$, where $H'$ is either empty or the last head of $H$, so that $\negh{\Gamma}{T}{H'}$. We take $w := \etaexp{H'}{w_c}$. Then $\Gamma \vdash_l \cd{t} \Rede w : T$ by \cref{lem:stacking}(1), and $\Gamma \vdash_l w \annirr \etaexp{H'}{\cd{c}} : T$ by \cref{lem:annirr-eta}(1) if $H'$ is not empty, so $\Gamma \vdash w \annirr \cd{t_1}$ by \cref{lem:annirr-equiv}.
 
-  To construct $w_c$, we keep in $w_c$ the annotations of $\cd{t}$. They are convertible to the corresponding annotations of $\cd{c}$, since both are convertible to the ones of $t$, by \cref{lem:peta-basic}(2) for $c$. Moreover, the premises needed to apply the congruence rules of $\Rede$ to $\cd{t}$ are obtained from the ones of $t$ by \cref{lem:conv-premises}, context conversion and the conversion rule, as in the proof of \cref{thm:commutation}, and the results of the induction hypothesis are moved from the contexts of the premises of $t$ to the ones of the rules of $\annirr$ by \cref{lem:annirr-basic}(3).
+  To construct $w_c$, we keep in $w_c$ the annotations of $\cd{t}$. They are convertible to the corresponding annotations of $\cd{c}$, since both are convertible to the ones of $t$, by \cref{lem:peta-basic}(2) for $c$. Moreover, the premises needed to apply the congruence rules of $\Rede$ to $\cd{t}$ are obtained from the ones of $t$ by context conversion and the conversion rule, as in the proof of \cref{thm:commutation}, and the results of the induction hypothesis are moved from the contexts of the premises of $t$ to the ones of the rules of $\annirr$ by \cref{lem:annirr-basic}(3).
   We proceed by cases on $t$.
   \begin{itemize}
     \item Case of a variable or of a constructor without arguments. Then $c = t = \cd{t}$, and we take $w_c := t$.
@@ -1963,7 +1958,7 @@ We first need the following inversion property for sequences of parallel $\eta$-
 \end{lemma}
 \begin{proof}
   An expansion produces an introduction, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not an introduction is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
-  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion by \cref{lem:conv-premises}, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
+  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
   (3) By induction on $w$, using (1) and (2) for the principal argument.
 \end{proof}
 
