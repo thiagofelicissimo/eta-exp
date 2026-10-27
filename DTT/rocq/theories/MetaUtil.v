@@ -223,3 +223,9 @@ Lemma sigma_ty_inv Γ l i j A B :
 Proof.
   intros h. eapply type_inv in h. inversion h. subst. split. 2: auto. lia.
 Qed.
+
+(** Hints for the side conditions of substitution lemmas under binders. *)
+Create HintDb binders.
+#[export] Hint Resolve ctx_cons subst_ty_sort conv_substs_up WellSubst_up
+  conv_substs_up_nat WellSubst_up_nat : binders.
+#[export] Hint Extern 10 (_ = _) => reflexivity : binders.

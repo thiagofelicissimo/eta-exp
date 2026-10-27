@@ -18,3 +18,4 @@ theories/AnnotIrr.v
 theories/Erasure.v
 theories/Reduction.v
 theories/Congruence.v
+theories/ParallelEta.v

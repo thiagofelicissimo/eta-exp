@@ -319,10 +319,7 @@ Proof.
   intros. eapply subst_ty. all: eauto.
 Qed.
 
-Create HintDb binders.
-#[export] Hint Resolve ctx_cons subst_ty_sort AISubst_up conv_substs_up WellSubst_up AISubst_up_nat
-  conv_substs_up_nat WellSubst_up_nat : binders.
-#[export] Hint Extern 10 (_ = _) => reflexivity : binders.
+#[export] Hint Resolve AISubst_up AISubst_up_nat : binders.
 
 Ltac ai_subst_ih :=
   match goal with
