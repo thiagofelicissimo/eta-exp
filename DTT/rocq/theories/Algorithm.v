@@ -17,9 +17,9 @@ Set Default Goal Selector "!".
 
 (** ** The algorithm (Definition 13.1)
 
-  [algo Γ t v T] means that [t] normalises to [v] at type [T], [algow Γ t v C] that
-  [t] normalises to [v] at the weak head normal type [C], [algo_ne Γ m n T] that the
-  spine [m] normalises to [n] and has type [T], and [algo_new Γ m n C] that the spine
+  [Γ ⊢ t ↘ v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘wh v : C] that
+  [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
+  spine [m] normalises to [n] and has type [T], and [Γ ⊢ m ↘newh n : C] that the spine
   [m] normalises to [n] and has the weak head normal type [C]. The rules have no
   typing premises. In the rule for dependent function types, the fresh variable is
   [var 0], and the term is weakened. *)
@@ -27,80 +27,90 @@ Set Default Goal Selector "!".
 Definition whnf_ntype (C : term) : Prop :=
   (∀ C', ¬ C →w C') ∧ ¬ is_head C.
 
+Reserved Notation "Γ ⊢ t ↘ v : A" (at level 50, t, v, A at next level).
+Reserved Notation "Γ ⊢ t ↘wh v : A" (at level 50, t, v, A at next level).
+Reserved Notation "Γ ⊢ t ↘ne v : A" (at level 50, t, v, A at next level).
+Reserved Notation "Γ ⊢ t ↘newh v : A" (at level 50, t, v, A at next level).
+
 Inductive algo : ctx → term → term → term → Prop :=
 | algo_whnf Γ t v T C :
     T →w* C →
-    algow Γ t v C →
-    algo Γ t v T
+    Γ ⊢ t ↘wh v : C →
+    Γ ⊢ t ↘ v : T
 
 with algow : ctx → term → term → term → Prop :=
 | algow_pi Γ i j A B t v :
-    algo (Γ ,, (i , A)) (app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0)) v B →
-    algow Γ t (lam i j A B v) (Pi i j A B)
+    Γ ,, (i , A) ⊢ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0) ↘ v : B →
+    Γ ⊢ t ↘wh lam i j A B v : Pi i j A B
 | algow_unit Γ l t :
-    algow Γ t (star l) (Unit l)
+    Γ ⊢ t ↘wh star l : Unit l
 | algow_sigma Γ i j A B t v1 v2 :
-    algo Γ (pi1 i j A B t) v1 A →
-    algo Γ (pi2 i j A B t) v2 (B <[ (pi1 i j A B t) .. ]) →
-    algow Γ t (pair i j A B v1 v2) (Sigma i j A B)
+    Γ ⊢ pi1 i j A B t ↘ v1 : A →
+    Γ ⊢ pi2 i j A B t ↘ v2 : B <[ (pi1 i j A B t) .. ] →
+    Γ ⊢ t ↘wh pair i j A B v1 v2 : Sigma i j A B
 | algow_zero Γ t :
     t →w* zero →
-    algow Γ t zero Nat
+    Γ ⊢ t ↘wh zero : Nat
 | algow_succ Γ t m v :
     t →w* succ m →
-    algo Γ m v Nat →
-    algow Γ t (succ v) Nat
+    Γ ⊢ m ↘ v : Nat →
+    Γ ⊢ t ↘wh succ v : Nat
 | algow_sort Γ l t k :
     t →w* Sort k →
-    algow Γ t (Sort k) (Sort l)
+    Γ ⊢ t ↘wh Sort k : Sort l
 | algow_unit_ty Γ l t k :
     t →w* Unit k →
-    algow Γ t (Unit k) (Sort l)
+    Γ ⊢ t ↘wh Unit k : Sort l
 | algow_nat Γ l t :
     t →w* Nat →
-    algow Γ t Nat (Sort l)
+    Γ ⊢ t ↘wh Nat : Sort l
 | algow_pi_ty Γ l t i j A B vA vB :
     t →w* Pi i j A B →
-    algo Γ A vA (Sort i) →
-    algo (Γ ,, (i , A)) B vB (Sort j) →
-    algow Γ t (Pi i j vA vB) (Sort l)
+    Γ ⊢ A ↘ vA : Sort i →
+    Γ ,, (i , A) ⊢ B ↘ vB : Sort j →
+    Γ ⊢ t ↘wh Pi i j vA vB : Sort l
 | algow_sigma_ty Γ l t i j A B vA vB :
     t →w* Sigma i j A B →
-    algo Γ A vA (Sort i) →
-    algo (Γ ,, (i , A)) B vB (Sort j) →
-    algow Γ t (Sigma i j vA vB) (Sort l)
+    Γ ⊢ A ↘ vA : Sort i →
+    Γ ,, (i , A) ⊢ B ↘ vB : Sort j →
+    Γ ⊢ t ↘wh Sigma i j vA vB : Sort l
 | algow_ne Γ t s n C T :
     whnf_ntype C →
     t →w* s →
-    algo_ne Γ s n T →
-    algow Γ t n C
+    Γ ⊢ s ↘ne n : T →
+    Γ ⊢ t ↘wh n : C
 
 with algo_ne : ctx → term → term → term → Prop :=
 | algo_var Γ x l A :
     Γ ∋< l > x : A →
-    algo_ne Γ (var x) (var x) A
+    Γ ⊢ var x ↘ne var x : A
 | algo_app Γ i j A B i' j' A' B' m q n v :
-    algo_new Γ m n (Pi i j A B) →
-    algo Γ q v A →
-    algo_ne Γ (app i' j' A' B' m q) (app i j A B n v) (B <[ q .. ])
+    Γ ⊢ m ↘newh n : Pi i j A B →
+    Γ ⊢ q ↘ v : A →
+    Γ ⊢ app i' j' A' B' m q ↘ne app i j A B n v : B <[ q .. ]
 | algo_pi1 Γ i j A B i' j' A' B' m n :
-    algo_new Γ m n (Sigma i j A B) →
-    algo_ne Γ (pi1 i' j' A' B' m) (pi1 i j A B n) A
+    Γ ⊢ m ↘newh n : Sigma i j A B →
+    Γ ⊢ pi1 i' j' A' B' m ↘ne pi1 i j A B n : A
 | algo_pi2 Γ i j A B i' j' A' B' m n :
-    algo_new Γ m n (Sigma i j A B) →
-    algo_ne Γ (pi2 i' j' A' B' m) (pi2 i j A B n) (B <[ (pi1 i j A B m) .. ])
+    Γ ⊢ m ↘newh n : Sigma i j A B →
+    Γ ⊢ pi2 i' j' A' B' m ↘ne pi2 i j A B n : B <[ (pi1 i j A B m) .. ]
 | algo_rec Γ l P m a b n V v1 v2 :
-    algo_new Γ m n Nat →
-    algo (Γ ,, (lzero , Nat)) P V (Sort l) →
-    algo Γ a v1 (P <[ zero .. ]) →
-    algo (Γ ,, (lzero , Nat) ,, (l , P)) b v2 (P <[ psucc ]) →
-    algo_ne Γ (rec l P m a b) (rec l V n v1 v2) (P <[ m .. ])
+    Γ ⊢ m ↘newh n : Nat →
+    Γ ,, (lzero , Nat) ⊢ P ↘ V : Sort l →
+    Γ ⊢ a ↘ v1 : P <[ zero .. ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢ b ↘ v2 : P <[ psucc ] →
+    Γ ⊢ rec l P m a b ↘ne rec l V n v1 v2 : P <[ m .. ]
 
 with algo_new : ctx → term → term → term → Prop :=
 | algo_new_whnf Γ m n T C :
-    algo_ne Γ m n T →
+    Γ ⊢ m ↘ne n : T →
     T →w* C →
-    algo_new Γ m n C.
+    Γ ⊢ m ↘newh n : C
+
+where "Γ ⊢ t ↘ v : A" := (algo Γ t v A)
+and "Γ ⊢ t ↘wh v : A" := (algow Γ t v A)
+and "Γ ⊢ t ↘ne v : A" := (algo_ne Γ t v A)
+and "Γ ⊢ t ↘newh v : A" := (algo_new Γ t v A).
 
 Scheme algo_mut := Induction for algo Sort Prop
 with algow_mut := Induction for algow Sort Prop
@@ -765,11 +775,11 @@ Qed.
 Theorem algo_complete_gen :
   (∀ Γ l u T0, Γ ⊢nf< l > u : T0 →
     ∀ Δ T t, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > t ≡ u : T →
-    ∃ v, algo Δ t v T ∧ Δ ⊢< l > v ≈ u : T) ∧
+    ∃ v, Δ ⊢ t ↘ v : T ∧ Δ ⊢< l > v ≈ u : T) ∧
   (∀ Γ l n T0, Γ ⊢ne< l > n : T0 →
     ∀ Δ T m w n', ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T →
       m ⇛ι* w → Δ ⊢< l > w ⇛η* n' : T → Δ ⊢< l > n' ≈ n : T →
-      ∃ n'' T', algo_ne Δ m n'' T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< lsucc l > T' ≡ T : Sort l).
+      ∃ n'' T', Δ ⊢ m ↘ne n'' : T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< lsucc l > T' ≡ T : Sort l).
 Proof.
   apply nf_mutind.
   - (* universe *)
@@ -1226,7 +1236,7 @@ Qed.
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
-  ∃ v, algo Γ t v T ∧ Γ ⊢< l > v ≈ u : T.
+  ∃ v, Γ ⊢ t ↘ v : T ∧ Γ ⊢< l > v ≈ u : T.
 Proof.
   intros h hu. eapply (proj1 algo_complete_gen). 1,4: eassumption.
   - apply ctx_conv_refl. eapply validity_conv_ctx. eassumption.
@@ -1274,13 +1284,13 @@ Definition types_normalise : Prop :=
 
 Lemma algo_sound_gen :
   types_normalise →
-  (∀ Γ t v T, algo Γ t v T → ∀ l, Γ ⊢< l > t : T →
+  (∀ Γ t v T, Γ ⊢ t ↘ v : T → ∀ l, Γ ⊢< l > t : T →
     Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T) ∧
-  (∀ Γ t v C, algow Γ t v C → ∀ l, Γ ⊢< l > t : C →
+  (∀ Γ t v C, Γ ⊢ t ↘wh v : C → ∀ l, Γ ⊢< l > t : C →
     Γ ⊢nf< l > v : C ∧ Γ ⊢< l > t ≡ v : C) ∧
-  (∀ Γ m n T, algo_ne Γ m n T → ∀ l T0, Γ ⊢< l > m : T0 →
+  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → ∀ l T0, Γ ⊢< l > m : T0 →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0) ∧
-  (∀ Γ m n C, algo_new Γ m n C → ∀ l T0, Γ ⊢< l > m : T0 →
+  (∀ Γ m n C, Γ ⊢ m ↘newh n : C → ∀ l T0, Γ ⊢< l > m : T0 →
     Γ ⊢< lsucc l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0).
 Proof.
   intros hV. apply algo_mutind.
@@ -1530,7 +1540,7 @@ Qed.
 Lemma algo_sound Γ l t v T :
   types_normalise →
   Γ ⊢< l > t : T →
-  algo Γ t v T →
+  Γ ⊢ t ↘ v : T →
   Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T.
 Proof.
   intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
@@ -1566,10 +1576,10 @@ Proof.
 Qed.
 
 Lemma algo_spine :
-  (∀ Γ t v T, algo Γ t v T → True) ∧
-  (∀ Γ t v C, algow Γ t v C → True) ∧
-  (∀ Γ m n T, algo_ne Γ m n T → spine m) ∧
-  (∀ Γ m n C, algo_new Γ m n C → spine m).
+  (∀ Γ t v T, Γ ⊢ t ↘ v : T → True) ∧
+  (∀ Γ t v C, Γ ⊢ t ↘wh v : C → True) ∧
+  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → spine m) ∧
+  (∀ Γ m n C, Γ ⊢ m ↘newh n : C → spine m).
 Proof.
   apply algo_mutind. all: intros. all: auto. all: constructor. all: assumption.
 Qed.
@@ -1596,14 +1606,14 @@ Proof.
 Qed.
 
 Lemma wnf_algo_ne Γ m n T :
-  algo_ne Γ m n T →
+  Γ ⊢ m ↘ne n : T →
   wnf m.
 Proof.
   intros h c. apply spine_red_w. eapply (proj1 (proj2 (proj2 algo_spine))). eassumption.
 Qed.
 
 Lemma algow_whnf Γ t v C :
-  algow Γ t v C →
+  Γ ⊢ t ↘wh v : C →
   wnf C.
 Proof.
   intros h. destruct h. all: try solve [ eapply wnf_shape ; reflexivity ].
@@ -1628,7 +1638,7 @@ Ltac wcontra :=
     pose proof (whnf_unique _ _ _ h1 h2 ltac:(wnf_tac) ltac:(wnf_tac)) as e ;
     first [
       discriminate e
-    | (subst ; match goal with h : algo_ne _ _ _ _ |- _ => solve [ inversion h ] end)
+    | (subst ; match goal with h : _ ⊢ _ ↘ne _ : _ |- _ => solve [ inversion h ] end)
     ]
   end.
 
@@ -1637,10 +1647,10 @@ Ltac not_ntype :=
 
 (** Lemma 13.8 *)
 Lemma algo_det :
-  (∀ Γ t v T, algo Γ t v T → ∀ v', algo Γ t v' T → v = v') ∧
-  (∀ Γ t v C, algow Γ t v C → ∀ v', algow Γ t v' C → v = v') ∧
-  (∀ Γ m n T, algo_ne Γ m n T → ∀ n' T', algo_ne Γ m n' T' → n = n' ∧ T = T') ∧
-  (∀ Γ m n C, algo_new Γ m n C → ∀ n' C', algo_new Γ m n' C' →
+  (∀ Γ t v T, Γ ⊢ t ↘ v : T → ∀ v', Γ ⊢ t ↘ v' : T → v = v') ∧
+  (∀ Γ t v C, Γ ⊢ t ↘wh v : C → ∀ v', Γ ⊢ t ↘wh v' : C → v = v') ∧
+  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → ∀ n' T', Γ ⊢ m ↘ne n' : T' → n = n' ∧ T = T') ∧
+  (∀ Γ m n C, Γ ⊢ m ↘newh n : C → ∀ n' C', Γ ⊢ m ↘newh n' : C' →
     wnf C → wnf C' → n = n' ∧ C = C').
 Proof.
   apply algo_mutind.
@@ -1709,7 +1719,7 @@ Proof.
   - (* neutral *)
     intros Γ t s n C T hC hts hs ih v' h'.
     inversion h'. all: subst. all: try not_ntype. all: try wcontra.
-    match goal with h1 : t →w* ?s', h2 : algo_ne _ ?s' _ _ |- _ =>
+    match goal with h1 : t →w* ?s', h2 : _ ⊢ ?s' ↘ne _ : _ |- _ =>
       pose proof (whnf_unique _ _ _ hts h1 ltac:(wnf_tac) ltac:(wnf_tac)) as e ; subst s'
     end.
     eapply ih. eassumption.
@@ -1721,34 +1731,34 @@ Proof.
   - (* application *)
     intros Γ i j A B i' j' A' B' m q n v hm ihm hq ihq n' T' h'.
     inversion h'. subst.
-    match goal with h : algo_new _ m _ _ |- _ =>
+    match goal with h : _ ⊢ m ↘newh _ : _ |- _ =>
       destruct (ihm _ _ h ltac:(wnf_tac) ltac:(wnf_tac)) as [<- e] ; injection e as <- <- <- <-
     end.
-    match goal with h : algo _ q _ _ |- _ => pose proof (ihq _ h) end.
+    match goal with h : _ ⊢ q ↘ _ : _ |- _ => pose proof (ihq _ h) end.
     subst. auto.
   - (* first projection *)
     intros Γ i j A B i' j' A' B' m n hm ihm n' T' h'.
     inversion h'. subst.
-    match goal with h : algo_new _ m _ _ |- _ =>
+    match goal with h : _ ⊢ m ↘newh _ : _ |- _ =>
       destruct (ihm _ _ h ltac:(wnf_tac) ltac:(wnf_tac)) as [<- e] ; injection e as <- <- <- <-
     end.
     auto.
   - (* second projection *)
     intros Γ i j A B i' j' A' B' m n hm ihm n' T' h'.
     inversion h'. subst.
-    match goal with h : algo_new _ m _ _ |- _ =>
+    match goal with h : _ ⊢ m ↘newh _ : _ |- _ =>
       destruct (ihm _ _ h ltac:(wnf_tac) ltac:(wnf_tac)) as [<- e] ; injection e as <- <- <- <-
     end.
     auto.
   - (* recursor *)
     intros Γ l P m a b n V v1 v2 hm ihm hP ihP ha iha hb ihb n' T' h'.
     inversion h'. subst.
-    match goal with h : algo_new _ m _ _ |- _ =>
+    match goal with h : _ ⊢ m ↘newh _ : _ |- _ =>
       destruct (ihm _ _ h ltac:(wnf_tac) ltac:(wnf_tac)) as [<- _]
     end.
-    match goal with h : algo _ P _ _ |- _ => pose proof (ihP _ h) end.
-    match goal with h : algo _ a _ _ |- _ => pose proof (iha _ h) end.
-    match goal with h : algo _ b _ _ |- _ => pose proof (ihb _ h) end.
+    match goal with h : _ ⊢ P ↘ _ : _ |- _ => pose proof (ihP _ h) end.
+    match goal with h : _ ⊢ a ↘ _ : _ |- _ => pose proof (iha _ h) end.
+    match goal with h : _ ⊢ b ↘ _ : _ |- _ => pose proof (ihb _ h) end.
     subst. auto.
   - (* weak head normal form of the synthesised type *)
     intros Γ m n T C hm ihm hTC n' C' h' hC hC'.
@@ -1766,8 +1776,8 @@ Corollary algo_total :
   ∀ Γ l t T,
     Γ ⊢< l > t : T →
     ∃ v,
-      algo Γ t v T ∧
-      (∀ v', algo Γ t v' T → v' = v) ∧
+      Γ ⊢ t ↘ v : T ∧
+      (∀ v', Γ ⊢ t ↘ v' : T → v' = v) ∧
       Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T ∧
       (∀ u, Γ ⊢nf< l > u : T → (Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > u ≈ v : T)).
 Proof.
@@ -1796,8 +1806,8 @@ Corollary decide_conversion :
     Γ ⊢< l > t : T →
     Γ ⊢< l > t' : T →
     ∃ v v',
-      algo Γ t v T ∧ (∀ w, algo Γ t w T → w = v) ∧
-      algo Γ t' v' T ∧ (∀ w, algo Γ t' w T → w = v') ∧
+      Γ ⊢ t ↘ v : T ∧ (∀ w, Γ ⊢ t ↘ w : T → w = v) ∧
+      Γ ⊢ t' ↘ v' : T ∧ (∀ w, Γ ⊢ t' ↘ w : T → w = v') ∧
       (Γ ⊢< l > t ≡ t' : T ↔ erase v = erase v').
 Proof.
   intros hnorm Γ l t t' T ht ht'.

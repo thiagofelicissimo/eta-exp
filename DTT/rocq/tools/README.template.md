@@ -34,7 +34,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Iterated expansions.** Lists of heads `H` are lists of terms, `etas H t` is `η_H(t)`, and `neghs Γ T H` states that all heads of `H` are negative heads of `T`. In Lemma 10.2(3), the list `H'` is computed by `last_heads H m`.
 - **Shapes.** Lemma 13.2(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 13.2(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
-- **The algorithm.** The four judgements of Definition 13.1 are `algo Γ t v T`, `algow Γ t v C`, `algo_ne Γ m n T` and `algo_new Γ m n C`. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+- **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘ v : T`, `Γ ⊢ t ↘wh v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘newh n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and as in the simply typed formalisation for the first and third ones. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
 The following table links the definitions and results of the paper to the formalisation.
 Line numbers refer to the current version of the files.
