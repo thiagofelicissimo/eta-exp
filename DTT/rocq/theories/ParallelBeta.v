@@ -557,3 +557,101 @@ Proof.
 Qed.
 
 End SubjectReduction.
+
+(** ** Complete developments (Definition 6.4) *)
+
+Fixpoint cd (t : term) : term :=
+  match t with
+  | var x => var x
+  | Sort l => Sort l
+  | Pi i j A B => Pi i j (cd A) (cd B)
+  | lam i j A B t => lam i j (cd A) (cd B) (cd t)
+  | app i j A B (lam _ _ _ _ s) u => (cd s) <[ (cd u) .. ]
+  | app i j A B t u => app i j (cd A) (cd B) (cd t) (cd u)
+  | Sigma i j A B => Sigma i j (cd A) (cd B)
+  | pair i j A B a b => pair i j (cd A) (cd B) (cd a) (cd b)
+  | pi1 i j A B (pair _ _ _ _ a b) => cd a
+  | pi1 i j A B t => pi1 i j (cd A) (cd B) (cd t)
+  | pi2 i j A B (pair _ _ _ _ a b) => cd b
+  | pi2 i j A B t => pi2 i j (cd A) (cd B) (cd t)
+  | Unit l => Unit l
+  | star l => star l
+  | Nat => Nat
+  | zero => zero
+  | succ t => succ (cd t)
+  | rec l P zero a b => cd a
+  | rec l P (succ n) a b => (cd b) <[ (rec l (cd P) (cd n) (cd a) (cd b)) .: (cd n) .. ]
+  | rec l P n a b => rec l (cd P) (cd n) (cd a) (cd b)
+  end.
+
+Arguments cd t : simpl nomatch.
+
+(** ** Triangle property (Lemma 6.5) *)
+
+Theorem triangle t t' :
+  t ⇛β t' →
+  t' ⇛β cd t.
+Proof.
+  intros h. induction h.
+  all: try solve [ cbn ; first [ assumption | constructor ; assumption ] ].
+  - (* application *)
+    destruct t.
+    all: try solve [ cbn ; constructor ; assumption ].
+    apply pred_beta_lam_inv in h3 as (? & ? & s' & -> & _).
+    apply pred_beta_lam_inv in IHh3 as (? & ? & s'' & e & _ & _ & hs).
+    inversion e. subst.
+    cbn. constructor. all: assumption.
+  - (* first projection *)
+    destruct t.
+    all: try solve [ cbn ; constructor ; assumption ].
+    apply pred_beta_pair_inv in h3 as (? & ? & ? & ? & -> & _).
+    apply pred_beta_pair_inv in IHh3 as (? & ? & ? & ? & e & _ & _ & ? & ?).
+    inversion e. subst.
+    cbn. constructor. assumption.
+  - (* second projection *)
+    destruct t.
+    all: try solve [ cbn ; constructor ; assumption ].
+    apply pred_beta_pair_inv in h3 as (? & ? & ? & ? & -> & _).
+    apply pred_beta_pair_inv in IHh3 as (? & ? & ? & ? & e & _ & _ & ? & ?).
+    inversion e. subst.
+    cbn. constructor. assumption.
+  - (* recursor *)
+    destruct t.
+    all: try solve [ cbn ; constructor ; assumption ].
+    + apply pred_beta_atom_inv in h2. cbn in h2. subst.
+      cbn. constructor. assumption.
+    + apply pred_beta_succ_inv in h2 as (? & -> & _).
+      apply pred_beta_succ_inv in IHh2 as (? & e & ?).
+      inversion e. subst.
+      cbn. constructor. all: assumption.
+  - (* functional β *)
+    cbn. apply pred_beta_subst_one. all: assumption.
+  - (* second recursor β *)
+    cbn. apply pred_beta_subst_two. 1,2: assumption.
+    constructor. all: assumption.
+Qed.
+
+Corollary pred_beta_cd t :
+  t ⇛β cd t.
+Proof.
+  apply triangle. apply pred_beta_refl.
+Qed.
+
+(** ** Diamond property (Theorem 6.6) *)
+
+Theorem pred_beta_diamond t t1 t2 :
+  t ⇛β t1 →
+  t ⇛β t2 →
+  ∃ t3, t1 ⇛β t3 ∧ t2 ⇛β t3.
+Proof.
+  intros h1 h2.
+  exists (cd t). split. all: apply triangle. all: assumption.
+Qed.
+
+(** Complete developments of heads are heads. *)
+Lemma is_head_cd h :
+  is_head h →
+  is_head (cd h) ∧ hlvl (cd h) = hlvl h.
+Proof.
+  intros []. all: cbn. all: auto.
+Qed.
