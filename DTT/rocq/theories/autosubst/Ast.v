@@ -1,6 +1,9 @@
 From DTT Require Import core unscoped.
-From DTT Require Import BasicAST.
+From DTT Require Import Levels.
 From Stdlib Require Import Setoid Morphisms Relation_Definitions.
+
+Module Make (Import L : Levels).
+
 Module Core.
 
 Inductive term : Type :=
@@ -1209,3 +1212,4 @@ End interface.
 
 Export interface.
 
+End Make.

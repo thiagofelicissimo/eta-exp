@@ -5,8 +5,13 @@
 
 From Stdlib Require Import
   Utf8 List Arith Bool Lia Setoid Morphisms Relation_Definitions.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Typing.
+
+Module Make (Import L : Levels).
+
+Include Typing.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -258,9 +263,9 @@ Ltac rec_ctx tac :=
   | |- context [ rec ?l ?P' _ _ _ ] =>
     match goal with
     | h : ⊢ ?Δ |- _ =>
-      assert (⊢ Δ ,, (0, Nat)) by eauto using ctx_cons, typing ;
-      assert (Δ ,, (0, Nat) ⊢< S l > P' : Sort l) by tac ;
-      assert (⊢ Δ ,, (0, Nat) ,, (l, P')) by eauto using ctx_cons
+      assert (⊢ Δ ,, (lzero , Nat)) by eauto using ctx_cons, typing ;
+      assert (Δ ,, (lzero , Nat) ⊢< lsucc l > P' : Sort l) by tac ;
+      assert (⊢ Δ ,, (lzero , Nat) ,, (l, P')) by eauto using ctx_cons
     end
   end.
 
@@ -366,7 +371,7 @@ Qed.
 
 Lemma WellSubst_weak Γ Δ σ l A :
   Γ ⊢s σ : Δ →
-  Γ ⊢< S l > A : Sort l →
+  Γ ⊢< lsucc l > A : Sort l →
   Γ ,, (l, A) ⊢s (σ >> ren_term S) : Δ.
 Proof.
   induction 1 as [| σ Δ i B h ih ho] in l, A |- *.
@@ -383,7 +388,7 @@ Qed.
 Lemma WellSubst_up Γ Δ l A A' σ :
   Γ ⊢s σ : Δ →
   A' = A <[ σ ] →
-  Γ ⊢< S l > A <[ σ ] : Sort l →
+  Γ ⊢< lsucc l > A <[ σ ] : Sort l →
   Γ ,, (l, A') ⊢s up_term σ : Δ ,, (l, A).
 Proof.
   intros. subst.
@@ -546,7 +551,7 @@ Qed.
 Lemma valid_varty Γ x A l :
   ⊢ Γ →
   Γ ∋< l > x : A →
-  Γ ⊢< S l > A : Sort l.
+  Γ ⊢< lsucc l > A : Sort l.
 Proof.
   intros hΓ h.
   induction hΓ as [| Γ i B hΓ ih hB] in x, l, A, h |- *.
@@ -616,7 +621,7 @@ Qed.
 
 Lemma ConvSubst_weak Γ Δ σ θ l A :
   Γ ⊢s σ ≡ θ : Δ →
-  Γ ⊢< S l > A : Sort l →
+  Γ ⊢< lsucc l > A : Sort l →
   Γ ,, (l, A) ⊢s (σ >> ren_term S) ≡ (θ >> ren_term S) : Δ.
 Proof.
   induction 1 as [| σ θ Δ i B h ih ho] in l, A |- *.
@@ -632,7 +637,7 @@ Qed.
 
 Lemma conv_substs_up Γ Δ σ σ' l A :
   Γ ⊢s σ ≡ σ' : Δ →
-  Γ ⊢< S l > A <[ σ ] : Sort l →
+  Γ ⊢< lsucc l > A <[ σ ] : Sort l →
   Γ ,, (l, A <[ σ ]) ⊢s up_term σ ≡ up_term σ' : Δ ,, (l, A).
 Proof.
   intros h h'.
@@ -689,7 +694,7 @@ Ltac substs_side :=
 Lemma WellSubst_up_nat Γ Δ σ :
   ⊢ Γ →
   Γ ⊢s σ : Δ →
-  Γ ,, (0, Nat) ⊢s up_term σ : Δ ,, (0, Nat).
+  Γ ,, (lzero , Nat) ⊢s up_term σ : Δ ,, (lzero , Nat).
 Proof.
   intros. eapply WellSubst_up. 1: eassumption. 1: reflexivity.
   cbn. eauto using typing.
@@ -698,7 +703,7 @@ Qed.
 Lemma conv_substs_up_nat Γ Δ σ σ' :
   ⊢ Γ →
   Γ ⊢s σ ≡ σ' : Δ →
-  Γ ,, (0, Nat) ⊢s up_term σ ≡ up_term σ' : Δ ,, (0, Nat).
+  Γ ,, (lzero , Nat) ⊢s up_term σ ≡ up_term σ' : Δ ,, (lzero , Nat).
 Proof.
   intros. change Nat with (Nat <[ σ ]) at 1.
   eapply conv_substs_up. 1: eassumption.
@@ -732,10 +737,10 @@ Proof.
   all: subst_hyps.
   all: try solve [ meta_conv ; [ econstructor ; substs_side | eqtac ] ].
   (* recursors *)
-  - assert (⊢ Δ ,, (0, Nat)) by eauto using ctx_cons, typing.
-    assert (Δ ,, (0, Nat) ⊢< S l > P <[ up_term σ ] : Sort l).
+  - assert (⊢ Δ ,, (lzero , Nat)) by eauto using ctx_cons, typing.
+    assert (Δ ,, (lzero , Nat) ⊢< lsucc l > P <[ up_term σ ] : Sort l).
     { eapply subst_ty. 3: eassumption. all: eauto using typing with sidecond. }
-    assert (⊢ Δ ,, (0, Nat) ,, (l, P <[ up_term σ ])) by eauto using ctx_cons.
+    assert (⊢ Δ ,, (lzero , Nat) ,, (l, P <[ up_term σ ])) by eauto using ctx_cons.
     meta_conv.
     1: eapply conv_rec.
     + assumption.
@@ -775,8 +780,8 @@ Qed.
 
 Lemma pre_conv_ty_in_ctx_ty Γ l A A' l' t B :
   Γ ,, (l , A) ⊢< l' > t : B →
-  Γ ⊢< S l > A' : Sort l →
-  Γ ⊢< S l > A ≡ A' : Sort l →
+  Γ ⊢< lsucc l > A' : Sort l →
+  Γ ⊢< lsucc l > A ≡ A' : Sort l →
   Γ ,, (l , A') ⊢< l' > t : B.
 Proof.
   intros ht hA' hAA'.
@@ -786,8 +791,8 @@ Qed.
 
 Lemma pre_conv_ty_in_ctx_conv Γ l A A' l' t t' B :
   Γ ,, (l , A) ⊢< l' > t ≡ t' : B →
-  Γ ⊢< S l > A' : Sort l →
-  Γ ⊢< S l > A ≡ A' : Sort l →
+  Γ ⊢< lsucc l > A' : Sort l →
+  Γ ⊢< lsucc l > A ≡ A' : Sort l →
   Γ ,, (l , A') ⊢< l' > t ≡ t' : B.
 Proof.
   intros ht hA' hAA'.
@@ -805,12 +810,12 @@ Qed.
 
 (** The substitution [psucc] of the step case of the recursor is well typed. *)
 Lemma subst_psucc Γ l P :
-  Γ ,, (0, Nat) ⊢< S l > P : Sort l →
-  Γ ,, (0, Nat) ,, (l, P) ⊢s psucc : Γ ,, (0, Nat).
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+  Γ ,, (lzero , Nat) ,, (l, P) ⊢s psucc : Γ ,, (lzero , Nat).
 Proof.
   intros h.
-  assert (hN : ⊢ Γ ,, (0, Nat)) by eauto using validity_ty_ctx.
-  assert (hNP : ⊢ Γ ,, (0, Nat) ,, (l, P)) by eauto using ctx_cons.
+  assert (hN : ⊢ Γ ,, (lzero , Nat)) by eauto using validity_ty_ctx.
+  assert (hNP : ⊢ Γ ,, (lzero , Nat) ,, (l, P)) by eauto using ctx_cons.
   inversion hN. subst.
   unfold psucc. apply well_scons.
   - change (↑ >> (succ (var 1) .: ↑ >> (↑ >> var))) with ((var >> ren_term ↑) >> ren_term ↑).
@@ -832,7 +837,7 @@ Ltac validitysplit :=
 Lemma validity_gen :
   (∀ Γ l t A,
     Γ ⊢< l > t : A →
-    Γ ⊢< S l > A : Sort l
+    Γ ⊢< lsucc l > A : Sort l
   ) ∧
   (∀ Γ l u v A,
     Γ ⊢< l > u ≡ v : A →
@@ -895,7 +900,7 @@ Proof.
   - intros Γ l P t a b P' t' a' b' hP _ hPP' [_ hP'] htt' [ht ht'] haa' [ha ha'] hbb' [hb hb'].
     split. 1: eauto using typing.
     assert (hΓ : ⊢ Γ) by eauto using validity_ty_ctx.
-    assert (hN : ⊢ Γ ,, (0, Nat)) by eauto using validity_ty_ctx.
+    assert (hN : ⊢ Γ ,, (lzero , Nat)) by eauto using validity_ty_ctx.
     eapply type_conv.
     + eapply type_rec.
       * eassumption.
@@ -966,7 +971,7 @@ Qed.
 
 Theorem validity_ty_ty Γ l t A :
   Γ ⊢< l > t : A →
-  Γ ⊢< S l > A : Sort l.
+  Γ ⊢< lsucc l > A : Sort l.
 Proof.
   intros h. eapply validity_gen in h. assumption.
 Qed.
@@ -1063,7 +1068,7 @@ Qed.
 
 Lemma conv_ty_in_ctx_conv Γ l A A' l' t u B :
   Γ ,, (l , A) ⊢< l' > t ≡ u : B →
-  Γ ⊢< S l > A ≡ A' : Sort l →
+  Γ ⊢< lsucc l > A ≡ A' : Sort l →
   Γ ,, (l , A') ⊢< l' > t ≡ u : B.
 Proof.
   intros h hA.
@@ -1073,7 +1078,7 @@ Qed.
 
 Lemma conv_ty_in_ctx_ty Γ l A A' l' t B :
   Γ ,, (l , A) ⊢< l' > t : B →
-  Γ ⊢< S l > A ≡ A' : Sort l →
+  Γ ⊢< lsucc l > A ≡ A' : Sort l →
   Γ ,, (l , A') ⊢< l' > t : B.
 Proof.
   intros. eauto using pre_conv_ty_in_ctx_ty, validity_conv_right.
@@ -1084,89 +1089,89 @@ Qed.
 Inductive type_inv_data : ctx → level → term → term → Prop :=
   | inv_data_var Γ l x A T
     (var_in_ctx : Γ ∋< l > x : A)
-    (conv_ty : Γ ⊢< S l > T ≡ A : Sort l)
+    (conv_ty : Γ ⊢< lsucc l > T ≡ A : Sort l)
     : type_inv_data Γ l (var x) T
   | inv_data_sort Γ l i T
-    (lvl_eq : l = S (S i))
-    (conv_ty : Γ ⊢< S (S (S i)) > T ≡ Sort (S i) : Sort (S (S i)))
+    (lvl_eq : l = lsucc (lsucc i))
+    (conv_ty : Γ ⊢< lsucc (lsucc (lsucc i)) > T ≡ Sort (lsucc i) : Sort (lsucc (lsucc i)))
     : type_inv_data Γ l (Sort i) T
   | inv_data_pi Γ l A B i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
-    (lvl_eq : l = S (max i j))
-    (conv_ty : Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)))
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
+    (lvl_eq : l = lsucc (lmax i j))
+    (conv_ty : Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)))
     : type_inv_data Γ l (Pi i j A B) T
   | inv_data_lam Γ l A B t i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
     (t_Wt : Γ ,, (i , A) ⊢< j > t : B)
-    (lvl_eq : l = max i j)
-    (conv_ty : Γ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j))
+    (lvl_eq : l = lmax i j)
+    (conv_ty : Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j))
     : type_inv_data Γ l (lam i j A B t) T
   | inv_data_app Γ A B t u i j T l
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
-    (t_Wt : Γ ⊢< max i j > t : Pi i j A B)
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
+    (t_Wt : Γ ⊢< lmax i j > t : Pi i j A B)
     (u_Wt : Γ ⊢< i > u : A)
     (lvl_eq : l = j)
-    (conv_ty : Γ ⊢< S j > T ≡ B <[ u .. ] : Sort j)
+    (conv_ty : Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j)
     : type_inv_data Γ l (app i j A B t u) T
   | inv_data_sigma Γ l A B i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
-    (lvl_eq : l = S (max i j))
-    (conv_ty : Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)))
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
+    (lvl_eq : l = lsucc (lmax i j))
+    (conv_ty : Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)))
     : type_inv_data Γ l (Sigma i j A B) T
   | inv_data_pair Γ l A B a b i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
     (a_Wt : Γ ⊢< i > a : A)
     (b_Wt : Γ ⊢< j > b : B <[ a .. ])
-    (lvl_eq : l = max i j)
-    (conv_ty : Γ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j))
+    (lvl_eq : l = lmax i j)
+    (conv_ty : Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j))
     : type_inv_data Γ l (pair i j A B a b) T
   | inv_data_pi1 Γ l A B t i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
-    (t_Wt : Γ ⊢< max i j > t : Sigma i j A B)
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
+    (t_Wt : Γ ⊢< lmax i j > t : Sigma i j A B)
     (lvl_eq : l = i)
-    (conv_ty : Γ ⊢< S i > T ≡ A : Sort i)
+    (conv_ty : Γ ⊢< lsucc i > T ≡ A : Sort i)
     : type_inv_data Γ l (pi1 i j A B t) T
   | inv_data_pi2 Γ l A B t i j T
-    (A_Wt : Γ ⊢< S i > A : Sort i)
-    (B_Wt : Γ ,, (i, A) ⊢< S j > B : Sort j)
-    (t_Wt : Γ ⊢< max i j > t : Sigma i j A B)
+    (A_Wt : Γ ⊢< lsucc i > A : Sort i)
+    (B_Wt : Γ ,, (i, A) ⊢< lsucc j > B : Sort j)
+    (t_Wt : Γ ⊢< lmax i j > t : Sigma i j A B)
     (lvl_eq : l = j)
-    (conv_ty : Γ ⊢< S j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j)
+    (conv_ty : Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j)
     : type_inv_data Γ l (pi2 i j A B t) T
   | inv_data_unit Γ l i T
-    (lvl_eq : l = S i)
-    (conv_ty : Γ ⊢< S (S i) > T ≡ Sort i : Sort (S i))
+    (lvl_eq : l = lsucc i)
+    (conv_ty : Γ ⊢< lsucc (lsucc i) > T ≡ Sort i : Sort (lsucc i))
     : type_inv_data Γ l (Unit i) T
   | inv_data_star Γ l i T
     (lvl_eq : l = i)
-    (conv_ty : Γ ⊢< S i > T ≡ Unit i : Sort i)
+    (conv_ty : Γ ⊢< lsucc i > T ≡ Unit i : Sort i)
     : type_inv_data Γ l (star i) T
   | inv_data_nat Γ l T
-    (lvl_eq : l = 1)
-    (conv_ty : Γ ⊢< 2 > T ≡ Sort 0 : Sort 1)
+    (lvl_eq : l = lsucc lzero)
+    (conv_ty : Γ ⊢< lsucc (lsucc lzero) > T ≡ Sort lzero : Sort (lsucc lzero))
     : type_inv_data Γ l Nat T
   | inv_data_zero Γ l T
-    (lvl_eq : l = 0)
-    (conv_ty : Γ ⊢< 1 > T ≡ Nat : Sort 0)
+    (lvl_eq : l = lzero)
+    (conv_ty : Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero)
     : type_inv_data Γ l zero T
   | inv_data_succ Γ l t T
-    (t_Wt : Γ ⊢< 0 > t : Nat)
-    (lvl_eq : l = 0)
-    (conv_ty : Γ ⊢< 1 > T ≡ Nat : Sort 0)
+    (t_Wt : Γ ⊢< lzero > t : Nat)
+    (lvl_eq : l = lzero)
+    (conv_ty : Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero)
     : type_inv_data Γ l (succ t) T
   | inv_data_rec Γ l k P t a b T
-    (P_Wt : Γ ,, (0 , Nat) ⊢< S l > P : Sort l)
-    (t_Wt : Γ ⊢< 0 > t : Nat)
+    (P_Wt : Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l)
+    (t_Wt : Γ ⊢< lzero > t : Nat)
     (a_Wt : Γ ⊢< l > a : P <[ zero .. ])
-    (b_Wt : Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ])
+    (b_Wt : Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ])
     (lvl_eq : k = l)
-    (conv_ty : Γ ⊢< S l > T ≡ P <[ t .. ] : Sort l)
+    (conv_ty : Γ ⊢< lsucc l > T ≡ P <[ t .. ] : Sort l)
     : type_inv_data Γ k (rec l P t a b) T.
 
 Lemma type_inv Γ l t T :
@@ -1202,7 +1207,7 @@ Qed.
 Theorem type_sort_unique Γ l l' t A B :
   Γ ⊢< l > t : A →
   Γ ⊢< l' > t : B →
-  Γ ⊢< S l > A ≡ B : Sort l ∧ l = l'.
+  Γ ⊢< lsucc l > A ≡ B : Sort l ∧ l = l'.
 Proof.
   intros h h'.
   induction h in l', B, h' |- *.
@@ -1219,7 +1224,7 @@ Qed.
 Corollary type_unique Γ l l' t A B :
   Γ ⊢< l > t : A →
   Γ ⊢< l' > t : B →
-  Γ ⊢< S l > A ≡ B : Sort l.
+  Γ ⊢< lsucc l > A ≡ B : Sort l.
 Proof.
   intros h h'. destruct (type_sort_unique _ _ _ _ _ _ h h') as [hA _]. assumption.
 Qed.
@@ -1232,6 +1237,5 @@ Proof.
   intros h h'. destruct (type_sort_unique _ _ _ _ _ _ h h') as [_ hl]. assumption.
 Qed.
 
-Print Assumptions type_unique.
-Print Assumptions subst_conv.
-Print Assumptions conv_in_ctx_conv.
+
+End Make.

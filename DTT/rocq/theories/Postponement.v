@@ -2,10 +2,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity LongNormalForms Heads AnnotIrr Reduction ParallelEta ParallelBeta
-  Commutation AbstractRewriting Congruence Confluence Simulation.
+From DTT Require Import core unscoped Util RAsimpl AbstractRewriting Levels.
+From DTT Require Simulation.
+
+Module Make (Import L : Levels).
+
+Include Simulation.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -184,15 +187,15 @@ Proof.
   intros hTh. pose proof (negh_inv _ _ _ hTh) as hc.
   destruct hTh as [hh hT]. destruct hh as [i j A B | i j A B | k]. all: cbn in *.
   - destruct hc as [hA hB].
-    assert (hA' : Γ ⊢< S i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
-    assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ cd B : Sort j) by (apply cd_conv ; assumption).
+    assert (hA' : Γ ⊢< lsucc i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
+    assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ cd B : Sort j) by (apply cd_conv ; assumption).
     split.
     + split. 1: constructor. cbn. eapply conv_trans. 1: eassumption. apply conv_pi'. all: assumption.
     + constructor. 1: apply conv_sym ; assumption.
       eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
   - destruct hc as [hA hB].
-    assert (hA' : Γ ⊢< S i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
-    assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ cd B : Sort j) by (apply cd_conv ; assumption).
+    assert (hA' : Γ ⊢< lsucc i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
+    assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ cd B : Sort j) by (apply cd_conv ; assumption).
     split.
     + split. 1: constructor. cbn. eapply conv_trans. 1: eassumption. apply conv_sigma'. all: assumption.
     + constructor. 1: apply conv_sym ; assumption.
@@ -224,7 +227,7 @@ Proof.
       with (lam i j (cd C) (cd D) ((cd (up_ren S ⋅ m3)) <[ (var 0) .. ])).
     change (cd (lam i j m1 m2 m3)) with (lam i j (cd m1) (cd m2) (cd m3)).
     rewrite cd_ren, ren_up_subst_var0.
-    assert (hCC : Γ ⊢< S i > C ≡ cd C : Sort i) by (apply cd_conv ; assumption).
+    assert (hCC : Γ ⊢< lsucc i > C ≡ cd C : Sort i) by (apply cd_conv ; assumption).
     eapply ai_lam_at.
     + assumption.
     + apply cd_conv. assumption.
@@ -316,7 +319,7 @@ Proof.
 Qed.
 
 Lemma cd_app_etas Γ i j A B H m q :
-  Γ ⊢< max i j > m : Pi i j A B →
+  Γ ⊢< lmax i j > m : Pi i j A B →
   neghs Γ (Pi i j A B) H →
   Γ ⊢< i > q : A →
   Γ ⊢< j > cd (app i j A B (etas H m) q) ≈ cd (app i j A B m q) : B <[ q .. ] ∧
@@ -344,7 +347,7 @@ Proof.
       cbn. rewrite !cd_ren. rewrite (cd_app_nolam _ _ _ _ m) by assumption.
       split. 2: intros e' ; congruence.
       asimpl. rewrite !subst_var0_shift. rasimpl.
-      assert (hBc : Γ ,, (i , A) ⊢< S j > B ≡ cd B' : Sort j).
+      assert (hBc : Γ ,, (i , A) ⊢< lsucc j > B ≡ cd B' : Sort j).
       { eapply conv_trans. 1: eassumption.
         apply cd_conv. eapply validity_conv_right. eassumption. }
       eapply ai_app_at.
@@ -370,7 +373,7 @@ Proof.
 Qed.
 
 Lemma cd_pi1_etas Γ i j A B H m :
-  Γ ⊢< max i j > m : Sigma i j A B →
+  Γ ⊢< lmax i j > m : Sigma i j A B →
   neghs Γ (Sigma i j A B) H →
   Γ ⊢< i > cd (pi1 i j A B (etas H m)) ≈ cd (pi1 i j A B m) : A ∧
   (is_pair m = true → cd (pi1 i j A B (etas H m)) = cd (pi1 i j A B m)).
@@ -404,7 +407,7 @@ Proof.
 Qed.
 
 Lemma cd_pi2_etas Γ i j A B H m :
-  Γ ⊢< max i j > m : Sigma i j A B →
+  Γ ⊢< lmax i j > m : Sigma i j A B →
   neghs Γ (Sigma i j A B) H →
   Γ ⊢< j > cd (pi2 i j A B (etas H m)) ≈ cd (pi2 i j A B m) : B <[ (pi1 i j A B m) .. ] ∧
   (is_pair m = true → cd (pi2 i j A B (etas H m)) = cd (pi2 i j A B m)).
@@ -532,21 +535,21 @@ Proof.
     pose proof (peta_typing_l _ _ _ _ _ hA1) as hA.
     pose proof (peta_typing_l _ _ _ _ _ hB1) as hB.
     pose proof (peta_typing_l _ _ _ _ _ hq1) as hq.
-    assert (hAA : Γ ⊢< S l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (l0, t1) ⊢< S l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
+    assert (hAA : Γ ⊢< lsucc l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (l0, t1) ⊢< lsucc l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
     assert (hqq : Γ ⊢< l0 > t4 ≡ q1 : t1) by (apply peta_conv_sound ; assumption).
-    assert (hPi : Γ ⊢< S (max l0 l1) > Pi l0 l1 t1 t2 ≡ Pi l0 l1 A1 B1 : Sort (max l0 l1)).
+    assert (hPi : Γ ⊢< lsucc (lmax l0 l1) > Pi l0 l1 t1 t2 ≡ Pi l0 l1 A1 B1 : Sort (lmax l0 l1)).
     { apply conv_pi'. all: assumption. }
     destruct (peta_inv _ _ _ _ _ hs1) as (K & d & -> & hK & hd).
     pose proof (pcong_shape _ _ _ _ _ hd) as (dl & _ & _).
-    assert (hd' : Γ ⊢< max l0 l1 > d : Pi l0 l1 A1 B1).
+    assert (hd' : Γ ⊢< lmax l0 l1 > d : Pi l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eapply pcong_peta. eassumption. }
     assert (hK' : neghs Γ (Pi l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
     assert (hq1' : Γ ⊢< l0 > q1 : A1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eassumption. }
     destruct (cd_app_etas _ _ _ _ _ _ _ _ hd' hK' hq1') as (hcd & hcd_eq).
     destruct (IH _ _ _ _ _ hq1 ltac:(cbn in hsize ; lia)) as (wq & hwq & hwq').
-    assert (hTB : Γ ⊢< S l1 > T ≡ B1 <[ q1 .. ] : Sort l1).
+    assert (hTB : Γ ⊢< lsucc l1 > T ≡ B1 <[ q1 .. ] : Sort l1).
     { eapply conv_trans. 1: eassumption. eapply conv_subst1. all: eassumption. }
     destruct (is_lam t3) eqn:e.
     + (* functional β-redex *)
@@ -577,7 +580,7 @@ Proof.
            apply conv_sym. apply cd_conv. assumption.
     + (* other applications *)
       rewrite cd_app_nolam by assumption.
-      assert (hs : Γ ⊢< max l0 l1 > t3 ⇛η d : Pi l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
+      assert (hs : Γ ⊢< lmax l0 l1 > t3 ⇛η d : Pi l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
       destruct (IH _ _ _ _ _ hs ltac:(cbn in hsize ; lia)) as (ws & hws & hws').
       exists (app l0 l1 (cd t1) (cd t2) ws wq). split.
       * eapply peta_conv_ty_sym. 2: exact hT.
@@ -621,17 +624,17 @@ Proof.
     destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & s1 & -> & hA1 & hB1 & hs1 & -> & hT).
     pose proof (peta_typing_l _ _ _ _ _ hA1) as hA.
     pose proof (peta_typing_l _ _ _ _ _ hB1) as hB.
-    assert (hAA : Γ ⊢< S l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (l0, t1) ⊢< S l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
-    assert (hSig : Γ ⊢< S (max l0 l1) > Sigma l0 l1 t1 t2 ≡ Sigma l0 l1 A1 B1 : Sort (max l0 l1)).
+    assert (hAA : Γ ⊢< lsucc l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (l0, t1) ⊢< lsucc l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
+    assert (hSig : Γ ⊢< lsucc (lmax l0 l1) > Sigma l0 l1 t1 t2 ≡ Sigma l0 l1 A1 B1 : Sort (lmax l0 l1)).
     { apply conv_sigma'. all: assumption. }
     destruct (peta_inv _ _ _ _ _ hs1) as (K & d & -> & hK & hd).
     pose proof (pcong_shape _ _ _ _ _ hd) as (_ & dp & _).
-    assert (hd' : Γ ⊢< max l0 l1 > d : Sigma l0 l1 A1 B1).
+    assert (hd' : Γ ⊢< lmax l0 l1 > d : Sigma l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eapply pcong_peta. eassumption. }
     assert (hK' : neghs Γ (Sigma l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
     destruct (cd_pi1_etas _ _ _ _ _ _ _ hd' hK') as (hcd & hcd_eq).
-    assert (hTA : Γ ⊢< S l0 > T ≡ A1 : Sort l0) by (eapply conv_trans ; eassumption).
+    assert (hTA : Γ ⊢< lsucc l0 > T ≡ A1 : Sort l0) by (eapply conv_trans ; eassumption).
     destruct (is_pair t3) eqn:e.
     + (* projection of a pair *)
       destruct t3. all: try discriminate.
@@ -649,7 +652,7 @@ Proof.
         eapply annirr_conv_ty. 1: eassumption. apply conv_sym. assumption.
     + (* other projections *)
       rewrite cd_pi1_nopair by assumption.
-      assert (hs : Γ ⊢< max l0 l1 > t3 ⇛η d : Sigma l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
+      assert (hs : Γ ⊢< lmax l0 l1 > t3 ⇛η d : Sigma l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
       destruct (IH _ _ _ _ _ hs ltac:(cbn in hsize ; lia)) as (ws & hws & hws').
       exists (pi1 l0 l1 (cd t1) (cd t2) ws). split.
       * eapply peta_conv_ty_sym. 2: exact hT.
@@ -666,20 +669,20 @@ Proof.
     pose proof (peta_typing_l _ _ _ _ _ hA1) as hA.
     pose proof (peta_typing_l _ _ _ _ _ hB1) as hB.
     pose proof (peta_typing_l _ _ _ _ _ hs1) as hs0.
-    assert (hAA : Γ ⊢< S l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (l0, t1) ⊢< S l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
-    assert (hSig : Γ ⊢< S (max l0 l1) > Sigma l0 l1 t1 t2 ≡ Sigma l0 l1 A1 B1 : Sort (max l0 l1)).
+    assert (hAA : Γ ⊢< lsucc l0 > t1 ≡ A1 : Sort l0) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (l0, t1) ⊢< lsucc l1 > t2 ≡ B1 : Sort l1) by (apply peta_conv_sound ; assumption).
+    assert (hSig : Γ ⊢< lsucc (lmax l0 l1) > Sigma l0 l1 t1 t2 ≡ Sigma l0 l1 A1 B1 : Sort (lmax l0 l1)).
     { apply conv_sigma'. all: assumption. }
     destruct (peta_inv _ _ _ _ _ hs1) as (K & d & -> & hK & hd).
     pose proof (pcong_shape _ _ _ _ _ hd) as (_ & dp & _).
-    assert (hsd : Γ ⊢< max l0 l1 > t3 ⇛η d : Sigma l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
-    assert (hd' : Γ ⊢< max l0 l1 > d : Sigma l0 l1 A1 B1).
+    assert (hsd : Γ ⊢< lmax l0 l1 > t3 ⇛η d : Sigma l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
+    assert (hd' : Γ ⊢< lmax l0 l1 > d : Sigma l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eassumption. }
     assert (hK' : neghs Γ (Sigma l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
     destruct (cd_pi2_etas _ _ _ _ _ _ _ hd' hK') as (hcd & hcd_eq).
     assert (hp : Γ ⊢< l0 > pi1 l0 l1 t1 t2 t3 ≡ pi1 l0 l1 A1 B1 d : t1).
     { econstructor. 1-3: assumption. apply peta_conv_sound. assumption. }
-    assert (hTB : Γ ⊢< S l1 > T ≡ B1 <[ (pi1 l0 l1 A1 B1 d) .. ] : Sort l1).
+    assert (hTB : Γ ⊢< lsucc l1 > T ≡ B1 <[ (pi1 l0 l1 A1 B1 d) .. ] : Sort l1).
     { eapply conv_trans. 1: eassumption. eapply conv_subst1. all: eassumption. }
     destruct (is_pair t3) eqn:e.
     + (* projection of a pair *)
@@ -688,7 +691,7 @@ Proof.
       destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hs0) as (<- & <- & hAA' & hBB' & ha0 & _).
       destruct (IH _ _ _ _ _ hb1 ltac:(cbn in hsize ; lia)) as (wb & hwb & hwb').
       rewrite (hcd_eq eq_refl).
-      assert (hTb : Γ ⊢< S l1 > T ≡ t3_2 <[ t3_3 .. ] : Sort l1).
+      assert (hTb : Γ ⊢< lsucc l1 > T ≡ t3_2 <[ t3_3 .. ] : Sort l1).
       { destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ (peta_typing_l _ _ _ _ _ h))
           as (_ & _ & hT' & _).
         eapply conv_trans. 1: exact hT'. eapply conv_subst1. 1: exact hBB'.
@@ -725,7 +728,7 @@ Proof.
     destruct (IH _ _ _ _ _ hP1 ltac:(cbn in hsize ; lia)) as (wP & hwP & hwP').
     destruct (IH _ _ _ _ _ ha1 ltac:(cbn in hsize ; lia)) as (wa & hwa & hwa').
     destruct (IH _ _ _ _ _ hb1 ltac:(cbn in hsize ; lia)) as (wb & hwb & hwb').
-    assert (hPw : Γ ,, (0, Nat) ⊢< S l0 > t1 ≡ wP : Sort l0).
+    assert (hPw : Γ ,, (lzero , Nat) ⊢< lsucc l0 > t1 ≡ wP : Sort l0).
     { eapply conv_trans. 1: (apply cd_conv ; eassumption). apply peta_conv_sound. assumption. }
     destruct (is_nat_intro t2) eqn:e.
     + destruct t2. all: try discriminate.
@@ -740,7 +743,7 @@ Proof.
         destruct (peta_succ_inv _ _ _ _ _ hn1) as (m1 & -> & hm1).
         destruct (IH _ _ _ _ _ hm1 ltac:(cbn in hsize ; lia)) as (wm & hwm & hwm').
         pose proof (peta_typing_l _ _ _ _ _ hm1) as hm.
-        assert (hmw : Γ ⊢< 0 > t2 ≡ wm : Nat).
+        assert (hmw : Γ ⊢< lzero > t2 ≡ wm : Nat).
         { eapply conv_trans. 1: (apply cd_conv ; eassumption). apply peta_conv_sound. assumption. }
         assert (hrec : Γ ⊢< l0 > rec l0 (cd t1) (cd t2) (cd t3) (cd t4) ⇛η rec l0 wP wm wa wb : t1 <[ t2 .. ]).
         { eapply peta_rec_at. 3-6: eassumption. all: apply cd_conv ; assumption. }
@@ -775,7 +778,7 @@ Proof.
       exists (rec l0 wP wn wa wb). split.
       * eapply peta_conv_ty_sym. 2: exact hT.
         eapply peta_rec_at. 3-6: eassumption. all: apply cd_conv ; assumption.
-      * assert (hn1c : pcong Γ 0 t2 n1 Nat).
+      * assert (hn1c : pcong Γ lzero t2 n1 Nat).
         { eapply peta_nat_cong. 1: eassumption. apply conv_refl. constructor.
           eauto using validity_ty_ctx. }
         pose proof (pcong_shape _ _ _ _ _ hn1c) as (_ & _ & en1).
@@ -1153,3 +1156,4 @@ Qed.
 
 End Postponement.
 
+End Make.

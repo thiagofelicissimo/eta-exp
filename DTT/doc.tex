@@ -183,6 +183,9 @@ We write $l^+$ for the successor $l + 1$ of a level $l$.
 The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$.
 When the type of a judgement is a universe $\Univ{i}$, the level of the judgement is necessarily $i^+$, so we omit it: we write $\Gamma \vdash A : \Univ{i}$ for $\Gamma \vdash_{i^+} A : \Univ{i}$, and similarly for the other judgements below. In particular, $\Gamma \vdash A : \Univ{l}$ means that $A$ is a type at level $l$.
 
+\paragraph{Other hierarchies of levels.}
+The results of this report do not depend on the arithmetic of levels: they only use that the successor $l \mapsto l^+$ is injective. They therefore hold for any set of levels equipped with a level $0$, the level of $\Nat$, an injective successor function $l \mapsto l^+$, and a function $\max$, used for the levels of dependent function and pair types. For instance, with a single level $0 = 0^+ = \max(0, 0)$, we obtain a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type). The formalisation is parametrised in this way, and instantiated both with the levels of this report and with type-in-type.
+
 \begin{definition}[Typing and conversion]\label{def:typing}
   The judgements $\vdash \Gamma$ (\emph{$\Gamma$ is a context}), $\Gamma \vdash_l t : A$ (\emph{$t$ has type $A$ at level $l$}) and $\Gamma \vdash_l t \equiv u : A$ (\emph{$t$ and $u$ are convertible at type $A$}) are defined simultaneously by the rules of \cref{fig:typing,fig:conv-cong,fig:conv-comp}, where $k \in \{1, 2\}$.
 \end{definition}

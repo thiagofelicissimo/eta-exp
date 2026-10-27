@@ -1,9 +1,13 @@
 (** * Commutation (Section 7) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity Heads Reduction ParallelEta ParallelBeta.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require ParallelBeta.
+
+Module Make (Import L : Levels).
+
+Include ParallelBeta.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -42,12 +46,12 @@ Context `{HI : Injectivity}.
 Lemma negh_canonical Γ T h l C :
   Γ ⊢ T ▹ h →
   canonical C →
-  Γ ⊢< S l > T ≡ C : Sort l →
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical_conv Γ C h.
 Proof.
   intros [hh hT] hC hTC.
   assert (e : l = hlvl h).
-  { eapply validity_conv_left in hT, hTC. eapply sort_unique in hT. 2: exact hTC. lia. }
+  { eapply validity_conv_left in hT, hTC. eapply sort_unique in hT. 2: exact hTC. lvl. }
   subst. eapply injectivity. 1: assumption.
   - destruct hh. all: constructor.
   - eapply conv_trans. 2: eassumption. apply conv_sym. assumption.
@@ -55,12 +59,12 @@ Qed.
 
 Lemma etas_lam_inv Γ T H i j A B A1 B1 s1 :
   neghs Γ T H →
-  Γ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j) →
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
   ∃ A'' B'' s'', etas H (lam i j A1 B1 s1) = lam i j A'' B'' s'' ∧
-    Γ ⊢< S i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ≡ B'' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
     s'' →h* s1.
 Proof.
   intros hH hT hA hB. induction hH as [| h H hh hH ih].
@@ -80,8 +84,8 @@ Qed.
 Lemma peta_lam_inv Γ l i j A B s v T :
   Γ ⊢< l > lam i j A B s ⇛η v : T →
   ∃ A'' B'' s'' s1, v = lam i j A'' B'' s'' ∧
-    Γ ⊢< S i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ≡ B'' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
     Γ ,, (i , A) ⊢< j > s ⇛η s1 : B ∧
     s'' →h* s1.
 Proof.
@@ -95,12 +99,12 @@ Qed.
 
 Lemma etas_pair_inv Γ T H i j A B A1 B1 a1 b1 :
   neghs Γ T H →
-  Γ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j) →
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
   ∃ A'' B'' a'' b'', etas H (pair i j A1 B1 a1 b1) = pair i j A'' B'' a'' b'' ∧
-    Γ ⊢< S i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ≡ B'' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
     a'' →h* a1 ∧ b'' →h* b1.
 Proof.
   intros hH hT hA hB. induction hH as [| h H hh hH ih].
@@ -120,8 +124,8 @@ Qed.
 Lemma peta_pair_inv Γ l i j A B a b v T :
   Γ ⊢< l > pair i j A B a b ⇛η v : T →
   ∃ A'' B'' a'' b'' a1 b1, v = pair i j A'' B'' a'' b'' ∧
-    Γ ⊢< S i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ≡ B'' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
     Γ ⊢< i > a ⇛η a1 : A ∧ a'' →h* a1 ∧
     Γ ⊢< j > b ⇛η b1 : B <[ a .. ] ∧ b'' →h* b1.
 Proof.
@@ -234,9 +238,9 @@ Proof.
 Qed.
 
 Lemma PSubst_two Γ l P n n' r r' :
-  Γ ⊢< 0 > n ⇛η n' : Nat →
+  Γ ⊢< lzero > n ⇛η n' : Nat →
   Γ ⊢< l > r ⇛η r' : P <[ n .. ] →
-  Γ ⊢s (r .: n ..) ⇛η (r' .: n' ..) : Γ ,, (0 , Nat) ,, (l , P).
+  Γ ⊢s (r .: n ..) ⇛η (r' .: n' ..) : Γ ,, (lzero , Nat) ,, (l , P).
 Proof.
   intros hn hr. apply ps_scons_alt.
   - apply PSubst_one. assumption.
@@ -400,9 +404,9 @@ Proof.
     destruct (IHh2 _ _ _ _ hm1) as (m3 & hm3 & hm13).
     destruct (IHh3 _ _ _ _ ha1) as (a3 & ha3 & ha13).
     destruct (IHh4 _ _ _ _ hb1) as (b3 & hb3 & hb13).
-    assert (hP : Γ ,, (0, Nat) ⊢< S l0 > P ≡ P' : Sort l0).
+    assert (hP : Γ ,, (lzero , Nat) ⊢< lsucc l0 > P ≡ P' : Sort l0).
     { eapply pred_beta_conv. 2: eassumption. eauto using peta_typing_l. }
-    assert (hm : Γ ⊢< 0 > t ≡ t' : Nat).
+    assert (hm : Γ ⊢< lzero > t ≡ t' : Nat).
     { eapply pred_beta_conv. 2: eassumption. eauto using peta_typing_l. }
     assert (hrec : Γ ⊢< l0 > rec l0 P' t' a' b' ⇛η rec l0 P3 m3 a3 b3 : P <[ t .. ]).
     { eapply peta_rec_at. all: eassumption. }
@@ -421,3 +425,5 @@ Proof.
 Qed.
 
 End Commutation.
+
+End Make.

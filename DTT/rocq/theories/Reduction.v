@@ -1,9 +1,13 @@
 (** * Reduction (Section 4): β-reduction and the η-expansion relation *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Heads.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Erasure.
+
+Module Make (Import L : Levels).
+
+Include Erasure.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -79,155 +83,155 @@ Inductive red_eta : ctx → level → term → term → term → Prop :=
     Γ ⊢< l > t →η eta_exp h t : T
 
 | eta_Pi_1 Γ i j A B A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< S (max i j) > Pi i j A B →η Pi i j A' B : Sort (max i j)
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Pi i j A B →η Pi i j A' B : Sort (lmax i j)
 | eta_Pi_2 Γ i j A B B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
-    Γ ⊢< S (max i j) > Pi i j A B →η Pi i j A B' : Sort (max i j)
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Pi i j A B →η Pi i j A B' : Sort (lmax i j)
 
 | eta_lam_1 Γ i j A B t A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ,, (i , A) ⊢< j > t : B →
-    Γ ⊢< max i j > lam i j A B t →η lam i j A' B t : Pi i j A B
+    Γ ⊢< lmax i j > lam i j A B t →η lam i j A' B t : Pi i j A B
 | eta_lam_2 Γ i j A B t B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
     Γ ,, (i , A) ⊢< j > t : B →
-    Γ ⊢< max i j > lam i j A B t →η lam i j A B' t : Pi i j A B
+    Γ ⊢< lmax i j > lam i j A B t →η lam i j A B' t : Pi i j A B
 | eta_lam_3 Γ i j A B t t' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ,, (i , A) ⊢< j > t →η t' : B →
-    Γ ⊢< max i j > lam i j A B t →η lam i j A B t' : Pi i j A B
+    Γ ⊢< lmax i j > lam i j A B t →η lam i j A B t' : Pi i j A B
 
 | eta_app_1 Γ i j A B t u A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t : Pi i j A B →
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t : Pi i j A B →
     Γ ⊢< i > u : A →
     Γ ⊢< j > app i j A B t u →η app i j A' B t u : B <[ u .. ]
 | eta_app_2 Γ i j A B t u B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
-    Γ ⊢< max i j > t : Pi i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
+    Γ ⊢< lmax i j > t : Pi i j A B →
     Γ ⊢< i > u : A →
     Γ ⊢< j > app i j A B t u →η app i j A B' t u : B <[ u .. ]
 | eta_app_3 Γ i j A B t u t' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t →η t' : Pi i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t →η t' : Pi i j A B →
     Γ ⊢< i > u : A →
     Γ ⊢< j > app i j A B t u →η app i j A B t' u : B <[ u .. ]
 | eta_app_4 Γ i j A B t u u' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t : Pi i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t : Pi i j A B →
     Γ ⊢< i > u →η u' : A →
     Γ ⊢< j > app i j A B t u →η app i j A B t u' : B <[ u .. ]
 
 | eta_Sigma_1 Γ i j A B A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< S (max i j) > Sigma i j A B →η Sigma i j A' B : Sort (max i j)
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Sigma i j A B →η Sigma i j A' B : Sort (lmax i j)
 | eta_Sigma_2 Γ i j A B B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
-    Γ ⊢< S (max i j) > Sigma i j A B →η Sigma i j A B' : Sort (max i j)
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Sigma i j A B →η Sigma i j A B' : Sort (lmax i j)
 
 | eta_pair_1 Γ i j A B a b A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ⊢< i > a : A →
     Γ ⊢< j > b : B <[ a .. ] →
-    Γ ⊢< max i j > pair i j A B a b →η pair i j A' B a b : Sigma i j A B
+    Γ ⊢< lmax i j > pair i j A B a b →η pair i j A' B a b : Sigma i j A B
 | eta_pair_2 Γ i j A B a b B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
     Γ ⊢< i > a : A →
     Γ ⊢< j > b : B <[ a .. ] →
-    Γ ⊢< max i j > pair i j A B a b →η pair i j A B' a b : Sigma i j A B
+    Γ ⊢< lmax i j > pair i j A B a b →η pair i j A B' a b : Sigma i j A B
 | eta_pair_3 Γ i j A B a b a' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ⊢< i > a →η a' : A →
     Γ ⊢< j > b : B <[ a .. ] →
-    Γ ⊢< max i j > pair i j A B a b →η pair i j A B a' b : Sigma i j A B
+    Γ ⊢< lmax i j > pair i j A B a b →η pair i j A B a' b : Sigma i j A B
 | eta_pair_4 Γ i j A B a b b' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ⊢< i > a : A →
     Γ ⊢< j > b →η b' : B <[ a .. ] →
-    Γ ⊢< max i j > pair i j A B a b →η pair i j A B a b' : Sigma i j A B
+    Γ ⊢< lmax i j > pair i j A B a b →η pair i j A B a b' : Sigma i j A B
 
 | eta_pi1_1 Γ i j A B t A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t : Sigma i j A B →
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t : Sigma i j A B →
     Γ ⊢< i > pi1 i j A B t →η pi1 i j A' B t : A
 | eta_pi1_2 Γ i j A B t B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
-    Γ ⊢< max i j > t : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
+    Γ ⊢< lmax i j > t : Sigma i j A B →
     Γ ⊢< i > pi1 i j A B t →η pi1 i j A B' t : A
 | eta_pi1_3 Γ i j A B t t' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t →η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t →η t' : Sigma i j A B →
     Γ ⊢< i > pi1 i j A B t →η pi1 i j A B t' : A
 
 | eta_pi2_1 Γ i j A B t A' :
-    Γ ⊢< S i > A →η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t : Sigma i j A B →
+    Γ ⊢< lsucc i > A →η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t : Sigma i j A B →
     Γ ⊢< j > pi2 i j A B t →η pi2 i j A' B t : B <[ (pi1 i j A B t) .. ]
 | eta_pi2_2 Γ i j A B t B' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B →η B' : Sort j →
-    Γ ⊢< max i j > t : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B →η B' : Sort j →
+    Γ ⊢< lmax i j > t : Sigma i j A B →
     Γ ⊢< j > pi2 i j A B t →η pi2 i j A B' t : B <[ (pi1 i j A B t) .. ]
 | eta_pi2_3 Γ i j A B t t' :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢< max i j > t →η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢< lmax i j > t →η t' : Sigma i j A B →
     Γ ⊢< j > pi2 i j A B t →η pi2 i j A B t' : B <[ (pi1 i j A B t) .. ]
 
 | eta_succ Γ t t' :
-    Γ ⊢< 0 > t →η t' : Nat →
-    Γ ⊢< 0 > succ t →η succ t' : Nat
+    Γ ⊢< lzero > t →η t' : Nat →
+    Γ ⊢< lzero > succ t →η succ t' : Nat
 
 | eta_rec_1 Γ l P t a b P' :
-    Γ ,, (0 , Nat) ⊢< S l > P →η P' : Sort l →
-    Γ ⊢< 0 > t : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc l > P →η P' : Sort l →
+    Γ ⊢< lzero > t : Nat →
     Γ ⊢< l > a : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
     Γ ⊢< l > rec l P t a b →η rec l P' t a b : P <[ t .. ]
 | eta_rec_2 Γ l P t a b t' :
-    Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-    Γ ⊢< 0 > t →η t' : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+    Γ ⊢< lzero > t →η t' : Nat →
     Γ ⊢< l > a : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
     Γ ⊢< l > rec l P t a b →η rec l P t' a b : P <[ t .. ]
 | eta_rec_3 Γ l P t a b a' :
-    Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-    Γ ⊢< 0 > t : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+    Γ ⊢< lzero > t : Nat →
     Γ ⊢< l > a →η a' : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
     Γ ⊢< l > rec l P t a b →η rec l P t a' b : P <[ t .. ]
 | eta_rec_4 Γ l P t a b b' :
-    Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-    Γ ⊢< 0 > t : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+    Γ ⊢< lzero > t : Nat →
     Γ ⊢< l > a : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b →η b' : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b →η b' : P <[ psucc ] →
     Γ ⊢< l > rec l P t a b →η rec l P t a b' : P <[ t .. ]
 
 (** The conversion rule comes last, so that [econstructor] tries the other rules
   first. *)
 | eta_conv Γ l t u A B :
     Γ ⊢< l > t →η u : A →
-    Γ ⊢< S l > A ≡ B : Sort l →
+    Γ ⊢< lsucc l > A ≡ B : Sort l →
     Γ ⊢< l > t →η u : B
 
 where "Γ ⊢< l > t →η u : T" := (red_eta Γ l t u T).
@@ -279,3 +283,5 @@ Proof.
   all: repeat (apply ctx_conv_cons ; [ | first [ eassumption | eapply red_eta_typing_l ; eassumption | constructor ; eauto using validity_ctx_conv_left ] ]).
   all: assumption.
 Qed.
+
+End Make.

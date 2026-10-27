@@ -2,10 +2,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity Heads Reduction Congruence ParallelEta ParallelBeta Commutation
-  AbstractRewriting.
+From DTT Require Import core unscoped Util RAsimpl AbstractRewriting Levels.
+From DTT Require Commutation.
+
+Module Make (Import L : Levels).
+
+Include Commutation.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -50,7 +53,7 @@ Qed.
 
 Lemma red_be_conv Γ l t u A B :
   Γ ⊢< l > t →βη u : A →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   Γ ⊢< l > t →βη u : B.
 Proof.
   intros [[ht h] | h] hAB.
@@ -181,7 +184,7 @@ Qed.
 
 Lemma rtc_be_conv Γ l A B t u :
   Γ ⊢< l > t →βη* u : A →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   Γ ⊢< l > t →βη* u : B.
 Proof.
   intros. be_rtc_cong rtc_conv. all: eassumption.
@@ -189,7 +192,7 @@ Qed.
 
 Lemma rtc_be_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t →βη* u : T →
-  Γ ⊢< S i > A ≡ A' : Sort i →
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
   Γ ,, (i , A') ⊢< l > t →βη* u : T.
 Proof.
   intros. eapply rtc_be_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
@@ -260,7 +263,7 @@ Proof.
     exists (pair i j wA wB wa wb). split.
     + be_rtc_cong rtc_pair. all: eauto using validity_conv_left.
     + eapply rtc_be_conv. 2: (apply conv_sym ; apply conv_sigma' ; eassumption).
-      assert (hB' : Γ ⊢< S j > B <[ a .. ] ≡ B' <[ a' .. ] : Sort j).
+      assert (hB' : Γ ⊢< lsucc j > B <[ a .. ] ≡ B' <[ a' .. ] : Sort j).
       { eapply conv_subst1. all: eassumption. }
       be_rtc_cong rtc_pair. 1: eauto using validity_conv_right.
       * eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
@@ -302,10 +305,10 @@ Proof.
       haa' (wa & ha1 & ha2) hbb' (wb & hb1 & hb2).
     exists (rec l wP wt wa wb). split.
     + be_rtc_cong rtc_rec. all: eauto using validity_conv_left.
-    + assert (hz : Γ ⊢< S l > P <[ zero .. ] ≡ P' <[ zero .. ] : Sort l).
+    + assert (hz : Γ ⊢< lsucc l > P <[ zero .. ] ≡ P' <[ zero .. ] : Sort l).
       { eapply conv_subst1. 1: eassumption. apply conv_refl. constructor.
         eauto using validity_conv_ctx. }
-      assert (hs : Γ ,, (0, Nat) ,, (l, P) ⊢< S l > P <[ psucc ] ≡ P' <[ psucc ] : Sort l).
+      assert (hs : Γ ,, (lzero , Nat) ,, (l, P) ⊢< lsucc l > P <[ psucc ] ≡ P' <[ psucc ] : Sort l).
       { apply conv_psucc. assumption. }
       eapply rtc_be_conv. 2: (apply conv_sym ; eapply conv_subst1 ; eassumption).
       be_rtc_cong rtc_rec. 1: eauto using validity_conv_right.
@@ -410,3 +413,5 @@ Proof.
 Qed.
 
 End Confluence.
+
+End Make.

@@ -7,8 +7,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Reduction ParallelBeta.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require LongForms.
+
+Module Make (Import L : Levels).
+
+Include LongForms.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -728,3 +733,5 @@ Corollary w_factorisation_red t u :
 Proof.
   intros h. apply w_factorisation. apply red_beta_star_pred_beta_star. assumption.
 Qed.
+
+End Make.

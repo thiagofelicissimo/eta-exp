@@ -2,10 +2,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity LongNormalForms Heads AnnotIrr Erasure Reduction ParallelEta
-  ParallelBeta Commutation AbstractRewriting Congruence Confluence Simulation Postponement.
+From DTT Require Import core unscoped Util RAsimpl AbstractRewriting Levels.
+From DTT Require Postponement.
+
+Module Make (Import L : Levels).
+
+Include Postponement.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -39,7 +42,7 @@ Context `{HI : Injectivity}.
 
 Lemma negh_sort Γ T h k :
   Γ ⊢ T ▹ h →
-  Γ ⊢< S (S k) > T ≡ Sort k : Sort (S k) →
+  Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
   False.
 Proof.
   intros hh hT.
@@ -52,14 +55,14 @@ Proof.
 Qed.
 
 Lemma no_neg_negh Γ l T h :
-  Γ ⊢< S l > T : Sort l →
+  Γ ⊢< lsucc l > T : Sort l →
   no_neg Γ l T →
   Γ ⊢ T ▹ h →
   False.
 Proof.
   intros hT (h1 & h2 & h3) [hh hTh].
   assert (e : hlvl h = l).
-  { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lia. }
+  { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lvl. }
   subst. destruct hh. all: cbn in *.
   - eapply h1. eassumption.
   - eapply h2. eassumption.
@@ -194,11 +197,11 @@ Proof.
     split. 1: assumption. split. 1: assumption. split. 1: reflexivity.
     destruct (ihn _ hm1) as (K & d & -> & hK & hd & hdi & hdn).
     pose proof (pcong_peta _ _ _ _ _ hd) as hd'.
-    assert (hAA : Γ ⊢< S i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
-    assert (hPi : Γ ⊢< S (max i j) > Pi i j A B ≡ Pi i j A1 B1 : Sort (max i j))
+    assert (hAA : Γ ⊢< lsucc i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
+    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j A1 B1 : Sort (lmax i j))
       by (apply conv_pi' ; assumption).
-    assert (hd1 : Γ ⊢< max i j > d : Pi i j A1 B1).
+    assert (hd1 : Γ ⊢< lmax i j > d : Pi i j A1 B1).
     { eapply type_conv. 2: exact hPi. eapply peta_typing_r. exact hd'. }
     assert (hv1' : Γ ⊢< i > v1 : A1).
     { eapply type_conv. 2: exact hAA. eapply peta_typing_r. eassumption. }
@@ -224,11 +227,11 @@ Proof.
     split. 1: assumption. split. 1: assumption. split. 1: reflexivity.
     destruct (ihn _ hm1) as (K & d & -> & hK & hd & hdi & hdn).
     pose proof (pcong_peta _ _ _ _ _ hd) as hd'.
-    assert (hAA : Γ ⊢< S i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
-    assert (hSig : Γ ⊢< S (max i j) > Sigma i j A B ≡ Sigma i j A1 B1 : Sort (max i j))
+    assert (hAA : Γ ⊢< lsucc i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j A1 B1 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hd1 : Γ ⊢< max i j > d : Sigma i j A1 B1).
+    assert (hd1 : Γ ⊢< lmax i j > d : Sigma i j A1 B1).
     { eapply type_conv. 2: exact hSig. eapply peta_typing_r. exact hd'. }
     destruct (cd_pi1_etas _ _ _ _ _ _ d hd1 (neghs_conv _ _ _ _ _ hK hSig)) as [h1 _].
     eapply annirr_trans.
@@ -249,11 +252,11 @@ Proof.
     split. 1: assumption. split. 1: assumption. split. 1: reflexivity.
     destruct (ihn _ hm1) as (K & d & -> & hK & hd & hdi & hdn).
     pose proof (pcong_peta _ _ _ _ _ hd) as hd'.
-    assert (hAA : Γ ⊢< S i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
-    assert (hBB : Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
-    assert (hSig : Γ ⊢< S (max i j) > Sigma i j A B ≡ Sigma i j A1 B1 : Sort (max i j))
+    assert (hAA : Γ ⊢< lsucc i > A ≡ A1 : Sort i) by (apply peta_conv_sound ; assumption).
+    assert (hBB : Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) by (apply peta_conv_sound ; assumption).
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j A1 B1 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hd1 : Γ ⊢< max i j > d : Sigma i j A1 B1).
+    assert (hd1 : Γ ⊢< lmax i j > d : Sigma i j A1 B1).
     { eapply type_conv. 2: exact hSig. eapply peta_typing_r. exact hd'. }
     assert (hp : Γ ⊢< i > pi1 i j A B n ≡ pi1 i j A1 B1 d : A).
     { econstructor. all: eauto using validity_conv_left, peta_conv_sound. }
@@ -447,3 +450,5 @@ Proof.
 Qed.
 
 End Long.
+
+End Make.

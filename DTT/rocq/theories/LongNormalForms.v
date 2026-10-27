@@ -1,9 +1,13 @@
 (** * η-long β-normal forms (Section 3.1, Definition 3.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Injectivity.
+
+Module Make (Import L : Levels).
+
+Include Injectivity.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -15,9 +19,9 @@ Set Default Goal Selector "!".
 (** The side condition of the rule from neutral to long normal forms: [T] is not
   convertible to a Π-type, a Σ-type or a unit type, at the universe of level [l]. *)
 Definition no_neg Γ l T : Prop :=
-  (∀ i j A B, ¬ Γ ⊢< S l > T ≡ Pi i j A B : Sort l) ∧
-  (∀ i j A B, ¬ Γ ⊢< S l > T ≡ Sigma i j A B : Sort l) ∧
-  (∀ k, ¬ Γ ⊢< S l > T ≡ Unit k : Sort l).
+  (∀ i j A B, ¬ Γ ⊢< lsucc l > T ≡ Pi i j A B : Sort l) ∧
+  (∀ i j A B, ¬ Γ ⊢< lsucc l > T ≡ Sigma i j A B : Sort l) ∧
+  (∀ k, ¬ Γ ⊢< lsucc l > T ≡ Unit k : Sort l).
 
 Reserved Notation "Γ ⊢nf< l > v : T" (at level 50, l, v, T at next level).
 Reserved Notation "Γ ⊢ne< l > n : T" (at level 50, l, n, T at next level).
@@ -26,25 +30,25 @@ Inductive nf : ctx → level → term → term → Prop :=
 
 | nf_sort Γ l :
     ⊢ Γ →
-    Γ ⊢nf< S (S l) > Sort l : Sort (S l)
+    Γ ⊢nf< lsucc (lsucc l) > Sort l : Sort (lsucc l)
 
 | nf_pi Γ i j A B :
-    Γ ⊢nf< S i > A : Sort i →
-    Γ ,, (i , A) ⊢nf< S j > B : Sort j →
-    Γ ⊢nf< S (max i j) > Pi i j A B : Sort (max i j)
+    Γ ⊢nf< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢nf< lsucc j > B : Sort j →
+    Γ ⊢nf< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)
 
 | nf_sigma Γ i j A B :
-    Γ ⊢nf< S i > A : Sort i →
-    Γ ,, (i , A) ⊢nf< S j > B : Sort j →
-    Γ ⊢nf< S (max i j) > Sigma i j A B : Sort (max i j)
+    Γ ⊢nf< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢nf< lsucc j > B : Sort j →
+    Γ ⊢nf< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)
 
 | nf_unit Γ l :
     ⊢ Γ →
-    Γ ⊢nf< S l > Unit l : Sort l
+    Γ ⊢nf< lsucc l > Unit l : Sort l
 
 | nf_nat Γ :
     ⊢ Γ →
-    Γ ⊢nf< 1 > Nat : Sort 0
+    Γ ⊢nf< lsucc lzero > Nat : Sort lzero
 
 | nf_star Γ l :
     ⊢ Γ →
@@ -52,35 +56,35 @@ Inductive nf : ctx → level → term → term → Prop :=
 
 | nf_zero Γ :
     ⊢ Γ →
-    Γ ⊢nf< 0 > zero : Nat
+    Γ ⊢nf< lzero > zero : Nat
 
 | nf_succ Γ v :
-    Γ ⊢nf< 0 > v : Nat →
-    Γ ⊢nf< 0 > succ v : Nat
+    Γ ⊢nf< lzero > v : Nat →
+    Γ ⊢nf< lzero > succ v : Nat
 
 | nf_lam Γ i j A B v :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ,, (i , A) ⊢nf< j > v : B →
-    Γ ⊢nf< max i j > lam i j A B v : Pi i j A B
+    Γ ⊢nf< lmax i j > lam i j A B v : Pi i j A B
 
 | nf_pair Γ i j A B v1 v2 :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ⊢nf< i > v1 : A →
     Γ ⊢nf< j > v2 : B <[ v1 .. ] →
-    Γ ⊢nf< max i j > pair i j A B v1 v2 : Sigma i j A B
+    Γ ⊢nf< lmax i j > pair i j A B v1 v2 : Sigma i j A B
 
 | nf_ne Γ l n T V :
     Γ ⊢ne< l > n : T →
-    Γ ⊢nf< S l > V : Sort l →
-    Γ ⊢< S l > T ≡ V : Sort l →
+    Γ ⊢nf< lsucc l > V : Sort l →
+    Γ ⊢< lsucc l > T ≡ V : Sort l →
     no_neg Γ l T →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
     Γ ⊢nf< l > v : T →
-    Γ ⊢< S l > T ≡ T' : Sort l →
+    Γ ⊢< lsucc l > T ≡ T' : Sort l →
     Γ ⊢nf< l > v : T'
 
 with ne : ctx → level → term → term → Prop :=
@@ -91,34 +95,34 @@ with ne : ctx → level → term → term → Prop :=
     Γ ⊢ne< l > var x : A
 
 | ne_app Γ i j A B n v :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Pi i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Pi i j A B →
     Γ ⊢nf< i > v : A →
     Γ ⊢ne< j > app i j A B n v : B <[ v .. ]
 
 | ne_pi1 Γ i j A B n :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Sigma i j A B →
     Γ ⊢ne< i > pi1 i j A B n : A
 
 | ne_pi2 Γ i j A B n :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Sigma i j A B →
     Γ ⊢ne< j > pi2 i j A B n : B <[ (pi1 i j A B n) .. ]
 
 | ne_rec Γ l P n v1 v2 :
-    Γ ,, (0 , Nat) ⊢nf< S l > P : Sort l →
-    Γ ⊢ne< 0 > n : Nat →
+    Γ ,, (lzero , Nat) ⊢nf< lsucc l > P : Sort l →
+    Γ ⊢ne< lzero > n : Nat →
     Γ ⊢nf< l > v1 : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢nf< l > v2 : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢nf< l > v2 : P <[ psucc ] →
     Γ ⊢ne< l > rec l P n v1 v2 : P <[ n .. ]
 
 | ne_conv Γ l n T T' :
     Γ ⊢ne< l > n : T →
-    Γ ⊢< S l > T ≡ T' : Sort l →
+    Γ ⊢< lsucc l > T ≡ T' : Sort l →
     Γ ⊢ne< l > n : T'
 
 where "Γ ⊢nf< l > v : T" := (nf Γ l v T)
@@ -157,7 +161,7 @@ Lemma varty_conv_ctx Γ Δ l x A :
   ⊢ Γ ≡ Δ →
   ⊢ Γ →
   Γ ∋< l > x : A →
-  ∃ A', Δ ∋< l > x : A' ∧ Δ ⊢< S l > A' ≡ A : Sort l.
+  ∃ A', Δ ∋< l > x : A' ∧ Δ ⊢< lsucc l > A' ≡ A : Sort l.
 Proof.
   intros hc hΓ hx.
   assert (h : Δ ⊢< l > var x : A).
@@ -181,7 +185,7 @@ Proof.
 Qed.
 
 Lemma no_neg_conv Γ l T T' :
-  Γ ⊢< S l > T ≡ T' : Sort l →
+  Γ ⊢< lsucc l > T ≡ T' : Sort l →
   no_neg Γ l T →
   no_neg Γ l T'.
 Proof.
@@ -258,67 +262,67 @@ Qed.
 Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
 | nfi_sort k T :
     ⊢ Γ →
-    l = S (S k) →
-    Γ ⊢< S (S (S k)) > T ≡ Sort (S k) : Sort (S (S k)) →
+    l = lsucc (lsucc k) →
+    Γ ⊢< lsucc (lsucc (lsucc k)) > T ≡ Sort (lsucc k) : Sort (lsucc (lsucc k)) →
     nf_inv_data Γ l (Sort k) T
 | nfi_pi i j A B T :
-    Γ ⊢nf< S i > A : Sort i →
-    Γ ,, (i , A) ⊢nf< S j > B : Sort j →
-    l = S (max i j) →
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)) →
+    Γ ⊢nf< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢nf< lsucc j > B : Sort j →
+    l = lsucc (lmax i j) →
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     nf_inv_data Γ l (Pi i j A B) T
 | nfi_sigma i j A B T :
-    Γ ⊢nf< S i > A : Sort i →
-    Γ ,, (i , A) ⊢nf< S j > B : Sort j →
-    l = S (max i j) →
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)) →
+    Γ ⊢nf< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢nf< lsucc j > B : Sort j →
+    l = lsucc (lmax i j) →
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     nf_inv_data Γ l (Sigma i j A B) T
 | nfi_unit k T :
     ⊢ Γ →
-    l = S k →
-    Γ ⊢< S (S k) > T ≡ Sort k : Sort (S k) →
+    l = lsucc k →
+    Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
     nf_inv_data Γ l (Unit k) T
 | nfi_nat T :
     ⊢ Γ →
-    l = 1 →
-    Γ ⊢< 2 > T ≡ Sort 0 : Sort 1 →
+    l = lsucc lzero →
+    Γ ⊢< lsucc (lsucc lzero) > T ≡ Sort lzero : Sort (lsucc lzero) →
     nf_inv_data Γ l Nat T
 | nfi_star k T :
     ⊢ Γ →
     l = k →
-    Γ ⊢< S k > T ≡ Unit k : Sort k →
+    Γ ⊢< lsucc k > T ≡ Unit k : Sort k →
     nf_inv_data Γ l (star k) T
 | nfi_zero T :
     ⊢ Γ →
-    l = 0 →
-    Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+    l = lzero →
+    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
     nf_inv_data Γ l zero T
 | nfi_succ v T :
-    Γ ⊢nf< 0 > v : Nat →
-    l = 0 →
-    Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+    Γ ⊢nf< lzero > v : Nat →
+    l = lzero →
+    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
     nf_inv_data Γ l (succ v) T
 | nfi_lam i j A B v T :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ,, (i , A) ⊢nf< j > v : B →
-    l = max i j →
-    Γ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j) →
+    l = lmax i j →
+    Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
     nf_inv_data Γ l (lam i j A B v) T
 | nfi_pair i j A B v1 v2 T :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
     Γ ⊢nf< i > v1 : A →
     Γ ⊢nf< j > v2 : B <[ v1 .. ] →
-    l = max i j →
-    Γ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j) →
+    l = lmax i j →
+    Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
     nf_inv_data Γ l (pair i j A B v1 v2) T
 | nfi_ne n T0 V T :
     Γ ⊢ne< l > n : T0 →
-    Γ ⊢nf< S l > V : Sort l →
-    Γ ⊢< S l > T0 ≡ V : Sort l →
+    Γ ⊢nf< lsucc l > V : Sort l →
+    Γ ⊢< lsucc l > T0 ≡ V : Sort l →
     no_neg Γ l T0 →
-    Γ ⊢< S l > T ≡ T0 : Sort l →
+    Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
 Lemma nf_inv Γ l v T :
@@ -326,11 +330,11 @@ Lemma nf_inv Γ l v T :
   nf_inv_data Γ l v T.
 Proof.
   intros h.
-  assert (hT : Γ ⊢< S l > T : Sort l).
+  assert (hT : Γ ⊢< lsucc l > T : Sort l).
   { eapply validity_ty_ty. eapply nf_typing. eassumption. }
   induction h.
   all: try solve [ econstructor ; eauto using conv_refl ].
-  assert (hA : Γ ⊢< S l > T : Sort l) by eauto using validity_conv_left.
+  assert (hA : Γ ⊢< lsucc l > T : Sort l) by eauto using validity_conv_left.
   specialize (IHh hA).
   inversion IHh ; subst ; econstructor ; eauto using conv_sym, conv_trans.
 Qed.
@@ -339,37 +343,37 @@ Inductive ne_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
 | nei_var x A T :
     ⊢ Γ →
     Γ ∋< l > x : A →
-    Γ ⊢< S l > T ≡ A : Sort l →
+    Γ ⊢< lsucc l > T ≡ A : Sort l →
     ne_inv_data Γ l (var x) T
 | nei_app i j A B n v T :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Pi i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Pi i j A B →
     Γ ⊢nf< i > v : A →
     l = j →
-    Γ ⊢< S j > T ≡ B <[ v .. ] : Sort j →
+    Γ ⊢< lsucc j > T ≡ B <[ v .. ] : Sort j →
     ne_inv_data Γ l (app i j A B n v) T
 | nei_pi1 i j A B n T :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Sigma i j A B →
     l = i →
-    Γ ⊢< S i > T ≡ A : Sort i →
+    Γ ⊢< lsucc i > T ≡ A : Sort i →
     ne_inv_data Γ l (pi1 i j A B n) T
 | nei_pi2 i j A B n T :
-    Γ ⊢< S i > A : Sort i →
-    Γ ,, (i , A) ⊢< S j > B : Sort j →
-    Γ ⊢ne< max i j > n : Sigma i j A B →
+    Γ ⊢< lsucc i > A : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+    Γ ⊢ne< lmax i j > n : Sigma i j A B →
     l = j →
-    Γ ⊢< S j > T ≡ B <[ (pi1 i j A B n) .. ] : Sort j →
+    Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B n) .. ] : Sort j →
     ne_inv_data Γ l (pi2 i j A B n) T
 | nei_rec k P n v1 v2 T :
-    Γ ,, (0 , Nat) ⊢nf< S k > P : Sort k →
-    Γ ⊢ne< 0 > n : Nat →
+    Γ ,, (lzero , Nat) ⊢nf< lsucc k > P : Sort k →
+    Γ ⊢ne< lzero > n : Nat →
     Γ ⊢nf< k > v1 : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (k , P) ⊢nf< k > v2 : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (k , P) ⊢nf< k > v2 : P <[ psucc ] →
     l = k →
-    Γ ⊢< S k > T ≡ P <[ n .. ] : Sort k →
+    Γ ⊢< lsucc k > T ≡ P <[ n .. ] : Sort k →
     ne_inv_data Γ l (rec k P n v1 v2) T.
 
 Lemma ne_inv Γ l n T :
@@ -377,11 +381,11 @@ Lemma ne_inv Γ l n T :
   ne_inv_data Γ l n T.
 Proof.
   intros h.
-  assert (hT : Γ ⊢< S l > T : Sort l).
+  assert (hT : Γ ⊢< lsucc l > T : Sort l).
   { eapply validity_ty_ty. eapply ne_typing. eassumption. }
   induction h.
   all: try solve [ econstructor ; eauto using conv_refl ].
-  assert (hA : Γ ⊢< S l > T : Sort l) by eauto using validity_conv_left.
+  assert (hA : Γ ⊢< lsucc l > T : Sort l) by eauto using validity_conv_left.
   specialize (IHh hA).
   inversion IHh ; subst ; econstructor ; eauto using conv_sym, conv_trans.
 Qed.
@@ -390,8 +394,8 @@ Qed.
 Lemma nf_inv_spine Γ l n T :
   Γ ⊢nf< l > n : T →
   spine n →
-  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< S l > T ≡ T0 : Sort l ∧ no_neg Γ l T0 ∧
-    ∃ V, Γ ⊢nf< S l > V : Sort l ∧ Γ ⊢< S l > T0 ≡ V : Sort l.
+  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ no_neg Γ l T0 ∧
+    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.
@@ -405,3 +409,5 @@ Ltac nf_invert h :=
     match goal with
     | hn : _ ⊢ne< _ > _ : _ |- _ => apply ne_spine in hn ; inversion hn
     end ].
+
+End Make.

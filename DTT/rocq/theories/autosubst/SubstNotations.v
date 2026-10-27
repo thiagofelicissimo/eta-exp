@@ -5,8 +5,14 @@
 *)
 
 From Stdlib Require Import Utf8 List.
-From DTT Require Import core unscoped RAsimpl Ast.
+From DTT Require Import core unscoped RAsimpl Levels.
+From DTT Require Ast.
 From Stdlib Require Import Setoid Morphisms Relation_Definitions.
+
+Module Make (Import L : Levels).
+
+Include Ast.Make L.
+
 
 #[global] Disable Notation "s [ sigma_term ]" : subst_scope.
 #[global] Disable Notation "'var'" : subst_scope.
@@ -37,3 +43,5 @@ Ltac ssimpl :=
   resubst ;
   asimpl ;
   repeat unfold_funcomp.
+
+End Make.

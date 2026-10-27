@@ -10,6 +10,7 @@ T = 'rocq/theories/'
 TABLE = [
   ('Section 2: the type system', None),
   ('Definition 2.1 (terms and contexts)', [('autosubst/Ast.sig', None), ('Typing.v', 'ctx')]),
+  ('Levels (Section 2.2)', [('Levels.v', 'Levels'), ('Instances.v', 'NatLevels'), ('Instances.v', 'DTTNat'), ('Instances.v', 'TypeInType'), ('Instances.v', 'DTTTypeInType')]),
   ('Definition 2.2 (typing and conversion)', [('Typing.v', 'varty'), ('Typing.v', 'typing'), ('Typing.v', 'ConvCtx')]),
   ('Proposition 2.4(1) (weakening)', [('BasicMetaTheory.v', 'type_ren'), ('BasicMetaTheory.v', 'conv_ren')]),
   ('Proposition 2.4(2) (substitution)', [('BasicMetaTheory.v', 'subst_ty'), ('BasicMetaTheory.v', 'subst_conv')]),
@@ -109,7 +110,7 @@ TABLE = [
   ('Corollary 13.9 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
 ]
 
-DECL = r'^(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example)\s+%s\b'
+DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'
 
 def link(f, name):
     path = T + f

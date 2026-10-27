@@ -1,9 +1,14 @@
 (** Ast support for rasimpl *)
 
 From Stdlib Require Import Utf8 List.
-From DTT
-Require Import core unscoped Ast RAsimpl SubstNotations.
+From DTT Require Import core unscoped RAsimpl Levels.
+From DTT Require SubstNotations.
 From Stdlib Require Import Setoid Morphisms Relation_Definitions.
+
+Module Make (Import L : Levels).
+
+Include SubstNotations.Make L.
+
 Import ListNotations.
 
 Inductive quoted_subst :=
@@ -460,23 +465,21 @@ Arguments autosubst_simpl_term t {s _}.
 
 Hint Mode TermSimplification + - : typeclass_instances.
 
-Declare Reduction asimpl_cbn_term :=
-  cbn [
+(** The reductions used by the hints below are written inline, rather than with
+  [Declare Reduction], since this file is part of a functor that is instantiated
+  several times (Instances.v). *)
+
+#[export] Hint Extern 10 (TermSimplification ?t _) =>
+  let q := quote_term t in
+  let s := eval cbn [
     unquote_term eval_term test_qren_id test_qsubst_ren_id
     unquote_ren eval_ren apply_ren eval_ren_comp_c
     unquote_subst eval_subst eval_subst_compr_c eval_subst_comp_c
     eval_subst_rcomp_c apply_subst
     unquote_nat
     ren_term subst_term scons
-  ].
-
-Declare Reduction asimpl_unfold_term :=
-  unfold upRen_term_term, up_ren, up_term_term, var_zero.
-
-#[export] Hint Extern 10 (TermSimplification ?t _) =>
-  let q := quote_term t in
-  let s := eval asimpl_cbn_term in (unquote_term (eval_term q)) in
-  let s := eval asimpl_unfold_term in s in
+  ] in (unquote_term (eval_term q)) in
+  let s := eval unfold upRen_term_term, up_ren, up_term_term, var_zero in s in
   exact (MkSimplTm t s (eval_term_sound q))
   : typeclass_instances.
 
@@ -490,8 +493,15 @@ Hint Mode SubstSimplification + - : typeclass_instances.
 
 #[export] Hint Extern 10 (SubstSimplification ?r _) =>
   let q := quote_subst r in
-  let s := eval asimpl_cbn_term in (unquote_subst (eval_subst q)) in
-  let s := eval asimpl_unfold_term in s in
+  let s := eval cbn [
+    unquote_term eval_term test_qren_id test_qsubst_ren_id
+    unquote_ren eval_ren apply_ren eval_ren_comp_c
+    unquote_subst eval_subst eval_subst_compr_c eval_subst_comp_c
+    eval_subst_rcomp_c apply_subst
+    unquote_nat
+    ren_term subst_term scons
+  ] in (unquote_subst (eval_subst q)) in
+  let s := eval unfold upRen_term_term, up_ren, up_term_term, var_zero in s in
   exact (MkSimplSubst r s (eval_subst_sound q))
   : typeclass_instances.
 
@@ -517,3 +527,5 @@ Qed.
 
 #[export] Hint Rewrite -> autosubst_simpl_term_ren : asimpl.
 #[export] Hint Rewrite -> autosubst_simpl_term_subst : asimpl.
+
+End Make.

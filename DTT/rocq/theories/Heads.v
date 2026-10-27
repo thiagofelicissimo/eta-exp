@@ -1,9 +1,13 @@
 (** * Negative heads and η-expansion (Sections 4.2 and 4.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  Injectivity.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require LongNormalForms.
+
+Module Make (Import L : Levels).
+
+Include LongNormalForms.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -27,14 +31,14 @@ Inductive is_head : term → Prop :=
 (** The level [l_h] of a head [h]. *)
 Definition hlvl (h : term) : level :=
   match h with
-  | Pi i j _ _ | Sigma i j _ _ => max i j
+  | Pi i j _ _ | Sigma i j _ _ => lmax i j
   | Unit l => l
-  | _ => 0
+  | _ => lzero
   end.
 
 (** [T] has negative head [h] in [Γ]. *)
 Definition negh Γ T h : Prop :=
-  is_head h ∧ Γ ⊢< S (hlvl h) > T ≡ h : Sort (hlvl h).
+  is_head h ∧ Γ ⊢< lsucc (hlvl h) > T ≡ h : Sort (hlvl h).
 
 Notation "Γ ⊢ T ▹ h" := (negh Γ T h) (at level 50, T, h at next level).
 
@@ -51,20 +55,20 @@ Definition eta_exp (h t : term) : term :=
 Lemma head_typing Γ h :
   is_head h →
   ⊢ Γ →
-  (∀ T, Γ ⊢< S (hlvl h) > T ≡ h : Sort (hlvl h) → Γ ⊢< S (hlvl h) > h : Sort (hlvl h)).
+  (∀ T, Γ ⊢< lsucc (hlvl h) > T ≡ h : Sort (hlvl h) → Γ ⊢< lsucc (hlvl h) > h : Sort (hlvl h)).
 Proof.
   intros _ _ T hT. eapply validity_conv_right. eassumption.
 Qed.
 
 Lemma negh_conv Γ T T' h l :
   Γ ⊢ T ▹ h →
-  Γ ⊢< S l > T ≡ T' : Sort l →
+  Γ ⊢< lsucc l > T ≡ T' : Sort l →
   Γ ⊢ T' ▹ h.
 Proof.
   intros [hh hT] hTT'. split. 1: assumption.
   assert (l = hlvl h) as ->.
   { eapply validity_conv_left in hT, hTT'.
-    eapply sort_unique in hT. 2: exact hTT'. lia. }
+    eapply sort_unique in hT. 2: exact hTT'. lvl. }
   eauto using conv_trans, conv_sym.
 Qed.
 
@@ -82,7 +86,7 @@ Lemma negh_inv Γ T h :
   Γ ⊢ T ▹ h →
   match h with
   | Pi i j A B | Sigma i j A B =>
-    Γ ⊢< S i > A : Sort i ∧ Γ ,, (i , A) ⊢< S j > B : Sort j
+    Γ ⊢< lsucc i > A : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B : Sort j
   | _ => True
   end.
 Proof.
@@ -104,7 +108,7 @@ Proof.
   destruct hh as [hh hT].
   assert (l = hlvl h) as ->.
   { apply validity_ty_ty in ht. eapply validity_conv_left in hT.
-    eapply sort_unique in ht. 2: exact hT. lia. }
+    eapply sort_unique in ht. 2: exact hT. lvl. }
   split. 1: reflexivity.
   assert (ht' : Γ ⊢< hlvl h > t : h) by eauto using type_conv.
   assert (h1 : Γ ⊢< hlvl h > t ≡ eta_exp h t : h).
@@ -218,7 +222,7 @@ Qed.
 
 Lemma neghs_conv Γ T T' H l :
   neghs Γ T H →
-  Γ ⊢< S l > T ≡ T' : Sort l →
+  Γ ⊢< lsucc l > T ≡ T' : Sort l →
   neghs Γ T' H.
 Proof.
   intros hH hT. induction hH. all: constructor. 2: assumption.
@@ -256,7 +260,7 @@ Lemma negh_unique Γ T h h' :
 Proof.
   intros [hh hT] [hh' hT'].
   assert (e : hlvl h = hlvl h').
-  { eapply validity_conv_left in hT, hT'. eapply sort_unique in hT. 2: exact hT'. lia. }
+  { eapply validity_conv_left in hT, hT'. eapply sort_unique in hT. 2: exact hT'. lvl. }
   rewrite e in hT.
   eapply injectivity.
   - destruct hh. all: constructor.
@@ -266,7 +270,7 @@ Qed.
 
 Lemma negh_nat Γ T h :
   Γ ⊢ T ▹ h →
-  Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+  Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
   False.
 Proof.
   intros hh hT.
@@ -279,3 +283,5 @@ Proof.
 Qed.
 
 End Injectivity.
+
+End Make.

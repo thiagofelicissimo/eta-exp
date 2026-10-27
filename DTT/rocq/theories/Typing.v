@@ -2,13 +2,25 @@
 
   The type system of the report, following the presentation of the typed-confluence
   project: judgements are indexed by the level of the type, and conversion is typed.
-  Levels are natural numbers, and [S l] is the level [l⁺] of the report. *)
+  Levels are given by the parameter [L] (Levels.v), and [lsucc l] is the level [l⁺] of
+  the report. *)
 
 From Stdlib Require Import Utf8 List Arith.
-From DTT Require Import core unscoped Ast SubstNotations RAsimpl Ast_rasimpl BasicAST.
+From DTT Require Import core unscoped RAsimpl Levels.
+From DTT Require Ast_rasimpl.
+
+Module Make (Import L : Levels).
+
+Include Ast_rasimpl.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
+
+(** Equations between levels, using the injectivity of [lsucc]. *)
+Ltac lvl :=
+  repeat match goal with h : lsucc _ = lsucc _ |- _ => apply lsucc_inj in h end ;
+  subst ; first [ reflexivity | assumption | (symmetry ; assumption) | congruence ].
 
 Set Default Goal Selector "!".
 
@@ -54,61 +66,61 @@ Inductive typing : ctx → level → term → term → Prop :=
 | type_sort :
     ∀ Γ l,
       ⊢ Γ →
-      Γ ⊢< S (S l) > Sort l : Sort (S l)
+      Γ ⊢< lsucc (lsucc l) > Sort l : Sort (lsucc l)
 
 | type_pi :
     ∀ Γ i j A B,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< S (max i j) > Pi i j A B : Sort (max i j)
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)
 
 | type_lam :
     ∀ Γ i j A B t,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
       Γ ,, (i , A) ⊢< j > t : B →
-      Γ ⊢< max i j > lam i j A B t : Pi i j A B
+      Γ ⊢< lmax i j > lam i j A B t : Pi i j A B
 
 | type_app :
     ∀ Γ i j A B t u,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< max i j > t : Pi i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lmax i j > t : Pi i j A B →
       Γ ⊢< i > u : A →
       Γ ⊢< j > app i j A B t u : B <[ u .. ]
 
 | type_sigma :
     ∀ Γ i j A B,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< S (max i j) > Sigma i j A B : Sort (max i j)
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)
 
 | type_pair :
     ∀ Γ i j A B a b,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
       Γ ⊢< i > a : A →
       Γ ⊢< j > b : B <[ a .. ] →
-      Γ ⊢< max i j > pair i j A B a b : Sigma i j A B
+      Γ ⊢< lmax i j > pair i j A B a b : Sigma i j A B
 
 | type_pi1 :
     ∀ Γ i j A B t,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< max i j > t : Sigma i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lmax i j > t : Sigma i j A B →
       Γ ⊢< i > pi1 i j A B t : A
 
 | type_pi2 :
     ∀ Γ i j A B t,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< max i j > t : Sigma i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lmax i j > t : Sigma i j A B →
       Γ ⊢< j > pi2 i j A B t : B <[ (pi1 i j A B t) .. ]
 
 | type_unit :
     ∀ Γ l,
       ⊢ Γ →
-      Γ ⊢< S l > Unit l : Sort l
+      Γ ⊢< lsucc l > Unit l : Sort l
 
 | type_star :
     ∀ Γ l,
@@ -118,30 +130,30 @@ Inductive typing : ctx → level → term → term → Prop :=
 | type_nat :
     ∀ Γ,
       ⊢ Γ →
-      Γ ⊢< 1 > Nat : Sort 0
+      Γ ⊢< lsucc lzero > Nat : Sort lzero
 
 | type_zero :
     ∀ Γ,
       ⊢ Γ →
-      Γ ⊢< 0 > zero : Nat
+      Γ ⊢< lzero > zero : Nat
 
 | type_succ :
     ∀ Γ t,
-      Γ ⊢< 0 > t : Nat →
-      Γ ⊢< 0 > succ t : Nat
+      Γ ⊢< lzero > t : Nat →
+      Γ ⊢< lzero > succ t : Nat
 
 | type_rec :
     ∀ Γ l P t a b,
-      Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-      Γ ⊢< 0 > t : Nat →
+      Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+      Γ ⊢< lzero > t : Nat →
       Γ ⊢< l > a : P <[ zero .. ] →
-      Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+      Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
       Γ ⊢< l > rec l P t a b : P <[ t .. ]
 
 | type_conv :
     ∀ Γ l A B t,
       Γ ⊢< l > t : A →
-      Γ ⊢< S l > A ≡ B : Sort l →
+      Γ ⊢< lsucc l > A ≡ B : Sort l →
       Γ ⊢< l > t : B
 
 with conversion : ctx → level → term → term → term → Prop :=
@@ -150,130 +162,130 @@ with conversion : ctx → level → term → term → term → Prop :=
 
 | conv_pi :
     ∀ Γ i j A B A' B',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
-      Γ ⊢< S (max i j) > Pi i j A B ≡ Pi i j A' B' : Sort (max i j)
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+      Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j A' B' : Sort (lmax i j)
 
 | conv_lam :
     ∀ Γ i j A B t A' B' t',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
       Γ ,, (i , A) ⊢< j > t ≡ t' : B →
-      Γ ⊢< max i j > lam i j A B t ≡ lam i j A' B' t' : Pi i j A B
+      Γ ⊢< lmax i j > lam i j A B t ≡ lam i j A' B' t' : Pi i j A B
 
 | conv_app :
     ∀ Γ i j A B t u A' B' t' u',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
-      Γ ⊢< max i j > t ≡ t' : Pi i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+      Γ ⊢< lmax i j > t ≡ t' : Pi i j A B →
       Γ ⊢< i > u ≡ u' : A →
       Γ ⊢< j > app i j A B t u ≡ app i j A' B' t' u' : B <[ u .. ]
 
 | conv_sigma :
     ∀ Γ i j A B A' B',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
-      Γ ⊢< S (max i j) > Sigma i j A B ≡ Sigma i j A' B' : Sort (max i j)
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+      Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j A' B' : Sort (lmax i j)
 
 | conv_pair :
     ∀ Γ i j A B a b A' B' a' b',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
       Γ ⊢< i > a ≡ a' : A →
       Γ ⊢< j > b ≡ b' : B <[ a .. ] →
-      Γ ⊢< max i j > pair i j A B a b ≡ pair i j A' B' a' b' : Sigma i j A B
+      Γ ⊢< lmax i j > pair i j A B a b ≡ pair i j A' B' a' b' : Sigma i j A B
 
 | conv_pi1 :
     ∀ Γ i j A B t A' B' t',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
-      Γ ⊢< max i j > t ≡ t' : Sigma i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+      Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B →
       Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A' B' t' : A
 
 | conv_pi2 :
     ∀ Γ i j A B t A' B' t',
-      Γ ⊢< S i > A : Sort i →
-      Γ ⊢< S i > A ≡ A' : Sort i →
-      Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
-      Γ ⊢< max i j > t ≡ t' : Sigma i j A B →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ⊢< lsucc i > A ≡ A' : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+      Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B →
       Γ ⊢< j > pi2 i j A B t ≡ pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ]
 
 | conv_succ :
     ∀ Γ t t',
-      Γ ⊢< 0 > t ≡ t' : Nat →
-      Γ ⊢< 0 > succ t ≡ succ t' : Nat
+      Γ ⊢< lzero > t ≡ t' : Nat →
+      Γ ⊢< lzero > succ t ≡ succ t' : Nat
 
 | conv_rec :
     ∀ Γ l P t a b P' t' a' b',
-      Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-      Γ ,, (0 , Nat) ⊢< S l > P ≡ P' : Sort l →
-      Γ ⊢< 0 > t ≡ t' : Nat →
+      Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+      Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
+      Γ ⊢< lzero > t ≡ t' : Nat →
       Γ ⊢< l > a ≡ a' : P <[ zero .. ] →
-      Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b ≡ b' : P <[ psucc ] →
+      Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b ≡ b' : P <[ psucc ] →
       Γ ⊢< l > rec l P t a b ≡ rec l P' t' a' b' : P <[ t .. ]
 
 (** Figure 3: computation rules *)
 
 | conv_beta :
     ∀ Γ i j A B t u,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
       Γ ,, (i , A) ⊢< j > t : B →
       Γ ⊢< i > u : A →
       Γ ⊢< j > app i j A B (lam i j A B t) u ≡ t <[ u .. ] : B <[ u .. ]
 
 | conv_pi1pair :
     ∀ Γ i j A B a b,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
       Γ ⊢< i > a : A →
       Γ ⊢< j > b : B <[ a .. ] →
       Γ ⊢< i > pi1 i j A B (pair i j A B a b) ≡ a : A
 
 | conv_pi2pair :
     ∀ Γ i j A B a b,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
       Γ ⊢< i > a : A →
       Γ ⊢< j > b : B <[ a .. ] →
       Γ ⊢< j > pi2 i j A B (pair i j A B a b) ≡ b : B <[ a .. ]
 
 | conv_rec_zero :
     ∀ Γ l P a b,
-      Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
+      Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
       Γ ⊢< l > a : P <[ zero .. ] →
-      Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+      Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
       Γ ⊢< l > rec l P zero a b ≡ a : P <[ zero .. ]
 
 | conv_rec_succ :
     ∀ Γ l P t a b,
-      Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-      Γ ⊢< 0 > t : Nat →
+      Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+      Γ ⊢< lzero > t : Nat →
       Γ ⊢< l > a : P <[ zero .. ] →
-      Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+      Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
       Γ ⊢< l > rec l P (succ t) a b ≡ b <[ (rec l P t a b) .: t .. ] : P <[ (succ t) .. ]
 
 (** Figure 3: extensionality rules *)
 
 | conv_eta_pi :
     ∀ Γ i j A B t,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< max i j > t : Pi i j A B →
-      Γ ⊢< max i j > t ≡ lam i j A B (app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0)) : Pi i j A B
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lmax i j > t : Pi i j A B →
+      Γ ⊢< lmax i j > t ≡ lam i j A B (app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0)) : Pi i j A B
 
 | conv_eta_sigma :
     ∀ Γ i j A B t,
-      Γ ⊢< S i > A : Sort i →
-      Γ ,, (i , A) ⊢< S j > B : Sort j →
-      Γ ⊢< max i j > t : Sigma i j A B →
-      Γ ⊢< max i j > t ≡ pair i j A B (pi1 i j A B t) (pi2 i j A B t) : Sigma i j A B
+      Γ ⊢< lsucc i > A : Sort i →
+      Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+      Γ ⊢< lmax i j > t : Sigma i j A B →
+      Γ ⊢< lmax i j > t ≡ pair i j A B (pi1 i j A B t) (pi2 i j A B t) : Sigma i j A B
 
 | conv_eta_unit :
     ∀ Γ l t,
@@ -302,7 +314,7 @@ with conversion : ctx → level → term → term → term → Prop :=
 | conv_conv :
     ∀ Γ l A B t t',
       Γ ⊢< l > t ≡ t' : A →
-      Γ ⊢< S l > A ≡ B : Sort l →
+      Γ ⊢< lsucc l > A ≡ B : Sort l →
       Γ ⊢< l > t ≡ t' : B
 
 with ctx_typing : ctx → Prop :=
@@ -313,7 +325,7 @@ with ctx_typing : ctx → Prop :=
 | ctx_cons :
     ∀ Γ l A,
       ⊢ Γ →
-      Γ ⊢< S l > A : Sort l →
+      Γ ⊢< lsucc l > A : Sort l →
       ⊢ Γ ,, (l , A)
 
 where "Γ ⊢< l > t : A" := (typing Γ l t A)
@@ -360,6 +372,8 @@ Inductive ConvCtx : ctx → ctx → Prop :=
 | conv_cempty : ⊢ ∙ ≡ ∙
 | conv_ccons Γ A Δ B l :
   ⊢ Γ ≡ Δ →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   ⊢ (Γ ,, (l , A)) ≡ (Δ ,, (l , B))
 where "⊢ Γ ≡ Δ" := (ConvCtx Γ Δ).
+
+End Make.

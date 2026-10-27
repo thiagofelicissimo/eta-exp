@@ -1,6 +1,6 @@
 -R theories DTT
 
-theories/BasicAST.v
+theories/Levels.v
 theories/autosubst/core.v
 theories/autosubst/unscoped.v
 theories/autosubst/Ast.v
@@ -28,3 +28,4 @@ theories/Postponement.v
 theories/LongForms.v
 theories/WeakHeadFactorisation.v
 theories/Algorithm.v
+theories/Instances.v

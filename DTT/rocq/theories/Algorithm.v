@@ -2,11 +2,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity LongNormalForms Heads AnnotIrr Erasure Reduction ParallelEta
-  ParallelBeta Commutation AbstractRewriting Congruence Confluence Simulation Postponement
-  LongForms WeakHeadFactorisation.
+From DTT Require Import core unscoped Util RAsimpl AbstractRewriting Levels.
+From DTT Require WeakHeadFactorisation.
+
+Module Make (Import L : Levels).
+
+Include WeakHeadFactorisation.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -89,9 +91,9 @@ with algo_ne : ctx → term → term → term → Prop :=
     algo_ne Γ (pi2 i' j' A' B' m) (pi2 i j A B n) (B <[ (pi1 i j A B m) .. ])
 | algo_rec Γ l P m a b n V v1 v2 :
     algo_new Γ m n Nat →
-    algo (Γ ,, (0 , Nat)) P V (Sort l) →
+    algo (Γ ,, (lzero , Nat)) P V (Sort l) →
     algo Γ a v1 (P <[ zero .. ]) →
-    algo (Γ ,, (0 , Nat) ,, (l , P)) b v2 (P <[ psucc ]) →
+    algo (Γ ,, (lzero , Nat) ,, (l , P)) b v2 (P <[ psucc ]) →
     algo_ne Γ (rec l P m a b) (rec l V n v1 v2) (P <[ m .. ])
 
 with algo_new : ctx → term → term → term → Prop :=
@@ -264,7 +266,7 @@ Context `{HI : Injectivity}.
 
 Lemma peta_star_conv_ty Γ l t u A B :
   Γ ⊢< l > t ⇛η* u : A →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   Γ ⊢< l > t ⇛η* u : B.
 Proof.
   intros h hAB. induction h.
@@ -286,7 +288,7 @@ Qed.
 
 Lemma peta_star_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t ⇛η* u : T →
-  Γ ⊢< S i > A ≡ A' : Sort i →
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
   Γ ,, (i , A') ⊢< l > t ⇛η* u : T.
 Proof.
   intros h hA. eapply peta_star_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
@@ -342,7 +344,7 @@ Qed.
 
 Lemma peta_star_inv_succ Γ l v w T :
   Γ ⊢< l > v ⇛η* succ w : T →
-  ∃ v', v = succ v' ∧ Γ ⊢< 0 > v' ⇛η* w : Nat.
+  ∃ v', v = succ v' ∧ Γ ⊢< lzero > v' ⇛η* w : Nat.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   remember (succ w) as u eqn:e. induction h as [| v v1 u h1 h ih] in w, e |- *.
@@ -357,9 +359,9 @@ Qed.
 Lemma peta_star_inv_app Γ l v i j A B t u T :
   Γ ⊢< l > v ⇛η* app i j A B t u : T →
   ∃ A0 B0 t0 u0, v = app i j A0 B0 t0 u0 ∧
-    Γ ⊢< S i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< S j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< max i j > t0 ⇛η* t : Pi i j A0 B0 ∧
+    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
+    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
+    Γ ⊢< lmax i j > t0 ⇛η* t : Pi i j A0 B0 ∧
     Γ ⊢< i > u0 ⇛η* u : A0.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
@@ -372,8 +374,8 @@ Proof.
     match goal with
     | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
       ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _, hu0 : _ ⊢< _ > ?u0 ⇛η u1 : _ |- _ =>
-      assert (hAA : Γ ⊢< S i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< S j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
+      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
+      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
       exists A0, B0, t0, u0
     end.
     split. 1: reflexivity. split. 2: split. 3: split.
@@ -390,9 +392,9 @@ Qed.
 Lemma peta_star_inv_pi1 Γ l v i j A B t T :
   Γ ⊢< l > v ⇛η* pi1 i j A B t : T →
   ∃ A0 B0 t0, v = pi1 i j A0 B0 t0 ∧
-    Γ ⊢< S i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< S j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< max i j > t0 ⇛η* t : Sigma i j A0 B0.
+    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
+    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
+    Γ ⊢< lmax i j > t0 ⇛η* t : Sigma i j A0 B0.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   remember (pi1 i j A B t) as w eqn:e. induction h as [| v v1 w h1 h ih] in A, B, t, e |- *.
@@ -403,8 +405,8 @@ Proof.
     match goal with
     | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
       ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _ |- _ =>
-      assert (hAA : Γ ⊢< S i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< S j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
+      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
+      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
       exists A0, B0, t0
     end.
     split. 1: reflexivity. split. 2: split.
@@ -419,9 +421,9 @@ Qed.
 Lemma peta_star_inv_pi2 Γ l v i j A B t T :
   Γ ⊢< l > v ⇛η* pi2 i j A B t : T →
   ∃ A0 B0 t0, v = pi2 i j A0 B0 t0 ∧
-    Γ ⊢< S i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< S j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< max i j > t0 ⇛η* t : Sigma i j A0 B0.
+    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
+    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
+    Γ ⊢< lmax i j > t0 ⇛η* t : Sigma i j A0 B0.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   remember (pi2 i j A B t) as w eqn:e. induction h as [| v v1 w h1 h ih] in A, B, t, e |- *.
@@ -432,8 +434,8 @@ Proof.
     match goal with
     | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
       ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _ |- _ =>
-      assert (hAA : Γ ⊢< S i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< S j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
+      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
+      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
       exists A0, B0, t0
     end.
     split. 1: reflexivity. split. 2: split.
@@ -448,10 +450,10 @@ Qed.
 Lemma peta_star_inv_rec Γ l v k P t a b T :
   Γ ⊢< l > v ⇛η* rec k P t a b : T →
   ∃ P0 t0 a0 b0, v = rec k P0 t0 a0 b0 ∧
-    Γ ,, (0 , Nat) ⊢< S k > P0 ⇛η* P : Sort k ∧
-    Γ ⊢< 0 > t0 ⇛η* t : Nat ∧
+    Γ ,, (lzero , Nat) ⊢< lsucc k > P0 ⇛η* P : Sort k ∧
+    Γ ⊢< lzero > t0 ⇛η* t : Nat ∧
     Γ ⊢< k > a0 ⇛η* a : P0 <[ zero .. ] ∧
-    Γ ,, (0 , Nat) ,, (k , P0) ⊢< k > b0 ⇛η* b : P0 <[ psucc ].
+    Γ ,, (lzero , Nat) ,, (k , P0) ⊢< k > b0 ⇛η* b : P0 <[ psucc ].
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   remember (rec k P t a b) as w eqn:e. induction h as [| v v1 w h1 h ih] in P, t, a, b, e |- *.
@@ -462,7 +464,7 @@ Proof.
     match goal with
     | hP0 : _ ⊢< _ > ?P0 ⇛η P1 : _, ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _,
       ha0 : _ ⊢< _ > ?a0 ⇛η a1 : _, hb0 : _ ⊢< _ > ?b0 ⇛η b1 : _ |- _ =>
-      assert (hPP : Γ ,, (0 , Nat) ⊢< S k > P0 ≡ P1 : Sort k) by (apply peta_conv_sound ; exact hP0) ;
+      assert (hPP : Γ ,, (lzero , Nat) ⊢< lsucc k > P0 ≡ P1 : Sort k) by (apply peta_conv_sound ; exact hP0) ;
       exists P0, t0, a0, b0
     end.
     split. 1: reflexivity. split. 2: split. 3: split.
@@ -516,7 +518,7 @@ Qed.
 (** ** Weak head normal forms of canonical types (Lemma 13.3) *)
 
 Lemma peta_sort_shape Γ l t u s :
-  Γ ⊢< S l > t ⇛η u : Sort l →
+  Γ ⊢< lsucc l > t ⇛η u : Sort l →
   shape t = Some s →
   shape u = Some s.
 Proof.
@@ -529,7 +531,7 @@ Proof.
 Qed.
 
 Lemma red_be_star_sort_shape Γ l t u s :
-  Γ ⊢< S l > t →βη* u : Sort l →
+  Γ ⊢< lsucc l > t →βη* u : Sort l →
   shape t = Some s →
   shape u = Some s.
 Proof.
@@ -563,7 +565,7 @@ Qed.
 
 (** Lemma 13.3 *)
 Lemma canonical_whnf Γ l T C :
-  Γ ⊢< S l > T ≡ C : Sort l →
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
   ∃ C', T →w* C' ∧ canonical C' ∧ canonical_conv Γ C' C.
 Proof.
@@ -588,7 +590,7 @@ Qed.
 (** ** Weak head normal forms of the types of neutral forms (Lemma 13.4) *)
 
 Lemma nf_sort_shape :
-  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ k, Γ ⊢< S l > T ≡ Sort k : Sort l →
+  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ k, Γ ⊢< lsucc l > T ≡ Sort k : Sort l →
     (∃ s, shape v = Some s) ∨ spine v) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → True).
 Proof.
@@ -603,8 +605,8 @@ Qed.
 
 (** Lemma 13.4 *)
 Lemma neutral_type_whnf Γ l T V :
-  Γ ⊢< S l > T ≡ V : Sort l →
-  Γ ⊢nf< S l > V : Sort l →
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  Γ ⊢nf< lsucc l > V : Sort l →
   no_neg Γ l T →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
@@ -612,10 +614,10 @@ Proof.
   destruct (long_factorisation _ _ _ _ _ h hV) as (v & V' & hTv & hvV' & hV'V).
   destruct (w_factorisation_red _ _ hTv) as (C & hTC & hCv).
   exists C. split. 1: assumption.
-  assert (hV' : Γ ⊢nf< S l > V' : Sort l).
+  assert (hV' : Γ ⊢nf< lsucc l > V' : Sort l).
   { eapply annirr_nf. 1: exact hV. apply annirr_sym. assumption. }
   apply red_eta_star_peta_star in hvV'.
-  assert (hT : Γ ⊢< S l > T : Sort l) by (eapply validity_conv_left ; eassumption).
+  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
   split.
   - intros C' hC.
     destruct (proj1 nf_sort_shape _ _ _ _ hV' l (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV'))))
@@ -627,7 +629,7 @@ Proof.
       eapply pred_iota_star_spine. 1: eassumption.
       eapply peta_star_spine. all: eassumption.
   - intros hh.
-    assert (hTC' : Γ ⊢< S l > T ≡ C : Sort l).
+    assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
     { eapply pred_beta_star_conv. 1: assumption. apply red_w_star_pred_beta_star. assumption. }
     destruct hno as (h1 & h2 & h3).
     destruct hh.
@@ -674,7 +676,7 @@ Proof.
 Qed.
 
 Lemma whnf_sort Γ l T k :
-  Γ ⊢< S l > T ≡ Sort k : Sort l →
+  Γ ⊢< lsucc l > T ≡ Sort k : Sort l →
   T →w* Sort k.
 Proof.
   intros h. destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hw & _ & hcc).
@@ -682,7 +684,7 @@ Proof.
 Qed.
 
 Lemma whnf_unit Γ l T k :
-  Γ ⊢< S l > T ≡ Unit k : Sort l →
+  Γ ⊢< lsucc l > T ≡ Unit k : Sort l →
   T →w* Unit k.
 Proof.
   intros h. destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hw & _ & hcc).
@@ -690,7 +692,7 @@ Proof.
 Qed.
 
 Lemma whnf_nat Γ l T :
-  Γ ⊢< S l > T ≡ Nat : Sort l →
+  Γ ⊢< lsucc l > T ≡ Nat : Sort l →
   T →w* Nat.
 Proof.
   intros h. destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hw & _ & hcc).
@@ -698,16 +700,16 @@ Proof.
 Qed.
 
 Lemma whnf_pi Γ l T i j A0 B0 :
-  Γ ⊢< S l > T ≡ Pi i j A0 B0 : Sort l →
-  ∃ A B, T →w* Pi i j A B ∧ Γ ⊢< S i > A ≡ A0 : Sort i ∧ Γ ,, (i , A) ⊢< S j > B ≡ B0 : Sort j.
+  Γ ⊢< lsucc l > T ≡ Pi i j A0 B0 : Sort l →
+  ∃ A B, T →w* Pi i j A B ∧ Γ ⊢< lsucc i > A ≡ A0 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B0 : Sort j.
 Proof.
   intros h. destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hw & _ & hcc).
   inversion hcc. subst. eauto.
 Qed.
 
 Lemma whnf_sigma Γ l T i j A0 B0 :
-  Γ ⊢< S l > T ≡ Sigma i j A0 B0 : Sort l →
-  ∃ A B, T →w* Sigma i j A B ∧ Γ ⊢< S i > A ≡ A0 : Sort i ∧ Γ ,, (i , A) ⊢< S j > B ≡ B0 : Sort j.
+  Γ ⊢< lsucc l > T ≡ Sigma i j A0 B0 : Sort l →
+  ∃ A B, T →w* Sigma i j A B ∧ Γ ⊢< lsucc i > A ≡ A0 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B0 : Sort j.
 Proof.
   intros h. destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hw & _ & hcc).
   inversion hcc. subst. eauto.
@@ -718,11 +720,11 @@ Definition ebody i j A B t :=
   app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0).
 
 Lemma ebody_conv Γ i j A B t u :
-  Γ ⊢< max i j > t ≡ u : Pi i j A B →
+  Γ ⊢< lmax i j > t ≡ u : Pi i j A B →
   Γ ,, (i , A) ⊢< j > ebody i j A B t ≡ ebody i j A B u : B.
 Proof.
   intros h.
-  assert (hPi : Γ ⊢< S (max i j) > Pi i j A B : Sort (max i j)).
+  assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)).
   { eapply validity_ty_ty. eapply validity_conv_left. eassumption. }
   destruct (pi_ty_inv _ _ _ _ _ _ hPi) as (_ & hA & hB).
   pose proof (conv_weak _ _ _ _ _ i A h hA) as hw.
@@ -762,18 +764,18 @@ Qed.
 
 Theorem algo_complete_gen :
   (∀ Γ l u T0, Γ ⊢nf< l > u : T0 →
-    ∀ Δ T t, ⊢ Γ ≡ Δ → Δ ⊢< S l > T ≡ T0 : Sort l → Δ ⊢< l > t ≡ u : T →
+    ∀ Δ T t, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > t ≡ u : T →
     ∃ v, algo Δ t v T ∧ Δ ⊢< l > v ≈ u : T) ∧
   (∀ Γ l n T0, Γ ⊢ne< l > n : T0 →
-    ∀ Δ T m w n', ⊢ Γ ≡ Δ → Δ ⊢< S l > T ≡ T0 : Sort l → Δ ⊢< l > m : T →
+    ∀ Δ T m w n', ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T →
       m ⇛ι* w → Δ ⊢< l > w ⇛η* n' : T → Δ ⊢< l > n' ≈ n : T →
-      ∃ n'' T', algo_ne Δ m n'' T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< S l > T' ≡ T : Sort l).
+      ∃ n'' T', algo_ne Δ m n'' T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< lsucc l > T' ≡ T : Sort l).
 Proof.
   apply nf_mutind.
   - (* universe *)
     intros Γ l hΓ Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
-    assert (ht' : Δ ⊢< S (S l) > t ≡ Sort l : Sort (S l)) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lsucc (lsucc l) > t ≡ Sort l : Sort (lsucc l)) by (eapply conv_conv ; eassumption).
     pose proof (whnf_sort _ _ _ _ ht') as htw.
     exists (Sort l). split.
     + econstructor. 1: eassumption. constructor. assumption.
@@ -781,7 +783,7 @@ Proof.
   - (* Π *)
     intros Γ i j A0 B0 hA0 ihA hB0 ihB Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
-    assert (ht' : Δ ⊢< S (max i j) > t ≡ Pi i j A0 B0 : Sort (max i j)) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lsucc (lmax i j) > t ≡ Pi i j A0 B0 : Sort (lmax i j)) by (eapply conv_conv ; eassumption).
     destruct (whnf_pi _ _ _ _ _ _ _ ht') as (A & B & htw & hAA & hBB).
     destruct (ihA Δ (Sort i) A hΓΔ) as (vA & hvA & hvAA).
     { apply conv_refl. constructor. eapply validity_ty_ctx. eapply validity_conv_left. eassumption. }
@@ -798,7 +800,7 @@ Proof.
   - (* Σ *)
     intros Γ i j A0 B0 hA0 ihA hB0 ihB Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
-    assert (ht' : Δ ⊢< S (max i j) > t ≡ Sigma i j A0 B0 : Sort (max i j)) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lsucc (lmax i j) > t ≡ Sigma i j A0 B0 : Sort (lmax i j)) by (eapply conv_conv ; eassumption).
     destruct (whnf_sigma _ _ _ _ _ _ _ ht') as (A & B & htw & hAA & hBB).
     destruct (ihA Δ (Sort i) A hΓΔ) as (vA & hvA & hvAA).
     { apply conv_refl. constructor. eapply validity_ty_ctx. eapply validity_conv_left. eassumption. }
@@ -815,7 +817,7 @@ Proof.
   - (* unit type *)
     intros Γ l hΓ Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
-    assert (ht' : Δ ⊢< S l > t ≡ Unit l : Sort l) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lsucc l > t ≡ Unit l : Sort l) by (eapply conv_conv ; eassumption).
     pose proof (whnf_unit _ _ _ _ ht') as htw.
     exists (Unit l). split.
     + econstructor. 1: eassumption. constructor. assumption.
@@ -823,7 +825,7 @@ Proof.
   - (* natural numbers *)
     intros Γ hΓ Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
-    assert (ht' : Δ ⊢< 1 > t ≡ Nat : Sort 0) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lsucc lzero > t ≡ Nat : Sort lzero) by (eapply conv_conv ; eassumption).
     pose proof (whnf_nat _ _ _ ht') as htw.
     exists Nat. split.
     + econstructor. 1: eassumption. constructor. assumption.
@@ -849,16 +851,16 @@ Proof.
   - (* successor *)
     intros Γ v0 hv0 ih Δ T t hΓΔ hT ht.
     pose proof (whnf_nat _ _ _ hT) as hTw.
-    assert (hv0' : Δ ⊢nf< 0 > v0 : Nat) by (eapply nf_conv_ctx ; eassumption).
+    assert (hv0' : Δ ⊢nf< lzero > v0 : Nat) by (eapply nf_conv_ctx ; eassumption).
     destruct (factorise _ _ _ _ _ ht) as (s & v & u' & hts & hsv & hvu' & hu').
     { eapply nf_conv. 1: (constructor ; eassumption). apply conv_sym. assumption. }
     destruct (ai_succ_inv _ _ _ _ _ (annirr_sym _ _ _ _ _ hu')) as (u1 & -> & hu1 & _ & _).
     destruct (peta_star_inv_succ _ _ _ _ _ hvu') as (v1 & -> & hv1).
     apply pred_iota_star_inv in hsv. cbn in hsv. destruct hsv as (s1 & -> & hs1).
-    assert (hs : Δ ⊢< 0 > succ s1 : T).
+    assert (hs : Δ ⊢< lzero > succ s1 : T).
     { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
-    assert (hs1t : Δ ⊢< 0 > s1 : Nat).
+    assert (hs1t : Δ ⊢< lzero > s1 : Nat).
     { apply type_inv in hs. inversion hs. assumption. }
     destruct (ih Δ Nat s1 hΓΔ) as (v1' & hv1' & hv1'v0).
     { apply conv_refl. constructor. eapply validity_ty_ctx. eassumption. }
@@ -873,9 +875,9 @@ Proof.
   - (* λ *)
     intros Γ i j A0 B0 v0 hA0 hB0 hv0 ih Δ T t hΓΔ hT ht.
     destruct (whnf_pi _ _ _ _ _ _ _ hT) as (A & B & hTw & hAA & hBB).
-    assert (hTC : Δ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j)).
+    assert (hTC : Δ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j)).
     { eapply red_w_star_conv. 2: eassumption. eapply validity_conv_left. eassumption. }
-    assert (ht' : Δ ⊢< max i j > t ≡ lam i j A0 B0 v0 : Pi i j A B) by (eapply conv_conv ; eassumption).
+    assert (ht' : Δ ⊢< lmax i j > t ≡ lam i j A0 B0 v0 : Pi i j A B) by (eapply conv_conv ; eassumption).
     pose proof (ebody_conv _ _ _ _ _ _ _ ht') as hb.
     destruct (ih (Δ ,, (i , A)) B (ebody i j A B t)) as (v & hv & hvv0).
     { constructor. 1: assumption. apply conv_sym. eapply conv_ctx_back. all: eassumption. }
@@ -896,10 +898,10 @@ Proof.
   - (* pair *)
     intros Γ i j A0 B0 a b hA0 hB0 ha iha hb ihb Δ T t hΓΔ hT ht.
     destruct (whnf_sigma _ _ _ _ _ _ _ hT) as (A & B & hTw & hAA & hBB).
-    assert (hTC : Δ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j)).
+    assert (hTC : Δ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j)).
     { eapply red_w_star_conv. 2: eassumption. eapply validity_conv_left. eassumption. }
-    assert (ht' : Δ ⊢< max i j > t ≡ pair i j A0 B0 a b : Sigma i j A B) by (eapply conv_conv ; eassumption).
-    assert (hSig : Δ ⊢< S (max i j) > Sigma i j A B : Sort (max i j)).
+    assert (ht' : Δ ⊢< lmax i j > t ≡ pair i j A0 B0 a b : Sigma i j A B) by (eapply conv_conv ; eassumption).
+    assert (hSig : Δ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
     { eapply validity_conv_right. eassumption. }
     destruct (sigma_ty_inv _ _ _ _ _ _ hSig) as (_ & hA & hB).
     assert (hp1 : Δ ⊢< i > pi1 i j A B t ≡ a : A).
@@ -934,9 +936,9 @@ Proof.
         eapply conv_subst1. 2: exact hv1'. apply conv_refl. assumption.
   - (* neutral *)
     intros Γ l n T0 V hn ihn hV ihV hT0V hno Δ T t hΓΔ hT ht.
-    assert (hTV : Δ ⊢< S l > T ≡ V : Sort l).
+    assert (hTV : Δ ⊢< lsucc l > T ≡ V : Sort l).
     { eapply conv_trans. 1: eassumption. eapply conv_in_ctx_conv. all: eassumption. }
-    assert (hV' : Δ ⊢nf< S l > V : Sort l) by (eapply nf_conv_ctx ; eassumption).
+    assert (hV' : Δ ⊢nf< lsucc l > V : Sort l) by (eapply nf_conv_ctx ; eassumption).
     assert (hno' : no_neg Δ l T).
     { eapply no_neg_conv. 1: (apply conv_sym ; exact hT). eapply no_neg_conv_ctx. all: eassumption. }
     destruct (neutral_type_whnf _ _ _ _ hTV hV' hno') as (C & hTC & hC).
@@ -972,24 +974,24 @@ Proof.
     apply pred_iota_star_inv in hmw. cbn in hmw.
     destruct hmw as (Am & Bm & m1 & q & -> & rAm & rBm & rm1 & rq).
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hA0Δ : Δ ⊢< S i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
-    assert (hB0Δ : Δ ,, (i , A0) ⊢< S j > B0 : Sort j).
+    assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
+    assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< S i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< S i > Am ≡ A0 : Sort i).
+    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
     { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
       - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
       - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< S j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< S j > Bm ≡ B0 : Sort j).
+    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
     { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
         eapply peta_star_conv. 2: eassumption.
         eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
-    assert (hPi : Δ ⊢< S (max i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (max i j))
+    assert (hPi : Δ ⊢< lsucc (lmax i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (lmax i j))
       by (apply conv_pi' ; assumption).
-    assert (hPiw : Δ ⊢< S (max i j) > Pi i j Aw Bw ≡ Pi i j Am Bm : Sort (max i j)).
+    assert (hPiw : Δ ⊢< lsucc (lmax i j) > Pi i j Aw Bw ≡ Pi i j Am Bm : Sort (lmax i j)).
     { apply conv_sym. apply conv_pi'. 1: assumption. assumption. }
     destruct (ihn1 Δ (Pi i j Am Bm) m1 w1 n1' hΓΔ hPi t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     { eapply peta_star_conv_ty. all: eassumption. }
@@ -1009,7 +1011,7 @@ Proof.
     { assumption. }
     exists (app i j A B n1'' v1''), (B <[ q .. ]). split.
     + eapply algo_app. 2: eassumption. eapply algo_new_whnf. all: eassumption.
-    + assert (cA : Δ ⊢< S i > A0 ≡ A : Sort i).
+    + assert (cA : Δ ⊢< lsucc i > A0 ≡ A : Sort i).
       { apply conv_sym. eapply conv_trans. all: eassumption. }
       split.
       * eapply annirr_conv_ty_sym. 2: exact hT.
@@ -1040,24 +1042,24 @@ Proof.
     apply pred_iota_star_inv in hmw. cbn in hmw.
     destruct hmw as (Am & Bm & m1 & -> & rAm & rBm & rm1).
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hA0Δ : Δ ⊢< S i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
-    assert (hB0Δ : Δ ,, (i , A0) ⊢< S j > B0 : Sort j).
+    assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
+    assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< S i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< S i > Am ≡ A0 : Sort i).
+    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
     { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
       - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
       - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< S j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< S j > Bm ≡ B0 : Sort j).
+    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
     { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
         eapply peta_star_conv. 2: eassumption.
         eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
-    assert (hSig : Δ ⊢< S (max i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (max i j))
+    assert (hSig : Δ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hSigw : Δ ⊢< S (max i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (max i j)).
+    assert (hSigw : Δ ⊢< lsucc (lmax i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (lmax i j)).
     { apply conv_sym. apply conv_sigma'. 1: assumption. assumption. }
     destruct (ihn1 Δ (Sigma i j Am Bm) m1 w1 n1' hΓΔ hSig t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     { eapply peta_star_conv_ty. all: eassumption. }
@@ -1065,7 +1067,7 @@ Proof.
     destruct (whnf_sigma _ _ _ _ _ _ _ hT1) as (A & B & hT1w & hAA & hBB).
     exists (pi1 i j A B n1''), A. split.
     + eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
-    + assert (cA : Δ ⊢< S i > A0 ≡ A : Sort i).
+    + assert (cA : Δ ⊢< lsucc i > A0 ≡ A : Sort i).
       { apply conv_sym. eapply conv_trans. all: eassumption. }
       split.
       * eapply annirr_conv_ty_sym. 2: exact hT.
@@ -1088,24 +1090,24 @@ Proof.
     apply pred_iota_star_inv in hmw. cbn in hmw.
     destruct hmw as (Am & Bm & m1 & -> & rAm & rBm & rm1).
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hA0Δ : Δ ⊢< S i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
-    assert (hB0Δ : Δ ,, (i , A0) ⊢< S j > B0 : Sort j).
+    assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
+    assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< S i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< S i > Am ≡ A0 : Sort i).
+    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
     { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
       - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
       - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< S j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< S j > Bm ≡ B0 : Sort j).
+    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
     { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
         eapply peta_star_conv. 2: eassumption.
         eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
       - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
-    assert (hSig : Δ ⊢< S (max i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (max i j))
+    assert (hSig : Δ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hSigw : Δ ⊢< S (max i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (max i j)).
+    assert (hSigw : Δ ⊢< lsucc (lmax i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (lmax i j)).
     { apply conv_sym. apply conv_sigma'. 1: assumption. assumption. }
     destruct (ihn1 Δ (Sigma i j Am Bm) m1 w1 n1' hΓΔ hSig t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     { eapply peta_star_conv_ty. all: eassumption. }
@@ -1113,9 +1115,9 @@ Proof.
     destruct (whnf_sigma _ _ _ _ _ _ _ hT1) as (A & B & hT1w & hAA & hBB).
     exists (pi2 i j A B n1''), (B <[ (pi1 i j A B m1) .. ]). split.
     + eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
-    + assert (cA : Δ ⊢< S i > A0 ≡ A : Sort i).
+    + assert (cA : Δ ⊢< lsucc i > A0 ≡ A : Sort i).
       { apply conv_sym. eapply conv_trans. all: eassumption. }
-      assert (cB : Δ ,, (i , A0) ⊢< S j > B0 ≡ B : Sort j).
+      assert (cB : Δ ,, (i , A0) ⊢< lsucc j > B0 ≡ B : Sort j).
       { apply conv_sym. eapply conv_trans.
         - eapply conv_conv_ext. 1: exact hBB. apply conv_sym. exact cA.
         - eapply conv_conv_ext. 1: exact cBm. assumption. }
@@ -1130,8 +1132,8 @@ Proof.
            apply annirr_conv. eapply annirr_conv_ty. 1: eassumption. apply conv_refl.
            eapply validity_conv_left. exact hSig.
         -- eapply annirr_conv_ty. 1: eassumption. assumption.
-      * assert (hAs : Δ ⊢< S i > A : Sort i) by (eapply validity_conv_left ; eassumption).
-        assert (hm1 : Δ ⊢< max i j > m1 : Sigma i j A B).
+      * assert (hAs : Δ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
+        assert (hm1 : Δ ⊢< lmax i j > m1 : Sigma i j A B).
         { eapply type_conv. 1: eassumption. apply conv_sigma'.
           - apply conv_sym. assumption.
           - apply conv_sym. eapply conv_conv_ext. 1: exact hBB. exact hAA. }
@@ -1151,10 +1153,10 @@ Proof.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eapply ne_typing ; eassumption).
     assert (hΔ : ⊢ Δ) by (eapply validity_ctx_conv_right ; eassumption).
-    assert (hΓΔN : ⊢ Γ ,, (0 , Nat) ≡ Δ ,, (0 , Nat)).
+    assert (hΓΔN : ⊢ Γ ,, (lzero , Nat) ≡ Δ ,, (lzero , Nat)).
     { apply ctx_conv_cons. 1: assumption. constructor. assumption. }
-    assert (cPmw : Δ ,, (0 , Nat) ⊢< S l > Pm ≡ Pw : Sort l) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cPm : Δ ,, (0 , Nat) ⊢< S l > Pm ≡ P0 : Sort l).
+    assert (cPmw : Δ ,, (lzero , Nat) ⊢< lsucc l > Pm ≡ Pw : Sort l) by (eapply pred_beta_star_conv ; eassumption).
+    assert (cPm : Δ ,, (lzero , Nat) ⊢< lsucc l > Pm ≡ P0 : Sort l).
     { eapply conv_trans. 1: exact cPmw. eapply conv_trans.
       - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cPmw.
       - apply conv_sym. apply annirr_conv. assumption. }
@@ -1165,11 +1167,11 @@ Proof.
     { assumption. }
     { apply annirr_sym. assumption. }
     pose proof (whnf_nat _ _ _ hT1) as hT1w.
-    destruct (ihP (Δ ,, (0 , Nat)) (Sort l) Pm hΓΔN) as (V & hPa & aV).
+    destruct (ihP (Δ ,, (lzero , Nat)) (Sort l) Pm hΓΔN) as (V & hPa & aV).
     { apply conv_refl. constructor. eapply validity_ty_ctx. exact P_Wt. }
     { assumption. }
-    assert (cz : ∀ P P', Δ ,, (0 , Nat) ⊢< S l > P ≡ P' : Sort l →
-      Δ ⊢< S l > P <[ zero .. ] ≡ P' <[ zero .. ] : Sort l).
+    assert (cz : ∀ P P', Δ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
+      Δ ⊢< lsucc l > P <[ zero .. ] ≡ P' <[ zero .. ] : Sort l).
     { intros P P' hPP. eapply conv_subst1. 1: exact hPP. apply conv_refl. constructor. assumption. }
     assert (cav : Δ ⊢< l > a ≡ v1 : Pm <[ zero .. ]).
     { assert (caw : Δ ⊢< l > a ≡ aw : Pm <[ zero .. ]) by (eapply pred_beta_star_conv ; eassumption).
@@ -1182,8 +1184,8 @@ Proof.
     destruct (ihv1 Δ (Pm <[ zero .. ]) a hΓΔ) as (v1'' & ha & av1'').
     { apply cz. assumption. }
     { assumption. }
-    assert (cbv : Δ ,, (0 , Nat) ,, (l , Pm) ⊢< l > b ≡ v2 : Pm <[ psucc ]).
-    { assert (cbw : Δ ,, (0 , Nat) ,, (l , Pm) ⊢< l > b ≡ bw : Pm <[ psucc ])
+    assert (cbv : Δ ,, (lzero , Nat) ,, (l , Pm) ⊢< l > b ≡ v2 : Pm <[ psucc ]).
+    { assert (cbw : Δ ,, (lzero , Nat) ,, (l , Pm) ⊢< l > b ≡ bw : Pm <[ psucc ])
         by (eapply pred_beta_star_conv ; eassumption).
       eapply conv_trans. 1: exact cbw. eapply conv_trans.
       - eapply peta_star_conv. 1: (eapply validity_conv_right ; exact cbw).
@@ -1194,7 +1196,7 @@ Proof.
         + eapply conv_conv_ext. 2: (apply conv_sym ; exact cPm).
           apply conv_sym. apply annirr_conv. exact av2.
         + apply conv_sym. apply conv_psucc. assumption. }
-    destruct (ihv2 (Δ ,, (0 , Nat) ,, (l , Pm)) (Pm <[ psucc ]) b) as (v2'' & hb & av2'').
+    destruct (ihv2 (Δ ,, (lzero , Nat) ,, (l , Pm)) (Pm <[ psucc ]) b) as (v2'' & hb & av2'').
     { constructor. 1: assumption. apply conv_sym. eapply conv_ctx_back. all: eassumption. }
     { apply conv_psucc. assumption. }
     { assumption. }
@@ -1202,7 +1204,7 @@ Proof.
     + eapply algo_rec. 2-4: eassumption. eapply algo_new_whnf. all: eassumption.
     + split.
       * eapply annirr_conv_ty_sym. 2: exact hT.
-        assert (hP0Δ : Δ ,, (0 , Nat) ⊢< S l > P0 : Sort l).
+        assert (hP0Δ : Δ ,, (lzero , Nat) ⊢< lsucc l > P0 : Sort l).
         { eapply validity_conv_right. exact cPm. }
         eapply (ai_rec_at _ _ P0 n1).
         -- apply conv_sym. apply annirr_conv. assumption.
@@ -1261,14 +1263,14 @@ Proof.
 Qed.
 
 Lemma ebody_typing Γ i j A B t :
-  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ,, (i , A) ⊢< j > ebody i j A B t : B.
 Proof.
   intros h. eapply validity_conv_left. apply ebody_conv. apply conv_refl. assumption.
 Qed.
 
 Definition types_normalise : Prop :=
-  ∀ Γ k A, Γ ⊢< S k > A : Sort k → ∃ V, Γ ⊢nf< S k > V : Sort k ∧ Γ ⊢< S k > A ≡ V : Sort k.
+  ∀ Γ k A, Γ ⊢< lsucc k > A : Sort k → ∃ V, Γ ⊢nf< lsucc k > V : Sort k ∧ Γ ⊢< lsucc k > A ≡ V : Sort k.
 
 Lemma algo_sound_gen :
   types_normalise →
@@ -1277,14 +1279,14 @@ Lemma algo_sound_gen :
   (∀ Γ t v C, algow Γ t v C → ∀ l, Γ ⊢< l > t : C →
     Γ ⊢nf< l > v : C ∧ Γ ⊢< l > t ≡ v : C) ∧
   (∀ Γ m n T, algo_ne Γ m n T → ∀ l T0, Γ ⊢< l > m : T0 →
-    Γ ⊢< S l > T ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0) ∧
+    Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0) ∧
   (∀ Γ m n C, algo_new Γ m n C → ∀ l T0, Γ ⊢< l > m : T0 →
-    Γ ⊢< S l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0).
+    Γ ⊢< lsucc l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0).
 Proof.
   intros hV. apply algo_mutind.
   - (* weak head normal form of the type *)
     intros Γ t v T C hTC hw ih l ht.
-    assert (hTC' : Γ ⊢< S l > T ≡ C : Sort l).
+    assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
     { eapply red_w_star_conv. 2: eassumption. eapply validity_ty_ty. eassumption. }
     destruct (ih l) as (hv & htv). 1: (eapply type_conv ; eassumption).
     split.
@@ -1305,7 +1307,7 @@ Proof.
   - (* unit *)
     intros Γ k t l ht.
     pose proof (validity_ty_ty _ _ _ _ ht) as hU.
-    apply type_inv in hU. inversion hU. subst. inversion lvl_eq. subst.
+    apply type_inv in hU. inversion hU. subst. apply lsucc_inj in lvl_eq. subst.
     split.
     + constructor. eapply validity_ty_ctx. eassumption.
     + apply conv_eta_unit. assumption.
@@ -1330,19 +1332,19 @@ Proof.
   - (* zero *)
     intros Γ t hw l ht.
     pose proof (validity_ty_ty _ _ _ _ ht) as hN.
-    apply type_inv in hN. inversion hN. subst. inversion lvl_eq. subst.
+    apply type_inv in hN. inversion hN. subst. apply lsucc_inj in lvl_eq. subst.
     split.
     + constructor. eapply validity_ty_ctx. eassumption.
     + eapply red_w_star_conv. all: eassumption.
   - (* successor *)
     intros Γ t m v hw h ih l ht.
     pose proof (validity_ty_ty _ _ _ _ ht) as hN.
-    apply type_inv in hN. inversion hN. subst. inversion lvl_eq. subst.
-    assert (htm : Γ ⊢< 0 > t ≡ succ m : Nat) by (eapply red_w_star_conv ; eassumption).
-    assert (hm : Γ ⊢< 0 > m : Nat).
+    apply type_inv in hN. inversion hN. subst. apply lsucc_inj in lvl_eq. subst.
+    assert (htm : Γ ⊢< lzero > t ≡ succ m : Nat) by (eapply red_w_star_conv ; eassumption).
+    assert (hm : Γ ⊢< lzero > m : Nat).
     { pose proof (validity_conv_right _ _ _ _ _ htm) as hs. apply type_inv in hs.
       inversion hs. assumption. }
-    destruct (ih 0 hm) as (hv & hmv).
+    destruct (ih lzero hm) as (hv & hmv).
     split.
     + constructor. assumption.
     + eapply conv_trans. 1: eassumption. constructor. assumption.
@@ -1379,8 +1381,8 @@ Proof.
     pose proof (validity_conv_right _ _ _ _ _ hts) as hs.
     apply type_inv in hs. inversion hs. subst.
     match goal with h : _ ⊢< _ > Sort k ≡ Sort _ : _ |- _ => inj h end.
-    destruct (ihA (S i)) as (hvA & hAv). 1: assumption.
-    destruct (ihB (S j)) as (hvB & hBv). 1: assumption.
+    destruct (ihA (lsucc i)) as (hvA & hAv). 1: assumption.
+    destruct (ihB (lsucc j)) as (hvB & hBv). 1: assumption.
     split.
     + constructor. 1: assumption.
       eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
@@ -1391,8 +1393,8 @@ Proof.
     pose proof (validity_conv_right _ _ _ _ _ hts) as hs.
     apply type_inv in hs. inversion hs. subst.
     match goal with h : _ ⊢< _ > Sort k ≡ Sort _ : _ |- _ => inj h end.
-    destruct (ihA (S i)) as (hvA & hAv). 1: assumption.
-    destruct (ihB (S j)) as (hvB & hBv). 1: assumption.
+    destruct (ihA (lsucc i)) as (hvA & hAv). 1: assumption.
+    destruct (ihB (lsucc j)) as (hvB & hBv). 1: assumption.
     split.
     + constructor. 1: assumption.
       eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
@@ -1420,11 +1422,11 @@ Proof.
     destruct (ihm _ _ t_Wt) as (hPi & hn & hmn).
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (<- & <- & hAA & hBB).
     destruct (ihq i) as (hv & hqv). 1: (eapply type_conv ; [ eassumption | apply conv_sym ; assumption ]).
-    assert (hA : Γ ⊢< S i > A : Sort i) by (eapply validity_conv_left ; eassumption).
-    assert (hB : Γ ,, (i , A) ⊢< S j > B : Sort j) by (eapply validity_conv_left ; eassumption).
-    assert (hBB' : Γ ,, (i , A') ⊢< S j > B' ≡ B : Sort j).
+    assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
+    assert (hB : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; eassumption).
+    assert (hBB' : Γ ,, (i , A') ⊢< lsucc j > B' ≡ B : Sort j).
     { apply conv_sym. eapply conv_conv_ext. 1: eassumption. assumption. }
-    assert (hBq : Γ ⊢< S j > B <[ q .. ] ≡ B' <[ q .. ] : Sort j).
+    assert (hBq : Γ ⊢< lsucc j > B <[ q .. ] ≡ B' <[ q .. ] : Sort j).
     { eapply conv_subst1. 1: eassumption. apply conv_refl.
       eapply type_conv. 1: eassumption. apply conv_sym. assumption. }
     split. 2: split.
@@ -1447,9 +1449,9 @@ Proof.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
     destruct (ihm _ _ t_Wt) as (hSig & hn & hmn).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
-    assert (hA : Γ ⊢< S i > A : Sort i) by (eapply validity_conv_left ; eassumption).
-    assert (hB : Γ ,, (i , A) ⊢< S j > B : Sort j) by (eapply validity_conv_left ; eassumption).
-    assert (hBB' : Γ ,, (i , A') ⊢< S j > B' ≡ B : Sort j).
+    assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
+    assert (hB : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; eassumption).
+    assert (hBB' : Γ ,, (i , A') ⊢< lsucc j > B' ≡ B : Sort j).
     { apply conv_sym. eapply conv_conv_ext. 1: eassumption. assumption. }
     split. 2: split.
     + eapply conv_trans. 1: eassumption. apply conv_sym. assumption.
@@ -1467,9 +1469,9 @@ Proof.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
     destruct (ihm _ _ t_Wt) as (hSig & hn & hmn).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
-    assert (hA : Γ ⊢< S i > A : Sort i) by (eapply validity_conv_left ; eassumption).
-    assert (hB : Γ ,, (i , A) ⊢< S j > B : Sort j) by (eapply validity_conv_left ; eassumption).
-    assert (hBB' : Γ ,, (i , A') ⊢< S j > B' ≡ B : Sort j).
+    assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
+    assert (hB : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; eassumption).
+    assert (hBB' : Γ ,, (i , A') ⊢< lsucc j > B' ≡ B : Sort j).
     { apply conv_sym. eapply conv_conv_ext. 1: eassumption. assumption. }
     split. 2: split.
     + eapply conv_trans. 2: (apply conv_sym ; exact conv_ty).
@@ -1498,7 +1500,7 @@ Proof.
     intros Γ k P m a b n V v1 v2 hm ihm hP ihP ha iha hb ihb l T0 ht.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
     destruct (ihm _ _ t_Wt) as (_ & hn & hmn).
-    destruct (ihP (S k) P_Wt) as (hV' & hPV).
+    destruct (ihP (lsucc k) P_Wt) as (hV' & hPV).
     destruct (iha k a_Wt) as (hv1 & hav1).
     destruct (ihb k b_Wt) as (hv2 & hbv2).
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
@@ -1812,10 +1814,4 @@ Qed.
 
 End Algorithm.
 
-(** The main results are closed under the global context: no axioms. Hypothesis 2.7
-  appears as the argument [HI]. *)
-
-Print Assumptions algo_complete.
-Print Assumptions algo_sound.
-Print Assumptions algo_total.
-Print Assumptions decide_conversion.
+End Make.

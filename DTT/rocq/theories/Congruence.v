@@ -9,9 +9,13 @@
   other. This is the argument of the proofs of Lemma 5.2(5) and Corollary 8.7. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Reduction.
+
+Module Make (Import L : Levels).
+
+Include Reduction.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -36,152 +40,152 @@ Section Congruence.
 Variable R : trel.
 
 Hypothesis R_sound : ∀ Γ l t u T, R Γ l t u T → Γ ⊢< l > t ≡ u : T.
-Hypothesis R_conv : ∀ Γ l t u A B, R Γ l t u A → Γ ⊢< S l > A ≡ B : Sort l → R Γ l t u B.
+Hypothesis R_conv : ∀ Γ l t u A B, R Γ l t u A → Γ ⊢< lsucc l > A ≡ B : Sort l → R Γ l t u B.
 Hypothesis R_ctx : ∀ Γ Δ l t u T, R Γ l t u T → ⊢ Γ ≡ Δ → R Δ l t u T.
 
 Hypothesis R_Pi_1 : ∀ Γ i j A B A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  R Γ (S (max i j)) (Pi i j A B) (Pi i j A' B) (Sort (max i j)).
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  R Γ (lsucc (lmax i j)) (Pi i j A B) (Pi i j A' B) (Sort (lmax i j)).
 Hypothesis R_Pi_2 : ∀ Γ i j A B B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
-  R Γ (S (max i j)) (Pi i j A B) (Pi i j A B') (Sort (max i j)).
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
+  R Γ (lsucc (lmax i j)) (Pi i j A B) (Pi i j A B') (Sort (lmax i j)).
 
 Hypothesis R_lam_1 : ∀ Γ i j A B t A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ,, (i , A) ⊢< j > t : B →
-  R Γ (max i j) (lam i j A B t) (lam i j A' B t) (Pi i j A B).
+  R Γ (lmax i j) (lam i j A B t) (lam i j A' B t) (Pi i j A B).
 Hypothesis R_lam_2 : ∀ Γ i j A B t B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
   Γ ,, (i , A) ⊢< j > t : B →
-  R Γ (max i j) (lam i j A B t) (lam i j A B' t) (Pi i j A B).
+  R Γ (lmax i j) (lam i j A B t) (lam i j A B' t) (Pi i j A B).
 Hypothesis R_lam_3 : ∀ Γ i j A B t t',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   R (Γ ,, (i , A)) j t t' B →
-  R Γ (max i j) (lam i j A B t) (lam i j A B t') (Pi i j A B).
+  R Γ (lmax i j) (lam i j A B t) (lam i j A B t') (Pi i j A B).
 
 Hypothesis R_app_1 : ∀ Γ i j A B t u A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Pi i j A B →
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ⊢< i > u : A →
   R Γ j (app i j A B t u) (app i j A' B t u) (B <[ u .. ]).
 Hypothesis R_app_2 : ∀ Γ i j A B t u B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
-  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
+  Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ⊢< i > u : A →
   R Γ j (app i j A B t u) (app i j A B' t u) (B <[ u .. ]).
 Hypothesis R_app_3 : ∀ Γ i j A B t u t',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  R Γ (max i j) t t' (Pi i j A B) →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  R Γ (lmax i j) t t' (Pi i j A B) →
   Γ ⊢< i > u : A →
   R Γ j (app i j A B t u) (app i j A B t' u) (B <[ u .. ]).
 Hypothesis R_app_4 : ∀ Γ i j A B t u u',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Pi i j A B →
   R Γ i u u' A →
   R Γ j (app i j A B t u) (app i j A B t u') (B <[ u .. ]).
 
 Hypothesis R_Sigma_1 : ∀ Γ i j A B A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  R Γ (S (max i j)) (Sigma i j A B) (Sigma i j A' B) (Sort (max i j)).
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  R Γ (lsucc (lmax i j)) (Sigma i j A B) (Sigma i j A' B) (Sort (lmax i j)).
 Hypothesis R_Sigma_2 : ∀ Γ i j A B B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
-  R Γ (S (max i j)) (Sigma i j A B) (Sigma i j A B') (Sort (max i j)).
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
+  R Γ (lsucc (lmax i j)) (Sigma i j A B) (Sigma i j A B') (Sort (lmax i j)).
 
 Hypothesis R_pair_1 : ∀ Γ i j A B a b A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< i > a : A →
   Γ ⊢< j > b : B <[ a .. ] →
-  R Γ (max i j) (pair i j A B a b) (pair i j A' B a b) (Sigma i j A B).
+  R Γ (lmax i j) (pair i j A B a b) (pair i j A' B a b) (Sigma i j A B).
 Hypothesis R_pair_2 : ∀ Γ i j A B a b B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
   Γ ⊢< i > a : A →
   Γ ⊢< j > b : B <[ a .. ] →
-  R Γ (max i j) (pair i j A B a b) (pair i j A B' a b) (Sigma i j A B).
+  R Γ (lmax i j) (pair i j A B a b) (pair i j A B' a b) (Sigma i j A B).
 Hypothesis R_pair_3 : ∀ Γ i j A B a b a',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   R Γ i a a' A →
   Γ ⊢< j > b : B <[ a .. ] →
-  R Γ (max i j) (pair i j A B a b) (pair i j A B a' b) (Sigma i j A B).
+  R Γ (lmax i j) (pair i j A B a b) (pair i j A B a' b) (Sigma i j A B).
 Hypothesis R_pair_4 : ∀ Γ i j A B a b b',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< i > a : A →
   R Γ j b b' (B <[ a .. ]) →
-  R Γ (max i j) (pair i j A B a b) (pair i j A B a b') (Sigma i j A B).
+  R Γ (lmax i j) (pair i j A B a b) (pair i j A B a b') (Sigma i j A B).
 
 Hypothesis R_pi1_1 : ∀ Γ i j A B t A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
   R Γ i (pi1 i j A B t) (pi1 i j A' B t) A.
 Hypothesis R_pi1_2 : ∀ Γ i j A B t B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
-  Γ ⊢< max i j > t : Sigma i j A B →
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
   R Γ i (pi1 i j A B t) (pi1 i j A B' t) A.
 Hypothesis R_pi1_3 : ∀ Γ i j A B t t',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  R Γ (max i j) t t' (Sigma i j A B) →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  R Γ (lmax i j) t t' (Sigma i j A B) →
   R Γ i (pi1 i j A B t) (pi1 i j A B t') A.
 
 Hypothesis R_pi2_1 : ∀ Γ i j A B t A',
-  R Γ (S i) A A' (Sort i) →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ (lsucc i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
   R Γ j (pi2 i j A B t) (pi2 i j A' B t) (B <[ (pi1 i j A B t) .. ]).
 Hypothesis R_pi2_2 : ∀ Γ i j A B t B',
-  Γ ⊢< S i > A : Sort i →
-  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
-  Γ ⊢< max i j > t : Sigma i j A B →
+  Γ ⊢< lsucc i > A : Sort i →
+  R (Γ ,, (i , A)) (lsucc j) B B' (Sort j) →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
   R Γ j (pi2 i j A B t) (pi2 i j A B' t) (B <[ (pi1 i j A B t) .. ]).
 Hypothesis R_pi2_3 : ∀ Γ i j A B t t',
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  R Γ (max i j) t t' (Sigma i j A B) →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  R Γ (lmax i j) t t' (Sigma i j A B) →
   R Γ j (pi2 i j A B t) (pi2 i j A B t') (B <[ (pi1 i j A B t) .. ]).
 
 Hypothesis R_succ : ∀ Γ t t',
-  R Γ 0 t t' Nat →
-  R Γ 0 (succ t) (succ t') Nat.
+  R Γ lzero t t' Nat →
+  R Γ lzero (succ t) (succ t') Nat.
 
 Hypothesis R_rec_1 : ∀ Γ l P t a b P',
-  R (Γ ,, (0 , Nat)) (S l) P P' (Sort l) →
-  Γ ⊢< 0 > t : Nat →
+  R (Γ ,, (lzero , Nat)) (lsucc l) P P' (Sort l) →
+  Γ ⊢< lzero > t : Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
   R Γ l (rec l P t a b) (rec l P' t a b) (P <[ t .. ]).
 Hypothesis R_rec_2 : ∀ Γ l P t a b t',
-  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-  R Γ 0 t t' Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+  R Γ lzero t t' Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
   R Γ l (rec l P t a b) (rec l P t' a b) (P <[ t .. ]).
 Hypothesis R_rec_3 : ∀ Γ l P t a b a',
-  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-  Γ ⊢< 0 > t : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+  Γ ⊢< lzero > t : Nat →
   R Γ l a a' (P <[ zero .. ]) →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
   R Γ l (rec l P t a b) (rec l P t a' b) (P <[ t .. ]).
 Hypothesis R_rec_4 : ∀ Γ l P t a b b',
-  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-  Γ ⊢< 0 > t : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+  Γ ⊢< lzero > t : Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
-  R (Γ ,, (0 , Nat) ,, (l , P)) l b b' (P <[ psucc ]) →
+  R (Γ ,, (lzero , Nat) ,, (l , P)) l b b' (P <[ psucc ]) →
   R Γ l (rec l P t a b) (rec l P t a b') (P <[ t .. ]).
 
 (** Sequences are sound, and closed under conversion of types and contexts. *)
@@ -200,7 +204,7 @@ Qed.
 
 Lemma rtc_conv Γ l A B t u :
   rtc R Γ l A t u →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   rtc R Γ l B t u.
 Proof.
   intros h hAB. induction h.
@@ -252,14 +256,14 @@ Qed.
 (** Congruence rules *)
 
 Lemma rtc_Pi Γ i j A B A' B' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
-  rtc R Γ (S (max i j)) (Sort (max i j)) (Pi i j A B) (Pi i j A' B').
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  rtc R Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Pi i j A B) (Pi i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B' : Sort j) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rtc_typing.
   lift (λ x, Pi i j A x).
   { apply R_Pi_2. all: assumption. }
   eapply (rtc_lift (λ x, Pi i j x B')). 1,3: eassumption.
@@ -268,14 +272,14 @@ Proof.
 Qed.
 
 Lemma rtc_Sigma Γ i j A B A' B' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
-  rtc R Γ (S (max i j)) (Sort (max i j)) (Sigma i j A B) (Sigma i j A' B').
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  rtc R Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Sigma i j A B) (Sigma i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B' : Sort j) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rtc_typing.
   lift (λ x, Sigma i j A x).
   { apply R_Sigma_2. all: assumption. }
   eapply (rtc_lift (λ x, Sigma i j x B')). 1,3: eassumption.
@@ -284,16 +288,16 @@ Proof.
 Qed.
 
 Lemma rtc_lam Γ i j A B t A' B' t' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ,, (i , A) ⊢< j > t : B →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
   rtc R (Γ ,, (i , A)) j B t t' →
-  rtc R Γ (max i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
+  rtc R Γ (lmax i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using rtc_sound.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
   assert (ht' : Γ ,, (i , A) ⊢< j > t' : B) by eauto using rtc_typing.
   lift (λ x, lam i j A B x).
   { apply R_lam_3. all: assumption. }
@@ -312,19 +316,19 @@ Proof.
 Qed.
 
 Lemma rtc_app Γ i j A B t u A' B' t' u' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ⊢< i > u : A →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
-  rtc R Γ (max i j) (Pi i j A B) t t' →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  rtc R Γ (lmax i j) (Pi i j A B) t t' →
   rtc R Γ i A u u' →
   rtc R Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
 Proof.
   intros hA hB ht hu hAA hBB htt huu.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< max i j > t' : Pi i j A B) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
+  assert (ht' : Γ ⊢< lmax i j > t' : Pi i j A B) by eauto using rtc_typing.
   assert (hu' : Γ ⊢< i > u ≡ u' : A) by eauto using rtc_sound.
   lift (λ x, app i j A B x u).
   { apply R_app_3. all: assumption. }
@@ -343,7 +347,7 @@ Proof.
       apply conv_sym. assumption. }
   eapply (rtc_lift (λ x, app i j x B' t' u')). 1,3: eassumption.
   intros s s' hs hss'.
-  assert (hBB' : Γ ⊢< S (max i j) > Pi i j A B ≡ Pi i j s B' : Sort (max i j)).
+  assert (hBB' : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j s B' : Sort (lmax i j)).
   { apply conv_pi'. all: assumption. }
   eapply R_conv.
   - apply R_app_1. 1: assumption.
@@ -355,18 +359,18 @@ Proof.
 Qed.
 
 Lemma rtc_pair Γ i j A B a b A' B' a' b' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< i > a : A →
   Γ ⊢< j > b : B <[ a .. ] →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
   rtc R Γ i A a a' →
   rtc R Γ j (B <[ a .. ]) b b' →
-  rtc R Γ (max i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
+  rtc R Γ (lmax i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
 Proof.
   intros hA hB ha hb hAA hBB haa hbb.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using rtc_sound.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
   assert (ha' : Γ ⊢< i > a ≡ a' : A) by eauto using rtc_sound.
   assert (hb' : Γ ⊢< j > b' : B <[ a .. ]) by eauto using rtc_typing.
   lift (λ x, pair i j A B a x).
@@ -395,17 +399,17 @@ Proof.
 Qed.
 
 Lemma rtc_pi1 Γ i j A B t A' B' t' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Sigma i j A B →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
-  rtc R Γ (max i j) (Sigma i j A B) t t' →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  rtc R Γ (lmax i j) (Sigma i j A B) t t' →
   rtc R Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< max i j > t' : Sigma i j A B) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
+  assert (ht' : Γ ⊢< lmax i j > t' : Sigma i j A B) by eauto using rtc_typing.
   lift (λ x, pi1 i j A B x).
   { apply R_pi1_3. all: assumption. }
   lift (λ x, pi1 i j A x t').
@@ -422,17 +426,17 @@ Proof.
 Qed.
 
 Lemma rtc_pi2 Γ i j A B t A' B' t' :
-  Γ ⊢< S i > A : Sort i →
-  Γ ,, (i , A) ⊢< S j > B : Sort j →
-  Γ ⊢< max i j > t : Sigma i j A B →
-  rtc R Γ (S i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (S j) (Sort j) B B' →
-  rtc R Γ (max i j) (Sigma i j A B) t t' →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
+  rtc R Γ (lsucc i) (Sort i) A A' →
+  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  rtc R Γ (lmax i j) (Sigma i j A B) t t' →
   rtc R Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< max i j > t ≡ t' : Sigma i j A B) by eauto using rtc_sound.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
+  assert (ht' : Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B) by eauto using rtc_sound.
   assert (hp : Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A B t' : A).
   { econstructor. all: eauto using conv_refl. }
   lift (λ x, pi2 i j A B x).
@@ -451,7 +455,7 @@ Proof.
       eapply conv_subst1. 2: eassumption. apply conv_sym. assumption. }
   eapply (rtc_lift (λ x, pi2 i j x B' t')). 1,3: eassumption.
   intros s s' hs hss'.
-  assert (hS : Γ ⊢< S (max i j) > Sigma i j A B ≡ Sigma i j s B' : Sort (max i j)).
+  assert (hS : Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j s B' : Sort (lmax i j)).
   { apply conv_sigma'. all: assumption. }
   eapply R_conv.
   - apply R_pi2_1. 1: assumption.
@@ -464,8 +468,8 @@ Proof.
 Qed.
 
 Lemma rtc_succ Γ t t' :
-  rtc R Γ 0 Nat t t' →
-  rtc R Γ 0 Nat (succ t) (succ t').
+  rtc R Γ lzero Nat t t' →
+  rtc R Γ lzero Nat (succ t) (succ t').
 Proof.
   intros h. induction h.
   - apply rt_step. eauto.
@@ -474,20 +478,20 @@ Proof.
 Qed.
 
 Lemma rtc_rec Γ l P t a b P' t' a' b' :
-  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
-  Γ ⊢< 0 > t : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
+  Γ ⊢< lzero > t : Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
-  rtc R (Γ ,, (0 , Nat)) (S l) (Sort l) P P' →
-  rtc R Γ 0 Nat t t' →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  rtc R (Γ ,, (lzero , Nat)) (lsucc l) (Sort l) P P' →
+  rtc R Γ lzero Nat t t' →
   rtc R Γ l (P <[ zero .. ]) a a' →
-  rtc R (Γ ,, (0 , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
+  rtc R (Γ ,, (lzero , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
   rtc R Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
 Proof.
   intros hP ht ha hb hPP htt haa hbb.
-  assert (ht' : Γ ⊢< 0 > t ≡ t' : Nat) by eauto using rtc_sound.
+  assert (ht' : Γ ⊢< lzero > t ≡ t' : Nat) by eauto using rtc_sound.
   assert (ha' : Γ ⊢< l > a' : P <[ zero .. ]) by eauto using rtc_typing.
-  assert (hb' : Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using rtc_typing.
+  assert (hb' : Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using rtc_typing.
   lift (λ x, rec l P x a b).
   { eapply R_conv.
     - apply R_rec_2. all: assumption.
@@ -514,3 +518,5 @@ Proof.
 Qed.
 
 End Congruence.
+
+End Make.

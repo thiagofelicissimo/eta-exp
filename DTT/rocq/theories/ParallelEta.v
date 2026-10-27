@@ -2,9 +2,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity Heads Reduction Congruence.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Congruence.
+
+Module Make (Import L : Levels).
+
+Include Congruence.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -29,53 +33,53 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 | peta_sort Γ l :
     ⊢ Γ →
-    Γ ⊢< S (S l) > Sort l ⇛η Sort l : Sort (S l)
+    Γ ⊢< lsucc (lsucc l) > Sort l ⇛η Sort l : Sort (lsucc l)
 
 | peta_pi Γ i j A B A' B' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< S (max i j) > Pi i j A B ⇛η Pi i j A' B' : Sort (max i j)
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Pi i j A B ⇛η Pi i j A' B' : Sort (lmax i j)
 
 | peta_lam Γ i j A B t A' B' t' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
     Γ ,, (i , A) ⊢< j > t ⇛η t' : B →
-    Γ ⊢< max i j > lam i j A B t ⇛η lam i j A' B' t' : Pi i j A B
+    Γ ⊢< lmax i j > lam i j A B t ⇛η lam i j A' B' t' : Pi i j A B
 
 | peta_app Γ i j A B t u A' B' t' u' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Pi i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B →
     Γ ⊢< i > u ⇛η u' : A →
     Γ ⊢< j > app i j A B t u ⇛η app i j A' B' t' u' : B <[ u .. ]
 
 | peta_sigma Γ i j A B A' B' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< S (max i j) > Sigma i j A B ⇛η Sigma i j A' B' : Sort (max i j)
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc (lmax i j) > Sigma i j A B ⇛η Sigma i j A' B' : Sort (lmax i j)
 
 | peta_pair Γ i j A B a b A' B' a' b' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
     Γ ⊢< i > a ⇛η a' : A →
     Γ ⊢< j > b ⇛η b' : B <[ a .. ] →
-    Γ ⊢< max i j > pair i j A B a b ⇛η pair i j A' B' a' b' : Sigma i j A B
+    Γ ⊢< lmax i j > pair i j A B a b ⇛η pair i j A' B' a' b' : Sigma i j A B
 
 | peta_pi1 Γ i j A B t A' B' t' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     Γ ⊢< i > pi1 i j A B t ⇛η pi1 i j A' B' t' : A
 
 | peta_pi2 Γ i j A B t A' B' t' :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     Γ ⊢< j > pi2 i j A B t ⇛η pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ]
 
 | peta_unit Γ l :
     ⊢ Γ →
-    Γ ⊢< S l > Unit l ⇛η Unit l : Sort l
+    Γ ⊢< lsucc l > Unit l ⇛η Unit l : Sort l
 
 | peta_star Γ l :
     ⊢ Γ →
@@ -83,21 +87,21 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 | peta_nat Γ :
     ⊢ Γ →
-    Γ ⊢< 1 > Nat ⇛η Nat : Sort 0
+    Γ ⊢< lsucc lzero > Nat ⇛η Nat : Sort lzero
 
 | peta_zero Γ :
     ⊢ Γ →
-    Γ ⊢< 0 > zero ⇛η zero : Nat
+    Γ ⊢< lzero > zero ⇛η zero : Nat
 
 | peta_succ Γ t t' :
-    Γ ⊢< 0 > t ⇛η t' : Nat →
-    Γ ⊢< 0 > succ t ⇛η succ t' : Nat
+    Γ ⊢< lzero > t ⇛η t' : Nat →
+    Γ ⊢< lzero > succ t ⇛η succ t' : Nat
 
 | peta_rec Γ l P t a b P' t' a' b' :
-    Γ ,, (0 , Nat) ⊢< S l > P ⇛η P' : Sort l →
-    Γ ⊢< 0 > t ⇛η t' : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc l > P ⇛η P' : Sort l →
+    Γ ⊢< lzero > t ⇛η t' : Nat →
     Γ ⊢< l > a ⇛η a' : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b ⇛η b' : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b ⇛η b' : P <[ psucc ] →
     Γ ⊢< l > rec l P t a b ⇛η rec l P' t' a' b' : P <[ t .. ]
 
 | peta_expand Γ l t t' T h :
@@ -107,7 +111,7 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 | peta_conv Γ l t t' A B :
     Γ ⊢< l > t ⇛η t' : A →
-    Γ ⊢< S l > A ≡ B : Sort l →
+    Γ ⊢< lsucc l > A ≡ B : Sort l →
     Γ ⊢< l > t ⇛η t' : B
 
 where "Γ ⊢< l > t ⇛η u : T" := (peta Γ l t u T).
@@ -230,7 +234,7 @@ Qed.
 
 Lemma peta_weak Γ l t u T i A :
   Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< S i > A : Sort i →
+  Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< l > S ⋅ t ⇛η S ⋅ u : S ⋅ T.
 Proof.
   intros h hA. eapply peta_ren. 1: eassumption.
@@ -293,7 +297,7 @@ Qed.
 
 Lemma PSubst_weak Γ Δ σ θ l A :
   Γ ⊢s σ ⇛η θ : Δ →
-  Γ ⊢< S l > A : Sort l →
+  Γ ⊢< lsucc l > A : Sort l →
   Γ ,, (l, A) ⊢s (σ >> ren_term S) ⇛η (θ >> ren_term S) : Δ.
 Proof.
   induction 1 as [| σ θ Δ i B h ih ho] in l, A |- *.
@@ -309,7 +313,7 @@ Qed.
 
 Lemma PSubst_up Γ Δ σ σ' l A :
   Γ ⊢s σ ⇛η σ' : Δ →
-  Γ ⊢< S l > A <[ σ ] : Sort l →
+  Γ ⊢< lsucc l > A <[ σ ] : Sort l →
   Γ ,, (l, A <[ σ ]) ⊢s up_term σ ⇛η up_term σ' : Δ ,, (l, A).
 Proof.
   intros h h'.
@@ -351,7 +355,7 @@ Qed.
 Lemma PSubst_up_nat Γ Δ σ σ' :
   ⊢ Γ →
   Γ ⊢s σ ⇛η σ' : Δ →
-  Γ ,, (0, Nat) ⊢s up_term σ ⇛η up_term σ' : Δ ,, (0, Nat).
+  Γ ,, (lzero , Nat) ⊢s up_term σ ⇛η up_term σ' : Δ ,, (lzero , Nat).
 Proof.
   intros. change Nat with (Nat <[ σ ]) at 1.
   eapply PSubst_up. 1: eassumption.
@@ -380,9 +384,9 @@ Proof.
   all: try solve [ eauto using varty_ps_subst ].
   all: try solve [ econstructor ; eauto ].
   all: try solve [ eapply meta_conv_peta ; [ econstructor ; peta_subst_ih | eqtac ] ].
-  - assert (⊢ Δ ,, (0, Nat)) by eauto using ctx_cons, typing.
-    assert (Δ ,, (0, Nat) ⊢< S l > P <[ up_term σ ] : Sort l) by eauto with binders.
-    assert (⊢ Δ ,, (0, Nat) ,, (l, P <[ up_term σ ])) by eauto using ctx_cons.
+  - assert (⊢ Δ ,, (lzero , Nat)) by eauto using ctx_cons, typing.
+    assert (Δ ,, (lzero , Nat) ⊢< lsucc l > P <[ up_term σ ] : Sort l) by eauto with binders.
+    assert (⊢ Δ ,, (lzero , Nat) ,, (l, P <[ up_term σ ])) by eauto using ctx_cons.
     eapply meta_conv_peta. 1: econstructor. 5: eqtac.
     all: peta_subst_ih.
   - destruct H0 as [hh hT].
@@ -404,9 +408,9 @@ Proof.
   induction 1 as [| Γ A Δ B l hc ih hAB].
   - constructor.
   - assert (hΔ : ⊢ Δ) by eauto using validity_ctx_conv_right.
-    assert (hBA : Δ ⊢< S l > B ≡ A : Sort l).
+    assert (hBA : Δ ⊢< lsucc l > B ≡ A : Sort l).
     { eapply conv_in_ctx_conv. 1: eassumption. apply conv_sym. assumption. }
-    assert (hB : Δ ⊢< S l > B : Sort l) by eauto using validity_conv_left.
+    assert (hB : Δ ⊢< lsucc l > B : Sort l) by eauto using validity_conv_left.
     assert (hΔB : ⊢ Δ ,, (l , B)) by eauto using ctx_cons.
     constructor.
     + change (↑ >> var) with (var >> ren_term S).
@@ -434,7 +438,7 @@ Qed.
 
 Lemma peta_conv_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t ⇛η u : T →
-  Γ ⊢< S i > A ≡ A' : Sort i →
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
   Γ ,, (i , A') ⊢< l > t ⇛η u : T.
 Proof.
   intros h hA. eapply peta_conv_ctx. 2: eassumption.
@@ -443,7 +447,7 @@ Qed.
 
 Lemma peta_conv_ty Γ l t u A B :
   Γ ⊢< l > t ⇛η u : A →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   Γ ⊢< l > t ⇛η u : B.
 Proof.
   intros. eapply peta_conv. all: eassumption.
@@ -451,7 +455,7 @@ Qed.
 
 Lemma peta_conv_ty_sym Γ l t u A B :
   Γ ⊢< l > t ⇛η u : A →
-  Γ ⊢< S l > B ≡ A : Sort l →
+  Γ ⊢< lsucc l > B ≡ A : Sort l →
   Γ ⊢< l > t ⇛η u : B.
 Proof.
   intros. eapply peta_conv. 1: eassumption. apply conv_sym. assumption.
@@ -567,94 +571,94 @@ Inductive pcong (Γ : ctx) (l : level) : term → term → term → Prop :=
 | pc_var x A T :
     ⊢ Γ →
     Γ ∋< l > x : A →
-    Γ ⊢< S l > T ≡ A : Sort l →
+    Γ ⊢< lsucc l > T ≡ A : Sort l →
     pcong Γ l (var x) (var x) T
 | pc_sort k T :
     ⊢ Γ →
-    l = S (S k) →
-    Γ ⊢< S (S (S k)) > T ≡ Sort (S k) : Sort (S (S k)) →
+    l = lsucc (lsucc k) →
+    Γ ⊢< lsucc (lsucc (lsucc k)) > T ≡ Sort (lsucc k) : Sort (lsucc (lsucc k)) →
     pcong Γ l (Sort k) (Sort k) T
 | pc_pi i j A B A' B' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    l = S (max i j) →
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)) →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    l = lsucc (lmax i j) →
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     pcong Γ l (Pi i j A B) (Pi i j A' B') T
 | pc_lam i j A B t A' B' t' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
     Γ ,, (i , A) ⊢< j > t ⇛η t' : B →
-    l = max i j →
-    Γ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j) →
+    l = lmax i j →
+    Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
     pcong Γ l (lam i j A B t) (lam i j A' B' t') T
 | pc_app i j A B t u A' B' t' u' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Pi i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B →
     Γ ⊢< i > u ⇛η u' : A →
     l = j →
-    Γ ⊢< S j > T ≡ B <[ u .. ] : Sort j →
+    Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j →
     pcong Γ l (app i j A B t u) (app i j A' B' t' u') T
 | pc_sigma i j A B A' B' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    l = S (max i j) →
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)) →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    l = lsucc (lmax i j) →
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     pcong Γ l (Sigma i j A B) (Sigma i j A' B') T
 | pc_pair i j A B a b A' B' a' b' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
     Γ ⊢< i > a ⇛η a' : A →
     Γ ⊢< j > b ⇛η b' : B <[ a .. ] →
-    l = max i j →
-    Γ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j) →
+    l = lmax i j →
+    Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
     pcong Γ l (pair i j A B a b) (pair i j A' B' a' b') T
 | pc_pi1 i j A B t A' B' t' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     l = i →
-    Γ ⊢< S i > T ≡ A : Sort i →
+    Γ ⊢< lsucc i > T ≡ A : Sort i →
     pcong Γ l (pi1 i j A B t) (pi1 i j A' B' t') T
 | pc_pi2 i j A B t A' B' t' T :
-    Γ ⊢< S i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j →
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B →
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     l = j →
-    Γ ⊢< S j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j →
+    Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j →
     pcong Γ l (pi2 i j A B t) (pi2 i j A' B' t') T
 | pc_unit k T :
     ⊢ Γ →
-    l = S k →
-    Γ ⊢< S (S k) > T ≡ Sort k : Sort (S k) →
+    l = lsucc k →
+    Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
     pcong Γ l (Unit k) (Unit k) T
 | pc_star k T :
     ⊢ Γ →
     l = k →
-    Γ ⊢< S k > T ≡ Unit k : Sort k →
+    Γ ⊢< lsucc k > T ≡ Unit k : Sort k →
     pcong Γ l (star k) (star k) T
 | pc_nat T :
     ⊢ Γ →
-    l = 1 →
-    Γ ⊢< 2 > T ≡ Sort 0 : Sort 1 →
+    l = lsucc lzero →
+    Γ ⊢< lsucc (lsucc lzero) > T ≡ Sort lzero : Sort (lsucc lzero) →
     pcong Γ l Nat Nat T
 | pc_zero T :
     ⊢ Γ →
-    l = 0 →
-    Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+    l = lzero →
+    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
     pcong Γ l zero zero T
 | pc_succ t t' T :
-    Γ ⊢< 0 > t ⇛η t' : Nat →
-    l = 0 →
-    Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+    Γ ⊢< lzero > t ⇛η t' : Nat →
+    l = lzero →
+    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
     pcong Γ l (succ t) (succ t') T
 | pc_rec k P t a b P' t' a' b' T :
-    Γ ,, (0 , Nat) ⊢< S k > P ⇛η P' : Sort k →
-    Γ ⊢< 0 > t ⇛η t' : Nat →
+    Γ ,, (lzero , Nat) ⊢< lsucc k > P ⇛η P' : Sort k →
+    Γ ⊢< lzero > t ⇛η t' : Nat →
     Γ ⊢< k > a ⇛η a' : P <[ zero .. ] →
-    Γ ,, (0 , Nat) ,, (k , P) ⊢< k > b ⇛η b' : P <[ psucc ] →
+    Γ ,, (lzero , Nat) ,, (k , P) ⊢< k > b ⇛η b' : P <[ psucc ] →
     l = k →
-    Γ ⊢< S k > T ≡ P <[ t .. ] : Sort k →
+    Γ ⊢< lsucc k > T ≡ P <[ t .. ] : Sort k →
     pcong Γ l (rec k P t a b) (rec k P' t' a' b') T.
 
 Lemma pcong_peta Γ l t c T :
@@ -667,7 +671,7 @@ Qed.
 
 Lemma pcong_conv Γ l t c A B :
   pcong Γ l t c A →
-  Γ ⊢< S l > A ≡ B : Sort l →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
   pcong Γ l t c B.
 Proof.
   intros h hAB. destruct h. all: subst.
@@ -680,7 +684,7 @@ Lemma peta_inv Γ l t v T :
   ∃ H c, v = etas H c ∧ neghs Γ T H ∧ pcong Γ l t c T.
 Proof.
   intros h.
-  assert (hT : Γ ⊢< S l > T : Sort l).
+  assert (hT : Γ ⊢< lsucc l > T : Sort l).
   { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
   induction h.
   16:{ destruct IHh as (Hs & c & -> & hH & hc). 1: assumption.
@@ -698,7 +702,7 @@ Qed.
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
-  Γ ⊢< 1 > T ≡ Nat : Sort 0 →
+  Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
   pcong Γ l t v T.
 Proof.
   intros h hT.
@@ -722,7 +726,7 @@ Qed.
 
 Lemma peta_succ_inv `{HI : Injectivity} Γ l n v T :
   Γ ⊢< l > succ n ⇛η v : T →
-  ∃ n', v = succ n' ∧ Γ ⊢< 0 > n ⇛η n' : Nat.
+  ∃ n', v = succ n' ∧ Γ ⊢< lzero > n ⇛η n' : Nat.
 Proof.
   intros h.
   destruct (peta_inv _ _ _ _ _ h) as (Hs & c & -> & hH & hc).
@@ -739,32 +743,32 @@ Qed.
   Lemma 2.6, the premises of the former are the ones of [t] up to conversion. *)
 
 Lemma peta_pi_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< S (max i j) > Pi i j A1 B1 ⇛η Pi i j A3 B3 : Sort (max i j).
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Pi i j A1 B1 ⇛η Pi i j A3 B3 : Sort (lmax i j).
 Proof.
   intros hA hA1 hB1. constructor. 1: assumption.
   eapply peta_conv_ext. all: eassumption.
 Qed.
 
 Lemma peta_sigma_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< S (max i j) > Sigma i j A1 B1 ⇛η Sigma i j A3 B3 : Sort (max i j).
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Sigma i j A1 B1 ⇛η Sigma i j A3 B3 : Sort (lmax i j).
 Proof.
   intros hA hA1 hB1. constructor. 1: assumption.
   eapply peta_conv_ext. all: eassumption.
 Qed.
 
 Lemma peta_lam_at Γ i j A B A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
   Γ ,, (i , A) ⊢< j > t1 ⇛η t3 : B →
-  Γ ⊢< max i j > lam i j A1 B1 t1 ⇛η lam i j A3 B3 t3 : Pi i j A B.
+  Γ ⊢< lmax i j > lam i j A1 B1 t1 ⇛η lam i j A3 B3 t3 : Pi i j A B.
 Proof.
   intros hA hB hA1 hB1 ht1.
   eapply peta_conv_ty_sym. 2: (apply conv_pi' ; eassumption).
@@ -775,12 +779,12 @@ Proof.
 Qed.
 
 Lemma peta_app_at Γ i j A B u A1 B1 t1 u1 A3 B3 t3 u3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
   Γ ⊢< i > u ≡ u1 : A →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< max i j > t1 ⇛η t3 : Pi i j A B →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lmax i j > t1 ⇛η t3 : Pi i j A B →
   Γ ⊢< i > u1 ⇛η u3 : A →
   Γ ⊢< j > app i j A1 B1 t1 u1 ⇛η app i j A3 B3 t3 u3 : B <[ u .. ].
 Proof.
@@ -794,14 +798,14 @@ Proof.
 Qed.
 
 Lemma peta_pair_at Γ i j A B a A1 B1 a1 b1 A3 B3 a3 b3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
   Γ ⊢< i > a ≡ a1 : A →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
   Γ ⊢< i > a1 ⇛η a3 : A →
   Γ ⊢< j > b1 ⇛η b3 : B <[ a .. ] →
-  Γ ⊢< max i j > pair i j A1 B1 a1 b1 ⇛η pair i j A3 B3 a3 b3 : Sigma i j A B.
+  Γ ⊢< lmax i j > pair i j A1 B1 a1 b1 ⇛η pair i j A3 B3 a3 b3 : Sigma i j A B.
 Proof.
   intros hA hB ha ha1 hB1 ha1' hb1.
   eapply peta_conv_ty_sym. 2: (apply conv_sigma' ; eassumption).
@@ -813,11 +817,11 @@ Proof.
 Qed.
 
 Lemma peta_pi1_at Γ i j A B A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< max i j > t1 ⇛η t3 : Sigma i j A B →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lmax i j > t1 ⇛η t3 : Sigma i j A B →
   Γ ⊢< i > pi1 i j A1 B1 t1 ⇛η pi1 i j A3 B3 t3 : A.
 Proof.
   intros hA hB hA1 hB1 ht1.
@@ -829,12 +833,12 @@ Proof.
 Qed.
 
 Lemma peta_pi2_at Γ i j A B t A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< max i j > t ≡ t1 : Sigma i j A B →
-  Γ ⊢< S i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< max i j > t1 ⇛η t3 : Sigma i j A B →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lmax i j > t ≡ t1 : Sigma i j A B →
+  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
+  Γ ⊢< lmax i j > t1 ⇛η t3 : Sigma i j A B →
   Γ ⊢< j > pi2 i j A1 B1 t1 ⇛η pi2 i j A3 B3 t3 : B <[ (pi1 i j A B t) .. ].
 Proof.
   intros hA hB ht hA1 hB1 ht1.
@@ -848,12 +852,12 @@ Proof.
 Qed.
 
 Lemma peta_rec_at Γ l P t P1 t1 a1 b1 P3 t3 a3 b3 :
-  Γ ,, (0 , Nat) ⊢< S l > P ≡ P1 : Sort l →
-  Γ ⊢< 0 > t ≡ t1 : Nat →
-  Γ ,, (0 , Nat) ⊢< S l > P1 ⇛η P3 : Sort l →
-  Γ ⊢< 0 > t1 ⇛η t3 : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P1 : Sort l →
+  Γ ⊢< lzero > t ≡ t1 : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P1 ⇛η P3 : Sort l →
+  Γ ⊢< lzero > t1 ⇛η t3 : Nat →
   Γ ⊢< l > a1 ⇛η a3 : P <[ zero .. ] →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b1 ⇛η b3 : P <[ psucc ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b1 ⇛η b3 : P <[ psucc ] →
   Γ ⊢< l > rec l P1 t1 a1 b1 ⇛η rec l P3 t3 a3 b3 : P <[ t .. ].
 Proof.
   intros hP ht hP1 ht1 ha1 hb1.
@@ -875,10 +879,10 @@ Qed.
 Lemma pc_pi_inv Γ l i j A B c T :
   pcong Γ l (Pi i j A B) c T →
   ∃ A' B', c = Pi i j A' B' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
-    l = S (max i j) ∧
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)).
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    l = lsucc (lmax i j) ∧
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)).
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -886,10 +890,10 @@ Qed.
 Lemma pc_sigma_inv Γ l i j A B c T :
   pcong Γ l (Sigma i j A B) c T →
   ∃ A' B', c = Sigma i j A' B' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
-    l = S (max i j) ∧
-    Γ ⊢< S (S (max i j)) > T ≡ Sort (max i j) : Sort (S (max i j)).
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    l = lsucc (lmax i j) ∧
+    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)).
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -897,11 +901,11 @@ Qed.
 Lemma pc_lam_inv Γ l i j A B t c T :
   pcong Γ l (lam i j A B t) c T →
   ∃ A' B' t', c = lam i j A' B' t' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
     Γ ,, (i , A) ⊢< j > t ⇛η t' : B ∧
-    l = max i j ∧
-    Γ ⊢< S (max i j) > T ≡ Pi i j A B : Sort (max i j).
+    l = lmax i j ∧
+    Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j).
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -909,12 +913,12 @@ Qed.
 Lemma pc_app_inv Γ l i j A B t u c T :
   pcong Γ l (app i j A B t u) c T →
   ∃ A' B' t' u', c = app i j A' B' t' u' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
-    Γ ⊢< max i j > t ⇛η t' : Pi i j A B ∧
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B ∧
     Γ ⊢< i > u ⇛η u' : A ∧
     l = j ∧
-    Γ ⊢< S j > T ≡ B <[ u .. ] : Sort j.
+    Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j.
 Proof.
   intros h. inversion h. subst. eauto 15.
 Qed.
@@ -922,12 +926,12 @@ Qed.
 Lemma pc_pair_inv Γ l i j A B a b c T :
   pcong Γ l (pair i j A B a b) c T →
   ∃ A' B' a' b', c = pair i j A' B' a' b' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
     Γ ⊢< i > a ⇛η a' : A ∧
     Γ ⊢< j > b ⇛η b' : B <[ a .. ] ∧
-    l = max i j ∧
-    Γ ⊢< S (max i j) > T ≡ Sigma i j A B : Sort (max i j).
+    l = lmax i j ∧
+    Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j).
 Proof.
   intros h. inversion h. subst. eauto 15.
 Qed.
@@ -935,11 +939,11 @@ Qed.
 Lemma pc_pi1_inv Γ l i j A B t c T :
   pcong Γ l (pi1 i j A B t) c T →
   ∃ A' B' t', c = pi1 i j A' B' t' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B ∧
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B ∧
     l = i ∧
-    Γ ⊢< S i > T ≡ A : Sort i.
+    Γ ⊢< lsucc i > T ≡ A : Sort i.
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -947,11 +951,11 @@ Qed.
 Lemma pc_pi2_inv Γ l i j A B t c T :
   pcong Γ l (pi2 i j A B t) c T →
   ∃ A' B' t', c = pi2 i j A' B' t' ∧
-    Γ ⊢< S i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< S j > B ⇛η B' : Sort j ∧
-    Γ ⊢< max i j > t ⇛η t' : Sigma i j A B ∧
+    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B ∧
     l = j ∧
-    Γ ⊢< S j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j.
+    Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j.
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -959,9 +963,9 @@ Qed.
 Lemma pc_succ_inv Γ l t c T :
   pcong Γ l (succ t) c T →
   ∃ t', c = succ t' ∧
-    Γ ⊢< 0 > t ⇛η t' : Nat ∧
-    l = 0 ∧
-    Γ ⊢< 1 > T ≡ Nat : Sort 0.
+    Γ ⊢< lzero > t ⇛η t' : Nat ∧
+    l = lzero ∧
+    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero.
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -969,12 +973,12 @@ Qed.
 Lemma pc_rec_inv Γ l k P t a b c T :
   pcong Γ l (rec k P t a b) c T →
   ∃ P' t' a' b', c = rec k P' t' a' b' ∧
-    Γ ,, (0 , Nat) ⊢< S k > P ⇛η P' : Sort k ∧
-    Γ ⊢< 0 > t ⇛η t' : Nat ∧
+    Γ ,, (lzero , Nat) ⊢< lsucc k > P ⇛η P' : Sort k ∧
+    Γ ⊢< lzero > t ⇛η t' : Nat ∧
     Γ ⊢< k > a ⇛η a' : P <[ zero .. ] ∧
-    Γ ,, (0 , Nat) ,, (k , P) ⊢< k > b ⇛η b' : P <[ psucc ] ∧
+    Γ ,, (lzero , Nat) ,, (k , P) ⊢< k > b ⇛η b' : P <[ psucc ] ∧
     l = k ∧
-    Γ ⊢< S k > T ≡ P <[ t .. ] : Sort k.
+    Γ ⊢< lsucc k > T ≡ P <[ t .. ] : Sort k.
 Proof.
   intros h. inversion h. subst. eauto 15.
 Qed.
@@ -1086,3 +1090,5 @@ Proof.
     all: eapply peta_conv_ty_sym ; [ eapply peta_rec_at | eassumption ].
     all: eauto using peta_conv_sound.
 Qed.
+
+End Make.

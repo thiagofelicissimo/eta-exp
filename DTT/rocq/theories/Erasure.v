@@ -1,9 +1,13 @@
 (** * Comparing long normal forms up to erasure (Section 3.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity LongNormalForms Heads AnnotIrr.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require AnnotIrr.
+
+Module Make (Import L : Levels).
+
+Include AnnotIrr.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -89,7 +93,7 @@ Lemma erase_nf_ne :
     ∀ v', Γ ⊢nf< l > v' : T → erase v = erase v' → Γ ⊢< l > v ≈ v' : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T →
     ∀ l' n' T', Γ ⊢ne< l' > n' : T' → erase n = erase n' →
-    Γ ⊢< l > n ≈ n' : T ∧ l = l' ∧ Γ ⊢< S l > T ≡ T' : Sort l).
+    Γ ⊢< l > n ≈ n' : T ∧ l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l).
 Proof.
   apply nf_mutind.
   - (* universe *)
@@ -98,7 +102,7 @@ Proof.
   - (* Π *)
     intros Γ i j A B hA ihA hB ihB v' hv' e. symmetry in e. erase_inv.
     nf_invert hv'.
-    assert (hAA : Γ ⊢< S i > A ≈ v'1 : Sort i) by (apply ihA ; auto).
+    assert (hAA : Γ ⊢< lsucc i > A ≈ v'1 : Sort i) by (apply ihA ; auto).
     constructor. 1: assumption.
     apply ihB. 2: auto.
     eapply nf_conv_ctx. 1: eassumption.
@@ -106,7 +110,7 @@ Proof.
   - (* Σ *)
     intros Γ i j A B hA ihA hB ihB v' hv' e. symmetry in e. erase_inv.
     nf_invert hv'.
-    assert (hAA : Γ ⊢< S i > A ≈ v'1 : Sort i) by (apply ihA ; auto).
+    assert (hAA : Γ ⊢< lsucc i > A ≈ v'1 : Sort i) by (apply ihA ; auto).
     constructor. 1: assumption.
     apply ihB. 2: auto.
     eapply nf_conv_ctx. 1: eassumption.
@@ -133,7 +137,7 @@ Proof.
     nf_invert hv'.
     rename l into i', l0 into j'.
     match goal with
-    | h : Γ ⊢< S (max i' j') > Pi i j A B ≡ Pi i' j' ?A' ?B' : Sort (max i' j') |- _ =>
+    | h : Γ ⊢< lsucc (lmax i' j') > Pi i j A B ≡ Pi i' j' ?A' ?B' : Sort (lmax i' j') |- _ =>
       destruct (pi_inj _ _ _ _ _ _ _ _ _ _ h) as (-> & -> & hAA & hBB)
     end.
     constructor. 1,2: assumption.
@@ -146,7 +150,7 @@ Proof.
     nf_invert hv'.
     rename l into i', l0 into j'.
     match goal with
-    | h : Γ ⊢< S (max i' j') > Sigma i j A B ≡ Sigma i' j' ?A' ?B' : Sort (max i' j') |- _ =>
+    | h : Γ ⊢< lsucc (lmax i' j') > Sigma i j A B ≡ Sigma i' j' ?A' ?B' : Sort (lmax i' j') |- _ =>
       destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ h) as (-> & -> & hAA & hBB)
     end.
     assert (haa : Γ ⊢< i' > a ≈ v'3 : A).
@@ -183,7 +187,7 @@ Proof.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
-    | h : Γ ⊢ne< max i' j' > ?m : Pi i' j' ?A' ?B' |- _ =>
+    | h : Γ ⊢ne< lmax i' j' > ?m : Pi i' j' ?A' ?B' |- _ =>
       destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hPi)
     end.
     rewrite el in hPi.
@@ -200,7 +204,7 @@ Proof.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
-    | h : Γ ⊢ne< max i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
+    | h : Γ ⊢ne< lmax i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
       destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hSig)
     end.
     rewrite el in hSig.
@@ -214,7 +218,7 @@ Proof.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
-    | h : Γ ⊢ne< max i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
+    | h : Γ ⊢ne< lmax i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
       destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hSig)
     end.
     rewrite el in hSig.
@@ -228,10 +232,10 @@ Proof.
   - (* recursor *)
     intros Γ l P n w1 w2 hP ihP hn ihn hw1 ihw1 hw2 ihw2 l' n' T' hn' e. symmetry in e. erase_inv.
     apply ne_inv in hn'. inversion hn'. subst.
-    assert (hPP : Γ ,, (0, Nat) ⊢< S l > P ≈ n'1 : Sort l) by (apply ihP ; auto).
-    assert (hPc : Γ ,, (0, Nat) ⊢< S l > P ≡ n'1 : Sort l) by (apply annirr_conv ; assumption).
+    assert (hPP : Γ ,, (lzero , Nat) ⊢< lsucc l > P ≈ n'1 : Sort l) by (apply ihP ; auto).
+    assert (hPc : Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ n'1 : Sort l) by (apply annirr_conv ; assumption).
     match goal with
-    | h : Γ ⊢ne< 0 > n'2 : Nat |- _ =>
+    | h : Γ ⊢ne< lzero > n'2 : Nat |- _ =>
       destruct (ihn _ _ _ h ltac:(auto)) as (hnn & _ & _)
     end.
     split. 2: split.
@@ -271,9 +275,11 @@ Lemma erase_ne Γ l l' n n' T T' :
   Γ ⊢ne< l > n : T →
   Γ ⊢ne< l' > n' : T' →
   erase n = erase n' →
-  Γ ⊢< l > n ≈ n' : T ∧ l = l' ∧ Γ ⊢< S l > T ≡ T' : Sort l.
+  Γ ⊢< l > n ≈ n' : T ∧ l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l.
 Proof.
   intros. eapply (proj2 erase_nf_ne). all: eassumption.
 Qed.
 
 End Erasure.
+
+End Make.

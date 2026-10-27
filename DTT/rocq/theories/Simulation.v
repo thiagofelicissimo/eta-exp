@@ -1,9 +1,13 @@
 (** * Transporting reductions along annotation irrelevance (Section 9) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
-  MetaUtil Injectivity Heads AnnotIrr ParallelEta ParallelBeta.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Confluence.
+
+Module Make (Import L : Levels).
+
+Include Confluence.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -19,32 +23,32 @@ Set Default Goal Selector "!".
   reference term. *)
 
 Lemma ai_pi_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ⊢< S i > A1 ≈ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ≈ B3 : Sort j →
-  Γ ⊢< S (max i j) > Pi i j A1 B1 ≈ Pi i j A3 B3 : Sort (max i j).
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ⊢< lsucc i > A1 ≈ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ≈ B3 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Pi i j A1 B1 ≈ Pi i j A3 B3 : Sort (lmax i j).
 Proof.
   intros hA hA1 hB1. constructor. 1: assumption.
   eapply annirr_conv_ty_in_ctx. all: eassumption.
 Qed.
 
 Lemma ai_sigma_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ⊢< S i > A1 ≈ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B1 ≈ B3 : Sort j →
-  Γ ⊢< S (max i j) > Sigma i j A1 B1 ≈ Sigma i j A3 B3 : Sort (max i j).
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ⊢< lsucc i > A1 ≈ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B1 ≈ B3 : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Sigma i j A1 B1 ≈ Sigma i j A3 B3 : Sort (lmax i j).
 Proof.
   intros hA hA1 hB1. constructor. 1: assumption.
   eapply annirr_conv_ty_in_ctx. all: eassumption.
 Qed.
 
 Lemma ai_lam_at Γ i j A B A1 B1 s1 A3 B3 s3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A ≡ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B3 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B3 : Sort j →
   Γ ,, (i , A) ⊢< j > s1 ≈ s3 : B →
-  Γ ⊢< max i j > lam i j A1 B1 s1 ≈ lam i j A3 B3 s3 : Pi i j A B.
+  Γ ⊢< lmax i j > lam i j A1 B1 s1 ≈ lam i j A3 B3 s3 : Pi i j A B.
 Proof.
   intros hA1 hB1 hA3 hB3 hs.
   eapply annirr_conv_ty_sym. 2: (apply conv_pi' ; [ exact hA1 | exact hB1 ]).
@@ -57,12 +61,12 @@ Proof.
 Qed.
 
 Lemma ai_app_at Γ i j A B u A1 B1 s1 v1 A3 B3 s3 v3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A ≡ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B3 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B3 : Sort j →
   Γ ⊢< i > u ≡ v1 : A →
-  Γ ⊢< max i j > s1 ≈ s3 : Pi i j A B →
+  Γ ⊢< lmax i j > s1 ≈ s3 : Pi i j A B →
   Γ ⊢< i > v1 ≈ v3 : A →
   Γ ⊢< j > app i j A1 B1 s1 v1 ≈ app i j A3 B3 s3 v3 : B <[ u .. ].
 Proof.
@@ -77,14 +81,14 @@ Proof.
 Qed.
 
 Lemma ai_pair_at Γ i j A B a A1 B1 a1 b1 A3 B3 a3 b3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A ≡ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B3 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B3 : Sort j →
   Γ ⊢< i > a ≡ a1 : A →
   Γ ⊢< i > a1 ≈ a3 : A →
   Γ ⊢< j > b1 ≈ b3 : B <[ a .. ] →
-  Γ ⊢< max i j > pair i j A1 B1 a1 b1 ≈ pair i j A3 B3 a3 b3 : Sigma i j A B.
+  Γ ⊢< lmax i j > pair i j A1 B1 a1 b1 ≈ pair i j A3 B3 a3 b3 : Sigma i j A B.
 Proof.
   intros hA1 hB1 hA3 hB3 ha ha' hb.
   eapply annirr_conv_ty_sym. 2: (apply conv_sigma' ; [ exact hA1 | exact hB1 ]).
@@ -97,11 +101,11 @@ Proof.
 Qed.
 
 Lemma ai_pi1_at Γ i j A B A1 B1 s1 A3 B3 s3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A ≡ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B3 : Sort j →
-  Γ ⊢< max i j > s1 ≈ s3 : Sigma i j A B →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B3 : Sort j →
+  Γ ⊢< lmax i j > s1 ≈ s3 : Sigma i j A B →
   Γ ⊢< i > pi1 i j A1 B1 s1 ≈ pi1 i j A3 B3 s3 : A.
 Proof.
   intros hA1 hB1 hA3 hB3 hs.
@@ -114,12 +118,12 @@ Proof.
 Qed.
 
 Lemma ai_pi2_at Γ i j A B t A1 B1 s1 A3 B3 s3 :
-  Γ ⊢< S i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B1 : Sort j →
-  Γ ⊢< S i > A ≡ A3 : Sort i →
-  Γ ,, (i , A) ⊢< S j > B ≡ B3 : Sort j →
-  Γ ⊢< max i j > t ≡ s1 : Sigma i j A B →
-  Γ ⊢< max i j > s1 ≈ s3 : Sigma i j A B →
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A3 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B3 : Sort j →
+  Γ ⊢< lmax i j > t ≡ s1 : Sigma i j A B →
+  Γ ⊢< lmax i j > s1 ≈ s3 : Sigma i j A B →
   Γ ⊢< j > pi2 i j A1 B1 s1 ≈ pi2 i j A3 B3 s3 : B <[ (pi1 i j A B t) .. ].
 Proof.
   intros hA1 hB1 hA3 hB3 ht hs.
@@ -134,12 +138,12 @@ Proof.
 Qed.
 
 Lemma ai_rec_at Γ l P n P1 n1 a1 b1 P3 n3 a3 b3 :
-  Γ ,, (0 , Nat) ⊢< S l > P ≡ P1 : Sort l →
-  Γ ⊢< 0 > n ≡ n1 : Nat →
-  Γ ,, (0 , Nat) ⊢< S l > P1 ≈ P3 : Sort l →
-  Γ ⊢< 0 > n1 ≈ n3 : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P1 : Sort l →
+  Γ ⊢< lzero > n ≡ n1 : Nat →
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P1 ≈ P3 : Sort l →
+  Γ ⊢< lzero > n1 ≈ n3 : Nat →
   Γ ⊢< l > a1 ≈ a3 : P <[ zero .. ] →
-  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b1 ≈ b3 : P <[ psucc ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b1 ≈ b3 : P <[ psucc ] →
   Γ ⊢< l > rec l P1 n1 a1 b1 ≈ rec l P3 n3 a3 b3 : P <[ n .. ].
 Proof.
   intros hP hn hP1 hn1 ha hb.
@@ -276,9 +280,9 @@ Proof.
 Qed.
 
 Lemma AISubst_two Γ l P n n' r r' :
-  Γ ⊢< 0 > n ≈ n' : Nat →
+  Γ ⊢< lzero > n ≈ n' : Nat →
   Γ ⊢< l > r ≈ r' : P <[ n .. ] →
-  Γ ⊢s (r .: n ..) ≈ (r' .: n' ..) : Γ ,, (0 , Nat) ,, (l , P).
+  Γ ⊢s (r .: n ..) ≈ (r' .: n' ..) : Γ ,, (lzero , Nat) ,, (l , P).
 Proof.
   intros hn hr. apply ai_scons_alt.
   - apply AISubst_one. assumption.
@@ -435,10 +439,10 @@ Proof.
     destruct (IHhu2 _ _ _ _ (annirr_sym _ _ _ _ _ hm)) as (m3 & hm3 & hm3').
     destruct (IHhu3 _ _ _ _ (annirr_sym _ _ _ _ _ ha)) as (a3 & ha3 & ha3').
     destruct (IHhu4 _ _ _ _ (annirr_sym _ _ _ _ _ hb)) as (b3 & hb3 & hb3').
-    assert (hPc : Γ ,, (0, Nat) ⊢< S l0 > P ≡ P3 : Sort l0).
+    assert (hPc : Γ ,, (lzero , Nat) ⊢< lsucc l0 > P ≡ P3 : Sort l0).
     { eapply conv_trans. 1: (apply annirr_conv ; eassumption).
       eapply pred_beta_conv. 2: eassumption. eauto using annirr_typing_r. }
-    assert (hmc : Γ ⊢< 0 > t0 ≡ m3 : Nat).
+    assert (hmc : Γ ⊢< lzero > t0 ≡ m3 : Nat).
     { eapply conv_trans. 1: (apply annirr_conv ; eassumption).
       eapply pred_beta_conv. 2: eassumption. eauto using annirr_typing_r. }
     assert (hrec : Γ ⊢< l0 > rec l0 P3 m3 a3 b3 ≈ rec l0 P' t' a' b' : P <[ t0 .. ]).
@@ -457,3 +461,5 @@ Proof.
 Qed.
 
 End SimulationBeta.
+
+End Make.

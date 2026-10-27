@@ -5,8 +5,13 @@
   "Assume Hypothesis 2.7". *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import
-  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory.
+From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require MetaUtil.
+
+Module Make (Import L : Levels).
+
+Include MetaUtil.Make L.
+
 
 Import ListNotations.
 Import CombineNotations.
@@ -28,12 +33,12 @@ Inductive canonical : term → Prop :=
 (** The situations allowed by Hypothesis 2.7 for convertible canonical types. *)
 Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
 | cc_pi i j A B A' B' :
-    Γ ⊢< S i > A ≡ A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     canonical_conv Γ (Pi i j A B) (Pi i j A' B')
 | cc_sigma i j A B A' B' :
-    Γ ⊢< S i > A ≡ A' : Sort i →
-    Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     canonical_conv Γ (Sigma i j A B) (Sigma i j A' B')
 | cc_sort k : canonical_conv Γ (Sort k) (Sort k)
 | cc_unit k : canonical_conv Γ (Unit k) (Unit k)
@@ -45,7 +50,7 @@ Class Injectivity : Prop :=
     ∀ Γ l C C',
       canonical C →
       canonical C' →
-      Γ ⊢< S l > C ≡ C' : Sort l →
+      Γ ⊢< lsucc l > C ≡ C' : Sort l →
       canonical_conv Γ C C'.
 
 (** Applies Hypothesis 2.7 to a conversion between canonical types in the hypothesis
@@ -62,21 +67,23 @@ Section Injectivity.
 Context `{Injectivity}.
 
 Lemma pi_inj Γ l i j A B i' j' A' B' :
-  Γ ⊢< S l > Pi i j A B ≡ Pi i' j' A' B' : Sort l →
+  Γ ⊢< lsucc l > Pi i j A B ≡ Pi i' j' A' B' : Sort l →
   i = i' ∧ j = j' ∧
-  Γ ⊢< S i > A ≡ A' : Sort i ∧
-  Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j.
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j.
 Proof.
   intros h. inj h. auto.
 Qed.
 
 Lemma sigma_inj Γ l i j A B i' j' A' B' :
-  Γ ⊢< S l > Sigma i j A B ≡ Sigma i' j' A' B' : Sort l →
+  Γ ⊢< lsucc l > Sigma i j A B ≡ Sigma i' j' A' B' : Sort l →
   i = i' ∧ j = j' ∧
-  Γ ⊢< S i > A ≡ A' : Sort i ∧
-  Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j.
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j.
 Proof.
   intros h. inj h. auto.
 Qed.
 
 End Injectivity.
+
+End Make.

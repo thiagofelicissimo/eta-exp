@@ -11,6 +11,9 @@ Makefile.coq: _CoqProject
 
 autosubst:
 	$(AUTOSUBST) -f -s urocq -v ge813 -p ./theories/autosubst/Ast_preamble.v -o ./theories/autosubst/Ast.v ./theories/autosubst/Ast.sig
+	# The syntax is part of the functor over the universe levels (Levels.v).
+	sed -i '/^From Stdlib Require Import Setoid Morphisms Relation_Definitions./a Module Make (Import L : Levels).' ./theories/autosubst/Ast.v
+	printf '\nEnd Make.\n' >> ./theories/autosubst/Ast.v
 
 force _CoqProject Makefile: ;
 
