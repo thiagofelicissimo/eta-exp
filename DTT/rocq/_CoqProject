@@ -24,3 +24,4 @@ theories/Commutation.v
 theories/AbstractRewriting.v
 theories/Confluence.v
 theories/Simulation.v
+theories/Postponement.v
