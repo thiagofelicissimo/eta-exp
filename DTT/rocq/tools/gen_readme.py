@@ -1,0 +1,131 @@
+"""Generates the README of DTT, with the table linking the paper and the formalisation.
+
+Run from the DTT directory: python3 rocq/tools/gen_readme.py > README.md
+"""
+import re, sys
+
+T = 'rocq/theories/'
+
+# (paper item, [(file, declaration)]); a declaration None links to the file.
+TABLE = [
+  ('Section 2: the type system', None),
+  ('Definition 2.1 (terms and contexts)', [('autosubst/Ast.sig', None), ('Typing.v', 'ctx')]),
+  ('Definition 2.2 (typing and conversion)', [('Typing.v', 'varty'), ('Typing.v', 'typing'), ('Typing.v', 'ConvCtx')]),
+  ('Proposition 2.4(1) (weakening)', [('BasicMetaTheory.v', 'type_ren'), ('BasicMetaTheory.v', 'conv_ren')]),
+  ('Proposition 2.4(2) (substitution)', [('BasicMetaTheory.v', 'subst_ty'), ('BasicMetaTheory.v', 'subst_conv')]),
+  ('Proposition 2.4(3) (context conversion)', [('BasicMetaTheory.v', 'conv_in_ctx_ty'), ('BasicMetaTheory.v', 'conv_in_ctx_conv')]),
+  ('Proposition 2.4(4) (validity)', [('BasicMetaTheory.v', 'validity_ty_ctx'), ('BasicMetaTheory.v', 'validity_ty_ty'), ('BasicMetaTheory.v', 'validity_conv_left'), ('BasicMetaTheory.v', 'validity_conv_right')]),
+  ('Proposition 2.4(5) (inversion)', [('BasicMetaTheory.v', 'type_inv_data'), ('BasicMetaTheory.v', 'type_inv')]),
+  ('Proposition 2.4(6) (uniqueness of types)', [('BasicMetaTheory.v', 'var_unique'), ('BasicMetaTheory.v', 'type_sort_unique')]),
+  ('Lemma 2.6 (convertible premises)', [('ParallelEta.v', 'peta_pi_at'), ('Simulation.v', 'ai_pi_at'), ('Congruence.v', 'rtc_Pi')]),
+  ('Hypothesis 2.7 (injectivity and non-confusion of type formers)', [('Injectivity.v', 'canonical'), ('Injectivity.v', 'canonical_conv'), ('Injectivity.v', 'Injectivity')]),
+  ('Section 3: η-long β-normal forms and annotation irrelevance', None),
+  ('Definition 3.1 (η-long β-normal forms)', [('LongNormalForms.v', 'no_neg'), ('LongNormalForms.v', 'nf')]),
+  ('Definition 3.2 (annotation irrelevance)', [('AnnotIrr.v', 'annirr')]),
+  ('Lemma 3.3 (basic properties of annotation irrelevance)', [('AnnotIrr.v', 'annirr_refl'), ('AnnotIrr.v', 'annirr_weak'), ('AnnotIrr.v', 'annirr_conv_ctx'), ('AnnotIrr.v', 'annirr_conv')]),
+  ('Lemma 3.4 (symmetry and transitivity)', [('AnnotIrr.v', 'annirr_sym'), ('AnnotIrr.v', 'annirr_trans')]),
+  ('Lemma 3.5 (substitution for annotation irrelevance)', [('AnnotIrr.v', 'annirr_subst')]),
+  ('Lemma 3.6', [('AnnotIrr.v', 'annirr_nf'), ('AnnotIrr.v', 'annirr_ne')]),
+  ('Definition 3.7 (erasure)', [('Erasure.v', 'eterm'), ('Erasure.v', 'erase')]),
+  ('Lemma 3.8', [('Erasure.v', 'annirr_erase')]),
+  ('Proposition 3.9', [('Erasure.v', 'erase_nf'), ('Erasure.v', 'erase_ne')]),
+  ('Section 4: reduction', None),
+  ('Definition 4.1 (β-reduction)', [('Reduction.v', 'red_beta')]),
+  ('Definition 4.2 (negative heads)', [('Heads.v', 'is_head'), ('Heads.v', 'hlvl'), ('Heads.v', 'negh')]),
+  ('Definition 4.3 (η-expansion of a term along a head)', [('Heads.v', 'eta_exp')]),
+  ('Lemma 4.4 (typing of η-expansions)', [('Heads.v', 'eta_typing')]),
+  ('Lemma 4.5 (compatibility with expansions)', [('AnnotIrr.v', 'annirr_eta'), ('AnnotIrr.v', 'annirr_eta_inj')]),
+  ('Definition 4.7 (iterated expansions)', [('Heads.v', 'etas'), ('Heads.v', 'neghs')]),
+  ('Lemma 4.8 (properties of iterated expansions)', [('Heads.v', 'etas_app'), ('Heads.v', 'etas_subst'), ('Heads.v', 'neghs_subst'), ('Heads.v', 'etas_typing')]),
+  ('Definition 4.9 (η-expansion)', [('Reduction.v', 'red_eta')]),
+  ('Lemma 4.10', [('Reduction.v', 'red_eta_conv'), ('Reduction.v', 'red_eta_typing_l'), ('Reduction.v', 'red_eta_typing_r')]),
+  ('Section 5: parallel η-expansion', None),
+  ('Definition 5.1 (parallel η-expansion)', [('ParallelEta.v', 'peta')]),
+  ('Lemma 5.2 (basic properties of ⇛η)', [('ParallelEta.v', 'peta_refl'), ('ParallelEta.v', 'peta_conv_sound'), ('ParallelEta.v', 'peta_weak'), ('ParallelEta.v', 'peta_conv_ctx'), ('ParallelEta.v', 'red_eta_peta'), ('ParallelEta.v', 'peta_red_eta')]),
+  ('Lemma 5.3 (stacking expansions)', [('ParallelEta.v', 'peta_stack_r'), ('ParallelEta.v', 'peta_stack')]),
+  ('Lemma 5.4 (substitution for ⇛η)', [('ParallelEta.v', 'peta_subst')]),
+  ('Lemma 5.5 (inversion for ⇛η)', [('ParallelEta.v', 'pcong'), ('ParallelEta.v', 'peta_inv')]),
+  ('Lemma 5.6 (no expansions at ℕ)', [('ParallelEta.v', 'peta_nat_cong'), ('ParallelEta.v', 'peta_zero_inv'), ('ParallelEta.v', 'peta_succ_inv')]),
+  ('Theorem 5.7 (diamond property for ⇛η)', [('ParallelEta.v', 'peta_diamond')]),
+  ('Section 6: parallel β-reduction', None),
+  ('Definition 6.1 (parallel β-reduction)', [('ParallelBeta.v', 'pred_beta')]),
+  ('Lemma 6.2 (basic properties of ⇛β)', [('ParallelBeta.v', 'pred_beta_refl'), ('ParallelBeta.v', 'red_beta_pred_beta'), ('ParallelBeta.v', 'pred_beta_red_beta_star'), ('ParallelBeta.v', 'pred_beta_pi_inv'), ('ParallelBeta.v', 'pred_beta_lam_inv'), ('ParallelBeta.v', 'pred_beta_subst'), ('ParallelBeta.v', 'pred_beta_etas')]),
+  ('Lemma 6.3 (subject reduction)', [('ParallelBeta.v', 'pred_beta_conv'), ('ParallelBeta.v', 'pred_beta_typing')]),
+  ('Definition 6.4 (complete development)', [('ParallelBeta.v', 'cd')]),
+  ('Lemma 6.5 (triangle property)', [('ParallelBeta.v', 'triangle')]),
+  ('Theorem 6.6 (diamond property for ⇛β)', [('ParallelBeta.v', 'pred_beta_diamond')]),
+  ('Section 7: commutation', None),
+  ('Definition 7.1 (head reduction)', [('Commutation.v', 'red_head')]),
+  ('Lemma 7.2 (inversion for ⇛η on introductions)', [('Commutation.v', 'peta_lam_inv'), ('Commutation.v', 'peta_pair_inv')]),
+  ('Lemma 7.3 (variable substitution reflects ⇛β)', [('Commutation.v', 'pred_beta_ren_reflect'), ('Commutation.v', 'pred_beta_var_reflect')]),
+  ('Lemma 7.4 (⇛β absorbs head reduction)', [('Commutation.v', 'absorption')]),
+  ('Theorem 7.6 (commutation)', [('Commutation.v', 'commutation')]),
+  ('Section 8: confluence', None),
+  ('Lemma 8.1 (strip)', [('AbstractRewriting.v', 'strip'), ('AbstractRewriting.v', 'strip_nsteps')]),
+  ('Lemma 8.2 (tiling)', [('AbstractRewriting.v', 'tiling')]),
+  ('Lemma 8.3 (Hindley–Rosen)', [('AbstractRewriting.v', 'hindley_rosen')]),
+  ('Definition 8.4 (βη-reduction)', [('Confluence.v', 'red_be'), ('Confluence.v', 'convr')]),
+  ('Definition 8.5', [('Confluence.v', 'pred_be')]),
+  ('Theorem 8.6 (confluence)', [('Confluence.v', 'confluence')]),
+  ('Corollary 8.7 (Church–Rosser)', [('Confluence.v', 'conv_joinable_gen'), ('Confluence.v', 'church_rosser')]),
+  ('Lemma 8.8', [('Confluence.v', 'conv_convr')]),
+  ('Section 9: transporting reductions along annotation irrelevance', None),
+  ('Proposition 9.1 (simulation)', [('Simulation.v', 'peta_simulation')]),
+  ('Lemma 9.2 (simulation of ⇛β)', [('Simulation.v', 'annirr_pbeta')]),
+  ('Section 10: η-postponement', None),
+  ('Lemma 10.2 (complete developments absorb expansions)', [('Postponement.v', 'cd_eta_intro'), ('Postponement.v', 'cd_eta_nointro'), ('Postponement.v', 'last_heads'), ('Postponement.v', 'cd_etas'), ('Postponement.v', 'cd_app_etas'), ('Postponement.v', 'cd_pi1_etas'), ('Postponement.v', 'cd_pi2_etas')]),
+  ('Theorem 10.3 (parallel η-postponement)', [('Postponement.v', 'peta_cd_core'), ('Postponement.v', 'parallel_postponement')]),
+  ('Lemma 10.4', [('Postponement.v', 'normal_annirr_gen'), ('Postponement.v', 'normal_annirr_star')]),
+  ('Lemma 10.5', [('Postponement.v', 'postpone_normal_n'), ('Postponement.v', 'postpone_normal')]),
+  ('Theorem 10.6 (η-postponement)', [('Postponement.v', 'normal_postponement')]),
+  ('Section 11: reducts of η-long β-normal forms', None),
+  ('Lemma 11.2 (complete developments undo expansions of long normal forms)', [('LongForms.v', 'long_cd_gen'), ('LongForms.v', 'long_cd')]),
+  ('Lemma 11.3', [('LongForms.v', 'long_back')]),
+  ('Theorem 11.4', [('LongForms.v', 'long_back_red')]),
+  ('Corollary 11.5 (uniqueness of η-long β-normal forms)', [('LongForms.v', 'long_unique')]),
+  ('Corollary 11.6', [('LongForms.v', 'erasure_conv')]),
+  ('Theorem 11.7', [('LongForms.v', 'long_factorisation')]),
+  ('Section 12: weak head factorisation', None),
+  ('Definition 12.1 (weak head reduction)', [('WeakHeadFactorisation.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_red_beta')]),
+  ('Definition 12.2 (internal parallel reduction)', [('WeakHeadFactorisation.v', 'pred_iota')]),
+  ('Lemma 12.3', [('WeakHeadFactorisation.v', 'pred_iota_pred_beta'), ('WeakHeadFactorisation.v', 'iota_inv'), ('WeakHeadFactorisation.v', 'pred_iota_star_inv')]),
+  ('Size of derivations', [('WeakHeadFactorisation.v', 'occ'), ('WeakHeadFactorisation.v', 'pbs')]),
+  ('Lemma 12.4 (substitution with size)', [('WeakHeadFactorisation.v', 'pbs_subst'), ('WeakHeadFactorisation.v', 'pbs_subst_one')]),
+  ('Lemma 12.5 (weak head factorisation of ⇛β)', [('WeakHeadFactorisation.v', 'w_factorisation_pbs'), ('WeakHeadFactorisation.v', 'w_factorisation_pred_beta')]),
+  ('Lemma 12.6', [('WeakHeadFactorisation.v', 'pred_iota_red_w')]),
+  ('Lemma 12.7', [('WeakHeadFactorisation.v', 'pred_iota_red_w_star')]),
+  ('Theorem 12.8 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_factorisation')]),
+  ('Section 13: completeness of type-directed normalisation', None),
+  ('Definition 13.1 (normalisation algorithm)', [('Algorithm.v', 'whnf_ntype'), ('Algorithm.v', 'algo')]),
+  ('Lemma 13.2(1) (inversion of ⇛η*)', [('Algorithm.v', 'shape'), ('Algorithm.v', 'peta_star_inv_shape')]),
+  ('Lemma 13.2(2)', [('Algorithm.v', 'peta_star_inv_var'), ('Algorithm.v', 'peta_star_inv_zero'), ('Algorithm.v', 'peta_star_inv_succ'), ('Algorithm.v', 'peta_star_inv_app'), ('Algorithm.v', 'peta_star_inv_pi1'), ('Algorithm.v', 'peta_star_inv_pi2'), ('Algorithm.v', 'peta_star_inv_rec')]),
+  ('Lemma 13.2(3)', [('Algorithm.v', 'peta_star_spine')]),
+  ('Lemma 13.3 (weak head normal forms of canonical types)', [('Algorithm.v', 'canonical_whnf')]),
+  ('Lemma 13.4', [('Algorithm.v', 'neutral_type_whnf')]),
+  ('Theorem 13.5 (completeness of the algorithm)', [('Algorithm.v', 'algo_complete_gen'), ('Algorithm.v', 'algo_complete')]),
+  ('Lemma 13.6 (soundness of the algorithm)', [('Algorithm.v', 'types_normalise'), ('Algorithm.v', 'algo_sound_gen'), ('Algorithm.v', 'algo_sound')]),
+  ('Lemma 13.7 (determinism of the algorithm)', [('Algorithm.v', 'red_w_det'), ('Algorithm.v', 'whnf_unique'), ('Algorithm.v', 'algo_det')]),
+  ('Corollary 13.8 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
+  ('Corollary 13.9 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
+]
+
+DECL = r'^(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example)\s+%s\b'
+
+def link(f, name):
+    path = T + f
+    if name is None:
+        return '[`%s`](%s)' % (f, path)
+    lines = open(path).read().split('\n')
+    for i, l in enumerate(lines):
+        if re.match(DECL % re.escape(name), l):
+            return '[`%s`](%s#L%d)' % (name, path, i + 1)
+    sys.exit('not found: %s in %s' % (name, f))
+
+out = []
+for item, decls in TABLE:
+    if decls is None:
+        out.append('| **%s** | |' % item)
+    else:
+        out.append('| %s | %s |' % (item, ', '.join(link(f, n) for f, n in decls)))
+tpl = open('rocq/tools/README.template.md').read()
+print(tpl.replace('{{TABLE}}', '\n'.join(out)), end='')

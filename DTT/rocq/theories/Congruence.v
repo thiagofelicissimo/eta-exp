@@ -6,7 +6,7 @@
   the typing premises of the source for the other subterms. Then its
   reflexive-transitive closure, for fixed context, level and type, has the
   congruence rules reducing all immediate subterms, by reducing them one after the
-  other. This is the argument of the proofs of Lemma 5.2(5) and Lemma 8.5. *)
+  other. This is the argument of the proofs of Lemma 5.2(5) and Corollary 8.7. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import

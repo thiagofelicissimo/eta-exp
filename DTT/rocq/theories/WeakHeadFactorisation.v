@@ -358,8 +358,8 @@ Ltac pbs_ih hσ :=
     destruct (IH _ _ _ hσ) as (k & d & hk) ; clear IH
   end.
 
-(** Substitution with size (Lemma 12.4), generalised to substitutions related
-  pointwise by derivations of sizes [e x]. *)
+(** Substitution with size (Lemma 12.4). The sizes of the derivations relating the
+  values of the substitutions are given by [e]. *)
 Theorem pbs_subst σ τ e t t' k :
   t ⇛β t' # k →
   (∀ x, σ x ⇛β τ x # e x) →

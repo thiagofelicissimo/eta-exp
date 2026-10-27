@@ -315,7 +315,8 @@ Qed.
 
 (** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 13.2)
 
-  We state it for [⇛η*], which contains [→η*]. *)
+  Part (2) for each of the constructors concerned, and part (1) for type formers
+  ([peta_star_inv_shape], below) and part (3) ([peta_star_spine]). *)
 
 Lemma peta_star_inv_var Γ l v x T :
   Γ ⊢< l > v ⇛η* var x : T →
@@ -1533,7 +1534,7 @@ Proof.
   intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm *)
+(** ** Determinism of the algorithm (Lemma 13.7) *)
 
 Lemma red_w_det t a b :
   t →w a →
@@ -1632,6 +1633,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
+(** Lemma 13.7 *)
 Lemma algo_det :
   (∀ Γ t v T, algo Γ t v T → ∀ v', algo Γ t v' T → v = v') ∧
   (∀ Γ t v C, algow Γ t v C → ∀ v', algow Γ t v' C → v = v') ∧
@@ -1756,7 +1758,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 13.7 *)
+(** Corollary 13.8 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1785,7 +1787,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 13.8 *)
+(** Corollary 13.9 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,
