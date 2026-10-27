@@ -729,7 +729,6 @@ Proof.
   induction ht in Δ, σ, σ', h, hs, hst |- *; cbn.
   1: eauto using varty_conv_substs.
   all: try solve [ apply conv_refl ; econstructor ; eauto ].
-  all: try solve [ meta_conv ; [ econstructor ; substs_side | eqtac ] ].
   all: subst_hyps.
   all: try solve [ meta_conv ; [ econstructor ; substs_side | eqtac ] ].
   (* recursors *)
