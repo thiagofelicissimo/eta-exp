@@ -27,3 +27,4 @@ theories/Simulation.v
 theories/Postponement.v
 theories/LongForms.v
 theories/WeakHeadFactorisation.v
+theories/Algorithm.v
