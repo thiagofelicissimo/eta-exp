@@ -9,8 +9,8 @@ T = 'rocq/theories/'
 # (paper item, [(file, declaration)]); a declaration None links to the file.
 TABLE = [
   ('Section 2: the type system', None),
+  ('Definition 2.1 (level structures; instances of the text after it)', [('Levels.v', 'Levels'), ('Instances.v', 'NatLevels'), ('Instances.v', 'DTTNat'), ('Instances.v', 'TypeInType'), ('Instances.v', 'DTTTypeInType')]),
   ('Definition 2.1 (terms and contexts)', [('autosubst/Ast.sig', None), ('Typing.v', 'ctx')]),
-  ('Levels (Section 2.2)', [('Levels.v', 'Levels'), ('Instances.v', 'NatLevels'), ('Instances.v', 'DTTNat'), ('Instances.v', 'TypeInType'), ('Instances.v', 'DTTTypeInType')]),
   ('Definition 2.2 (typing and conversion)', [('Typing.v', 'varty'), ('Typing.v', 'typing'), ('Typing.v', 'ConvCtx')]),
   ('Proposition 2.4(1) (weakening)', [('BasicMetaTheory.v', 'type_ren'), ('BasicMetaTheory.v', 'conv_ren')]),
   ('Proposition 2.4(2) (substitution)', [('BasicMetaTheory.v', 'subst_ty'), ('BasicMetaTheory.v', 'subst_conv')]),

@@ -1,4 +1,4 @@
-(** * Instances of the levels
+(** * Instances of the levels (text after Definition 2.1)
 
   The development is a functor over the universe levels (Levels.v). We instantiate it
   with the hierarchy of the report, where levels are natural numbers, and with a single

@@ -127,7 +127,7 @@ We conjectured there that the argument extends to dependent type theories, assum
 This report carries out this extension.
 
 \paragraph{The type system.}
-We consider a dependent type theory with a hierarchy of universes, dependent function types, dependent pair types, a unit type and natural numbers (\cref{sec:spec}).
+We consider a dependent type theory with a hierarchy of universes, indexed by an abstract structure of levels which includes both the natural numbers and a single universe containing itself (type-in-type), dependent function types, dependent pair types, a unit type and natural numbers (\cref{sec:spec}).
 Following Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation. Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and all introductions and eliminations are annotated with the levels and types of the type former they introduce or eliminate. As in the simply typed report, where recursors had to be annotated with their return type, these annotations make the types of subterms determined by the term, up to conversion.
 In addition to the system of Felicissimo and Winterhalter, conversion contains $\eta$-rules for dependent functions, dependent pairs and the unit type.
 
@@ -156,8 +156,8 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 
 \subsection{Syntax}
 
-\begin{definition}[Terms and contexts]\label{def:syntax}
-  Universe levels $i, j, k, l, n, m$ range over natural numbers. We fix a countably infinite set of variables, ranged over by $x, y, z$. Terms, which also represent types, are given by
+\begin{definition}[Levels, terms and contexts]\label{def:syntax}
+  We fix a \emph{level structure}, given by a set $\mathcal{L}$ of \emph{levels}, a level $0 \in \mathcal{L}$, a function $l \mapsto l^+$ from $\mathcal{L}$ to $\mathcal{L}$, the \emph{successor}, which is injective, and a function $\max : \mathcal{L} \times \mathcal{L} \to \mathcal{L}$. Universe levels $i, j, k, l, n, m$ range over $\mathcal{L}$. We fix a countably infinite set of variables, ranged over by $x, y, z$. Terms, which also represent types, are given by
   \begin{align*}
     A, B, P, a, b, t, u, v ::={}& x \mid \Univ{l}
       \mid \Pit{i}{j}{x}{A}{B} \mid \lam{i}{j}{x}{A}{B}{t} \mid \app{i}{j}{x}{A}{B}{t}{u} \\
@@ -174,17 +174,20 @@ As in the simply typed report, we write the principal argument $t$ of the recurs
 When they play no role, we leave the level and type annotations implicit, and write for instance $\lambda x.t$, $t\,u$, $\pair{a}{b}$, $\pi_k\,t$ and $\mathsf{rec}(t, a, x.y.b)$.
 We call $\lambda$-abstractions, pairs, $\tunit$, $\zero$ and $\suc\,t$ \emph{introductions}, applications, projections and recursors \emph{eliminations}, and $\Univ{l}$, $\Pi$, $\Sigma$, $\Unit$ and $\Nat$ \emph{type formers}. The type formers $\Pi$, $\Sigma$ and $\Unit$ are \emph{negative}: they are the ones with an $\eta$-rule.
 
+Levels are abstract: the universe $\Univ{l}$ has type $\Univ{l^+}$, $\Nat$ has type $\Univ{0}$, and dependent function and pair types with domain in $\Univ{i}$ and codomain in $\Univ{j}$ live in $\Univ{\max(i,j)}$ (\cref{sec:typing}), and apart from the injectivity of the successor, nothing is assumed about these operations. For instance, the following two level structures satisfy these requirements:
+\begin{itemize}
+  \item the natural numbers $\mathbb{N}$, with $0$, $l^+ := l + 1$ and the maximum $\max$, which give the hierarchy of universes of Felicissimo and Winterhalter~\cite{felicissimo2026confluence};
+  \item a single level $0$, with $0^+ := 0$ and $\max(0, 0) := 0$, which gives a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type).
+\end{itemize}
+Since all the results of this report are shown for an arbitrary level structure, they hold for both. Accordingly, the formalisation is parametrised by a level structure, and instantiated with both.
+
 Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's variable convention. We write $t[u/x]$ for capture-avoiding substitution, and $t[u_1/x_1, u_2/x_2]$ for simultaneous substitution. In examples we write $A \to B$ and $A \times B$ for non-dependent function and pair types.
 
-\subsection{Typing and conversion}
+\subsection{Typing and conversion}\label{sec:typing}
 
-The type system follows the one of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, restricted to the type formers above, with levels in $\mathbb{N}$, and extended with the unit type and with $\eta$-rules.
-We write $l^+$ for the successor $l + 1$ of a level $l$.
+The type system follows the one of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, restricted to the type formers above, with an arbitrary level structure instead of the natural numbers, and extended with the unit type and with $\eta$-rules.
 The judgement $\Gamma \vdash_l t : A$ means that $t$ has type $A$, and that $A$ is a type in the universe $\Univ{l}$.
 When the type of a judgement is a universe $\Univ{i}$, the level of the judgement is necessarily $i^+$, so we omit it: we write $\Gamma \vdash A : \Univ{i}$ for $\Gamma \vdash_{i^+} A : \Univ{i}$, and similarly for the other judgements below. In particular, $\Gamma \vdash A : \Univ{l}$ means that $A$ is a type at level $l$.
-
-\paragraph{Other hierarchies of levels.}
-The results of this report do not depend on the arithmetic of levels: they only use that the successor $l \mapsto l^+$ is injective. They therefore hold for any set of levels equipped with a level $0$, the level of $\Nat$, an injective successor function $l \mapsto l^+$, and a function $\max$, used for the levels of dependent function and pair types. For instance, with a single level $0 = 0^+ = \max(0, 0)$, we obtain a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type). The formalisation is parametrised in this way, and instantiated both with the levels of this report and with type-in-type.
 
 \begin{definition}[Typing and conversion]\label{def:typing}
   The judgements $\vdash \Gamma$ (\emph{$\Gamma$ is a context}), $\Gamma \vdash_l t : A$ (\emph{$t$ has type $A$ at level $l$}) and $\Gamma \vdash_l t \equiv u : A$ (\emph{$t$ and $u$ are convertible at type $A$}) are defined simultaneously by the rules of \cref{fig:typing,fig:conv-cong,fig:conv-comp}, where $k \in \{1, 2\}$.
@@ -368,7 +371,7 @@ The $\eta$-rules expand a term along the type former of its type, read off its s
 Unlike the other base types, the unit type is universe polymorphic: there is a unit type $\Unitl{l}$ at every level $l$, with its own introduction $\tunitl{l}$ and $\eta$-rule.
 
 \begin{remark}[Lifting]\label{rem:lift}
-  The unit types allow us to define lifts of types to higher universes. For $\Gamma \vdash A : \Univ{i}$ and $j \geq i$, for instance $j = i^+$, let
+  When the levels are the natural numbers, the unit types allow us to define lifts of types to higher universes. For $\Gamma \vdash A : \Univ{i}$ and $j \geq i$, for instance $j = i^+$, let
   \[
     \mathsf{Lift}^j(A) := \Sigt{j}{i}{x}{\Unitl{j}}{A}
     \qquad
@@ -646,7 +649,7 @@ Annotation irrelevance compares the annotations of two terms up to conversion. W
   and similarly for the other constructors.
 \end{definition}
 
-The motives of recursors cannot be erased. For instance, let $\Gamma := H :_1 \Nat \to \Univ{0},\ g :_0 \Nat \to \Nat,\ c :_0 H\,(g\,\zero)$, and consider the motives $P := z.\,H\,z \to \Nat$ and $P' := z.\,H\,(g\,\zero) \to \Nat$, which are not convertible, assuming that distinct neutral terms are not convertible. Then
+The motives of recursors cannot be erased. For instance, let $\Gamma := H :_{\max(0, 0^+)} \Nat \to \Univ{0},\ g :_0 \Nat \to \Nat,\ c :_0 H\,(g\,\zero)$, and consider the motives $P := z.\,H\,z \to \Nat$ and $P' := z.\,H\,(g\,\zero) \to \Nat$, which are not convertible, assuming that distinct neutral terms are not convertible. Then
 \[
   \mathsf{rec}_{z.P}(g\,\zero,\ \lambda w.\,\zero,\ x.y.\,\lambda w.\,\zero)\ c
   \qquad\text{and}\qquad

@@ -1,4 +1,4 @@
-(** * Universe levels
+(** * Universe levels (Definition 2.1)
 
   The formalisation is parametrised by the universe levels: a type of levels, the level
   [lzero] of the type of natural numbers, the successor [lsucc l] of a level (the level
