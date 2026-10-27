@@ -138,10 +138,11 @@ Line numbers refer to the current version of the files.
 | Lemma 13.3 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L567) |
 | Lemma 13.4 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L607) |
 | Theorem 13.5 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L765), [`algo_complete`](rocq/theories/Algorithm.v#L1226) |
-| Lemma 13.6 (soundness of the algorithm) | [`types_normalise`](rocq/theories/Algorithm.v#L1272), [`algo_sound_gen`](rocq/theories/Algorithm.v#L1275), [`algo_sound`](rocq/theories/Algorithm.v#L1530) |
-| Lemma 13.7 (determinism of the algorithm) | [`red_w_det`](rocq/theories/Algorithm.v#L1541), [`whnf_unique`](rocq/theories/Algorithm.v#L1552), [`algo_det`](rocq/theories/Algorithm.v#L1639) |
-| Corollary 13.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1764) |
-| Corollary 13.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1793) |
+| Remark 13.6 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Lemma 13.7 (soundness of the algorithm) | [`types_normalise`](rocq/theories/Algorithm.v#L1272), [`algo_sound_gen`](rocq/theories/Algorithm.v#L1275), [`algo_sound`](rocq/theories/Algorithm.v#L1530) |
+| Lemma 13.8 (determinism of the algorithm) | [`red_w_det`](rocq/theories/Algorithm.v#L1541), [`whnf_unique`](rocq/theories/Algorithm.v#L1552), [`algo_det`](rocq/theories/Algorithm.v#L1639) |
+| Corollary 13.9 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1764) |
+| Corollary 13.10 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1793) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypotheses of Lemma 13.6 and Corollaries 13.8 and 13.9 (normalisation of types, reduction-free normalisation) are taken as assumptions.
+The hypotheses of Lemma 13.7 and Corollaries 13.9 and 13.10 (normalisation of types, reduction-free normalisation) are taken as assumptions.

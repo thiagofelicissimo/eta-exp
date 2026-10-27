@@ -1234,7 +1234,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 13.6) *)
+(** ** Soundness (Lemma 13.7) *)
 
 Lemma whnf_refl C C' :
   (∀ C'', ¬ C →w C'') →
@@ -1526,7 +1526,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 13.6 *)
+(** Lemma 13.7 *)
 Lemma algo_sound Γ l t v T :
   types_normalise →
   Γ ⊢< l > t : T →
@@ -1536,7 +1536,7 @@ Proof.
   intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 13.7) *)
+(** ** Determinism of the algorithm (Lemma 13.8) *)
 
 Lemma red_w_det t a b :
   t →w a →
@@ -1635,7 +1635,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 13.7 *)
+(** Lemma 13.8 *)
 Lemma algo_det :
   (∀ Γ t v T, algo Γ t v T → ∀ v', algo Γ t v' T → v = v') ∧
   (∀ Γ t v C, algow Γ t v C → ∀ v', algow Γ t v' C → v = v') ∧
@@ -1760,7 +1760,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 13.8 *)
+(** Corollary 13.9 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1789,7 +1789,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 13.9 *)
+(** Corollary 13.10 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

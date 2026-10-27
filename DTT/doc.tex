@@ -183,6 +183,7 @@ Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's vari
     \item a single level $0$, with $0^+ := 0$ and $0 \vee 0 := 0$, which gives a type theory with a single universe $\Univ{0} : \Univ{0}$ (type-in-type).
   \end{itemize}
   Since all the results of this report are shown for an arbitrary level structure, they hold for both. Accordingly, the formalisation is parametrised by a level structure, and instantiated with both.
+  Because our method does not rely on normalisation, which fails for type-in-type, it allows us to prove results that are new for type-in-type (\cref{rem:type-in-type}).
 \end{remark}
 
 \subsection{Typing and conversion}\label{sec:typing}
@@ -2030,6 +2031,11 @@ The types of neutral long normal forms also reach weak head normal forms.
 
 In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form, up to annotation irrelevance.
 The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
+
+\begin{remark}[Type-in-type]\label{rem:type-in-type}
+  Since \cref{thm:algorithm} holds for an arbitrary level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type constructors without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
+  Therefore, by \cref{thm:algorithm}, the usual type-directed normalisation algorithm terminates on every term of type-in-type that is convertible to an $\eta$-long $\beta$-normal form, and returns this normal form, up to annotation irrelevance. To the best of our knowledge, this result is new: the usual proofs of termination of such algorithms rest on the normalisation of the type theory, which does not hold here.
+\end{remark}
 
 \subsection{Soundness}
 

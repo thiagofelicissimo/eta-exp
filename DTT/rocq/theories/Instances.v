@@ -34,7 +34,8 @@ End TypeInType.
 
 Module DTTTypeInType := Algorithm.Make TypeInType.
 
-(** In the second instance, the universe has itself as type. *)
+(** In the second instance, the universe has itself as type. Theorem 13.5 for this
+  instance is the result of Remark 13.6. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
   Example type_in_type : ∙ ⊢< tt > Sort tt : Sort tt.

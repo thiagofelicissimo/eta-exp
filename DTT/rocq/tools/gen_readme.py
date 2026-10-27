@@ -105,10 +105,11 @@ TABLE = [
   ('Lemma 13.3 (weak head normal forms of canonical types)', [('Algorithm.v', 'canonical_whnf')]),
   ('Lemma 13.4', [('Algorithm.v', 'neutral_type_whnf')]),
   ('Theorem 13.5 (completeness of the algorithm)', [('Algorithm.v', 'algo_complete_gen'), ('Algorithm.v', 'algo_complete')]),
-  ('Lemma 13.6 (soundness of the algorithm)', [('Algorithm.v', 'types_normalise'), ('Algorithm.v', 'algo_sound_gen'), ('Algorithm.v', 'algo_sound')]),
-  ('Lemma 13.7 (determinism of the algorithm)', [('Algorithm.v', 'red_w_det'), ('Algorithm.v', 'whnf_unique'), ('Algorithm.v', 'algo_det')]),
-  ('Corollary 13.8 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
-  ('Corollary 13.9 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
+  ('Remark 13.6 (type-in-type)', [('Instances.v', 'DTTTypeInType')]),
+  ('Lemma 13.7 (soundness of the algorithm)', [('Algorithm.v', 'types_normalise'), ('Algorithm.v', 'algo_sound_gen'), ('Algorithm.v', 'algo_sound')]),
+  ('Lemma 13.8 (determinism of the algorithm)', [('Algorithm.v', 'red_w_det'), ('Algorithm.v', 'whnf_unique'), ('Algorithm.v', 'algo_det')]),
+  ('Corollary 13.9 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
+  ('Corollary 13.10 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
 ]
 
 DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'

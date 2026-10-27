@@ -44,4 +44,4 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypotheses of Lemma 13.6 and Corollaries 13.8 and 13.9 (normalisation of types, reduction-free normalisation) are taken as assumptions.
+The hypotheses of Lemma 13.7 and Corollaries 13.9 and 13.10 (normalisation of types, reduction-free normalisation) are taken as assumptions.
