@@ -15,3 +15,6 @@ theories/Injectivity.v
 theories/LongNormalForms.v
 theories/Heads.v
 theories/AnnotIrr.v
+theories/Erasure.v
+theories/Reduction.v
+theories/Congruence.v

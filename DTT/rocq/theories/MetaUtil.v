@@ -126,6 +126,15 @@ Qed.
 
 (** Context conversions for the premises under binders. *)
 
+Lemma ctx_conv_cons Γ Δ l A :
+  ⊢ Γ ≡ Δ →
+  Γ ⊢< S l > A : Sort l →
+  ⊢ Γ ,, (l , A) ≡ Δ ,, (l , A).
+Proof.
+  intros. constructor. 1: assumption. apply conv_refl. assumption.
+Qed.
+
+
 Lemma ctx_conv_ext Γ i A A' :
   Γ ⊢< S i > A ≡ A' : Sort i →
   ⊢ Γ ,, (i , A) ≡ Γ ,, (i , A').

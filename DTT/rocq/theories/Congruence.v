@@ -1,0 +1,512 @@
+(** * Congruence of reflexive-transitive closures of typed relations
+
+  Let [R] be a typed relation, sound with respect to conversion, closed under
+  conversion of types and context conversion, and with the congruence rules of the
+  η-expansion relation (Definition 4.9), which reduce one immediate subterm and keep
+  the typing premises of the source for the other subterms. Then its
+  reflexive-transitive closure, for fixed context, level and type, has the
+  congruence rules reducing all immediate subterms, by reducing them one after the
+  other. This is the argument of the proofs of Lemma 5.2(5) and Lemma 8.5. *)
+
+From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
+From DTT Require Import
+  core unscoped Util Ast SubstNotations RAsimpl Ast_rasimpl BasicAST Typing BasicMetaTheory
+  MetaUtil.
+
+Import ListNotations.
+Import CombineNotations.
+
+Open Scope subst_scope.
+
+Set Default Goal Selector "!".
+
+Definition trel := ctx → level → term → term → term → Prop.
+
+(** The reflexive-transitive closure of a typed relation, at fixed context, level and
+  type. *)
+Definition star (R : trel) Γ l T : relation term :=
+  clos_refl_trans term (λ t u, R Γ l t u T).
+
+Section Congruence.
+
+Variable R : trel.
+
+Hypothesis R_sound : ∀ Γ l t u T, R Γ l t u T → Γ ⊢< l > t ≡ u : T.
+Hypothesis R_conv : ∀ Γ l t u A B, R Γ l t u A → Γ ⊢< S l > A ≡ B : Sort l → R Γ l t u B.
+Hypothesis R_ctx : ∀ Γ Δ l t u T, R Γ l t u T → ⊢ Γ ≡ Δ → R Δ l t u T.
+
+Hypothesis R_Pi_1 : ∀ Γ i j A B A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (S (max i j)) (Pi i j A B) (Pi i j A' B) (Sort (max i j)).
+Hypothesis R_Pi_2 : ∀ Γ i j A B B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  R Γ (S (max i j)) (Pi i j A B) (Pi i j A B') (Sort (max i j)).
+
+Hypothesis R_lam_1 : ∀ Γ i j A B t A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ,, (i , A) ⊢< j > t : B →
+  R Γ (max i j) (lam i j A B t) (lam i j A' B t) (Pi i j A B).
+Hypothesis R_lam_2 : ∀ Γ i j A B t B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ,, (i , A) ⊢< j > t : B →
+  R Γ (max i j) (lam i j A B t) (lam i j A B' t) (Pi i j A B).
+Hypothesis R_lam_3 : ∀ Γ i j A B t t',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R (Γ ,, (i , A)) j t t' B →
+  R Γ (max i j) (lam i j A B t) (lam i j A B t') (Pi i j A B).
+
+Hypothesis R_app_1 : ∀ Γ i j A B t u A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< i > u : A →
+  R Γ j (app i j A B t u) (app i j A' B t u) (B <[ u .. ]).
+Hypothesis R_app_2 : ∀ Γ i j A B t u B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< i > u : A →
+  R Γ j (app i j A B t u) (app i j A B' t u) (B <[ u .. ]).
+Hypothesis R_app_3 : ∀ Γ i j A B t u t',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (max i j) t t' (Pi i j A B) →
+  Γ ⊢< i > u : A →
+  R Γ j (app i j A B t u) (app i j A B t' u) (B <[ u .. ]).
+Hypothesis R_app_4 : ∀ Γ i j A B t u u',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Pi i j A B →
+  R Γ i u u' A →
+  R Γ j (app i j A B t u) (app i j A B t u') (B <[ u .. ]).
+
+Hypothesis R_Sigma_1 : ∀ Γ i j A B A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (S (max i j)) (Sigma i j A B) (Sigma i j A' B) (Sort (max i j)).
+Hypothesis R_Sigma_2 : ∀ Γ i j A B B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  R Γ (S (max i j)) (Sigma i j A B) (Sigma i j A B') (Sort (max i j)).
+
+Hypothesis R_pair_1 : ∀ Γ i j A B a b A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  R Γ (max i j) (pair i j A B a b) (pair i j A' B a b) (Sigma i j A B).
+Hypothesis R_pair_2 : ∀ Γ i j A B a b B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  R Γ (max i j) (pair i j A B a b) (pair i j A B' a b) (Sigma i j A B).
+Hypothesis R_pair_3 : ∀ Γ i j A B a b a',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ i a a' A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  R Γ (max i j) (pair i j A B a b) (pair i j A B a' b) (Sigma i j A B).
+Hypothesis R_pair_4 : ∀ Γ i j A B a b b',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< i > a : A →
+  R Γ j b b' (B <[ a .. ]) →
+  R Γ (max i j) (pair i j A B a b) (pair i j A B a b') (Sigma i j A B).
+
+Hypothesis R_pi1_1 : ∀ Γ i j A B t A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ i (pi1 i j A B t) (pi1 i j A' B t) A.
+Hypothesis R_pi1_2 : ∀ Γ i j A B t B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ i (pi1 i j A B t) (pi1 i j A B' t) A.
+Hypothesis R_pi1_3 : ∀ Γ i j A B t t',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (max i j) t t' (Sigma i j A B) →
+  R Γ i (pi1 i j A B t) (pi1 i j A B t') A.
+
+Hypothesis R_pi2_1 : ∀ Γ i j A B t A',
+  R Γ (S i) A A' (Sort i) →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ j (pi2 i j A B t) (pi2 i j A' B t) (B <[ (pi1 i j A B t) .. ]).
+Hypothesis R_pi2_2 : ∀ Γ i j A B t B',
+  Γ ⊢< S i > A : Sort i →
+  R (Γ ,, (i , A)) (S j) B B' (Sort j) →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  R Γ j (pi2 i j A B t) (pi2 i j A B' t) (B <[ (pi1 i j A B t) .. ]).
+Hypothesis R_pi2_3 : ∀ Γ i j A B t t',
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  R Γ (max i j) t t' (Sigma i j A B) →
+  R Γ j (pi2 i j A B t) (pi2 i j A B t') (B <[ (pi1 i j A B t) .. ]).
+
+Hypothesis R_succ : ∀ Γ t t',
+  R Γ 0 t t' Nat →
+  R Γ 0 (succ t) (succ t') Nat.
+
+Hypothesis R_rec_1 : ∀ Γ l P t a b P',
+  R (Γ ,, (0 , Nat)) (S l) P P' (Sort l) →
+  Γ ⊢< 0 > t : Nat →
+  Γ ⊢< l > a : P <[ zero .. ] →
+  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  R Γ l (rec l P t a b) (rec l P' t a b) (P <[ t .. ]).
+Hypothesis R_rec_2 : ∀ Γ l P t a b t',
+  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
+  R Γ 0 t t' Nat →
+  Γ ⊢< l > a : P <[ zero .. ] →
+  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  R Γ l (rec l P t a b) (rec l P t' a b) (P <[ t .. ]).
+Hypothesis R_rec_3 : ∀ Γ l P t a b a',
+  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
+  Γ ⊢< 0 > t : Nat →
+  R Γ l a a' (P <[ zero .. ]) →
+  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  R Γ l (rec l P t a b) (rec l P t a' b) (P <[ t .. ]).
+Hypothesis R_rec_4 : ∀ Γ l P t a b b',
+  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
+  Γ ⊢< 0 > t : Nat →
+  Γ ⊢< l > a : P <[ zero .. ] →
+  R (Γ ,, (0 , Nat) ,, (l , P)) l b b' (P <[ psucc ]) →
+  R Γ l (rec l P t a b) (rec l P t a b') (P <[ t .. ]).
+
+(** Sequences are sound, and closed under conversion of types and contexts. *)
+
+Lemma star_sound Γ l T t u :
+  Γ ⊢< l > t : T →
+  star R Γ l T t u →
+  Γ ⊢< l > t ≡ u : T.
+Proof.
+  intros ht h. apply Operators_Properties.clos_rt_rt1n_iff in h.
+  induction h as [| t t1 u h1 h ih].
+  - apply conv_refl. assumption.
+  - eapply conv_trans. 1: eauto.
+    apply ih. eapply validity_conv_right. eauto.
+Qed.
+
+Lemma star_conv Γ l A B t u :
+  star R Γ l A t u →
+  Γ ⊢< S l > A ≡ B : Sort l →
+  star R Γ l B t u.
+Proof.
+  intros h hAB. induction h.
+  - apply rt_step. eauto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma star_ctx Γ Δ l T t u :
+  star R Γ l T t u →
+  ⊢ Γ ≡ Δ →
+  star R Δ l T t u.
+Proof.
+  intros h hc. induction h.
+  - apply rt_step. eauto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+(** Lifting a sequence of steps of an immediate subterm. *)
+Lemma star_lift (f : term → term) Γ' l' S Γ l T s0 s1 :
+  Γ' ⊢< l' > s0 : S →
+  (∀ s s', Γ' ⊢< l' > s0 ≡ s : S → R Γ' l' s s' S → R Γ l (f s) (f s') T) →
+  star R Γ' l' S s0 s1 →
+  star R Γ l T (f s0) (f s1).
+Proof.
+  intros hs0 hf h. apply Operators_Properties.clos_rt_rt1n_iff in h.
+  induction h as [| s s1 s2 h1 h ih].
+  - apply rt_refl.
+  - eapply rt_trans.
+    + apply rt_step. apply hf. 2: eassumption. apply conv_refl. assumption.
+    + apply ih.
+      * eapply validity_conv_right. eauto.
+      * intros r r' hr hrr'. apply hf. 2: assumption.
+        eapply conv_trans. 2: eassumption. eauto.
+Qed.
+
+Ltac lift f :=
+  eapply rt_trans ; [ eapply (star_lift f) ; [ eassumption | intros ?s ?s' ?hs ?hss' | eassumption ] | ].
+
+Lemma star_typing Γ l T t u :
+  Γ ⊢< l > t : T →
+  star R Γ l T t u →
+  Γ ⊢< l > u : T.
+Proof.
+  intros. eapply validity_conv_right. eapply star_sound. all: eassumption.
+Qed.
+
+(** Congruence rules *)
+
+Lemma star_Pi Γ i j A B A' B' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ (S (max i j)) (Sort (max i j)) (Pi i j A B) (Pi i j A' B').
+Proof.
+  intros hA hB hAA hBB.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B' : Sort j) by eauto using star_typing.
+  lift (λ x, Pi i j A x).
+  { apply R_Pi_2. all: assumption. }
+  eapply (star_lift (λ x, Pi i j x B')). 1,3: eassumption.
+  intros s s' hs hss'. apply R_Pi_1. 1: assumption.
+  eapply ty_conv_ext. all: eassumption.
+Qed.
+
+Lemma star_Sigma Γ i j A B A' B' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ (S (max i j)) (Sort (max i j)) (Sigma i j A B) (Sigma i j A' B').
+Proof.
+  intros hA hB hAA hBB.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B' : Sort j) by eauto using star_typing.
+  lift (λ x, Sigma i j A x).
+  { apply R_Sigma_2. all: assumption. }
+  eapply (star_lift (λ x, Sigma i j x B')). 1,3: eassumption.
+  intros s s' hs hss'. apply R_Sigma_1. 1: assumption.
+  eapply ty_conv_ext. all: eassumption.
+Qed.
+
+Lemma star_lam Γ i j A B t A' B' t' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ,, (i , A) ⊢< j > t : B →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R (Γ ,, (i , A)) j B t t' →
+  star R Γ (max i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
+Proof.
+  intros hA hB ht hAA hBB htt.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using star_sound.
+  assert (ht' : Γ ,, (i , A) ⊢< j > t' : B) by eauto using star_typing.
+  lift (λ x, lam i j A B x).
+  { apply R_lam_3. all: assumption. }
+  lift (λ x, lam i j A x t').
+  { eapply R_conv.
+    - apply R_lam_2. all: try eassumption.
+      eapply type_conv. 1: eassumption. eauto using conv_trans.
+    - apply conv_pi'. 1: apply conv_refl ; assumption.
+      apply conv_sym. assumption. }
+  eapply (star_lift (λ x, lam i j x B' t')). 1,3: eassumption.
+  intros s s' hs hss'. eapply R_conv.
+  - apply R_lam_1. 1: assumption.
+    + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
+    + eapply ty_conv_ext. 2: eassumption. eapply type_conv. all: eassumption.
+  - apply conv_sym. apply conv_pi'. all: assumption.
+Qed.
+
+Lemma star_app Γ i j A B t u A' B' t' u' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Pi i j A B →
+  Γ ⊢< i > u : A →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ (max i j) (Pi i j A B) t t' →
+  star R Γ i A u u' →
+  star R Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
+Proof.
+  intros hA hB ht hu hAA hBB htt huu.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using star_sound.
+  assert (ht' : Γ ⊢< max i j > t' : Pi i j A B) by eauto using star_typing.
+  assert (hu' : Γ ⊢< i > u ≡ u' : A) by eauto using star_sound.
+  lift (λ x, app i j A B x u).
+  { apply R_app_3. all: assumption. }
+  lift (λ x, app i j A B t' x).
+  { eapply R_conv.
+    - apply R_app_4. all: assumption.
+    - eapply conv_sort_refl_subst1. 1: eassumption.
+      apply conv_sym. assumption. }
+  lift (λ x, app i j A x t' u').
+  { eapply R_conv.
+    - apply R_app_2. all: try eassumption.
+      + eapply type_conv. 1: eassumption. apply conv_pi'. 1: apply conv_refl ; assumption.
+        assumption.
+      + eapply validity_conv_right. eassumption.
+    - eapply conv_subst1. 1: (apply conv_sym ; eassumption).
+      apply conv_sym. assumption. }
+  eapply (star_lift (λ x, app i j x B' t' u')). 1,3: eassumption.
+  intros s s' hs hss'.
+  assert (hBB' : Γ ⊢< S (max i j) > Pi i j A B ≡ Pi i j s B' : Sort (max i j)).
+  { apply conv_pi'. all: assumption. }
+  eapply R_conv.
+  - apply R_app_1. 1: assumption.
+    + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
+    + eapply type_conv. all: eassumption.
+    + eapply type_conv. 1: eapply validity_conv_right ; eassumption. assumption.
+  - eapply conv_subst1. 1: (apply conv_sym ; eassumption).
+    apply conv_sym. assumption.
+Qed.
+
+Lemma star_pair Γ i j A B a b A' B' a' b' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ i A a a' →
+  star R Γ j (B <[ a .. ]) b b' →
+  star R Γ (max i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
+Proof.
+  intros hA hB ha hb hAA hBB haa hbb.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using star_sound.
+  assert (ha' : Γ ⊢< i > a ≡ a' : A) by eauto using star_sound.
+  assert (hb' : Γ ⊢< j > b' : B <[ a .. ]) by eauto using star_typing.
+  lift (λ x, pair i j A B a x).
+  { apply R_pair_4. all: assumption. }
+  lift (λ x, pair i j A B x b').
+  { apply R_pair_3. 1-3: assumption.
+    eapply type_conv. 1: eassumption.
+    eapply conv_sort_refl_subst1. all: eassumption. }
+  lift (λ x, pair i j A x a' b').
+  { eapply R_conv.
+    - apply R_pair_2. all: try eassumption.
+      + eapply validity_conv_right. eassumption.
+      + eapply type_conv. 1: eassumption.
+        eapply conv_subst1. all: eassumption.
+    - apply conv_sigma'. 1: apply conv_refl ; assumption.
+      apply conv_sym. assumption. }
+  eapply (star_lift (λ x, pair i j x B' a' b')). 1,3: eassumption.
+  intros s s' hs hss'.
+  eapply R_conv.
+  - apply R_pair_1. 1: assumption.
+    + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
+    + eapply type_conv. 1: eapply validity_conv_right ; eassumption. assumption.
+    + eapply type_conv. 1: eassumption.
+      eapply conv_subst1. 2: eassumption. assumption.
+  - apply conv_sym. apply conv_sigma'. 1: assumption. assumption.
+Qed.
+
+Lemma star_pi1 Γ i j A B t A' B' t' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ (max i j) (Sigma i j A B) t t' →
+  star R Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
+Proof.
+  intros hA hB ht hAA hBB htt.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using star_sound.
+  assert (ht' : Γ ⊢< max i j > t' : Sigma i j A B) by eauto using star_typing.
+  lift (λ x, pi1 i j A B x).
+  { apply R_pi1_3. all: assumption. }
+  lift (λ x, pi1 i j A x t').
+  { apply R_pi1_2. 1,2: assumption.
+    eapply type_conv. 1: eassumption. apply conv_sigma'. 1: apply conv_refl ; assumption.
+    assumption. }
+  eapply (star_lift (λ x, pi1 i j x B' t')). 1,3: eassumption.
+  intros s s' hs hss'.
+  eapply R_conv.
+  - apply R_pi1_1. 1: assumption.
+    + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
+    + eapply type_conv. 1: eassumption. apply conv_sigma'. all: assumption.
+  - apply conv_sym. assumption.
+Qed.
+
+Lemma star_pi2 Γ i j A B t A' B' t' :
+  Γ ⊢< S i > A : Sort i →
+  Γ ,, (i , A) ⊢< S j > B : Sort j →
+  Γ ⊢< max i j > t : Sigma i j A B →
+  star R Γ (S i) (Sort i) A A' →
+  star R (Γ ,, (i , A)) (S j) (Sort j) B B' →
+  star R Γ (max i j) (Sigma i j A B) t t' →
+  star R Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
+Proof.
+  intros hA hB ht hAA hBB htt.
+  assert (hB' : Γ ,, (i , A) ⊢< S j > B ≡ B' : Sort j) by eauto using star_sound.
+  assert (ht' : Γ ⊢< max i j > t ≡ t' : Sigma i j A B) by eauto using star_sound.
+  assert (hp : Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A B t' : A).
+  { econstructor. all: eauto using conv_refl. }
+  lift (λ x, pi2 i j A B x).
+  { eapply R_conv.
+    - apply R_pi2_3. all: assumption.
+    - eapply conv_sort_refl_subst1. 1: eassumption.
+      eapply conv_sym. econstructor. all: eauto using conv_refl. }
+  lift (λ x, pi2 i j A x t').
+  { eapply R_conv.
+    - apply R_pi2_2. 1,2: assumption.
+      eapply type_conv. 1: eapply validity_conv_right ; eassumption.
+      apply conv_sigma'. 1: apply conv_refl ; assumption. assumption.
+    - assert (hp' : Γ ⊢< i > pi1 i j A s t' ≡ pi1 i j A B t : A).
+      { eapply conv_sym. econstructor. 1: assumption. 1: apply conv_refl ; assumption.
+        all: assumption. }
+      eapply conv_subst1. 2: eassumption. apply conv_sym. assumption. }
+  eapply (star_lift (λ x, pi2 i j x B' t')). 1,3: eassumption.
+  intros s s' hs hss'.
+  assert (hS : Γ ⊢< S (max i j) > Sigma i j A B ≡ Sigma i j s B' : Sort (max i j)).
+  { apply conv_sigma'. all: assumption. }
+  eapply R_conv.
+  - apply R_pi2_1. 1: assumption.
+    + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
+    + eapply type_conv. 2: eassumption. eapply validity_conv_right. eassumption.
+  - assert (hp' : Γ ⊢< i > pi1 i j s B' t' ≡ pi1 i j A B t : A).
+    { eapply conv_sym. econstructor. all: assumption. }
+    eapply conv_subst1. 2: exact hp'.
+    apply conv_sym. assumption.
+Qed.
+
+Lemma star_succ Γ t t' :
+  star R Γ 0 Nat t t' →
+  star R Γ 0 Nat (succ t) (succ t').
+Proof.
+  intros h. induction h.
+  - apply rt_step. eauto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma star_rec Γ l P t a b P' t' a' b' :
+  Γ ,, (0 , Nat) ⊢< S l > P : Sort l →
+  Γ ⊢< 0 > t : Nat →
+  Γ ⊢< l > a : P <[ zero .. ] →
+  Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
+  star R (Γ ,, (0 , Nat)) (S l) (Sort l) P P' →
+  star R Γ 0 Nat t t' →
+  star R Γ l (P <[ zero .. ]) a a' →
+  star R (Γ ,, (0 , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
+  star R Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
+Proof.
+  intros hP ht ha hb hPP htt haa hbb.
+  assert (ht' : Γ ⊢< 0 > t ≡ t' : Nat) by eauto using star_sound.
+  assert (ha' : Γ ⊢< l > a' : P <[ zero .. ]) by eauto using star_typing.
+  assert (hb' : Γ ,, (0 , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using star_typing.
+  lift (λ x, rec l P x a b).
+  { eapply R_conv.
+    - apply R_rec_2. all: assumption.
+    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
+  lift (λ x, rec l P t' x b).
+  { eapply R_conv.
+    - apply R_rec_3. all: try eassumption. eapply validity_conv_right. eassumption.
+    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
+  lift (λ x, rec l P t' a' x).
+  { eapply R_conv.
+    - apply R_rec_4. all: try eassumption. eapply validity_conv_right. eassumption.
+    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
+  eapply (star_lift (λ x, rec l x t' a' b')). 1,3: eassumption.
+  intros s s' hs hss'.
+  eapply R_conv.
+  - apply R_rec_1. 1: assumption.
+    + eapply validity_conv_right. eassumption.
+    + eapply type_conv. 1: eassumption.
+      eapply conv_subst1. 1: eassumption.
+      apply conv_refl. constructor. eauto using validity_ty_ctx.
+    + eapply ty_conv_ext. 2: eassumption.
+      eapply type_conv. 1: eassumption. apply conv_psucc. assumption.
+  - apply conv_sym. eapply conv_subst1. 1: eassumption. assumption.
+Qed.
+
+End Congruence.
