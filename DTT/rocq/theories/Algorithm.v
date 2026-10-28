@@ -119,124 +119,8 @@ with algo_new_mut := Induction for algo_new Sort Prop.
 
 Combined Scheme algo_mutind from algo_mut, algow_mut, algo_ne_mut, algo_new_mut.
 
-(** ** Shapes of type formers *)
 
-Inductive tshape :=
-| ts_sort (k : level)
-| ts_pi (i j : level)
-| ts_sigma (i j : level)
-| ts_unit (k : level)
-| ts_nat.
-
-Definition shape (t : term) : option tshape :=
-  match t with
-  | Sort k => Some (ts_sort k)
-  | Pi i j _ _ => Some (ts_pi i j)
-  | Sigma i j _ _ => Some (ts_sigma i j)
-  | Unit k => Some (ts_unit k)
-  | Nat => Some ts_nat
-  | _ => None
-  end.
-
-Lemma canonical_shape C :
-  canonical C →
-  ∃ s, shape C = Some s.
-Proof.
-  intros []. all: eexists. all: reflexivity.
-Qed.
-
-Lemma shape_canonical C s :
-  shape C = Some s →
-  canonical C.
-Proof.
-  destruct C. all: cbn. all: try discriminate. all: constructor.
-Qed.
-
-Lemma pcong_shape_eq Γ l t c T :
-  pcong Γ l t c T →
-  shape c = shape t.
-Proof.
-  intros h. destruct h. all: reflexivity.
-Qed.
-
-Lemma etas_cons_intro h H c :
-  is_head h →
-  is_intro (etas (h :: H) c) = true.
-Proof.
-  intros hh. cbn. apply is_intro_eta. assumption.
-Qed.
-
-Lemma intro_shape t :
-  is_intro t = true →
-  shape t = None.
-Proof.
-  destruct t. all: cbn. all: congruence.
-Qed.
-
-Lemma intro_spine t :
-  is_intro t = true →
-  spine t →
-  False.
-Proof.
-  intros e h. destruct h. all: discriminate.
-Qed.
-
-(** A step of [⇛η] towards a term which is not an introduction is given by a
-  congruence rule followed by conversions. *)
-Lemma peta_nointro Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  is_intro u = false →
-  pcong Γ l t u T.
-Proof.
-  intros h hu.
-  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  destruct hH as [| h' H [hh _] _].
-  - assumption.
-  - rewrite etas_cons_intro in hu. 1: discriminate. assumption.
-Qed.
-
-Lemma shape_nointro t s :
-  shape t = Some s →
-  is_intro t = false.
-Proof.
-  destruct t. all: cbn. all: congruence.
-Qed.
-
-Lemma spine_nointro t :
-  spine t →
-  is_intro t = false.
-Proof.
-  intros h. destruct h. all: reflexivity.
-Qed.
-
-Lemma peta_star_inv_shape Γ l t u T s :
-  Γ ⊢< l > t ⇛η* u : T →
-  shape u = Some s →
-  shape t = Some s.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h ih].
-  - auto.
-  - intros e. specialize (ih e).
-    pose proof (peta_nointro _ _ _ _ _ h1 (shape_nointro _ _ ih)) as hc.
-    rewrite <- (pcong_shape_eq _ _ _ _ _ hc). assumption.
-Qed.
-
-Lemma pred_beta_shape t u s :
-  t ⇛β u →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros h. destruct h. all: cbn. all: congruence.
-Qed.
-
-Lemma pred_beta_star_shape t u s :
-  t ⇛β* u →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros h. induction h. all: eauto using pred_beta_shape.
-Qed.
+(** ** Weak head reduction of shapes and spines *)
 
 Lemma pred_iota_star_shape s u :
   s ⇛ι* u →
@@ -245,13 +129,6 @@ Proof.
   intros h. induction h as [s u h | | ]. 2: reflexivity.
   - destruct h. all: reflexivity.
   - congruence.
-Qed.
-
-Lemma annirr_shape Γ l t u T :
-  Γ ⊢< l > t ≈ u : T →
-  shape t = shape u.
-Proof.
-  intros h. induction h. all: auto.
 Qed.
 
 Lemma shape_red_w C C' s :
@@ -270,247 +147,6 @@ Proof.
   all: eapply IHh ; eassumption.
 Qed.
 
-Section Algorithm.
-
-Context `{HI : Injectivity}.
-
-Lemma peta_star_conv_ty Γ l t u A B :
-  Γ ⊢< l > t ⇛η* u : A →
-  Γ ⊢< lsucc l > A ≡ B : Sort l →
-  Γ ⊢< l > t ⇛η* u : B.
-Proof.
-  intros h hAB. induction h.
-  - apply rt_step. eapply peta_conv_ty. all: eassumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma peta_star_conv_ctx Γ Δ l t u T :
-  Γ ⊢< l > t ⇛η* u : T →
-  ⊢ Γ ≡ Δ →
-  Δ ⊢< l > t ⇛η* u : T.
-Proof.
-  intros h hc. induction h.
-  - apply rt_step. eapply peta_conv_ctx. all: eassumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma peta_star_ext Γ i A A' l t u T :
-  Γ ,, (i , A) ⊢< l > t ⇛η* u : T →
-  Γ ⊢< lsucc i > A ≡ A' : Sort i →
-  Γ ,, (i , A') ⊢< l > t ⇛η* u : T.
-Proof.
-  intros h hA. eapply peta_star_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
-Qed.
-
-Lemma red_eta_star_peta_star Γ l T t u :
-  Γ ⊢< l > t →η* u : T →
-  Γ ⊢< l > t ⇛η* u : T.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply red_eta_peta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma peta_star_typing_l Γ l t u T :
-  Γ ⊢< l > u : T →
-  Γ ⊢< l > t ⇛η* u : T →
-  Γ ⊢< l > t : T.
-Proof.
-  intros hu h. induction h.
-  - eapply peta_typing_l. eassumption.
-  - assumption.
-  - auto.
-Qed.
-
-(** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 13.2)
-
-  Part (2) for each of the constructors concerned, and part (1) for type formers
-  ([peta_star_inv_shape], below) and part (3) ([peta_star_spine]). *)
-
-Lemma peta_star_inv_var Γ l v x T :
-  Γ ⊢< l > v ⇛η* var x : T →
-  v = var x.
-Proof.
-  intros h. apply clos_rt_rtn1_iff in h.
-  remember (var x) as u eqn:e. induction h as [| y z h1 h ih].
-  - reflexivity.
-  - subst. pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst. auto.
-Qed.
-
-Lemma peta_star_inv_zero Γ l v T :
-  Γ ⊢< l > v ⇛η* zero : T →
-  v = zero.
-Proof.
-  intros h. apply clos_rt_rtn1_iff in h.
-  remember zero as u eqn:e. induction h as [| y z h1 h ih].
-  - reflexivity.
-  - subst. pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst. auto.
-Qed.
-
-Lemma peta_star_inv_succ Γ l v w T :
-  Γ ⊢< l > v ⇛η* succ w : T →
-  ∃ v', v = succ v' ∧ Γ ⊢< lzero > v' ⇛η* w : Nat.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  remember (succ w) as u eqn:e. induction h as [| v v1 u h1 h ih] in w, e |- *.
-  - subst. eexists. split. 1: reflexivity. apply rt_refl.
-  - subst. destruct (ih _ eq_refl) as (v' & -> & hv').
-    pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst.
-    eexists. split. 1: reflexivity.
-    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-Qed.
-
-Lemma peta_star_inv_app Γ l v i j A B t u T :
-  Γ ⊢< l > v ⇛η* app i j A B t u : T →
-  ∃ A0 B0 t0 u0, v = app i j A0 B0 t0 u0 ∧
-    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< lmax i j > t0 ⇛η* t : Pi i j A0 B0 ∧
-    Γ ⊢< i > u0 ⇛η* u : A0.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  remember (app i j A B t u) as w eqn:e. induction h as [| v v1 w h1 h ih] in A, B, t, u, e |- *.
-  - subst. do 4 eexists. split. 1: reflexivity. repeat split. all: apply rt_refl.
-  - subst. destruct (ih _ _ _ _ eq_refl) as (A1 & B1 & t1 & u1 & -> & hA & hB & ht & hu).
-    pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst.
-    rename A0 into A0', B0 into B0'.
-    match goal with
-    | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
-      ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _, hu0 : _ ⊢< _ > ?u0 ⇛η u1 : _ |- _ =>
-      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
-      exists A0, B0, t0, u0
-    end.
-    split. 1: reflexivity. split. 2: split. 3: split.
-    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty. 1: eassumption.
-      apply conv_sym. apply conv_pi'. all: assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty. 1: eassumption. apply conv_sym. assumption.
-Qed.
-
-Lemma peta_star_inv_pi1 Γ l v i j A B t T :
-  Γ ⊢< l > v ⇛η* pi1 i j A B t : T →
-  ∃ A0 B0 t0, v = pi1 i j A0 B0 t0 ∧
-    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< lmax i j > t0 ⇛η* t : Sigma i j A0 B0.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  remember (pi1 i j A B t) as w eqn:e. induction h as [| v v1 w h1 h ih] in A, B, t, e |- *.
-  - subst. do 3 eexists. split. 1: reflexivity. repeat split. all: apply rt_refl.
-  - subst. destruct (ih _ _ _ eq_refl) as (A1 & B1 & t1 & -> & hA & hB & ht).
-    pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst.
-    match goal with
-    | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
-      ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _ |- _ =>
-      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
-      exists A0, B0, t0
-    end.
-    split. 1: reflexivity. split. 2: split.
-    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty. 1: eassumption.
-      apply conv_sym. apply conv_sigma'. all: assumption.
-Qed.
-
-Lemma peta_star_inv_pi2 Γ l v i j A B t T :
-  Γ ⊢< l > v ⇛η* pi2 i j A B t : T →
-  ∃ A0 B0 t0, v = pi2 i j A0 B0 t0 ∧
-    Γ ⊢< lsucc i > A0 ⇛η* A : Sort i ∧
-    Γ ,, (i , A0) ⊢< lsucc j > B0 ⇛η* B : Sort j ∧
-    Γ ⊢< lmax i j > t0 ⇛η* t : Sigma i j A0 B0.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  remember (pi2 i j A B t) as w eqn:e. induction h as [| v v1 w h1 h ih] in A, B, t, e |- *.
-  - subst. do 3 eexists. split. 1: reflexivity. repeat split. all: apply rt_refl.
-  - subst. destruct (ih _ _ _ eq_refl) as (A1 & B1 & t1 & -> & hA & hB & ht).
-    pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst.
-    match goal with
-    | hA0 : _ ⊢< _ > ?A0 ⇛η A1 : _, hB0 : _ ⊢< _ > ?B0 ⇛η B1 : _,
-      ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _ |- _ =>
-      assert (hAA : Γ ⊢< lsucc i > A0 ≡ A1 : Sort i) by (apply peta_conv_sound ; exact hA0) ;
-      assert (hBB : Γ ,, (i , A0) ⊢< lsucc j > B0 ≡ B1 : Sort j) by (apply peta_conv_sound ; exact hB0) ;
-      exists A0, B0, t0
-    end.
-    split. 1: reflexivity. split. 2: split.
-    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty. 1: eassumption.
-      apply conv_sym. apply conv_sigma'. all: assumption.
-Qed.
-
-Lemma peta_star_inv_rec Γ l v k P t a b T :
-  Γ ⊢< l > v ⇛η* rec k P t a b : T →
-  ∃ P0 t0 a0 b0, v = rec k P0 t0 a0 b0 ∧
-    Γ ,, (lzero , Nat) ⊢< lsucc k > P0 ⇛η* P : Sort k ∧
-    Γ ⊢< lzero > t0 ⇛η* t : Nat ∧
-    Γ ⊢< k > a0 ⇛η* a : P0 <[ zero .. ] ∧
-    Γ ,, (lzero , Nat) ,, (k , P0) ⊢< k > b0 ⇛η* b : P0 <[ psucc ].
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  remember (rec k P t a b) as w eqn:e. induction h as [| v v1 w h1 h ih] in P, t, a, b, e |- *.
-  - subst. do 4 eexists. split. 1: reflexivity. repeat split. all: apply rt_refl.
-  - subst. destruct (ih _ _ _ _ eq_refl) as (P1 & t1 & a1 & b1 & -> & hP & ht & ha & hb).
-    pose proof (peta_nointro _ _ _ _ _ h1 eq_refl) as hc.
-    inversion hc. subst.
-    match goal with
-    | hP0 : _ ⊢< _ > ?P0 ⇛η P1 : _, ht0 : _ ⊢< _ > ?t0 ⇛η t1 : _,
-      ha0 : _ ⊢< _ > ?a0 ⇛η a1 : _, hb0 : _ ⊢< _ > ?b0 ⇛η b1 : _ |- _ =>
-      assert (hPP : Γ ,, (lzero , Nat) ⊢< lsucc k > P0 ≡ P1 : Sort k) by (apply peta_conv_sound ; exact hP0) ;
-      exists P0, t0, a0, b0
-    end.
-    split. 1: reflexivity. split. 2: split. 3: split.
-    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty. 1: eassumption.
-      apply conv_sym. eapply conv_subst1. 1: eassumption.
-      apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
-    + eapply rt_trans. 1: (apply rt_step ; eassumption).
-      eapply peta_star_conv_ty.
-      * eapply peta_star_ext. 1: eassumption. apply conv_sym. assumption.
-      * apply conv_sym. apply conv_psucc. assumption.
-Qed.
-
-(** If the target is a spine, so is the source. *)
-Lemma peta_spine Γ l v w T :
-  Γ ⊢< l > v ⇛η w : T →
-  spine w →
-  spine v.
-Proof.
-  intros h hw. induction hw in Γ, l, v, T, h |- *.
-  all: pose proof (peta_nointro _ _ _ _ _ h eq_refl) as hc.
-  all: inversion hc ; subst.
-  all: constructor.
-  all: eapply IHhw ; eassumption.
-Qed.
-
-Lemma peta_star_spine Γ l v w T :
-  Γ ⊢< l > v ⇛η* w : T →
-  spine w →
-  spine v.
-Proof.
-  intros h. induction h. all: eauto using peta_spine.
-Qed.
-
 Lemma pred_iota_star_spine s u :
   s ⇛ι* u →
   spine u →
@@ -525,66 +161,20 @@ Proof.
   - destruct h as (? & ? & ? & ? & -> & _ & h & _). constructor. auto.
 Qed.
 
-(** ** Weak head normal forms of canonical types (Lemma 13.3) *)
+Section Algorithm.
 
-Lemma peta_sort_shape Γ l t u s :
-  Γ ⊢< lsucc l > t ⇛η u : Sort l →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros h e.
-  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  destruct hH as [| h' H hh _].
-  - cbn [etas]. rewrite (pcong_shape_eq _ _ _ _ _ hc). assumption.
-  - exfalso. eapply negh_sort. 1: exact hh.
-    apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
-Qed.
+Context `{HI : Injectivity}.
 
-Lemma red_be_star_sort_shape Γ l t u s :
-  Γ ⊢< lsucc l > t →βη* u : Sort l →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros h. induction h as [t u h | | ].
-  - destruct h as [[_ h] | h].
-    + apply pred_beta_shape. apply red_beta_pred_beta. assumption.
-    + eapply peta_sort_shape. apply red_eta_peta. eassumption.
-  - auto.
-  - auto.
-Qed.
+(** ** Weak head normal forms of canonical types (Lemma 13.2) *)
 
-Lemma pred_be_star_shape Γ l T t w s :
-  rtc pred_be Γ l T t w →
-  shape w = Some s →
-  ∃ C, t ⇛β* C ∧ shape C = Some s.
-Proof.
-  intros h hw. apply clos_rt_rt1n_iff in h.
-  induction h as [t | t t1 w h1 h ih].
-  - exists t. split. 1: apply rt_refl. assumption.
-  - destruct (ih hw) as (C1 & ht1 & hC1).
-    destruct h1 as [[_ h1] | h1].
-    + exists C1. split. 2: assumption.
-      eapply rt_trans. 2: eassumption. apply rt_step. assumption.
-    + destruct (postpone_normal _ _ _ _ _ C1 _ h1 ht1 (rt_refl _ _ _))
-        as (v & s1 & s2 & htv & hvs1 & hs2 & hs12).
-      exists v. split. 1: assumption.
-      eapply peta_star_inv_shape. 1: eassumption.
-      rewrite (annirr_shape _ _ _ _ _ hs12).
-      eapply pred_beta_star_shape. all: eassumption.
-Qed.
-
-(** Lemma 13.3 *)
+(** Lemma 13.2 *)
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
   ∃ C', T →w* C' ∧ canonical C' ∧ canonical_conv Γ C' C.
 Proof.
   intros h hC.
-  destruct (canonical_shape _ hC) as (s & hs).
-  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
-  pose proof (red_be_star_sort_shape _ _ _ _ _ hCw hs) as hws.
-  destruct (pred_be_star_shape _ _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hTw) hws)
-    as (C'' & hTC'' & hC'').
+  destruct (canonical_pred_beta _ _ _ _ h hC) as (s & C'' & hs & hTC'' & hC'').
   destruct (w_factorisation _ _ hTC'') as (C' & hTC' & hC'C'').
   assert (hC' : shape C' = Some s) by (rewrite (pred_iota_star_shape _ _ hC'C'') ; assumption).
   exists C'. split. 1: assumption.
@@ -597,59 +187,38 @@ Proof.
   - apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** ** Weak head normal forms of the types of neutral forms (Lemma 13.4) *)
+(** ** Weak head normal forms of the types of neutral forms (Lemma 13.3) *)
 
-Lemma nf_sort_shape :
-  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ k, Γ ⊢< lsucc l > T ≡ Sort k : Sort l →
-    (∃ s, shape v = Some s) ∨ spine v) ∧
-  (∀ Γ l n T, Γ ⊢ne< l > n : T → True).
-Proof.
-  apply nf_mutind.
-  all: intros.
-  all: try solve [ left ; eexists ; reflexivity ].
-  all: try solve [ exact I ].
-  all: try solve [ exfalso ; match goal with h : _ ⊢< _ > _ ≡ Sort _ : _ |- _ => inj h end ].
-  - right. eapply ne_spine. eassumption.
-  - eapply H. eapply conv_trans. 2: eassumption. assumption.
-Qed.
-
-(** Lemma 13.4 *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  no_neg Γ l T →
+  neg_former V = false →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
-  intros h hV hno.
+  intros h hV hneg.
   destruct (long_factorisation _ _ _ _ _ h hV) as (v & V' & hTv & hvV' & hV'V).
   destruct (w_factorisation_red _ _ hTv) as (C & hTC & hCv).
   exists C. split. 1: assumption.
   assert (hV' : Γ ⊢nf< lsucc l > V' : Sort l).
   { eapply annirr_nf. 1: exact hV. apply annirr_sym. assumption. }
   apply red_eta_star_peta_star in hvV'.
-  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
-  split.
-  - intros C' hC.
-    destruct (proj1 nf_sort_shape _ _ _ _ hV' l (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV'))))
-      as [(s & hs) | hs].
-    + eapply shape_red_w. 2: eassumption.
-      rewrite (pred_iota_star_shape _ _ hCv).
-      eapply peta_star_inv_shape. all: eassumption.
-    + eapply spine_red_w. 2: eassumption.
-      eapply pred_iota_star_spine. 1: eassumption.
-      eapply peta_star_spine. all: eassumption.
-  - intros hh.
-    assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
-    { eapply pred_beta_star_conv. 1: assumption. apply red_w_star_pred_beta_star. assumption. }
-    destruct hno as (h1 & h2 & h3).
-    destruct hh.
-    + eapply h1. eassumption.
-    + eapply h2. eassumption.
-    + eapply h3. eassumption.
+  destruct (proj1 nf_sort_shape _ _ _ _ hV' l (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV'))))
+    as [(s & hs) | hs].
+  - assert (hCs : shape C = Some s).
+    { rewrite (pred_iota_star_shape _ _ hCv). eapply peta_star_inv_shape. all: eassumption. }
+    split.
+    + intros C' hC. eapply shape_red_w. all: eassumption.
+    + intros hh. rewrite (annirr_shape _ _ _ _ _ hV'V) in hs.
+      destruct hh. all: destruct V. all: cbn in hCs, hs, hneg. all: congruence.
+  - assert (hCs : spine C).
+    { eapply pred_iota_star_spine. 1: eassumption. eapply peta_star_spine. all: eassumption. }
+    split.
+    + intros C' hC. eapply spine_red_w. all: eassumption.
+    + intros hh. destruct hh. all: inversion hCs.
 Qed.
 
 
-(** ** Completeness (Theorem 13.5) *)
+(** ** Completeness (Theorem 13.4) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -949,9 +518,7 @@ Proof.
     assert (hTV : Δ ⊢< lsucc l > T ≡ V : Sort l).
     { eapply conv_trans. 1: eassumption. eapply conv_in_ctx_conv. all: eassumption. }
     assert (hV' : Δ ⊢nf< lsucc l > V : Sort l) by (eapply nf_conv_ctx ; eassumption).
-    assert (hno' : no_neg Δ l T).
-    { eapply no_neg_conv. 1: (apply conv_sym ; exact hT). eapply no_neg_conv_ctx. all: eassumption. }
-    destruct (neutral_type_whnf _ _ _ _ hTV hV' hno') as (C & hTC & hC).
+    destruct (neutral_type_whnf _ _ _ _ hTV hV' hno) as (C & hTC & hC).
     assert (hn' : Δ ⊢ne< l > n : T).
     { eapply ne_conv. 1: (eapply ne_conv_ctx ; eassumption). apply conv_sym. assumption. }
     destruct (factorise _ _ _ _ _ ht) as (s & v & n' & hts & hsv & hvn' & hn'n).
@@ -1232,7 +799,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 13.5 *)
+(** Theorem 13.4 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -1244,7 +811,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 13.7) *)
+(** ** Soundness (Lemma 13.6) *)
 
 Lemma whnf_refl C C' :
   (∀ C'', ¬ C →w C'') →
@@ -1256,20 +823,17 @@ Proof.
   - exfalso. eapply hC. eassumption.
 Qed.
 
-Lemma whnf_ntype_no_neg Γ l C :
+Lemma whnf_ntype_neg_former Γ l C V :
   whnf_ntype C →
-  no_neg Γ l C.
+  Γ ⊢< lsucc l > C ≡ V : Sort l →
+  neg_former V = false.
 Proof.
-  intros [hC hh]. split. 2: split.
-  - intros i j A B h.
-    destruct (whnf_pi _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _).
-    apply whnf_refl in hw. 2: assumption. subst. apply hh. constructor.
-  - intros i j A B h.
-    destruct (whnf_sigma _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _).
-    apply whnf_refl in hw. 2: assumption. subst. apply hh. constructor.
-  - intros k h.
-    pose proof (whnf_unit _ _ _ _ h) as hw.
-    apply whnf_refl in hw. 2: assumption. subst. apply hh. constructor.
+  intros [hC hh] h. destruct V. all: try reflexivity. all: exfalso.
+  all: first [
+      destruct (whnf_pi _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
+    | destruct (whnf_sigma _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
+    | pose proof (whnf_unit _ _ _ _ h) as hw ].
+  all: apply whnf_refl in hw ; [ subst ; apply hh ; constructor | assumption ].
 Qed.
 
 Lemma ebody_typing Γ i j A B t :
@@ -1416,7 +980,7 @@ Proof.
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
     destruct (hV _ _ _ hCt) as (V & hV' & hCV).
     split.
-    + eapply nf_ne. 1,2,3: eassumption. apply whnf_ntype_no_neg. assumption.
+    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_neg_former. all: eassumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
     intros Γ x k A hx l T0 hm.
@@ -1536,7 +1100,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 13.7 *)
+(** Lemma 13.6 *)
 Lemma algo_sound Γ l t v T :
   types_normalise →
   Γ ⊢< l > t : T →
@@ -1546,7 +1110,7 @@ Proof.
   intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 13.8) *)
+(** ** Determinism of the algorithm (Lemma 13.7) *)
 
 Lemma red_w_det t a b :
   t →w a →
@@ -1645,7 +1209,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 13.8 *)
+(** Lemma 13.7 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘ v : T → ∀ v', Γ ⊢ t ↘ v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘wh v : C → ∀ v', Γ ⊢ t ↘wh v' : C → v = v') ∧
@@ -1770,7 +1334,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 13.9 *)
+(** Corollary 13.8 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1799,7 +1363,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 13.10 *)
+(** Corollary 13.9 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

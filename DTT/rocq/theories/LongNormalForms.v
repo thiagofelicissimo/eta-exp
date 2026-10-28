@@ -16,12 +16,13 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** The side condition of the rule from neutral to long normal forms: [T] is not
-  convertible to a Π-type, a Σ-type or a unit type, at the universe of level [l]. *)
-Definition no_neg Γ l T : Prop :=
-  (∀ i j A B, ¬ Γ ⊢< lsucc l > T ≡ Pi i j A B : Sort l) ∧
-  (∀ i j A B, ¬ Γ ⊢< lsucc l > T ≡ Sigma i j A B : Sort l) ∧
-  (∀ k, ¬ Γ ⊢< lsucc l > T ≡ Unit k : Sort l).
+(** The side condition of the rule from neutral to long normal forms: the long normal
+  form [V] of the type is not a Π-type, a Σ-type or a unit type. *)
+Definition neg_former (V : term) : bool :=
+  match V with
+  | Pi _ _ _ _ | Sigma _ _ _ _ | Unit _ => true
+  | _ => false
+  end.
 
 Reserved Notation "Γ ⊢nf< l > v : T" (at level 50, l, v, T at next level).
 Reserved Notation "Γ ⊢ne< l > n : T" (at level 50, l, n, T at next level).
@@ -79,7 +80,7 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢ne< l > n : T →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T ≡ V : Sort l →
-    no_neg Γ l T →
+    neg_former V = false →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
@@ -171,31 +172,6 @@ Proof.
   apply conv_sym. assumption.
 Qed.
 
-Lemma no_neg_conv_ctx Γ Δ l T :
-  ⊢ Γ ≡ Δ →
-  no_neg Γ l T →
-  no_neg Δ l T.
-Proof.
-  intros hc (h1 & h2 & h3).
-  apply ctx_conv_sym in hc.
-  split. 2: split.
-  - intros i j A B h. eapply h1. eapply conv_in_ctx_conv. all: eassumption.
-  - intros i j A B h. eapply h2. eapply conv_in_ctx_conv. all: eassumption.
-  - intros k h. eapply h3. eapply conv_in_ctx_conv. all: eassumption.
-Qed.
-
-Lemma no_neg_conv Γ l T T' :
-  Γ ⊢< lsucc l > T ≡ T' : Sort l →
-  no_neg Γ l T →
-  no_neg Γ l T'.
-Proof.
-  intros hT (h1 & h2 & h3).
-  split. 2: split.
-  - intros i j A B h. eapply h1. eapply conv_trans. all: eassumption.
-  - intros i j A B h. eapply h2. eapply conv_trans. all: eassumption.
-  - intros k h. eapply h3. eapply conv_trans. all: eassumption.
-Qed.
-
 Lemma nf_ne_conv_ctx :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ Δ, ⊢ Γ ≡ Δ → Δ ⊢nf< l > v : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ Δ, ⊢ Γ ≡ Δ → Δ ⊢ne< l > n : T).
@@ -212,7 +188,7 @@ Proof.
       end
     end.
   all: econstructor.
-  all: try solve [ eauto using conv_in_ctx_ty, conv_in_ctx_conv, no_neg_conv_ctx ].
+  all: try solve [ eauto using conv_in_ctx_ty, conv_in_ctx_conv ].
   all: first [
       match goal with
       | IH : ∀ Δ, ⊢ ?G ≡ Δ → _ ⊢nf< ?l > ?v : ?T |- _ ⊢nf< ?l > ?v : ?T => eapply IH
@@ -321,7 +297,7 @@ Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
     Γ ⊢ne< l > n : T0 →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T0 ≡ V : Sort l →
-    no_neg Γ l T0 →
+    neg_former V = false →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
@@ -394,8 +370,8 @@ Qed.
 Lemma nf_inv_spine Γ l n T :
   Γ ⊢nf< l > n : T →
   spine n →
-  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ no_neg Γ l T0 ∧
-    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l.
+  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧
+    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ neg_former V = false.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.
