@@ -146,8 +146,20 @@ Proof.
     intros Γ l n T hn ihn hT u hu.
     destruct (ihn _ hu) as (H & c & -> & hH & hc & hi & hcn).
     destruct hH as [| h H hh _].
-    2:{ exfalso. eapply pos_or_spine_not_negative. 2,3: eassumption.
-        apply conv_refl. eapply validity_ty_ty. eapply ne_typing. eassumption. }
+    (* The type [T] is not negative. *)
+    2:{ exfalso. destruct hh as [hh hTh].
+        assert (hT' : Γ ⊢< lsucc l > T : Sort l).
+        { eapply validity_ty_ty. eapply ne_typing. eassumption. }
+        assert (e : nlvl h = l).
+        { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT'. lvl. }
+        subst.
+        assert (hcan : canonical h) by (destruct hh ; constructor).
+        destruct hT as [| k | V hs].
+        - eapply injectivity in hTh. 2: constructor. 2: assumption.
+          destruct hh. all: inversion hTh.
+        - eapply injectivity in hTh. 2: constructor. 2: assumption.
+          destruct hh. all: inversion hTh.
+        - eapply spine_canonical_conv. all: eassumption. }
     exact hcn.
   - (* conversion *)
     intros Γ l v T T' hv ih hTT u hu.

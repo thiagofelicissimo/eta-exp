@@ -593,7 +593,7 @@ We call \emph{spines}, also known as \emph{weak head neutral terms}, the variabl
 \end{definition}
 
 The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
-In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (\cref{lem:nf-no-head}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
+In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (see the proof of \cref{lem:long-cd}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
 The condition does not require the arguments of a spine type to be normal: the normalisation algorithm of \cref{sec:algorithm} only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:neutral-type-whnf}.
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
@@ -773,7 +773,7 @@ A term is \emph{$\beta$-normal} if it has no $\beta$-reduct.
 
 In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
 A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative.
-If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) implies that the type of the neutral form is not negative (\cref{lem:nf-no-head}).
+If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) implies that the type of the neutral form is not negative (see the proof of \cref{lem:long-cd}).
 
 \begin{definition}[$\eta$-expansion of a term along a negative canonical type]\label{def:eta-exp}
   For a negative canonical type $\nu$ and a term $t$, we define the term $\etaexp{\nu}{t}$ by
@@ -1020,7 +1020,6 @@ In \cref{thm:parallel-postponement}, the final $\beta$-step $c \Redb \cd{u}$ can
     v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
   \end{tikzcd}
 \]
-As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
 
 \paragraph{From the factorisation to the algorithm (\cref{sec:w,sec:algorithm}).}
 The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with \cref{thm:long-factorisation}, it gives the second diagram below.
@@ -1746,7 +1745,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 \subsection{Consequences for types}
 
-As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape, and a type convertible to a spine $\beta$-reduces to a spine. We use this below, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
+As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
 \begin{lemma}\label{lem:canonical-red}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$.
@@ -1784,16 +1783,6 @@ For spines, the argument is similar, but the reducts of a spine need not be spin
   By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash S \reddbe w : \Univ{l}$ for some $w$.
   We first show that every term $t$ of the second sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position in the sequence. This holds for $S$. Assume that it holds for $t$, and let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine since $S_t$ is one. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{thm:commutation}, applied along $t \mathrel{\Red_\beta^*} S_t$, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-eta}, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ of canonical forms of $\Univ{l}$, which is empty by \cref{hyp:injectivity}, so $t' \mathrel{\Red_\beta^*} S'$.
   In particular, $w \mathrel{\Red_\beta^*} S_w$ for a spine $S_w$. We conclude as in the proof of \cref{lem:canonical-red}: $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} S''$ for some spine $S''$, by induction on $k$. If $k = 0$, we take $S'' := S_w$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and, by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} S_1$ for a spine $S_1$. If $T \Redb T_1$, we take $S'' := S_1$. If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal} gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $S_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. Then $s'$ is a spine, and so are $s$, since annotation irrelevance compares terms structurally, and $v$, by \cref{lem:eta-inv-elim}(3). We take $S'' := v$.
-\end{proof}
-
-The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the type of the neutral form to be a positive canonical type or a spine. As a consequence of $\eta$-postponement, it implies that the type is not negative, so that neutral long normal forms cannot be $\eta$-expanded, which we use in \cref{sec:long-forms}.
-
-\begin{lemma}\label{lem:nf-no-head}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is a positive canonical type or a spine, then $T$ is not negative.
-\end{lemma}
-\begin{proof}
-  Let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash V \equiv \nu : \Univ{l}$.
-  If $V$ is a positive canonical type, then by \cref{hyp:injectivity}, it is built with the same type former as $\nu$, a contradiction. If $V$ is a spine, then by \cref{lem:canonical-red}, $V \reddb C''$ for a canonical type $C''$. However, the $\beta$-reducts of spines are spines, so $C''$ is a spine, which is impossible, since a spine is a variable or an elimination.
 \end{proof}
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
@@ -1841,7 +1830,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \item Case of a pair. Similar to the previous case.
     \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
     \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it is not negative, and $\overline{\nu} = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
-    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. By \cref{lem:nf-no-head}, $T$ is not negative. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. Then $T$ is not negative. Indeed, let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash T \equiv \nu : \Univ{l}$. If $T$ is a positive canonical type, this contradicts \cref{hyp:injectivity}. If $T$ is a spine, then by \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, which is impossible, since the $\beta$-reducts of spines are spines. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2375,7 +2364,7 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:nf-no-head}), which we show with $\eta$-postponement (\cref{lem:canonical-red}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:long-cd}), which we show with $\eta$-postponement (\cref{lem:canonical-red}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different canonical forms of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).

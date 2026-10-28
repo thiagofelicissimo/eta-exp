@@ -1479,7 +1479,7 @@ Proof.
   eapply red_be_star_spine. all: eassumption.
 Qed.
 
-(** Spines are not convertible to canonical types (proof of Lemma 11.11). *)
+(** Spines are not convertible to canonical types (proof of Lemma 12.2). *)
 Lemma spine_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
   spine S →
@@ -1490,32 +1490,6 @@ Proof.
   destruct (canonical_pred_beta _ _ _ _ h hC) as (s & C'' & _ & hSC'' & hC'').
   pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
   destruct hs. all: discriminate.
-Qed.
-
-(** ** The types of neutral long normal forms (Lemma 11.11) *)
-
-(** A type convertible to a positive canonical type or to a spine is not negative
-  (Lemma 11.11). *)
-Lemma pos_or_spine_not_negative Γ l T V h :
-  Γ ⊢< lsucc l > T ≡ V : Sort l →
-  pos_or_spine V →
-  Γ ⊢ T ▹ h →
-  False.
-Proof.
-  intros hTV hV [hh hTh].
-  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
-  assert (e : nlvl h = l).
-  { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lvl. }
-  subst.
-  assert (hVh : Γ ⊢< lsucc (nlvl h) > V ≡ h : Sort (nlvl h)).
-  { eapply conv_trans. 2: eassumption. apply conv_sym. assumption. }
-  assert (hcan : canonical h) by (destruct hh ; constructor).
-  destruct hV as [| k | V hs].
-  - eapply injectivity in hVh. 2: constructor. 2: assumption.
-    destruct hh. all: inversion hVh.
-  - eapply injectivity in hVh. 2: constructor. 2: assumption.
-    destruct hh. all: inversion hVh.
-  - eapply spine_canonical_conv. all: eassumption.
 Qed.
 
 End Canonical.

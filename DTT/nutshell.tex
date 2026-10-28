@@ -203,7 +203,6 @@ The left diagram follows from single-step postponement by induction on the numbe
     v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
   \end{tikzcd}
 \]
-As a consequence of postponement, we also show that the types of neutral long normal forms are not negative, which is needed for the reducts of long normal forms.
 
 \paragraph{From the factorisation to the algorithm.}
 The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the factorisation of conversion, it gives the second diagram below.
