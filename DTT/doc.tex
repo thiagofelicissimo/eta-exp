@@ -921,7 +921,7 @@ For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \redde u : T$ for t
 
 \section{The proof in a nutshell}\label{sec:nutshell}
 
-In this section, we leave contexts, levels and types implicit. The heart of the proof of completeness of the algorithm (\cref{thm:algorithm}) is the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
+This section gives an overview of the proof of our main result, the completeness of the algorithm: we explain its structure top-down, illustrate each step with diagrams, and point to the sections where the details are given. We leave contexts, levels and types implicit. The heart of the proof of completeness of the algorithm (\cref{thm:algorithm}) is the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=6em]
     t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] & u \arrow[d, dashed, no head, "\annirr"] \\
