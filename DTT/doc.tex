@@ -928,15 +928,14 @@ This section gives an overview of the proof of our main result, the completeness
     v \arrow[r, dashed, "\eta^*"'] & u'
   \end{tikzcd}
 \]
-Its proof is the following diagram.
+Its proof, in the diagram below, rests on three building blocks: confluence (\cref{cor:church-rosser}), the fact that the reducts of long normal forms reduce back to them (\cref{thm:long-back}), and $\eta$-postponement (\cref{thm:normal-postponement}). We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=7em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize confluence}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize back to $u$}"{xshift=-38pt}] \\
+    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=-38pt}] \\
     & w \arrow[dr, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
+    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize\cref{thm:normal-postponement}}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
   \end{tikzcd}
 \]
-It isolates the three building blocks of the proof, which we now describe, before explaining how the completeness of the algorithm follows.
 
 \paragraph{Confluence (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
 Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion (\cref{cor:church-rosser}). We show it by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
