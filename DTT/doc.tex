@@ -157,8 +157,8 @@ In a simply typed setting, the $\eta$-expansion $\etaexp{A}{t}$ of a term $t$ of
 In dependent type theory, two difficulties arise.
 First, a term does not have a unique type, but only a unique type up to conversion, and this type need not be syntactically a type former: a term $t : T$ can be $\eta$-expanded as a function as soon as $T$ is \emph{convertible} to a dependent function type $\Pit{i}{j}{x}{A}{B}$.
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
-We therefore parametrise $\eta$-expansion by a \emph{negative canonical type} $\nu$, that is, a canonical type built with a negative type former, such as $\Pit{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $\nu$ if $T$ is convertible to $\nu$ (\cref{sec:heads}).
-Assuming injectivity and non-confusion of type formers, any two negative canonical types $\nu, \nu'$ convertible to the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annirr-def}, \cref{rem:eta-irrelevance}).
+We therefore parametrise $\eta$-expansion by a \emph{negative canonical type} $\nu$, that is, a canonical type built with a negative type former, such as $\Pit{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $\nu$ if $T$ is convertible to $\nu$, in which case we say that $T$ is \emph{negative}, with \emph{canonical form} $\nu$ (\cref{sec:heads}).
+Assuming injectivity and non-confusion of type formers, any two canonical forms $\nu, \nu'$ of the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annirr-def}, \cref{rem:eta-irrelevance}).
 Confluence holds on the nose, but the other properties of the rewriting system only hold up to annotation irrelevance, and this cannot be avoided (\cref{rem:postponement-annirr}).
 
 \paragraph{Sources and related work.}
@@ -179,7 +179,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape, and that the types of neutral long normal forms are not convertible to a negative canonical type.
+\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape, and that the types of neutral long normal forms are not negative.
 \Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, shows that types convertible to canonical types reach weak head normal forms of the same shape, and shows that the algorithm is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure,sec:long-forms}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their type and level annotations, this shows that conversion can be decided by normalising and comparing erasures.
@@ -575,7 +575,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
 \end{definition}
 
 The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
-In the rule from neutral to long normal forms, the long normal form $V$ of the type $T$ is required not to be a negative canonical type, that is, not to be of the form $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$ or $\Unitl{k}$; examples are $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$. This syntactic condition ensures that $T$ is not convertible to a negative canonical type (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (\cref{lem:nf-no-head}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
+In the rule from neutral to long normal forms, the long normal form $V$ of the type $T$ is required not to be a negative canonical type, that is, not to be of the form $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$ or $\Unitl{k}$; examples are $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (\cref{lem:nf-no-head}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
 Moreover, this rule requires the type of the neutral form to be convertible to a long normal form. This would be automatic if types were normal, as in simply typed theories. Here, the type of a variable is taken from the context, where it can be an arbitrary type, and the normalisation algorithm of \cref{sec:algorithm} computes the weak head normal form of the type of every term it normalises, so a neutral form can only be returned at a type which has one. The types of introductions and type formers need no such condition, since they are convertible to canonical types (\cref{lem:canonical-whnf}).
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 We call \emph{spines} the variables and the eliminations whose principal argument is a spine. Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
@@ -748,14 +748,14 @@ A term is \emph{$\beta$-normal} if it has no $\beta$-reduct.
 
 \subsection{Negative canonical types and $\eta$-expansion}\label{sec:heads}
 
-\begin{definition}[Convertibility to a negative canonical type]\label{def:heads}
+\begin{definition}[Negative types]\label{def:heads}
   The \emph{level} $l_\nu$ of a negative canonical type $\nu$ (\cref{sec:injectivity}) is $i \vee j$ if $\nu$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $\nu = \Unitl{l}$.
-  A type $T$ \emph{is convertible to the negative canonical type} $\nu$ in $\Gamma$, written $\negh{\Gamma}{T}{\nu}$, if $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$.
+  A type $T$ is \emph{negative in $\Gamma$ with canonical form $\nu$}, written $\negh{\Gamma}{T}{\nu}$, if $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$. It is \emph{negative in $\Gamma$} if $\negh{\Gamma}{T}{\nu}$ for some negative canonical type $\nu$.
 \end{definition}
 
 In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
-A type can be convertible to several negative canonical types, whose components are only determined up to conversion.
-If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every negative canonical type $\nu$ convertible to $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) states that $T$ is not convertible to a negative canonical type (\cref{lem:nf-no-head}).
+A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative.
+If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) states that $T$ is not negative (\cref{lem:nf-no-head}).
 
 \begin{definition}[$\eta$-expansion of a term along a negative canonical type]\label{def:eta-exp}
   For a negative canonical type $\nu$ and a term $t$, we define the term $\etaexp{\nu}{t}$ by
@@ -769,7 +769,7 @@ If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every negative canonical t
 The annotations of $\etaexp{\nu}{t}$ are given by $\nu$, and not by the type of $t$. For instance, if $t$ has type $T$ and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$, then $\etaexp{\Pit{i}{j}{x}{A}{B}}{t}$ is annotated with $A$ and $x.B$, which do not appear in $T$.
 Compared to the simply typed setting, where $\etaexp{A}{t}$ is determined by the type $A$ of $t$, we thus need to choose a negative canonical type, and different choices give different expansions.
 The $\eta$-rules of conversion correspond to the case where the negative canonical type is read off the syntactic type of $t$: for instance, if $\Gamma \vdash_{i \vee j} t : \Pit{i}{j}{x}{A}{B}$, the $\eta$-rule gives $\Gamma \vdash_{i \vee j} t \equiv \etaexp{\Pit{i}{j}{x}{A}{B}}{t} : \Pit{i}{j}{x}{A}{B}$.
-This extends to all negative canonical types convertible to the type of $t$.
+This extends to all canonical forms of the type of $t$.
 
 \begin{lemma}[Typing of $\eta$-expansions]\label{lem:eta-typing}
   If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{\nu}$, then $l = l_\nu$, $\Gamma \vdash_l \etaexp{\nu}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\nu}{t} : T$.
@@ -780,9 +780,9 @@ This extends to all negative canonical types convertible to the type of $t$.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
 
-Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\nu$ and $\nu'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ has a negative canonical type, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
+Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\nu$ and $\nu'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
-Expansions along the same negative canonical type, or, assuming \cref{hyp:injectivity}, along negative canonical types convertible to the same type, preserve annotation irrelevance.
+Expansions along the same negative canonical type, or, assuming \cref{hyp:injectivity}, along canonical forms of the same type, preserve annotation irrelevance.
 
 \begin{lemma}[Compatibility with expansions]\label{lem:annirr-eta}
   Let $\Gamma \vdash_l t \annirr u : T$.
@@ -805,14 +805,14 @@ Expansions along the same negative canonical type, or, assuming \cref{hyp:inject
 \end{proof}
 
 \begin{remark}\label{rem:eta-irrelevance}
-  Assuming \cref{hyp:injectivity}, two expansions of the same term along negative canonical types convertible to its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{t} : T$, by \cref{lem:annirr-basic}(1) and \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
+  Assuming \cref{hyp:injectivity}, two expansions of the same term along canonical forms of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{t} : T$, by \cref{lem:annirr-basic}(1) and \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
 \end{remark}
 
 \subsection{Substitution and iterated expansions}\label{sec:iterated}
 
 Negative canonical types are stable under substitution, with $l_{\nu[\sigma]} = l_\nu$, and $\etaexp{\nu}{t}[\sigma] = \etaexp{\nu[\sigma]}{t[\sigma]}$: if $\nu = \Pit{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{\nu}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$.
 
-Parallel $\eta$-expansion (\cref{sec:parallel-eta}) can expand the same position several times in a row, so we need iterated expansions. Each expansion is along a negative canonical type, and different negative canonical types convertible to the same type can be used at each step, so iterated expansions are indexed by lists of negative canonical types.
+Parallel $\eta$-expansion (\cref{sec:parallel-eta}) can expand the same position several times in a row, so we need iterated expansions. Each expansion is along a negative canonical type, and different canonical forms of the same type can be used at each step, so iterated expansions are indexed by lists of negative canonical types.
 
 \begin{definition}[Iterated expansions]\label{def:iterated}
   Lists of negative canonical types are given by $\overline{\nu} ::= \varepsilon \mid \nu\,\overline{\nu}$. We write $\overline{\nu} \overline{\nu}'$ for the concatenation of $\overline{\nu}$ and $\overline{\nu}'$, and $\overline{\nu}[\sigma]$ for the list obtained by applying $\sigma$ to every element of $\overline{\nu}$.
@@ -825,7 +825,7 @@ Parallel $\eta$-expansion (\cref{sec:parallel-eta}) can expand the same position
   \]
 \end{definition}
 
-Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \cdots}$: the last element of the list is used first, at the innermost position. In particular, the empty list gives $t$ itself, which is the only iterated expansion of $t$ when its type is not convertible to a negative canonical type.
+Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \cdots}$: the last element of the list is used first, at the innermost position. In particular, the empty list gives $t$ itself, which is the only iterated expansion of $t$ when its type is not negative.
 
 \begin{lemma}[Properties of iterated expansions]\label{lem:iterated}~
   \begin{enumerate}
@@ -892,7 +892,7 @@ Note that $\eta$-expansion is unrestricted: the expansion rule applies to introd
   \pi_k\,t &\rede \pi_k\,\pair{\pi_1\,t}{\pi_2\,t}
 \end{align*}
 In particular, $\rede$ is not terminating. The expansions of terms of unit type create no redexes, but they can erase them, together with free variables.
-Assuming \cref{hyp:injectivity}, $\Nat$ is not convertible to a negative canonical type, so the principal argument of a recursor is never expanded at its root, and $\eta$-expansion creates no recursor redexes.
+Assuming \cref{hyp:injectivity}, $\Nat$ is not negative, so the principal argument of a recursor is never expanded at its root, and $\eta$-expansion creates no recursor redexes.
 
 \begin{lemma}\label{lem:eta-basic}
   If $\Gamma \vdash_l t \rede u : T$, then $\Gamma \vdash_l t : T$, $\Gamma \vdash_l u : T$ and $\Gamma \vdash_l t \equiv u : T$.
@@ -1165,7 +1165,7 @@ The non-trivial cases of the commutation of $\Redb$ and $\Rede$ will be the ones
   We write $\reddh$ for its reflexive-transitive closure.
 \end{definition}
 
-Every expansion of an abstraction is again an abstraction, but its annotations need not be the ones of the original abstraction: the expansions of an abstraction of type $T$ are along negative canonical types convertible to $T$, which must be dependent function types by non-confusion, but whose components are only convertible to the annotations of the abstraction. Hence, the following lemma relies on \cref{hyp:injectivity}, and only describes the annotations of the result up to conversion.
+Every expansion of an abstraction is again an abstraction, but its annotations need not be the ones of the original abstraction: the expansions of an abstraction of type $T$ are along canonical forms of $T$, which must be dependent function types by non-confusion, but whose components are only convertible to the annotations of the abstraction. Hence, the following lemma relies on \cref{hyp:injectivity}, and only describes the annotations of the result up to conversion.
 
 \begin{lemma}[Inversion for $\Rede$ on introductions]\label{lem:inversion-intro}
   Assume \cref{hyp:injectivity}.
@@ -1605,30 +1605,30 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
     \pair{\pi_1\,t}{\pi_2\,t} \redb \pair{y_1}{\pi_2\,t} =: s.
   \]
   However, there are no $v$ and $s'$ such that $t \reddb v$, $\Gamma \vdash_0 v \redde s' : \Nat \times \Nat$ and $\Gamma \vdash_0 s' \annirr s : \Nat \times \Nat$.
-  Indeed, $t$ is $\beta$-normal, so $v = t$. Assuming \cref{hyp:injectivity}, the terms of type $\Nat$ are not convertible to a negative canonical type, so the only position of $t$ that can be expanded is the root. As long as the root is not expanded, the term remains $t$, whose second component $y_2$ differs from the one of $s$. Once it is expanded, the first component of the root pair is a projection, which never becomes a variable again through further expansions, while the first component of $s$ is $y_1$. Since annotation irrelevance only relates terms with the same constructors, no $\eta$-expansion of $t$ is related to $s$.
+  Indeed, $t$ is $\beta$-normal, so $v = t$. Assuming \cref{hyp:injectivity}, the type $\Nat$ is not negative, so the only position of $t$ that can be expanded is the root. As long as the root is not expanded, the term remains $t$, whose second component $y_2$ differs from the one of $s$. Once it is expanded, the first component of the root pair is a projection, which never becomes a variable again through further expansions, while the first component of $s$ is $y_1$. Since annotation irrelevance only relates terms with the same constructors, no $\eta$-expansion of $t$ is related to $s$.
   The problem is that the expansion $t \rede \pair{\pi_1\,t}{\pi_2\,t}$ duplicates $t$, and the $\beta$-step then acts on only one of the copies. This is also why \cref{thm:parallel-postponement} needs a final $\beta$-step on the right: here, $s \Redb t$, by contracting the redex left in the second copy.
 \end{remark}
 
 \subsection{Consequences for types}
 
-As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We use this below, to show that the types of neutral long normal forms are not convertible to a negative canonical type, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type need not have normal forms.
+As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We use this below, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type need not have normal forms.
 
 \begin{lemma}\label{lem:canonical-red}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$.
 \end{lemma}
 \begin{proof}
   In this proof, we say that a term has the \emph{shape} of $C$ if it is a canonical type built with the same type former and the same levels as $C$.
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not convertible to a negative canonical type by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ has the shape of $C$.
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ has the shape of $C$.
   Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} C''$ for some $C''$ with the shape of $C$, by induction on $k$. If $k = 0$, we take $C'' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} C_1$ for some $C_1$ with the shape of $C$.
   If $T \Redb T_1$, we take $C'' := C_1$.
   If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal}, applied to $T \Rede T_1 \mathrel{\Red_\beta^*} C_1$ followed by the empty sequence of $\Rede$-steps, gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $C_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. By \cref{lem:pbeta-basic}(3), $s'$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s$, and since $s$ is not an introduction, so does $v$ by \cref{lem:eta-inv-elim}(1). We take $C'' := v$.
   We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
-The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative canonical type. As a second consequence of $\eta$-postponement, it implies that the type itself is not convertible to a negative canonical type, so that neutral long normal forms cannot be $\eta$-expanded, which we use in \cref{sec:long-forms}.
+The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative canonical type. As a second consequence of $\eta$-postponement, it implies that the type itself is not negative, so that neutral long normal forms cannot be $\eta$-expanded, which we use in \cref{sec:long-forms}.
 
 \begin{lemma}\label{lem:nf-no-head}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is not a negative canonical type, then $T$ is not convertible to a negative canonical type.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is not a negative canonical type, then $T$ is not negative.
 \end{lemma}
 \begin{proof}
   Let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash V \equiv \nu : \Univ{l}$.
@@ -1636,7 +1636,7 @@ The side condition of the rule from neutral to long normal forms (\cref{def:long
   In the first case, $V$ and $\nu$ are canonical types, so by \cref{hyp:injectivity}, $V$ is built with the same type former as $\nu$, and is thus a negative canonical type, a contradiction. In the second case, by \cref{lem:canonical-red}, $V \reddb C''$ for a canonical type $C''$. However, the $\beta$-reducts of spines are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root. Hence $C''$ is a spine, which is impossible, since a spine is a variable or an elimination.
 \end{proof}
 
-Conversely, if $T$ is not convertible to a negative canonical type, then $V$ is not a negative canonical type, since a negative canonical type $\nu$ of type $\Univ{l}$ is convertible to itself, with $l_\nu = l$. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ is not convertible to a negative canonical type, that is, that the neutral form cannot be $\eta$-expanded.
+Conversely, if $T$ is not negative, then $V$ is not a negative canonical type, since a negative canonical type $\nu$ of type $\Univ{l}$ is negative, with canonical form $\nu$ itself, as $l_\nu = l$. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ is not negative, that is, that the neutral form cannot be $\eta$-expanded.
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
@@ -1682,8 +1682,8 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \item Case $v = \lam{i}{j}{x}{A}{B}{w}$. Then $c = \lam{i}{j}{x}{A_1}{B_1}{w_1}$ with $\Gamma, x :_i A \vdash_j w \Rede w_1 : B$. Because $c$ is an introduction of type $T$, \cref{lem:cd-eta}(3) gives $\Gamma \vdash \cd{u} \annirr \cd{c} = \lam{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{w_1}}$, and by the induction hypothesis, $\Gamma, x :_i A \vdash \cd{w_1} \annirr w$, so $\Gamma \vdash \cd{c} \annirr v$, using context conversion. We conclude by \cref{lem:annirr-equiv}.
     \item Case of a pair. Similar to the previous case.
     \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
-    \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it is not convertible to a negative canonical type, and $\overline{\nu} = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
-    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is not a negative canonical type. By \cref{lem:nf-no-head}, $T$ is not convertible to a negative canonical type. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+    \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it is not negative, and $\overline{\nu} = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is not a negative canonical type. By \cref{lem:nf-no-head}, $T$ is not negative. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2220,7 +2220,7 @@ In the simply typed report, long normal forms are $\beta$-normal, and unique on 
 Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form which is not a negative canonical type, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:nf-no-head}), which we show with $\eta$-postponement (\cref{lem:canonical-red}).
 
 \paragraph{$\eta$-expansion.}
-In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different negative canonical types convertible to its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).
+In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different canonical forms of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).
 In the simply typed report, the inversion of parallel $\eta$-expansion relies on the uniqueness of types, to know that the subterms of all the expansions of a term have the same types. Here, it relies instead on the annotations, which determine the premises of a term (\cref{lem:peta-inversion}).
 
 \paragraph{Confluence.}
