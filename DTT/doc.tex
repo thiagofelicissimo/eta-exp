@@ -994,7 +994,7 @@ In a reduction to a long normal form, the expansions can be postponed after the 
     v \arrow[rr, dashed, "\eta^*"'] & & s'
   \end{tikzcd}
 \]
-By induction on the number of steps of the reduction from $t$ to $s$, moving its expansions to the end one at a time, starting from the last one, it suffices to move a single expansion to the end of a reduction already in postponed form (\cref{lem:postpone-normal}), as in the left diagram below. The left diagram in turn follows from a simpler form of postponement, for a single parallel $\beta$-step, stated in the right diagram (\cref{thm:parallel-postponement}), as we explain below.
+We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form (\cref{lem:postpone-normal}), as in the left diagram below. The left diagram in turn follows from a simpler form of postponement, for a single parallel $\beta$-step, stated in the right diagram (\cref{thm:parallel-postponement}), as we explain below.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
