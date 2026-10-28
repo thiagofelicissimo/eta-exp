@@ -1,4 +1,4 @@
-(** * Parallel η-expansion (Section 5) *)
+(** * Parallel η-expansion (Section 6) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators Operators_Properties.
@@ -19,7 +19,7 @@ Set Default Goal Selector "!".
 
 Reserved Notation "Γ ⊢< l > t ⇛η u : T" (at level 50, l, t, u, T at next level).
 
-(** ** Definition 5.1
+(** ** Definition 6.1
 
   The congruence rules reduce all the immediate subterms of the source, at its
   premises; the expansion and conversion rules come last, so that [econstructor]
@@ -116,9 +116,9 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 where "Γ ⊢< l > t ⇛η u : T" := (peta Γ l t u T).
 
-(** ** Lemma 5.2 *)
+(** ** Lemma 6.2 *)
 
-(** Lemma 5.2(1) *)
+(** Lemma 6.2(1) *)
 Lemma peta_refl Γ l t T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t ⇛η t : T.
@@ -127,7 +127,7 @@ Proof.
   all: eauto using peta.
 Qed.
 
-(** Lemma 5.2(2) *)
+(** Lemma 6.2(2) *)
 Lemma peta_conv_sound Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   Γ ⊢< l > t ≡ u : T.
@@ -213,7 +213,7 @@ Ltac peta_ren_side :=
   solve [ eauto using conv_ren, type_ren with sidecond
         | eapply meta_conv_peta ; [ eauto using conv_ren, type_ren with sidecond | eqtac ] ].
 
-(** Lemma 5.2(3), weakening, as stability under well-typed renamings. *)
+(** Lemma 6.2(3), weakening, as stability under well-typed renamings. *)
 Lemma peta_ren Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ ρ,
@@ -242,7 +242,7 @@ Proof.
   - apply WellRen_S.
 Qed.
 
-(** ** Substitution (Lemma 5.6) *)
+(** ** Substitution (Lemma 6.6) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)
 Reserved Notation "Γ ⊢s σ ⇛η τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -370,7 +370,7 @@ Ltac peta_subst_ih :=
     eapply meta_conv_peta ; [ eapply IH ; eauto with binders | eqtac ]
   end.
 
-(** Lemma 5.6 *)
+(** Lemma 6.6 *)
 Lemma peta_subst Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ σ τ,
@@ -399,7 +399,7 @@ Proof.
     eapply subst_conv_sort. all: eassumption.
 Qed.
 
-(** Lemma 5.2(3), context conversion. *)
+(** Lemma 6.2(3), context conversion. *)
 
 Lemma PSubst_id_conv Γ Δ :
   ⊢ Γ ≡ Δ →
@@ -461,7 +461,7 @@ Proof.
   intros. eapply peta_conv. 1: eassumption. apply conv_sym. assumption.
 Qed.
 
-(** Lemma 5.2(4) *)
+(** Lemma 6.2(4) *)
 Lemma red_eta_peta Γ l t u T :
   Γ ⊢< l > t →η u : T →
   Γ ⊢< l > t ⇛η u : T.
@@ -484,7 +484,7 @@ Ltac eta_rtc_cong lem :=
   | .. ] ;
   try (intros ; solve [ econstructor ; eassumption ]).
 
-(** Lemma 5.2(5) *)
+(** Lemma 6.2(5) *)
 Lemma peta_red_eta Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   Γ ⊢< l > t →η* u : T.
@@ -506,9 +506,9 @@ Proof.
   - eta_rtc_cong rtc_conv. all: eassumption.
 Qed.
 
-(** ** Stacking expansions (Lemma 5.3) *)
+(** ** Stacking expansions (Lemma 6.3) *)
 
-(** Lemma 5.3(1) *)
+(** Lemma 6.3(1) *)
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -550,7 +550,7 @@ Proof.
   - apply peta_refl. constructor. eauto using peta_ctx.
 Qed.
 
-(** Lemma 5.3(2) *)
+(** Lemma 6.3(2) *)
 Lemma peta_stack Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -560,7 +560,7 @@ Proof.
   cbn. apply peta_eta. all: assumption.
 Qed.
 
-(** ** Inversion (Lemma 5.4)
+(** ** Inversion (Lemma 6.4)
 
   [pcong Γ l t c T] states that [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence
   rule followed by conversion rules: [c] has the same constructor and levels as [t],
@@ -678,7 +678,7 @@ Proof.
   all: econstructor ; eauto using conv_trans, conv_sym.
 Qed.
 
-(** Lemma 5.4 *)
+(** Lemma 6.4 *)
 Lemma peta_inv Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
   ∃ H c, v = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l t c T.
@@ -835,7 +835,7 @@ Proof.
     eapply peta_conv_ty. 1: eassumption. apply conv_psucc. assumption.
 Qed.
 
-(** ** The diamond property (Theorem 5.5) *)
+(** ** The diamond property (Theorem 6.5) *)
 
 (** Inversion of [pcong] for each constructor. *)
 
@@ -956,7 +956,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Theorem 5.5 *)
+(** Theorem 6.5 *)
 Theorem peta_diamond Γ l t t1 t2 T :
   Γ ⊢< l > t ⇛η t1 : T →
   Γ ⊢< l > t ⇛η t2 : T →
@@ -1054,12 +1054,12 @@ Proof.
     all: eauto using peta_conv_sound.
 Qed.
 
-(** ** Further properties (Section 5.3)
+(** ** Further properties (Section 6.3)
 
-  Substitution (Lemma 5.6) is shown above, since the formalisation uses it for context
+  Substitution (Lemma 6.6) is shown above, since the formalisation uses it for context
   conversion. *)
 
-(** ** No expansions at [Nat] (Lemma 5.7) *)
+(** ** No expansions at [Nat] (Lemma 6.7) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
@@ -1298,7 +1298,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 5.8)
+(** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 6.8)
 
   Part (2) for each of the constructors concerned, and part (1) for type formers
   ([peta_star_inv_shape], below) and part (3) ([peta_star_spine]). *)

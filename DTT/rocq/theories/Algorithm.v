@@ -1,4 +1,4 @@
-(** * Completeness of type-directed normalisation (Section 13) *)
+(** * Completeness of type-directed normalisation (Section 14) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -15,7 +15,7 @@ Import CombineNotations.
 
 Set Default Goal Selector "!".
 
-(** ** The algorithm (Definition 13.1)
+(** ** The algorithm (Definition 14.1)
 
   [Γ ⊢ t ↘ v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘wh v : C] that
   [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
@@ -165,9 +165,9 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normal forms of canonical types (Lemma 13.2) *)
+(** ** Weak head normal forms of canonical types (Lemma 14.2) *)
 
-(** Lemma 13.2 *)
+(** Lemma 14.2 *)
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -187,7 +187,7 @@ Proof.
   - apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** ** Weak head normal forms of the types of neutral forms (Lemma 13.3) *)
+(** ** Weak head normal forms of the types of neutral forms (Lemma 14.3) *)
 
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
@@ -218,7 +218,7 @@ Proof.
 Qed.
 
 
-(** ** Completeness (Theorem 13.4) *)
+(** ** Completeness (Theorem 14.4) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -799,7 +799,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 13.4 *)
+(** Theorem 14.4 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -811,7 +811,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 13.6) *)
+(** ** Soundness (Lemma 14.6) *)
 
 Lemma whnf_refl C C' :
   (∀ C'', ¬ C →w C'') →
@@ -1100,7 +1100,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 13.6 *)
+(** Lemma 14.6 *)
 Lemma algo_sound Γ l t v T :
   types_normalise →
   Γ ⊢< l > t : T →
@@ -1110,7 +1110,7 @@ Proof.
   intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 13.7) *)
+(** ** Determinism of the algorithm (Lemma 14.7) *)
 
 Lemma red_w_det t a b :
   t →w a →
@@ -1209,7 +1209,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 13.7 *)
+(** Lemma 14.7 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘ v : T → ∀ v', Γ ⊢ t ↘ v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘wh v : C → ∀ v', Γ ⊢ t ↘wh v' : C → v = v') ∧
@@ -1334,7 +1334,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 13.8 *)
+(** Corollary 14.8 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1363,7 +1363,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 13.9 *)
+(** Corollary 14.9 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

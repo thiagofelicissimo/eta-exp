@@ -1,4 +1,4 @@
-(** * Confluence (Section 8) *)
+(** * Confluence (Section 9) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -17,7 +17,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** βη-reduction (Definition 8.4) *)
+(** ** βη-reduction (Definition 9.4) *)
 
 Definition red_be : trel :=
   λ Γ l t u T, (Γ ⊢< l > t : T ∧ t →β u) ∨ Γ ⊢< l > t →η u : T.
@@ -32,7 +32,7 @@ Notation "Γ ⊢< l > t →βη* u : T" := (rtc red_be Γ l T t u)
 Definition convr Γ l T : relation term :=
   clos_refl_sym_trans term (λ t u, Γ ⊢< l > t →βη u : T).
 
-(** The union of the two parallel reductions (Definition 8.5). *)
+(** The union of the two parallel reductions (Definition 9.5). *)
 Definition pred_be : trel :=
   λ Γ l t u T, (Γ ⊢< l > t : T ∧ t ⇛β u) ∨ Γ ⊢< l > t ⇛η u : T.
 
@@ -110,7 +110,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Confluence (Theorem 8.6) *)
+(** ** Confluence (Theorem 9.6) *)
 
 Lemma pred_be_red_be Γ l t u T :
   pred_be Γ l t u T →
@@ -131,7 +131,7 @@ Proof.
   - right. apply red_eta_peta. assumption.
 Qed.
 
-(** Theorem 8.6 *)
+(** Theorem 9.6 *)
 Theorem confluence Γ l T t t1 t2 :
   Γ ⊢< l > t →βη* t1 : T →
   Γ ⊢< l > t →βη* t2 : T →
@@ -168,11 +168,11 @@ Proof.
   exists t3. split. all: apply e. all: assumption.
 Qed.
 
-(** ** Church–Rosser and conversion (Corollary 8.7 and Lemma 8.8)
+(** ** Church–Rosser and conversion (Corollary 9.7 and Lemma 9.8)
 
   Convertible terms have a common reduct, by induction on conversion, using
   congruence rules for the reflexive-transitive closure (Congruence.v) and confluence
-  for transitivity. Lemma 8.8 follows. *)
+  for transitivity. Lemma 9.8 follows. *)
 
 Lemma rtc_be_ctx Γ Δ l T t u :
   Γ ⊢< l > t →βη* u : T →
@@ -362,7 +362,7 @@ Proof.
     exists w. split. all: eapply rtc_be_conv ; eassumption.
 Qed.
 
-(** Corollary 8.7 *)
+(** Corollary 9.7 *)
 Corollary church_rosser Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   ∃ w, Γ ⊢< l > t →βη* w : T ∧ Γ ⊢< l > u →βη* w : T.
@@ -386,7 +386,7 @@ Proof.
   intros. eapply validity_conv_right. eapply rtc_be_sound. all: eassumption.
 Qed.
 
-(** Lemma 8.8 *)
+(** Lemma 9.8 *)
 Lemma conv_convr Γ l t u T :
   Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t : T ∧ convr Γ l T t u.
 Proof.

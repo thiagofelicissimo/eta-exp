@@ -1,4 +1,4 @@
-(** * Parallel β-reduction (Section 6) *)
+(** * Parallel β-reduction (Section 7) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -92,7 +92,7 @@ Proof.
   rbs (λ x, rec l P' t' x b). rbs (λ x, rec l P' t' a' x). apply rt_refl.
 Qed.
 
-(** ** Parallel β-reduction (Definition 6.1) *)
+(** ** Parallel β-reduction (Definition 7.1) *)
 
 Reserved Notation "t ⇛β u" (at level 70).
 
@@ -157,16 +157,16 @@ Proof.
   intros ???? ->. constructor. all: assumption.
 Qed.
 
-(** ** Lemma 6.2 *)
+(** ** Lemma 7.2 *)
 
-(** Lemma 6.2(1) *)
+(** Lemma 7.2(1) *)
 Lemma pred_beta_refl t :
   t ⇛β t.
 Proof.
   induction t. all: constructor. all: assumption.
 Qed.
 
-(** Lemma 6.2(2) *)
+(** Lemma 7.2(2) *)
 Lemma red_beta_pred_beta t u :
   t →β u →
   t ⇛β u.
@@ -227,7 +227,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 6.2(3): inversion on introductions and type formers. *)
+(** Lemma 7.2(3): inversion on introductions and type formers. *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -274,7 +274,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 6.2(4): substitution. *)
+(** Lemma 7.2(4): substitution. *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -342,7 +342,7 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 6.2(5): stacking. *)
+(** Lemma 7.2(5): stacking. *)
 
 Lemma pred_beta_eta h t t' :
   t ⇛β t' →
@@ -361,7 +361,7 @@ Proof.
   cbn. apply pred_beta_eta. assumption.
 Qed.
 
-(** ** Subject reduction (Lemma 6.3) *)
+(** ** Subject reduction (Lemma 7.3) *)
 
 Section SubjectReduction.
 
@@ -489,7 +489,7 @@ Proof.
   - eapply conv_pi2pair. all: assumption.
 Qed.
 
-(** Lemma 6.3 *)
+(** Lemma 7.3 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →
@@ -564,7 +564,7 @@ Qed.
 
 End SubjectReduction.
 
-(** ** Complete developments (Definition 6.4) *)
+(** ** Complete developments (Definition 7.4) *)
 
 Fixpoint cd (t : term) : term :=
   match t with
@@ -592,7 +592,7 @@ Fixpoint cd (t : term) : term :=
 
 Arguments cd t : simpl nomatch.
 
-(** ** Triangle property (Lemma 6.5) *)
+(** ** Triangle property (Lemma 7.5) *)
 
 Theorem triangle t t' :
   t ⇛β t' →
@@ -643,7 +643,7 @@ Proof.
   apply triangle. apply pred_beta_refl.
 Qed.
 
-(** ** Diamond property (Theorem 6.6) *)
+(** ** Diamond property (Theorem 7.6) *)
 
 Theorem pred_beta_diamond t t1 t2 :
   t ⇛β t1 →

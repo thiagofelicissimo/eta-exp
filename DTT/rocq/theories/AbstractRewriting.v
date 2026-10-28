@@ -4,7 +4,7 @@ Set Default Goal Selector "!".
 
 (** * Abstract rewriting
 
-  Standard notions on binary relations, following Section 8.1 of the paper.
+  Standard notions on binary relations, following Section 9.1 of the paper.
   We write [R^*] for [clos_refl_trans X R]. *)
 
 Section AbstractRewriting.
@@ -39,7 +39,7 @@ Proof.
   - intros h a b c hb hc. destruct (h a b c hb hc) as (d & h1 & h2). eauto.
 Qed.
 
-(** Strip lemma (Lemma 8.1) *)
+(** Strip lemma (Lemma 9.1) *)
 
 Lemma strip R S :
   commute R S →
@@ -89,7 +89,7 @@ Proof.
       * assumption.
 Qed.
 
-(** Tiling (Lemma 8.2) *)
+(** Tiling (Lemma 9.2) *)
 
 Lemma tiling R :
   diamond R →
@@ -146,7 +146,7 @@ Proof.
 Qed.
 
 (** A union of commuting relations with the diamond property has the diamond
-  property, which gives the Hindley–Rosen lemma (Lemma 8.3) by tiling. *)
+  property, which gives the Hindley–Rosen lemma (Lemma 9.3) by tiling. *)
 
 Lemma diamond_union R S :
   diamond R →
@@ -216,7 +216,7 @@ Proof.
     + assumption.
 Qed.
 
-(** Lemma 8.3 (Hindley–Rosen) *)
+(** Lemma 9.3 (Hindley–Rosen) *)
 Lemma hindley_rosen R S :
   diamond R →
   diamond S →
