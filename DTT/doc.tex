@@ -179,8 +179,8 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape.
-\Cref{sec:long-forms} first deduces that the types of neutral long normal forms have no negative head, and then shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
+\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape, and that the types of neutral long normal forms have no negative head.
+\Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, shows that types convertible to canonical types reach weak head normal forms of the same shape, and shows that the algorithm is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure,sec:long-forms}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their type and level annotations, this shows that conversion can be decided by normalising and comparing erasures.
 Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
@@ -1609,9 +1609,9 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
   The problem is that the expansion $t \rede \pair{\pi_1\,t}{\pi_2\,t}$ duplicates $t$, and the $\beta$-step then acts on only one of the copies. This is also why \cref{thm:parallel-postponement} needs a final $\beta$-step on the right: here, $s \Redb t$, by contracting the redex left in the second copy.
 \end{remark}
 
-\subsection{Types convertible to canonical types}
+\subsection{Consequences for types}
 
-As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms have no negative head, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type need not have normal forms.
+As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We use this below, to show that the types of neutral long normal forms have no negative head, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type need not have normal forms.
 
 \begin{lemma}\label{lem:canonical-red}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$.
@@ -1625,16 +1625,7 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
   We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
-\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
-
-We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) $\beta$-reduces back to it, up to annotation irrelevance.
-
-\begin{remark}
-  The results of this section rely on the fact that long normal forms are $\eta$-long, and they do not hold for all $\beta$-normal forms.
-  For instance, if $\Gamma = y :_0 \Nat \to \Nat$, then $\Gamma \vdash_0 y \rede \lam{0}{0}{z}{\Nat}{\Nat}{(\app{0}{0}{z}{\Nat}{\Nat}{y}{z})} : \Nat \to \Nat$, and the latter is $\beta$-normal and not related to $y$ by annotation irrelevance, so it does not $\beta$-reduce to a term related to $y$.
-\end{remark}
-
-The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative head. To show that the reducts of a neutral long normal form are not expansions of it, we first need that the type itself has no negative head.
+The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative head. As a second consequence of $\eta$-postponement, it implies that the type itself has no negative head, so that neutral long normal forms cannot be $\eta$-expanded, which we use in \cref{sec:long-forms}.
 
 \begin{lemma}\label{lem:nf-no-head}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is not a negative head, then $T$ has no negative head.
@@ -1646,6 +1637,15 @@ The side condition of the rule from neutral to long normal forms (\cref{def:long
 \end{proof}
 
 Conversely, if $T$ has no negative head, then $V$ is not a negative head, since a negative head $h$ of type $\Univ{l}$ is a negative head of itself, with $l_h = l$. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ has no negative head, that is, that the neutral form cannot be $\eta$-expanded.
+
+\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
+
+We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) $\beta$-reduces back to it, up to annotation irrelevance.
+
+\begin{remark}
+  The results of this section rely on the fact that long normal forms are $\eta$-long, and they do not hold for all $\beta$-normal forms.
+  For instance, if $\Gamma = y :_0 \Nat \to \Nat$, then $\Gamma \vdash_0 y \rede \lam{0}{0}{z}{\Nat}{\Nat}{(\app{0}{0}{z}{\Nat}{\Nat}{y}{z})} : \Nat \to \Nat$, and the latter is $\beta$-normal and not related to $y$ by annotation irrelevance, so it does not $\beta$-reduce to a term related to $y$.
+\end{remark}
 
 \begin{lemma}[Complete developments undo expansions of long normal forms]\label{lem:long-cd}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \Rede u : T$, then $\Gamma \vdash_l \cd{u} \annirr v : T$.

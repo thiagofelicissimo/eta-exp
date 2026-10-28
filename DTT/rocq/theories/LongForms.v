@@ -17,65 +17,6 @@ Set Default Goal Selector "!".
 
 Arguments cd t : simpl nomatch.
 
-Section Canonical.
-
-Context `{HI : Injectivity}.
-
-Lemma nf_sort_shape :
-  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ k, Γ ⊢< lsucc l > T ≡ Sort k : Sort l →
-    (∃ s, shape v = Some s) ∨ spine v) ∧
-  (∀ Γ l n T, Γ ⊢ne< l > n : T → True).
-Proof.
-  apply nf_mutind.
-  all: intros.
-  all: try solve [ left ; eexists ; reflexivity ].
-  all: try solve [ exact I ].
-  all: try solve [ exfalso ; match goal with h : _ ⊢< _ > _ ≡ Sort _ : _ |- _ => inj h end ].
-  - right. eapply ne_spine. eassumption.
-  - eapply H. eapply conv_trans. 2: eassumption. assumption.
-Qed.
-
-
-
-(** Spines are not convertible to canonical types (proof of Lemma 11.2). *)
-Lemma spine_canonical_conv Γ l S C :
-  Γ ⊢< lsucc l > S ≡ C : Sort l →
-  spine S →
-  canonical C →
-  False.
-Proof.
-  intros h hS hC.
-  destruct (canonical_pred_beta _ _ _ _ h hC) as (s & C'' & _ & hSC'' & hC'').
-  pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
-  destruct hs. all: discriminate.
-Qed.
-
-(** A type convertible to a long normal form which is not a Π-type, a Σ-type or a unit
-  type has no negative head (Lemma 11.2). *)
-Lemma nf_no_head_negh Γ l T V h :
-  Γ ⊢< lsucc l > T ≡ V : Sort l →
-  Γ ⊢nf< lsucc l > V : Sort l →
-  ¬ is_neg_head V →
-  Γ ⊢ T ▹ h →
-  False.
-Proof.
-  intros hTV hV hneg [hh hTh].
-  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
-  assert (e : hlvl h = l).
-  { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lvl. }
-  subst.
-  assert (hVh : Γ ⊢< lsucc (hlvl h) > V ≡ h : Sort (hlvl h)).
-  { eapply conv_trans. 2: eassumption. apply conv_sym. assumption. }
-  assert (hcan : canonical h) by (destruct hh ; constructor).
-  destruct (proj1 nf_sort_shape _ _ _ _ hV (hlvl h)
-    (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV)))) as [(s & hs) | hs].
-  - eapply injectivity in hVh. 2: eapply shape_canonical ; eassumption. 2: assumption.
-    destruct hh. all: inversion hVh. all: subst. all: apply hneg. all: constructor.
-  - eapply spine_canonical_conv. all: eassumption.
-Qed.
-
-End Canonical.
-
 (** ** Auxiliary lemmas *)
 
 Lemma last_heads_intro H m :
@@ -111,7 +52,7 @@ Ltac no_heads hH :=
   destruct hH as [| ? ? ?hh0 ?] ;
   [ | exfalso ; first [ eapply negh_sort ; eassumption | eapply negh_nat ; eassumption ] ].
 
-(** Lemma 11.3, together with the statement (2) about neutral forms of its proof. *)
+(** Lemma 11.2, together with the statement (2) about neutral forms of its proof. *)
 Lemma long_cd_gen :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ u, Γ ⊢< l > v ⇛η u : T → Γ ⊢< l > cd u ≈ v : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ u, Γ ⊢< l > n ⇛η u : T →
@@ -335,7 +276,7 @@ Proof.
     eapply annirr_conv_ty. all: eassumption.
 Qed.
 
-(** Lemma 11.3 *)
+(** Lemma 11.2 *)
 Lemma long_cd Γ l v u T :
   Γ ⊢nf< l > v : T →
   Γ ⊢< l > v ⇛η u : T →
@@ -373,7 +314,7 @@ Proof.
   intros [[h _] | h]. 1: assumption. eapply peta_typing_l. eassumption.
 Qed.
 
-(** Lemma 11.4 *)
+(** Lemma 11.3 *)
 Lemma long_back Γ l t u T :
   Γ ⊢nf< l > t : T →
   rtc pred_be Γ l T t u →
@@ -409,7 +350,7 @@ Proof.
   apply red_be_star_pred_be. assumption.
 Qed.
 
-(** Theorem 11.5 *)
+(** Theorem 11.4 *)
 Theorem long_back_red Γ l t u T :
   Γ ⊢nf< l > t : T →
   Γ ⊢< l > t →βη* u : T →
@@ -419,7 +360,7 @@ Proof.
   exists t'. split. 2: assumption. apply pred_beta_star_red_beta_star. assumption.
 Qed.
 
-(** Corollary 11.6 *)
+(** Corollary 11.5 *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -437,7 +378,7 @@ Proof.
   - eapply normal_annirr_star. 2,3: eassumption. left. assumption.
 Qed.
 
-(** Corollary 11.7 *)
+(** Corollary 11.6 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -448,7 +389,7 @@ Proof.
   - intros e. apply annirr_conv. apply erase_nf. all: assumption.
 Qed.
 
-(** Theorem 11.8 *)
+(** Theorem 11.7 *)
 Theorem long_factorisation Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →

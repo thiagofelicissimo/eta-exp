@@ -1121,7 +1121,9 @@ Qed.
 
 End Postponement.
 
-(** ** Types convertible to canonical types (Lemma 10.8) *)
+(** ** Consequences for types (Section 10.3)
+
+  Types convertible to canonical types (Lemma 10.8). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1245,6 +1247,61 @@ Proof.
   destruct (pred_be_star_shape _ _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hTw) hws)
     as (C'' & hTC'' & hC'').
   exists s, C''. auto.
+Qed.
+
+(** ** The types of neutral long normal forms (Lemma 10.9) *)
+
+Lemma nf_sort_shape :
+  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ k, Γ ⊢< lsucc l > T ≡ Sort k : Sort l →
+    (∃ s, shape v = Some s) ∨ spine v) ∧
+  (∀ Γ l n T, Γ ⊢ne< l > n : T → True).
+Proof.
+  apply nf_mutind.
+  all: intros.
+  all: try solve [ left ; eexists ; reflexivity ].
+  all: try solve [ exact I ].
+  all: try solve [ exfalso ; match goal with h : _ ⊢< _ > _ ≡ Sort _ : _ |- _ => inj h end ].
+  - right. eapply ne_spine. eassumption.
+  - eapply H. eapply conv_trans. 2: eassumption. assumption.
+Qed.
+
+
+
+(** Spines are not convertible to canonical types (proof of Lemma 10.9). *)
+Lemma spine_canonical_conv Γ l S C :
+  Γ ⊢< lsucc l > S ≡ C : Sort l →
+  spine S →
+  canonical C →
+  False.
+Proof.
+  intros h hS hC.
+  destruct (canonical_pred_beta _ _ _ _ h hC) as (s & C'' & _ & hSC'' & hC'').
+  pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
+  destruct hs. all: discriminate.
+Qed.
+
+(** A type convertible to a long normal form which is not a Π-type, a Σ-type or a unit
+  type has no negative head (Lemma 10.9). *)
+Lemma nf_no_head_negh Γ l T V h :
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  Γ ⊢nf< lsucc l > V : Sort l →
+  ¬ is_neg_head V →
+  Γ ⊢ T ▹ h →
+  False.
+Proof.
+  intros hTV hV hneg [hh hTh].
+  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
+  assert (e : hlvl h = l).
+  { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lvl. }
+  subst.
+  assert (hVh : Γ ⊢< lsucc (hlvl h) > V ≡ h : Sort (hlvl h)).
+  { eapply conv_trans. 2: eassumption. apply conv_sym. assumption. }
+  assert (hcan : canonical h) by (destruct hh ; constructor).
+  destruct (proj1 nf_sort_shape _ _ _ _ hV (hlvl h)
+    (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV)))) as [(s & hs) | hs].
+  - eapply injectivity in hVh. 2: eapply shape_canonical ; eassumption. 2: assumption.
+    destruct hh. all: inversion hVh. all: subst. all: apply hneg. all: constructor.
+  - eapply spine_canonical_conv. all: eassumption.
 Qed.
 
 End Canonical.

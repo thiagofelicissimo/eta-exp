@@ -115,15 +115,15 @@ Line numbers refer to the current version of the files.
 | Lemma 10.4 | [`normal_annirr_gen`](rocq/theories/Postponement.v#L826), [`normal_annirr_star`](rocq/theories/Postponement.v#L942) |
 | Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 10.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
-| Lemma 10.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1236) |
+| Lemma 10.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
+| Lemma 10.9 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1271), [`nf_no_head_negh`](rocq/theories/Postponement.v#L1285) |
 | **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1153), [`spine_canonical_conv`](rocq/theories/LongForms.v#L41), [`nf_no_head_negh`](rocq/theories/LongForms.v#L55) |
-| Lemma 11.3 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L115), [`long_cd`](rocq/theories/LongForms.v#L339) |
-| Lemma 11.4 | [`long_back`](rocq/theories/LongForms.v#L377) |
-| Theorem 11.5 | [`long_back_red`](rocq/theories/LongForms.v#L413) |
-| Corollary 11.6 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L423) |
-| Corollary 11.7 | [`erasure_conv`](rocq/theories/LongForms.v#L441) |
-| Theorem 11.8 | [`long_factorisation`](rocq/theories/LongForms.v#L452) |
+| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L280) |
+| Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L318) |
+| Theorem 11.4 | [`long_back_red`](rocq/theories/LongForms.v#L354) |
+| Corollary 11.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L364) |
+| Corollary 11.6 | [`erasure_conv`](rocq/theories/LongForms.v#L382) |
+| Theorem 11.7 | [`long_factorisation`](rocq/theories/LongForms.v#L393) |
 | **Section 12: weak head factorisation** | |
 | Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
