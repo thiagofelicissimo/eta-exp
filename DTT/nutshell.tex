@@ -100,11 +100,11 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \date{October 2026}
 \author{}
-\title{\sffamily The Proof in a Nutshell\\[1ex] {\normalsize\rmfamily Completeness of the type-directed normalisation algorithm, in dependent type theory}\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him. It is extracted from the technical report \texttt{doc.tex} in the same directory.}}
+\title{\sffamily The Proof in a Nutshell\\[1ex] {\normalsize\rmfamily Completeness of the type-directed normalisation algorithm, in dependent type theory}\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him.}}
 
 \maketitle
 
-This note gives an overview of the proof of the main result of our technical report on dependent type theory with $\beta$- and $\eta$-rules: the completeness of the type-directed normalisation algorithm, which $\eta$-expands terms at negative types and computes weak head normal forms at the other types. We show that it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. We explain the structure of the proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
+This note gives an overview of the proof of completeness of the type-directed normalisation algorithm for a dependent type theory with $\beta$- and $\eta$-rules. The algorithm $\eta$-expands terms at negative types and computes weak head normal forms at the other types. We show that it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. We explain the structure of the proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
 The heart of the proof of completeness of the algorithm is the factorisation of conversion to long normal forms: assuming injectivity and non-confusion of type formers, that is, that convertible canonical types have the same type former and convertible arguments, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
 \[
@@ -116,7 +116,7 @@ The heart of the proof of completeness of the algorithm is the factorisation of 
 Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms reduce back to them, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=7em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize back to $u$}"{xshift=-38pt}] \\
+    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{back to\\normal form}}"{xshift=-38pt}] \\
     & w \arrow[dr, dashed, "\beta^*"] & \\
     v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
   \end{tikzcd}
@@ -143,7 +143,7 @@ Convertible terms have a common reduct for $\beta$-reduction together with $\eta
 The diamond property of $\Redb$ follows, as usual, from the triangle property of the complete development $\cd{t}$ of $t$, which contracts all the redexes of $t$ at once:
 \[
   \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize triangle}"{xshift=14pt, yshift=12pt}] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
+    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize triangle property}"{xshift=14pt, yshift=12pt}] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
     & \cd{t}
   \end{tikzcd}
 \]
@@ -159,12 +159,12 @@ The subtle point is the commutation, since expansions create redexes, as in $(\l
 A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance. The key case is a single parallel expansion, which is undone by complete development:
 \[
   \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize back to $u$}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
+    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{back to\\normal form}}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
     & u_1
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{complete\\development}}"{xshift=14pt, yshift=12pt}] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+    v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{undoing\\expansions}}"{xshift=14pt, yshift=12pt}] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
     & \cd{u}
   \end{tikzcd}
 \]
@@ -181,7 +181,7 @@ In a reduction to a long normal form, the expansions can be postponed after the 
 We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form (left diagram below). This in turn follows from parallel postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize one expansion}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize appending an expansion}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
     v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
   \end{tikzcd}
   \qquad\qquad
