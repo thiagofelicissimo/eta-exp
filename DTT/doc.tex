@@ -928,7 +928,7 @@ This section gives an overview of the proof of our main result, the completeness
     v \arrow[r, dashed, "\eta^*"'] & u'
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: confluence (\cref{cor:church-rosser}), the fact that the reducts of long normal forms reduce back to them (\cref{thm:long-back}), and $\eta$-postponement (\cref{thm:normal-postponement}). We now describe them, before explaining how the completeness of the algorithm follows.
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property (\cref{cor:church-rosser}), the fact that the reducts of long normal forms reduce back to them (\cref{thm:long-back}), and $\eta$-postponement (\cref{thm:normal-postponement}). We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=7em]
     t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=-38pt}] \\
@@ -937,8 +937,8 @@ Its proof, in the diagram below, rests on three building blocks: confluence (\cr
   \end{tikzcd}
 \]
 
-\paragraph{Confluence (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
-Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion (\cref{cor:church-rosser}). We show it by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
+\paragraph{Church--Rosser (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
+Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. This follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
 \[
   \begin{tikzcd}[row sep=3em, column sep=4.5em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:peta-diamond}}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
