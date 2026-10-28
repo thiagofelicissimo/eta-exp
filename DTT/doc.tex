@@ -1707,11 +1707,11 @@ Putting together the results of the previous sections, we can now show that a te
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
   By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
   Since $u$ is a long normal form, so is $u_1$ by \cref{lem:annirr-nf}, so \cref{thm:normal-postponement} gives $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash_l u' \annirr u_1 : T$ for some $v$ and $u'$, and we conclude by \cref{lem:annirr-equiv}.
-  In the following diagram, the common reduct $w$ is given by \cref{cor:church-rosser}, the reduction from $w$ to $u_1$ by \cref{thm:long-back}, and the bottom part by \cref{thm:normal-postponement}, applied to the sequence $t \reddbe w \reddb u_1$.
+  In the following diagram, the conversion of $t$ and $u$ gives the common reduct $w$ by \cref{cor:church-rosser}, the reduction from $w$ to $u_1$ by \cref{thm:long-back}, and the bottom part by \cref{thm:normal-postponement}, applied to the sequence $t \reddbe w \reddb u_1$.
   \[
-    \begin{tikzcd}[row sep=large, column sep=large]
-      t \arrow[rr, "\beta\eta^*"] \arrow[dd, dashed, "\beta^*"'] & & w \arrow[d, dashed, "\beta^*"] & & u \arrow[ll, "\beta\eta^*"'] \\
-      & & u_1 \arrow[urr, dashed, no head, "\annirr"'] & & \\
+    \begin{tikzcd}[row sep=5em, column sep=3em]
+      t \arrow[rr, dashed, "\beta\eta^*"] \arrow[dd, dashed, "\beta^*"'] \arrow[rrrr, no head, bend left=30, "\equiv"] \arrow[rrrr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=14pt}] & & w \arrow[d, dashed, "\beta^*"'] \arrow[rr, phantom, pos=0.3, "\text{\scriptsize\cref{thm:long-back}}"{yshift=-16pt}] & & u \arrow[ll, dashed, "\beta\eta^*"'] \\
+      & \text{\scriptsize\cref{thm:normal-postponement}} & u_1 \arrow[urr, dashed, no head, "\annirr"'] & & \\
       v \arrow[rr, dashed, "\eta^*"'] & & u' \arrow[u, dashed, no head, "\annirr"'] \arrow[uurr, dashed, no head, bend right=30, "\annirr"'] & &
     \end{tikzcd}
   \]
