@@ -1601,7 +1601,8 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \Rede u : T$, then $\Gamma \vdash_l \cd{u} \annirr v : T$.
   \[
     \begin{tikzcd}
-      v \arrow[r, Rightarrow, "\eta"] \arrow[rr, dashed, no head, bend right, "\annirr"'] & u \arrow[r, Rightarrow, dashed, "\beta"] & \cd{u}
+      v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+      & \cd{u}
     \end{tikzcd}
   \]
 \end{lemma}
@@ -1706,6 +1707,14 @@ Putting together the results of the previous sections, we can now show that a te
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
   By \cref{thm:long-back}, $w \reddb u_1$ with $\Gamma \vdash u_1 \annirr u$, so $\Gamma \vdash_l t \reddbe u_1 : T$, using that $w$ has type $T$ and \cref{lem:pbeta-sr}.
   Since $u$ is a long normal form, so is $u_1$ by \cref{lem:annirr-nf}, so \cref{thm:normal-postponement} gives $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash_l u' \annirr u_1 : T$ for some $v$ and $u'$, and we conclude by \cref{lem:annirr-equiv}.
+  In the following diagram, the common reduct $w$ is given by \cref{cor:church-rosser}, the reduction from $w$ to $u_1$ by \cref{thm:long-back}, and the bottom part by \cref{thm:normal-postponement}, applied to the sequence $t \reddbe w \reddb u_1$.
+  \[
+    \begin{tikzcd}[row sep=large, column sep=large]
+      t \arrow[rr, "\beta\eta^*"] \arrow[dd, dashed, "\beta^*"'] & & w \arrow[d, dashed, "\beta^*"] & & u \arrow[ll, "\beta\eta^*"'] \\
+      & & u_1 \arrow[urr, dashed, no head, "\annirr"'] & & \\
+      v \arrow[rr, dashed, "\eta^*"'] & & u' \arrow[u, dashed, no head, "\annirr"'] \arrow[uurr, dashed, no head, bend right=30, "\annirr"'] & &
+    \end{tikzcd}
+  \]
 \end{proof}
 
 \section{Weak head factorisation}\label{sec:w}
