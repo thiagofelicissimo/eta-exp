@@ -911,25 +911,18 @@ For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \redde u : T$ for t
 
 \section{The proof in a nutshell}\label{sec:nutshell}
 
-Before entering the details, we explain the structure of the proof, and why each of the properties shown in the following sections is needed. Its heart is the following factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash_l u' \annirr u : T$ for some $v$ and $u'$.
+In this section, we leave contexts, levels and types implicit. The heart of the proof is the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding. Its proof is the following diagram.
 \[
-  \begin{tikzcd}[row sep=2.5em, column sep=6em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] & u \arrow[d, dashed, no head, "\annirr"] \\
-    v \arrow[r, dashed, "\eta^*"'] & u'
+  \begin{tikzcd}[row sep=2.5em, column sep=7em]
+    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize confluence}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize back to $u$}"{xshift=-38pt}] \\
+    & w \arrow[dr, dashed, "\beta^*"] & \\
+    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
   \end{tikzcd}
 \]
-In words: a term convertible to a long normal form reaches it, up to the conversion of annotations, by first $\beta$-reducing and then $\eta$-expanding. This reflects the behaviour of the algorithm, which computes weak head normal forms by $\beta$-reduction, and $\eta$-expands. In this section, we leave the contexts, the levels and the types of the typed relations implicit.
+It isolates the three building blocks of the proof, which we now describe, before explaining how the completeness of the algorithm follows.
 
-\subsection{From conversion to reduction: confluence}
-
-Conversion is an equational theory, defined together with typing, so we first relate it to reduction: by the Church--Rosser property (\cref{cor:church-rosser}), convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=3em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] & & u \arrow[dl, dashed, "\beta\eta^*"] \\
-    & w &
-  \end{tikzcd}
-\]
-This follows from the confluence of $\beta$-reduction together with $\eta$-expansion (\cref{thm:confluence}), which we show by the Hindley--Rosen method. We define parallel versions $\Redb$ and $\Rede$ of the two reductions, and show that each of them has the diamond property, and that they commute:
+\paragraph{Confluence (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
+Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion (\cref{cor:church-rosser}). We show it by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
 \[
   \begin{tikzcd}[row sep=2em, column sep=2em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
@@ -946,108 +939,52 @@ This follows from the confluence of $\beta$-reduction together with $\eta$-expan
     t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
   \end{tikzcd}
 \]
-The diamond property of $\Rede$ (\cref{sec:parallel-eta}) holds because the expansions performed on one side can also be performed on the other side, along the same canonical forms. The one of $\Redb$ (\cref{sec:parallel-beta}) follows from the triangle property of complete developments, as usual. Their commutation (\cref{sec:commutation}) is the subtle point, because expansions create redexes. For instance, leaving annotations implicit, an expansion of the abstraction of a redex creates a new redex below it:
-\[
-  \begin{tikzcd}[row sep=2em, column sep=4em]
-    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & (\lambda z.(\lambda x.s)\,z)\,u \arrow[d, Rightarrow, dashed, "\beta"] \\
-    s'[u'/x] \arrow[r, Rightarrow, dashed, "\eta"'] & s''[u''/x]
-  \end{tikzcd}
-\]
-and the parallel $\beta$-step on the right must contract both the original redex and the redex $(\lambda x.s)\,z$ created by the expansion. We keep track of the created redexes with a notion of head reduction at the root with variable arguments, whose steps are absorbed by $\Redb$ (\cref{sec:head}).
+The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments (\cref{sec:head}).
 
-Confluence holds on the nose, without annotation irrelevance. It relies on \cref{hyp:injectivity}, which ensures that $\beta$-reduction, whose rules ignore annotations, preserves typing, and that the expansions of an introduction are introductions of the same kind.
-
-\subsection{Coming back to the long normal form}
-
-We now want the common reduct $w$ to reduce back to the long normal form $u$. A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts only expand it or reduce its annotations, and the expansions can be undone by $\beta$-reduction. Hence the reducts of a long normal form $\beta$-reduce back to it, up to annotation irrelevance (\cref{thm:long-back}).
+\paragraph{Reducts of long normal forms (\cref{sec:long-forms}).}
+A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance (\cref{thm:long-back}). The key case is a single parallel expansion, which is undone by complete development (\cref{lem:long-cd}):
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=3em]
     u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] & w \arrow[d, dashed, "\beta^*"] \\
     & u_1
   \end{tikzcd}
-\]
-The key case is the one of a single parallel expansion: the complete development of an expansion of a long normal form gives it back, up to annotation irrelevance (\cref{lem:long-cd}).
-\[
+  \qquad\qquad
   \begin{tikzcd}[row sep=2.5em, column sep=3em]
     v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
     & \cd{u}
   \end{tikzcd}
 \]
-The $\beta$-steps are then handled by the confluence of $\Redb$. This relies on the fact that long normal forms are $\eta$-long: the expansion of a variable $y$ of function type is $\beta$-normal, and does not reduce back to $y$.
+Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$ (\cref{rem:postponement-annirr}). We therefore transport reductions along annotation irrelevance (\cref{sec:annotation-irrelevance}).
 
-Annotation irrelevance cannot be avoided here: an expansion along a canonical form replaces the annotations of an abstraction by the components of this canonical form, which are only convertible to them (\cref{rem:postponement-annirr}). For instance, with $A' := (\lambda y.\,y)\,\Nat$, which is convertible to $A := \Nat$,
-\[
-  \begin{tikzcd}[column sep=3em]
-    \lambda x{:}A.\,x \arrow[r, "\eta"] & \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x \arrow[r, "\beta"] & \lambda x{:}A'.\,x
-  \end{tikzcd}
-\]
-and the first term is $\beta$-normal, so it cannot reach the last one by $\beta$-reduction. To compose such steps, we show that parallel reductions can be transported along annotation irrelevance (\cref{sec:annotation-irrelevance}):
-\[
-  \begin{tikzcd}[row sep=2em, column sep=2em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
-    u \arrow[r, Rightarrow, dashed, "\eta"'] & u'
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=2em, column sep=2em]
-    t \arrow[r, Rightarrow, dashed, "\beta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
-    u \arrow[r, Rightarrow, "\beta"'] & u'
-  \end{tikzcd}
-\]
-This also requires the types of neutral long normal forms not to be negative, so that neutral long normal forms cannot be expanded. This is not immediate, since the definition of long normal forms only constrains the long normal form of their type, and we show it as a consequence of $\eta$-postponement (\cref{lem:nf-no-head}).
-
-\subsection{Postponing expansions}
-
-From $t \reddbe w \reddb u_1$, we would now like to perform all the $\beta$-steps first. This is $\eta$-postponement (\cref{thm:normal-postponement}): if $t \reddbe s$, where $s$ is a long normal form, then $t \reddb v \redde s' \annirr s$ for some $v$ and $s'$.
+\paragraph{$\eta$-postponement (\cref{sec:postponement}).}
+In a reduction to a long normal form, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance (\cref{thm:normal-postponement}). The core is a parallel version, whose witnesses are again complete developments (\cref{thm:parallel-postponement}):
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=3em]
     t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] & & s \arrow[d, dashed, no head, "\annirr"] \\
     v \arrow[rr, dashed, "\eta^*"'] & & s'
   \end{tikzcd}
-\]
-Its core is a parallel version (\cref{thm:parallel-postponement}), in which complete developments again serve as witnesses:
-\[
-  \begin{tikzcd}[row sep=large, column sep=large]
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.5em, column sep=3.2em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
   \end{tikzcd}
 \]
-The final $\beta$-step on the right cannot be avoided, since an expansion can duplicate a term, and a $\beta$-step may then act on only one of the copies. For instance, with $y_1, y_2 : \Nat$ and $t := \pair{y_1}{y_2}$,
-\[
-  \begin{tikzcd}[column sep=3em]
-    t \arrow[r, "\eta"] & \pair{\pi_1\,t}{\pi_2\,t} \arrow[r, "\beta"] & \pair{y_1}{\pi_2\,t}
-  \end{tikzcd}
-\]
-and the last term reduces back to $t$ by the redex left in the second copy (\cref{rem:postponement-products}). This is why $\eta$-postponement is stated for reductions to long normal forms: the $\beta$-steps left at the end of the sequence are then absorbed by annotation irrelevance.
+The final $\beta$-step on the right is needed because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). This is why $s$ must be a long normal form. As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
 
-\subsection{Putting things together}
-
-The three steps combine as follows, which gives \cref{thm:long-factorisation}.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=7em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=-38pt}] \\
-    & w \arrow[dr, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize\cref{thm:normal-postponement}}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
-  \end{tikzcd}
-\]
-As consequences, long normal forms are unique up to annotation irrelevance (\cref{cor:long-unique}), and thus up to the erasure of their annotations (\cref{cor:erasure-conv}).
-
-\subsection{From the factorisation to the algorithm}
-
-The algorithm does not perform arbitrary $\beta$-reductions: it computes weak head normal forms, and then proceeds with the immediate subterms. To deduce its completeness from the factorisation, we use the weak head factorisation of $\beta$-reduction (\cref{thm:w-factorisation}): every $\beta$-reduction $t \reddb v$ can be rearranged into weak head reduction steps $t \red_{\mathsf{w}}^* s$, followed by internal parallel steps $s \mathrel{\Red_\iota^*} v$, which do not change the top-level constructor.
+\paragraph{From the factorisation to the algorithm (\cref{sec:w,sec:algorithm}).}
+The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction (\cref{thm:w-factorisation}), a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=3em]
     t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] & & v \\
     & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
   \end{tikzcd}
-\]
-This is a classic result, going back to Takahashi's proof of the standardisation theorem, which we adapt to our calculus without needing any new insight (\cref{sec:w}). Together with the factorisation of conversion, it gives the following picture.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=4em]
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
     t \arrow[rrr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & & u \arrow[d, dashed, no head, "\annirr"] \\
     s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[rr, dashed, "\eta^*"'] & & u'
   \end{tikzcd}
 \]
-Internal steps preserve the top-level constructor, and since $\eta$-expansion only produces abstractions, pairs and $\tunit$, so do the sequences of expansions towards other terms (\cref{lem:eta-inv-elim}). Hence, when $u$ is $\zero$, a successor, a type former or a neutral form, the weak head normal form $s$ of $t$ is built with the same constructor as $u$, and its immediate subterms are convertible to the ones of $u$. When $u$ is an abstraction, a pair or $\tunit$, its type is negative, and the algorithm $\eta$-expands $t$ instead. The completeness of the algorithm (\cref{thm:algorithm}) then follows by induction on $u$. The algorithm also computes the weak head normal forms of the types at which it normalises terms, and the same argument, applied to types, shows that they exist (\cref{sec:whnf-types}), using the consequences of $\eta$-postponement for types (\cref{lem:canonical-red}).
+Combined with \cref{thm:long-factorisation}, this shows that, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$, the weak head normal form $s$ of $t$ has the same constructor as $u$, with convertible immediate subterms. Completeness (\cref{thm:algorithm}) follows by induction on $u$.
 
 \section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
 
