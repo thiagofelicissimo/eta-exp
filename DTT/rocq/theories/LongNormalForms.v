@@ -16,13 +16,6 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** The side condition of the rule from neutral to long normal forms: the long normal
-  form [V] of the type is not a Π-type, a Σ-type or a unit type. *)
-Definition neg_former (V : term) : bool :=
-  match V with
-  | Pi _ _ _ _ | Sigma _ _ _ _ | Unit _ => true
-  | _ => false
-  end.
 
 Reserved Notation "Γ ⊢nf< l > v : T" (at level 50, l, v, T at next level).
 Reserved Notation "Γ ⊢ne< l > n : T" (at level 50, l, n, T at next level).
@@ -80,7 +73,7 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢ne< l > n : T →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T ≡ V : Sort l →
-    neg_former V = false →
+    ¬ is_head V →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
@@ -297,7 +290,7 @@ Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
     Γ ⊢ne< l > n : T0 →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T0 ≡ V : Sort l →
-    neg_former V = false →
+    ¬ is_head V →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
@@ -371,7 +364,7 @@ Lemma nf_inv_spine Γ l n T :
   Γ ⊢nf< l > n : T →
   spine n →
   ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧
-    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ neg_former V = false.
+    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ ¬ is_head V.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.

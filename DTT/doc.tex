@@ -467,7 +467,11 @@ In other words, the premises of $c'$ are the ones of $c$ up to the conversion of
 
 \subsection{Injectivity and non-confusion of type formers}\label{sec:injectivity}
 
-We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$.
+We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$, and \emph{negative heads} the canonical types built with a negative type former:
+\[
+  h ::= \Pit{i}{j}{x}{A}{B} \mid \Sigt{i}{j}{x}{A}{B} \mid \Unitl{l}
+\]
+Negative heads describe a negative type former together with its arguments, and are used to $\eta$-expand terms whose type is convertible to them (\cref{sec:heads}).
 
 \begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
   If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
@@ -537,7 +541,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
     {\Gamma \vdashnf_{i \vee j} \pairt{i}{j}{x}{A}{B}{v_1}{v_2} : \Sigt{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdashne_l n : T \\ \Gamma \vdashnf V : \Univ{l} \\ \Gamma \vdash T \equiv V : \Univ{l} \\\\ \text{$V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type}}
+    {\Gamma \vdashne_l n : T \\ \Gamma \vdashnf V : \Univ{l} \\ \Gamma \vdash T \equiv V : \Univ{l} \\\\ \text{$V$ is not a negative head}}
     {\Gamma \vdashnf_l n : T}
     \and
     \inferrule
@@ -571,7 +575,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
 \end{definition}
 
 The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
-In the rule from neutral to long normal forms, the long normal form $V$ of the type $T$ is required not to be of the form $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$ or $\Unitl{k}$; examples are $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$. This syntactic condition ensures that $T$ is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (\cref{lem:nf-no-head}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
+In the rule from neutral to long normal forms, the long normal form $V$ of the type $T$ is required not to be a negative head, that is, not to be of the form $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$ or $\Unitl{k}$; examples are $\Nat$, universes, or neutral types like $F\,x$ with $F : \Nat \to \Univ{0}$. This syntactic condition ensures that $T$ has no negative head (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (\cref{lem:nf-no-head}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
 Moreover, this rule requires the type of the neutral form to be convertible to a long normal form. This would be automatic if types were normal, as in simply typed theories. Here, the type of a variable is taken from the context, where it can be an arbitrary type, and the normalisation algorithm of \cref{sec:algorithm} computes the weak head normal form of the type of every term it normalises, so a neutral form can only be returned at a type which has one. The types of introductions and type formers need no such condition, since they are convertible to canonical types (\cref{lem:canonical-whnf}).
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 We call \emph{spines} the variables and the eliminations whose principal argument is a spine. Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
@@ -744,12 +748,8 @@ A term is \emph{$\beta$-normal} if it has no $\beta$-reduct.
 
 \subsection{Negative heads and $\eta$-expansion}\label{sec:heads}
 
-\begin{definition}[Negative heads]\label{def:heads}
-  \emph{Negative heads} are the canonical types built with a negative type former:
-  \[
-    h ::= \Pit{i}{j}{x}{A}{B} \mid \Sigt{i}{j}{x}{A}{B} \mid \Unitl{l}
-  \]
-  The \emph{level} $l_h$ of a negative head $h$ is $i \vee j$ if $h$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $h = \Unitl{l}$.
+\begin{definition}[Negative heads of a type]\label{def:heads}
+  The \emph{level} $l_h$ of a negative head $h$ (\cref{sec:injectivity}) is $i \vee j$ if $h$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $h = \Unitl{l}$.
   A type $T$ \emph{has negative head} $h$ in $\Gamma$, written $\negh{\Gamma}{T}{h}$, if $\Gamma \vdash T \equiv h : \Univ{l_h}$.
 \end{definition}
 
@@ -1599,7 +1599,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
 
 \subsection{Types of neutral long normal forms}\label{sec:canonical-whnf}
 
-The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a $\Pi$-type, a $\Sigma$-type or a unit type. To show that the reducts of a neutral long normal form are not expansions of it, we need that this type has no negative head, that is, that it is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type. This relies on the fact that spines are not convertible to canonical types, which we show using $\eta$-postponement.
+The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative head. To show that the reducts of a neutral long normal form are not expansions of it, we need that this type has no negative head, that is, that it is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type. This relies on the fact that spines are not convertible to canonical types, which we show using $\eta$-postponement.
 
 We first need the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
 
@@ -1643,15 +1643,15 @@ The $\beta$-reducts of spines are spines: by induction on the spine, its princip
 We can now relate the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) to negative heads.
 
 \begin{lemma}\label{lem:nf-no-head}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is neither a $\Pi$-type, nor a $\Sigma$-type, nor a unit type, then $T$ has no negative head.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is not a negative head, then $T$ has no negative head.
 \end{lemma}
 \begin{proof}
   Let $h$ be a negative head with $\negh{\Gamma}{T}{h}$. By uniqueness of types, $l_h = l$, so $\Gamma \vdash V \equiv h : \Univ{l}$.
   By induction on the derivation of $\Gamma \vdashnf V : \Univ{l}$, using \cref{hyp:injectivity} to exclude the introductions, whose types are $\Pi$-types, $\Sigma$-types, unit types or $\Nat$, $V$ is either a type former or a neutral form, and thus a spine in the second case.
-  In the first case, $V$ and $h$ are canonical types, so by \cref{hyp:injectivity}, $V$ is built with the same type former as $h$, which is $\Pi$, $\Sigma$ or $\Unit$, a contradiction. In the second case, we conclude by \cref{cor:spine-canonical}.
+  In the first case, $V$ and $h$ are canonical types, so by \cref{hyp:injectivity}, $V$ is built with the same type former as $h$, and is thus a negative head, a contradiction. In the second case, we conclude by \cref{cor:spine-canonical}.
 \end{proof}
 
-Conversely, if $T$ has no negative head, then $V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type, since each of these is a negative head of itself. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ has no negative head, that is, that the neutral form cannot be $\eta$-expanded.
+Conversely, if $T$ has no negative head, then $V$ is not a negative head, since a negative head $h$ of type $\Univ{l}$ is a negative head of itself, with $l_h = l$. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ has no negative head, that is, that the neutral form cannot be $\eta$-expanded.
 
 \subsection{Reducts of long normal forms}
 
@@ -1691,7 +1691,7 @@ Conversely, if $T$ has no negative head, then $V$ is not a $\Pi$-type, a $\Sigma
     \item Case of a pair. Similar to the previous case.
     \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
     \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it has no negative head, and $H = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
-    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type. By \cref{lem:nf-no-head}, $T$ has no negative head. By (2), $u = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, so $H = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is not a negative head. By \cref{lem:nf-no-head}, $T$ has no negative head. By (2), $u = \etaexp{H}{c}$ with $\negh{\Gamma}{T}{H}$, so $H = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2084,7 +2084,7 @@ The algorithm computes the weak head normal form of the type of every term it no
 The types of neutral long normal forms also reach weak head normal forms.
 
 \begin{lemma}\label{lem:neutral-type-whnf}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, where $V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type, then $T \red_{\mathsf{w}}^* C$ for some $C$ which has no $\red_{\mathsf{w}}$-step and is neither a $\Pi$-type, nor a $\Sigma$-type, nor $\Unit$.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, where $V$ is not a negative head, then $T \red_{\mathsf{w}}^* C$ for some $C$ which has no $\red_{\mathsf{w}}$-step and is neither a $\Pi$-type, nor a $\Sigma$-type, nor $\Unit$.
 \end{lemma}
 \begin{proof}
   By \cref{thm:long-factorisation}, $T \reddb v$, $\Gamma \vdash v \redde V' : \Univ{l}$ and $\Gamma \vdash V' \annirr V$ for some $v$ and $V'$, so that $\Gamma \vdash v \mathrel{\Red_\eta^*} V' : \Univ{l}$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} v$ for some $C$.
@@ -2124,7 +2124,7 @@ The types of neutral long normal forms also reach weak head normal forms.
     \item Case $u = \zero$. By \cref{lem:canonical-whnf}, $T \red_{\mathsf{w}}^* \Nat$. By \cref{thm:long-factorisation}, $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} u' : T$, and $u' \annirr \zero$, so $u' = \zero$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$. Then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u_1$. As in the previous case, $T \red_{\mathsf{w}}^* \Nat$, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $v \mathrel{\Red_\eta^*} u' \annirr u$. By \cref{lem:eta-inv-elim,lem:iota-basic}, $u' = \suc\,u_1'$, $v = \suc\,v_1$ and $s = \suc\,s_1$, with $s_1 \mathrel{\Red_\beta^*} v_1 \mathrel{\Red_\eta^*} u_1' \annirr u_1$, so $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:canonical-whnf}, applied to $T$ and to $t$, $T \red_{\mathsf{w}}^* \Univ{k}$ and $t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $v_A \annirr A_0$ and $v_B \annirr B_0$, and we conclude with the corresponding rule, since $\Pit{i}{j}{x}{v_A}{v_B} \annirr u$, using context conversion. The other type formers are similar.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T_0 \equiv V : \Univ{l}$, where $V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type. By \cref{lem:neutral-type-whnf}, $T \red_{\mathsf{w}}^* C$, where $C$ has no $\red_{\mathsf{w}}$-step and is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$, and we conclude with the rule for neutral terms. \qedhere
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, $\Gamma \vdashnf V : \Univ{l}$ and $\Gamma \vdash T_0 \equiv V : \Univ{l}$, where $V$ is not a negative head. By \cref{lem:neutral-type-whnf}, $T \red_{\mathsf{w}}^* C$, where $C$ has no $\red_{\mathsf{w}}$-step and is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$, and we conclude with the rule for neutral terms. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2157,7 +2157,7 @@ Conversely, on well-typed inputs, the algorithm only returns long normal forms c
     \item Rules for $\Sigma$ and $\Unit$. Similarly, by the $\eta$-rules.
     \item Rules for $\Nat$. Then $t \reddb \zero$, or $t \reddb \suc\,m$ with $\Gamma \vdash_0 m : \Nat$ by inversion, and we conclude by the induction hypothesis in the second case.
     \item Rules for universes. For instance, if $t \red_{\mathsf{w}}^* \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash_l t \equiv \Pit{i}{j}{x}{A}{B} : \Univ{k}$, where $C = \Univ{k}$, so by inversion and uniqueness of types, $k = i \vee j$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$. By the induction hypothesis, $v_A$ and $v_B$ are long normal forms convertible to $A$ and $B$, the latter in $\Gamma, x :_i v_A$ by context conversion, and we conclude by the congruence rule for $\Pi$. The other type formers are similar, using \cref{hyp:injectivity} for $\Univ{k'}$ and $\Unitl{k'}$, whose types $\Univ{k'^+}$ and $\Univ{k'}$ must be convertible to $\Univ{k}$, so that $k = k'^+$ and $k = k'$, respectively.
-    \item Rule for neutral terms. Then $t \red_{\mathsf{w}}^* s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. Since $C$ is a type, it is convertible to a long normal form $V$ by assumption, and $V$ is not a $\Pi$-type, a $\Sigma$-type or a unit type: otherwise, by \cref{lem:canonical-whnf}, $C$ would weak head reduce to a canonical type with the same type former, and since $C$ has no $\red_{\mathsf{w}}$-step, it would be one. Hence $\Gamma \vdashnf_l n : C$.
+    \item Rule for neutral terms. Then $t \red_{\mathsf{w}}^* s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. Since $C$ is a type, it is convertible to a long normal form $V$ by assumption, and $V$ is not a negative head: otherwise, by \cref{lem:canonical-whnf}, $C$ would weak head reduce to a negative head, and since $C$ has no $\red_{\mathsf{w}}$-step, it would be one. Hence $\Gamma \vdashnf_l n : C$.
     \item Rule for variables. By inversion, $\Gamma \vdash A \equiv T_0 : \Univ{l}$.
     \item Rule for applications. Then $m = \app{i'}{j'}{x}{A'}{B'}{m_1}{q}$, and by inversion, $l = j'$, $\Gamma \vdash_{i' \vee j'} m_1 : \Pit{i'}{j'}{x}{A'}{B'}$, $\Gamma \vdash_{i'} q : A'$ and $\Gamma \vdash T_0 \equiv B'[q/x] : \Univ{l}$. By the induction hypothesis, $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \Pit{i'}{j'}{x}{A'}{B'} : \Univ{i' \vee j'}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. Moreover, $n_1$ is a neutral form convertible to $m_1$, and by the induction hypothesis for $q$ at type $A$, $v$ is a long normal form of type $A$ convertible to $q$. Hence $\app{i}{j}{x}{A}{B}{n_1}{v}$ is a neutral form of type $B[v/x]$, which is convertible to $B'[q/x]$ and to $T_0$, and it is convertible to $m$ by the congruence rule. Finally, the synthesised type $B[q/x]$ is convertible to $T_0$.
     \item Rules for projections and recursors. Similar; for recursors, the induction hypothesis gives that the motive $V$ is a long normal form convertible to $P$, and the synthesised type $P[m_1/z]$ is the type of $m$ given by inversion, up to conversion. \qedhere
@@ -2225,7 +2225,7 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form which is not a $\Pi$-type, a $\Sigma$-type or a unit type, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{cor:spine-canonical}), which we show with $\eta$-postponement (\cref{sec:canonical-whnf}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form which is not a negative head, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{cor:spine-canonical}), which we show with $\eta$-postponement (\cref{sec:canonical-whnf}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative heads (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of heads (\cref{sec:iterated}). Two expansions of a term along different heads of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).

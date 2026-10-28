@@ -52,9 +52,9 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L198), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L972), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L958), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L965) |
 | Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1089), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1177) |
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1192), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1207) |
-| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`canonical_conv`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L48) |
+| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_head`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
-| Definition 3.1 (η-long β-normal forms) | [`neg_former`](rocq/theories/LongNormalForms.v#L21), [`nf`](rocq/theories/LongNormalForms.v#L30) |
+| Definition 3.1 (η-long β-normal forms) | [`nf`](rocq/theories/LongNormalForms.v#L23) |
 | Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
 | Lemma 3.3 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
 | Lemma 3.4 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
@@ -65,12 +65,12 @@ Line numbers refer to the current version of the files.
 | Proposition 3.9 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
-| Definition 4.2 (negative heads) | [`is_head`](rocq/theories/Heads.v#L24), [`hlvl`](rocq/theories/Heads.v#L32), [`negh`](rocq/theories/Heads.v#L40) |
-| Definition 4.3 (η-expansion of a term along a head) | [`eta_exp`](rocq/theories/Heads.v#L47) |
-| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/Heads.v#L99) |
+| Definition 4.2 (negative heads of a type) | [`hlvl`](rocq/theories/Heads.v#L25), [`negh`](rocq/theories/Heads.v#L33) |
+| Definition 4.3 (η-expansion of a term along a head) | [`eta_exp`](rocq/theories/Heads.v#L40) |
+| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/Heads.v#L92) |
 | Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L982), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L997) |
-| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/Heads.v#L151), [`neghs`](rocq/theories/Heads.v#L157) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/Heads.v#L162), [`etas_subst`](rocq/theories/Heads.v#L169), [`neghs_subst`](rocq/theories/Heads.v#L191), [`etas_typing`](rocq/theories/Heads.v#L209) |
+| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/Heads.v#L144), [`neghs`](rocq/theories/Heads.v#L150) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/Heads.v#L155), [`etas_subst`](rocq/theories/Heads.v#L162), [`neghs_subst`](rocq/theories/Heads.v#L184), [`etas_typing`](rocq/theories/Heads.v#L202) |
 | Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L78) |
 | Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L240), [`red_eta_typing_l`](rocq/theories/Reduction.v#L251), [`red_eta_typing_r`](rocq/theories/Reduction.v#L258) |
 | **Section 5: parallel η-expansion** | |
@@ -118,7 +118,7 @@ Line numbers refer to the current version of the files.
 | Lemma 11.2(3) | [`peta_star_spine`](rocq/theories/LongForms.v#L422) |
 | Lemma 11.3 | [`canonical_pred_beta`](rocq/theories/LongForms.v#L479) |
 | Corollary 11.4 | [`pred_beta_star_spine`](rocq/theories/LongForms.v#L157), [`spine_canonical_conv`](rocq/theories/LongForms.v#L510) |
-| Lemma 11.5 | [`nf_neg_former_negh`](rocq/theories/LongForms.v#L524) |
+| Lemma 11.5 | [`nf_no_head_negh`](rocq/theories/LongForms.v#L524) |
 | Lemma 11.6 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L584), [`long_cd`](rocq/theories/LongForms.v#L808) |
 | Lemma 11.7 | [`long_back`](rocq/theories/LongForms.v#L846) |
 | Theorem 11.8 | [`long_back_red`](rocq/theories/LongForms.v#L882) |

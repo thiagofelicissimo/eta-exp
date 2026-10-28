@@ -16,17 +16,10 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Negative heads (Definition 4.2)
+(** ** Negative heads of a type (Definition 4.2)
 
-  Heads are represented by terms, which are the canonical types built with a negative
-  type former, so that substitution applies to them directly. *)
-
-Inductive is_head : term → Prop :=
-| head_pi i j A B : is_head (Pi i j A B)
-| head_sigma i j A B : is_head (Sigma i j A B)
-| head_unit l : is_head (Unit l).
-
-#[export] Hint Constructors is_head : core.
+  Heads are represented by terms, the canonical types built with a negative type former
+  ([is_head], Section 2.4), so that substitution applies to them directly. *)
 
 (** The level [l_h] of a head [h]. *)
 Definition hlvl (h : term) : level :=

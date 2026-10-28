@@ -521,10 +521,10 @@ Qed.
 
 (** A type convertible to a long normal form which is not a Π-type, a Σ-type or a unit
   type has no negative head (Lemma 11.5). *)
-Lemma nf_neg_former_negh Γ l T V h :
+Lemma nf_no_head_negh Γ l T V h :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  neg_former V = false →
+  ¬ is_head V →
   Γ ⊢ T ▹ h →
   False.
 Proof.
@@ -539,7 +539,7 @@ Proof.
   destruct (proj1 nf_sort_shape _ _ _ _ hV (hlvl h)
     (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV)))) as [(s & hs) | hs].
   - eapply injectivity in hVh. 2: eapply shape_canonical ; eassumption. 2: assumption.
-    destruct hh. all: inversion hVh. all: subst. all: discriminate.
+    destruct hh. all: inversion hVh. all: subst. all: apply hneg. all: constructor.
   - eapply spine_canonical_conv. all: eassumption.
 Qed.
 
@@ -674,7 +674,7 @@ Proof.
     intros Γ l n T V hn ihn hV ihV hTV hno u hu.
     destruct (ihn _ hu) as (H & c & -> & hH & hc & hi & hcn).
     destruct hH as [| h H hh _].
-    2:{ exfalso. eapply nf_neg_former_negh. all: eassumption. }
+    2:{ exfalso. eapply nf_no_head_negh. all: eassumption. }
     exact hcn.
   - (* conversion *)
     intros Γ l v T T' hv ih hTT u hu.

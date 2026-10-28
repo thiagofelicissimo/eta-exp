@@ -192,7 +192,7 @@ Qed.
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  neg_former V = false →
+  ¬ is_head V →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
   intros h hV hneg.
@@ -209,7 +209,7 @@ Proof.
     split.
     + intros C' hC. eapply shape_red_w. all: eassumption.
     + intros hh. rewrite (annirr_shape _ _ _ _ _ hV'V) in hs.
-      destruct hh. all: destruct V. all: cbn in hCs, hs, hneg. all: congruence.
+      destruct hh. all: destruct V. all: cbn in hCs, hs. all: try congruence. all: apply hneg. all: constructor.
   - assert (hCs : spine C).
     { eapply pred_iota_star_spine. 1: eassumption. eapply peta_star_spine. all: eassumption. }
     split.
@@ -823,12 +823,12 @@ Proof.
   - exfalso. eapply hC. eassumption.
 Qed.
 
-Lemma whnf_ntype_neg_former Γ l C V :
+Lemma whnf_ntype_not_head Γ l C V :
   whnf_ntype C →
   Γ ⊢< lsucc l > C ≡ V : Sort l →
-  neg_former V = false.
+  ¬ is_head V.
 Proof.
-  intros [hC hh] h. destruct V. all: try reflexivity. all: exfalso.
+  intros [hC hh] h hV. destruct hV.
   all: first [
       destruct (whnf_pi _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
     | destruct (whnf_sigma _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
@@ -980,7 +980,7 @@ Proof.
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
     destruct (hV _ _ _ hCt) as (V & hV' & hCV).
     split.
-    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_neg_former. all: eassumption.
+    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_not_head. all: eassumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
     intros Γ x k A hx l T0 hm.
