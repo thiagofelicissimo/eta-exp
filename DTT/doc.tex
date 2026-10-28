@@ -1709,9 +1709,10 @@ Putting together the results of the previous sections, we can now show that a te
   Since $u$ is a long normal form, so is $u_1$ by \cref{lem:annirr-nf}, so \cref{thm:normal-postponement} gives $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$ and $\Gamma \vdash_l u' \annirr u_1 : T$ for some $v$ and $u'$, and we conclude by \cref{lem:annirr-equiv}.
   In the following diagram, the conversion of $t$ and $u$ gives the common reduct $w$ by \cref{cor:church-rosser}, the reduction from $w$ to $u_1$ by \cref{thm:long-back}, and the bottom part by \cref{thm:normal-postponement}, applied to the sequence $t \reddbe w \reddb u_1$.
   \[
-    \begin{tikzcd}[row sep=4em, column sep=3em]
-      t \arrow[rr, dashed, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[rrrr, no head, bend left=30, "\equiv"] \arrow[rrrr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=14pt}] \arrow[drr, phantom, "\text{\scriptsize\cref{thm:normal-postponement}}"] & & w \arrow[drr, dashed, "\beta^*"'] \arrow[rr, phantom, pos=0.7, "\text{\scriptsize\cref{thm:long-back}}"{yshift=-14pt}] & & u \arrow[ll, dashed, "\beta\eta^*"'] \\
-      v \arrow[rr, dashed, "\eta^*"'] & & u' \arrow[rr, dashed, no head, "\annirr"'] \arrow[urr, dashed, no head, out=-35, in=0, looseness=2.2, "\annirr"'] & & u_1 \arrow[u, dashed, no head, "\annirr"']
+    \begin{tikzcd}[row sep=2.5em, column sep=7em]
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=-38pt}] \\
+      & w \arrow[dr, dashed, "\beta^*"] & \\
+      v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize\cref{thm:normal-postponement}}"] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
     \end{tikzcd}
   \]
 \end{proof}
