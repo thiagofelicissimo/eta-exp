@@ -1,0 +1,221 @@
+
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{libertine} % text font
+\usepackage[libertine]{newtxmath} % math font
+\usepackage{zi4} % improves texttt
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{tikz-cd}
+
+\usepackage[hypertexnames=false]{hyperref} % unique anchors for theorems sharing a counter
+
+% from acmsmall template
+\geometry{twoside=true,
+includeheadfoot, head=13pt, foot=2pc,
+paperwidth=6.75in, paperheight=10in,
+top=58pt, bottom=44pt, inner=46pt, outer=46pt
+}
+
+\setlength{\emergencystretch}{2em} % avoids overfull lines in paragraphs with long formulas
+
+\usepackage{sectsty} % to change style of headers
+\allsectionsfont{\sffamily}
+
+\usepackage[capitalise,nameinlink]{cleveref}
+\usepackage{thmtools} % makes cleveref aware of theorems sharing a counter
+\declaretheorem[name=Theorem, numberwithin=section]{theorem}
+\declaretheorem[name=Proposition, sibling=theorem]{proposition}
+\declaretheorem[name=Lemma, sibling=theorem]{lemma}
+\declaretheorem[name=Corollary, sibling=theorem]{corollary}
+\declaretheorem[name=Hypothesis, sibling=theorem, style=definition]{hypothesis}
+
+\declaretheorem[name=Definition, sibling=theorem, style=definition]{definition}
+\declaretheorem[name=Remark, sibling=theorem, style=definition]{remark}
+
+% hyperlink colors
+\hypersetup{
+  colorlinks   = true,
+  urlcolor     = violet,
+  linkcolor    = violet,
+  citecolor    = violet
+}
+
+% REWRITING
+
+\newcommand{\red}{\longrightarrow}
+\newcommand{\redb}{\mathrel{\red_\beta}}
+\newcommand{\rede}{\mathrel{\red_\eta}}
+\newcommand{\reddb}{\mathrel{\red_\beta^*}}
+\newcommand{\Red}{\Rrightarrow}
+\newcommand{\Rede}{\mathrel{\Red_\eta}}
+\newcommand{\Redb}{\mathrel{\Red_\beta}}
+\newcommand{\Redbe}[1][]{\mathrel{\Red_{\beta\vee\eta}^{#1}}}
+\newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
+\newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
+\newcommand{\redd}{\mathrel{\red^*}}
+\newcommand{\redbe}{\mathrel{\red_{\beta\eta}}}
+\newcommand{\redde}{\mathrel{\red_\eta^*}}
+\newcommand{\reddbe}{\mathrel{\red_{\beta\eta}^*}}
+\newcommand{\convr}{\mathrel{=_{\beta\eta}}}
+\newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
+
+% SYNTAX
+% Levels are written as superscripts, type annotations as subscripts.
+
+\newcommand{\Univ}[1]{\mathsf{U}_{#1}}
+\newcommand{\Pit}[5]{\Pi^{#1,#2}(#3 : #4).\,#5}
+\newcommand{\Sigt}[5]{\Sigma^{#1,#2}(#3 : #4).\,#5}
+\newcommand{\lam}[6]{\lambda^{#1,#2}_{#4,\,#3.#5}\,#3.\,#6}
+\newcommand{\app}[7]{#6 \mathbin{@^{#1,#2}_{#4,\,#3.#5}} #7}
+\newcommand{\pairt}[7]{\langle #6, #7\rangle^{#1,#2}_{#4,\,#3.#5}}
+\newcommand{\pair}[2]{\langle #1, #2\rangle}
+\newcommand{\proj}[7]{\pi_{#1}{}^{#2,#3}_{#5,\,#4.#6}\,#7}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\tunit}{\star}
+\newcommand{\Unitl}[1]{\mathbf{1}_{#1}}
+\newcommand{\tunitl}[1]{\star_{#1}}
+\newcommand{\Nat}{\mathsf{N}}
+\newcommand{\zero}{\mathsf{0}}
+\newcommand{\suc}{\mathsf{S}}
+\newcommand{\rec}[8]{\mathsf{rec}^{#1}_{#2.#3}(#4, #5, #6.#7.#8)}
+
+% NEGATIVE CANONICAL TYPES
+
+\newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
+\newcommand{\etaexp}[2]{\eta_{#1}(#2)}
+\newcommand{\annirr}{\approx}
+
+\newcommand{\FV}{\mathrm{FV}}
+\newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
+\newcommand{\vdashne}{\vdash^{\mathsf{ne}}}
+\newcommand{\nf}[4]{#1 \vdash #2 \searrow #3 : #4}
+\newcommand{\nfw}[4]{#1 \vdash #2 \searrow_{\mathsf{wh}} #3 : #4}
+\newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
+\newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
+
+\begin{document}
+
+\date{October 2026}
+\author{}
+\title{\sffamily The Proof in a Nutshell\\[1ex] {\normalsize\rmfamily Completeness of the type-directed normalisation algorithm, in dependent type theory}\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him. It is extracted from the technical report \texttt{doc.tex} in the same directory.}}
+
+\maketitle
+
+This note gives an overview of the proof of the main result of our technical report on dependent type theory with $\beta$- and $\eta$-rules: the completeness of the type-directed normalisation algorithm, which $\eta$-expands terms at negative types and computes weak head normal forms at the other types. We show that it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. We explain the structure of the proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
+
+The heart of the proof of completeness of the algorithm is the factorisation of conversion to long normal forms: assuming injectivity and non-confusion of type formers, that is, that convertible canonical types have the same type former and convertible arguments, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=6em]
+    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize factorisation}"] & u \arrow[d, dashed, no head, "\annirr"] \\
+    v \arrow[r, dashed, "\eta^*"'] & u'
+  \end{tikzcd}
+\]
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms reduce back to them, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=7em]
+    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize back to $u$}"{xshift=-38pt}] \\
+    & w \arrow[dr, dashed, "\beta^*"] & \\
+    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
+  \end{tikzcd}
+\]
+
+\paragraph{Church--Rosser.}
+Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. This follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
+\[
+  \begin{tikzcd}[row sep=3em, column sep=4.5em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
+    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
+  \end{tikzcd}
+  \qquad
+  \begin{tikzcd}[row sep=3em, column sep=4.5em]
+    t \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
+    t_2 \arrow[r, Rightarrow, dashed, "\beta"'] & t_3
+  \end{tikzcd}
+  \qquad
+  \begin{tikzcd}[row sep=3em, column sep=4.5em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize commutation}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
+    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
+  \end{tikzcd}
+\]
+The diamond property of $\Redb$ follows, as usual, from the triangle property of the complete development $\cd{t}$ of $t$, which contracts all the redexes of $t$ at once:
+\[
+  \begin{tikzcd}[row sep=4em, column sep=7.5em]
+    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize triangle}"{xshift=14pt, yshift=12pt}] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
+    & \cd{t}
+  \end{tikzcd}
+\]
+The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments. The commutation also relies on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
+\[
+  \begin{tikzcd}[row sep=2em, column sep=3em]
+    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & \tunit\,u \\
+    s[u/x] &
+  \end{tikzcd}
+\]
+
+\paragraph{Reducts of long normal forms.}
+A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance. The key case is a single parallel expansion, which is undone by complete development:
+\[
+  \begin{tikzcd}[row sep=4em, column sep=7.5em]
+    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize back to $u$}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
+    & u_1
+  \end{tikzcd}
+  \qquad\qquad
+  \begin{tikzcd}[row sep=4em, column sep=7.5em]
+    v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{complete\\development}}"{xshift=14pt, yshift=12pt}] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+    & \cd{u}
+  \end{tikzcd}
+\]
+Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
+
+\paragraph{$\eta$-postponement.}
+In a reduction to a long normal form, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance:
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=4em]
+    t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize postponement}"] & & s \arrow[d, dashed, no head, "\annirr"] \\
+    v \arrow[rr, dashed, "\eta^*"'] & & s'
+  \end{tikzcd}
+\]
+We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form (left diagram below). This in turn follows from parallel postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize one expansion}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
+    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
+  \end{tikzcd}
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[drr, phantom, "\text{\scriptsize parallel postponement}"] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[d, Rightarrow, dashed, "\beta"] \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
+  \end{tikzcd}
+\]
+In parallel postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, and this is why $s$ must be a long normal form: its $\beta$-reducts are related to it by annotation irrelevance.
+
+The left diagram follows from parallel postponement (par.) by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides parallel postponement, we use the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance, and thus so is $e'$. Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
+\[
+  \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize par.}"{xshift=6pt}] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize comm.}"] & s \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[d, dashed, no head, bend left=60, looseness=1.4, "\annirr"] \\
+    & & \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize sim.}"{yshift=-4pt}] & d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] & w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drrr, phantom, "\text{\scriptsize i.h.}"] & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e' \arrow[d, dashed, no head, "\annirr"] \\
+    v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
+  \end{tikzcd}
+\]
+As a consequence of postponement, we also show that the types of neutral long normal forms are not negative, which is needed for the reducts of long normal forms.
+
+\paragraph{From the factorisation to the algorithm.}
+The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the factorisation of conversion, it gives the second diagram below.
+\[
+  \begin{tikzcd}[row sep=3em, column sep=4.5em]
+    t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-14pt}] & & v \\
+    & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
+  \end{tikzcd}
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
+    t \arrow[rrr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & & u \arrow[d, dashed, no head, "\annirr"] \\
+    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[rr, dashed, "\eta^*"'] & & u'
+  \end{tikzcd}
+\]
+This shows that, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$, the weak head normal form $s$ of $t$ has the same constructor as $u$, with convertible immediate subterms. Completeness follows by induction on $u$.
+
+\end{document}

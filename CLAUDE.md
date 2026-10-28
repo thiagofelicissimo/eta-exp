@@ -12,6 +12,7 @@ Paths below are relative to `STT/` unless stated otherwise.
 - Don't expand the scope: do what is asked, then propose next steps.
 - The formalisation must stay free of axioms and admits (`Print Assumptions` at the end of `Algorithm.v`).
 - The PDFs are not tracked; build them with `latexmk -pdf doc.tex` in `STT/proof/` and in `DTT/`.
+- `DTT/nutshell.tex` is a standalone copy of the DTT report's Section 5 (the proof in a nutshell), with results named rather than numbered; keep it in sync with that section, and build it with `latexmk -pdf nutshell.tex` in `DTT/`.
 
 ## Developer notes
 
