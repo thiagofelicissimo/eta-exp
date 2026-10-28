@@ -999,6 +999,8 @@ In a reduction to a long normal form, the expansions can be postponed after the 
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
   \end{tikzcd}
 \]
+In the right diagram, the final $\beta$-step $u \Redb \cd{t_1}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). For this reason, in the left diagram, $s$ must be a long normal form, whose $\beta$-reducts are related to it by annotation irrelevance.
+
 The left diagram follows from the right one by tiling, as shown below for an $\eta$-step followed by $n \geq 1$ $\beta$-steps and $\eta$-steps. We use the right diagram, the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance (\cref{lem:normal-annirr}), and thus so is $e'$ (\cref{lem:annirr-nf}). Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
 \[
   \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
@@ -1008,7 +1010,7 @@ The left diagram follows from the right one by tiling, as shown below for an $\e
     v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
   \end{tikzcd}
 \]
-The final $\beta$-step on the right is needed because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). This is why $s$ must be a long normal form. As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
+As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
 
 \paragraph{From the factorisation to the algorithm (\cref{sec:w,sec:algorithm}).}
 The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction (\cref{thm:w-factorisation}), a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor.
