@@ -97,6 +97,16 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
 
+% Tiling diagram of the proof of eta-postponement (Lemma 11.5); the arguments are the labels of the faces:
+% parallel postponement, diamond, commutation, simulation of beta, simulation of eta, induction hypothesis.
+\newcommand{\postponementtiling}[6]{%
+  \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize #1}"{xshift=10pt}] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& s \arrow[d, Rightarrow, dashed, "\beta"] \& \\
+    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize #4}"{yshift=-4pt}] \& d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #5}"] \& e \arrow[d, dashed, no head, "\annirr"] \arrow[ddr, Rightarrow, dashed, bend left=25, "\beta^*"] \& \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] \& w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drr, phantom, "\text{\scriptsize #6}"] \& \& d' \arrow[r, Rightarrow, dashed, "\eta^*"'] \& e' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #4}"{xshift=-4pt, yshift=10pt}] \& \\
+    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] \& \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
+  \end{tikzcd}}
+
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
 \newcommand{\tf}[1]{\comm{orange}{TF}{#1}}
@@ -982,13 +992,9 @@ In a reduction to a long normal form, the expansions can be postponed after the 
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
   \end{tikzcd}
 \]
-The left diagram follows from the right one by tiling. For an $\eta$-step followed by $n$ $\beta$-steps and a sequence of $\eta$-steps, as below, we use the right diagram, the diamond property of $\Redb$, the commutation (comm.), and the transport of reductions along annotation irrelevance (Sim.), and we conclude by induction on the bottom row, which has $n - 1$ $\beta$-steps (\cref{lem:postpone-normal}).
+The left diagram follows from the right one by tiling, as shown below for an $\eta$-step followed by $n \geq 1$ $\beta$-steps and $\eta$-steps (\cref{lem:postpone-normal}). We use the right diagram, the diamond property of $\Redb$, the commutation, the transport of reductions along annotation irrelevance (sim.), and the induction hypothesis (i.h.) on the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps.
 \[
-  \begin{tikzcd}[row sep=3em, column sep=3.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & a \arrow[r, Rightarrow, "\beta"] & b \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & c \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"] \arrow[dr, phantom, "\text{\scriptsize comm.}"{xshift=-3pt}] & s \arrow[d, Rightarrow, dashed, "\beta"] \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[ur, phantom, "\text{\scriptsize right diagram}"{xshift=28pt, yshift=-2pt}] & w \arrow[r, dashed, no head, "\annirr"] \arrow[drr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[rr, phantom, pos=0.42, "\text{\scriptsize Sim.}"{yshift=-12pt}] & \cd{a} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"'] & d \arrow[r, Rightarrow, dashed, "\eta^*"'] \arrow[d, dashed, no head, "\annirr"] \arrow[dr, phantom, "\text{\scriptsize Sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
-    & & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e'
-  \end{tikzcd}
+  \postponementtiling{right diagram}{diamond}{comm.}{sim.}{sim.}{i.h.}
 \]
 The final $\beta$-step on the right is needed because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). This is why $s$ must be a long normal form. As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
 
@@ -1665,7 +1671,10 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
 \begin{proof}
   Let $n$ be the number of steps of $u \mathrel{\Red_\beta^*} v$. We proceed by induction on $n$, generalising over $t$, $u$, $v$ and $s$.
   If $n = 0$, we take $v' := t$ and $s' := s'' := s$, since $t \Rede u = v \mathrel{\Red_\eta^*} s$ and $\Gamma \vdash s \annirr s$ by \cref{lem:annirr-basic}(1).
-  Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$.
+  Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$. We build the following diagram, where each face is labelled with the result that closes it.
+  \[
+    \postponementtiling{\labelcref{thm:parallel-postponement}}{\labelcref{thm:pbeta-diamond}}{\labelcref{thm:commutation}}{\labelcref{lem:annirr-pbeta}}{\labelcref{prop:peta-simulation}}{i.h.}
+  \]
   \begin{itemize}
     \item By \cref{thm:parallel-postponement} applied to $t \Rede u \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{u}$ and $c \Redb \cd{u}$.
     \item By \cref{lem:strip} applied to $c \Redb \cd{u}$ and $c \mathrel{\Red_\beta^{n-1}} v$, using \cref{thm:pbeta-diamond}, we have $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $v \Redb d$ for some $d$.
