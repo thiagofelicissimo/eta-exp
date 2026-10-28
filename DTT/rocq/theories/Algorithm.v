@@ -191,27 +191,22 @@ Qed.
 
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
-  Γ ⊢nf< lsucc l > V : Sort l →
-  ¬ is_neg_canonical V →
+  pos_or_spine V →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
-  intros h hV hneg.
-  destruct (long_factorisation _ _ _ _ _ h hV) as (v & V' & hTv & hvV' & hV'V).
-  destruct (w_factorisation_red _ _ hTv) as (C & hTC & hCv).
-  exists C. split. 1: assumption.
-  assert (hV' : Γ ⊢nf< lsucc l > V' : Sort l).
-  { eapply annirr_nf. 1: exact hV. apply annirr_sym. assumption. }
-  apply red_eta_star_peta_star in hvV'.
-  destruct (proj1 nf_sort_shape _ _ _ _ hV' l (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV'))))
-    as [(s & hs) | hs].
-  - assert (hCs : shape C = Some s).
-    { rewrite (pred_iota_star_shape _ _ hCv). eapply peta_star_inv_shape. all: eassumption. }
-    split.
-    + intros C' hC. eapply shape_red_w. all: eassumption.
-    + intros hh. rewrite (annirr_shape _ _ _ _ _ hV'V) in hs.
-      destruct hh. all: destruct V. all: cbn in hCs, hs. all: try congruence. all: apply hneg. all: constructor.
-  - assert (hCs : spine C).
-    { eapply pred_iota_star_spine. 1: eassumption. eapply peta_star_spine. all: eassumption. }
+  intros h hV. destruct hV as [| k | V hs].
+  - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
+    inversion hCV. subst. exists Nat. split. 1: assumption.
+    split. 2: (intros hh ; inversion hh).
+    intros C' hC'. inversion hC'.
+  - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
+    inversion hCV. subst. exists (Sort k). split. 1: assumption.
+    split. 2: (intros hh ; inversion hh).
+    intros C' hC'. inversion hC'.
+  - destruct (spine_pred_beta _ _ _ _ h hs) as (S' & hTS' & hS').
+    destruct (w_factorisation _ _ hTS') as (C & hTC & hCS').
+    assert (hCs : spine C) by (eapply pred_iota_star_spine ; eassumption).
+    exists C. split. 1: assumption.
     split.
     + intros C' hC. eapply spine_red_w. all: eassumption.
     + intros hh. destruct hh. all: inversion hCs.
@@ -514,15 +509,13 @@ Proof.
       * eapply annirr_conv_ty_sym. 1: eassumption.
         eapply conv_subst1. 2: exact hv1'. apply conv_refl. assumption.
   - (* neutral *)
-    intros Γ l n T0 V hn ihn hV ihV hT0V hno Δ T t hΓΔ hT ht.
-    assert (hTV : Δ ⊢< lsucc l > T ≡ V : Sort l).
-    { eapply conv_trans. 1: eassumption. eapply conv_in_ctx_conv. all: eassumption. }
-    assert (hV' : Δ ⊢nf< lsucc l > V : Sort l) by (eapply nf_conv_ctx ; eassumption).
-    destruct (neutral_type_whnf _ _ _ _ hTV hV' hno) as (C & hTC & hC).
+    intros Γ l n T0 hn ihn hT0 Δ T t hΓΔ hT ht.
+    destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
     assert (hn' : Δ ⊢ne< l > n : T).
     { eapply ne_conv. 1: (eapply ne_conv_ctx ; eassumption). apply conv_sym. assumption. }
     destruct (factorise _ _ _ _ _ ht) as (s & v & n' & hts & hsv & hvn' & hn'n).
-    { eapply nf_ne. all: eassumption. }
+    { eapply nf_conv. 2: (apply conv_sym ; eassumption).
+      apply nf_ne. 2: assumption. eapply ne_conv_ctx. all: eassumption. }
     assert (hs : Δ ⊢< l > s : T).
     { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
@@ -823,19 +816,6 @@ Proof.
   - exfalso. eapply hC. eassumption.
 Qed.
 
-Lemma whnf_ntype_not_neg_canonical Γ l C V :
-  whnf_ntype C →
-  Γ ⊢< lsucc l > C ≡ V : Sort l →
-  ¬ is_neg_canonical V.
-Proof.
-  intros [hC hh] h hV. destruct hV.
-  all: first [
-      destruct (whnf_pi _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
-    | destruct (whnf_sigma _ _ _ _ _ _ _ h) as (A' & B' & hw & _ & _)
-    | pose proof (whnf_unit _ _ _ _ h) as hw ].
-  all: apply whnf_refl in hw ; [ subst ; apply hh ; constructor | assumption ].
-Qed.
-
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ,, (i , A) ⊢< j > ebody i j A B t : B.
@@ -843,11 +823,59 @@ Proof.
   intros h. eapply validity_conv_left. apply ebody_conv. apply conv_refl. assumption.
 Qed.
 
-Definition types_normalise : Prop :=
-  ∀ Γ k A, Γ ⊢< lsucc k > A : Sort k → ∃ V, Γ ⊢nf< lsucc k > V : Sort k ∧ Γ ⊢< lsucc k > A ≡ V : Sort k.
+Definition intro_head (t : term) : Prop :=
+  match t with
+  | lam _ _ _ _ _ | pair _ _ _ _ _ _ | star _ | zero | succ _ => True
+  | _ => False
+  end.
+
+(** A well-typed term without [→w]-steps is a spine, a type former or an
+  introduction. *)
+Lemma wnf_typed Γ l t T :
+  Γ ⊢< l > t : T →
+  (∀ c, ¬ t →w c) →
+  spine t ∨ (∃ s, shape t = Some s) ∨ intro_head t.
+Proof.
+  induction t in Γ, l, T |- *. all: intros ht hw.
+  all: try solve [ left ; constructor ].
+  all: try solve [ right ; left ; eexists ; reflexivity ].
+  all: try solve [ right ; right ; exact I ].
+  all: pose proof ht as ht' ; apply type_inv in ht' ; inversion ht' ; subst.
+  all: left ; constructor.
+  all: match goal with
+    | hm : _ ⊢< _ > ?m : _, IH : ∀ _ _ _, _ ⊢< _ > ?m : _ → _ |- spine ?m =>
+      assert (hwm : ∀ c, ¬ m →w c) by (intros c hc ; eapply hw ; econstructor ; exact hc) ;
+      destruct (IH _ _ _ hm hwm) as [hs | [[s hs] | hi]] ; [ assumption | exfalso | exfalso ] ;
+      destruct m ; try (cbn in hs ; discriminate) ; try (cbn in hi ; contradiction)
+    end.
+  all: try solve [ eapply hw ; econstructor ].
+  all: match goal with
+    | hm : _ ⊢< _ > ?m : _ |- False =>
+      let h := fresh in
+      pose proof hm as h ; apply type_inv in h ; inversion h ; subst ;
+      match goal with hc : _ ⊢< _ > _ ≡ _ : _ |- _ => solve [ inj hc ] end
+    end.
+Qed.
+
+(** A well-typed weak head normal type which is not a negative canonical type is a
+  positive canonical type or a spine. *)
+Lemma whnf_ntype_pos_or_spine Γ k C :
+  Γ ⊢< lsucc k > C : Sort k →
+  whnf_ntype C →
+  pos_or_spine C.
+Proof.
+  intros hC [hw hneg].
+  destruct (wnf_typed _ _ _ _ hC hw) as [hs | [[s hs] | hi]].
+  - apply pos_spine. assumption.
+  - destruct C. all: cbn in hs. all: try discriminate.
+    all: try solve [ constructor ].
+    all: exfalso ; apply hneg ; constructor.
+  - destruct C. all: cbn in hi. all: try contradiction.
+    all: exfalso ; apply type_inv in hC ; inversion hC ; subst.
+    all: match goal with hc : _ ⊢< _ > _ ≡ _ : _ |- _ => solve [ inj hc ] end.
+Qed.
 
 Lemma algo_sound_gen :
-  types_normalise →
   (∀ Γ t v T, Γ ⊢ t ↘ v : T → ∀ l, Γ ⊢< l > t : T →
     Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T) ∧
   (∀ Γ t v C, Γ ⊢ t ↘wh v : C → ∀ l, Γ ⊢< l > t : C →
@@ -857,7 +885,7 @@ Lemma algo_sound_gen :
   (∀ Γ m n C, Γ ⊢ m ↘newh n : C → ∀ l T0, Γ ⊢< l > m : T0 →
     Γ ⊢< lsucc l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0).
 Proof.
-  intros hV. apply algo_mutind.
+  apply algo_mutind.
   - (* weak head normal form of the type *)
     intros Γ t v T C hTC hw ih l ht.
     assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
@@ -978,9 +1006,8 @@ Proof.
     assert (hts' : Γ ⊢< l > t ≡ s : C) by (eapply red_w_star_conv ; eassumption).
     destruct (ih l C) as (_ & hn & hsn). 1: (eapply validity_conv_right ; eassumption).
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
-    destruct (hV _ _ _ hCt) as (V & hV' & hCV).
     split.
-    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_not_neg_canonical. all: eassumption.
+    + apply nf_ne. 1: assumption. eapply whnf_ntype_pos_or_spine. all: eassumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
     intros Γ x k A hx l T0 hm.
@@ -1102,12 +1129,11 @@ Qed.
 
 (** Lemma 14.6 *)
 Lemma algo_sound Γ l t v T :
-  types_normalise →
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘ v : T →
   Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T.
 Proof.
-  intros hV ht h. eapply (proj1 (algo_sound_gen hV)). all: eassumption.
+  intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
 (** ** Determinism of the algorithm (Lemma 14.7) *)
@@ -1346,11 +1372,9 @@ Corollary algo_total :
       (∀ u, Γ ⊢nf< l > u : T → (Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > u ≈ v : T)).
 Proof.
   intros hnorm Γ l t T ht.
-  assert (hV : types_normalise).
-  { intros Δ k A hA. apply hnorm. assumption. }
   destruct (hnorm _ _ _ _ ht) as (u & hu & htu).
   destruct (algo_complete _ _ _ _ _ htu hu) as (v & hv & hvu).
-  destruct (algo_sound _ _ _ _ _ hV ht hv) as (hvnf & htv).
+  destruct (algo_sound _ _ _ _ _ ht hv) as (hvnf & htv).
   exists v. split. 2: split. 3: split. 4: split.
   - assumption.
   - intros v' hv'. symmetry. eapply (proj1 algo_det). all: eassumption.

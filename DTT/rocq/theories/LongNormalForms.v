@@ -17,6 +17,23 @@ Open Scope subst_scope.
 Set Default Goal Selector "!".
 
 
+(** Spines: variables and eliminations whose principal argument is a spine. *)
+Inductive spine : term → Prop :=
+| spine_var x : spine (var x)
+| spine_app i j A B t u : spine t → spine (app i j A B t u)
+| spine_pi1 i j A B t : spine t → spine (pi1 i j A B t)
+| spine_pi2 i j A B t : spine t → spine (pi2 i j A B t)
+| spine_rec l P t a b : spine t → spine (rec l P t a b).
+
+(** The types at which neutral forms are long normal forms: positive canonical types
+  and spines. *)
+Inductive pos_or_spine : term → Prop :=
+| pos_nat : pos_or_spine Nat
+| pos_sort l : pos_or_spine (Sort l)
+| pos_spine T : spine T → pos_or_spine T.
+
+#[export] Hint Constructors pos_or_spine : core.
+
 Reserved Notation "Γ ⊢nf< l > v : T" (at level 50, l, v, T at next level).
 Reserved Notation "Γ ⊢ne< l > n : T" (at level 50, l, n, T at next level).
 
@@ -69,11 +86,9 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢nf< j > v2 : B <[ v1 .. ] →
     Γ ⊢nf< lmax i j > pair i j A B v1 v2 : Sigma i j A B
 
-| nf_ne Γ l n T V :
+| nf_ne Γ l n T :
     Γ ⊢ne< l > n : T →
-    Γ ⊢nf< lsucc l > V : Sort l →
-    Γ ⊢< lsucc l > T ≡ V : Sort l →
-    ¬ is_neg_canonical V →
+    pos_or_spine T →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
@@ -207,14 +222,6 @@ Proof.
   intros. eapply nf_ne_conv_ctx. all: eassumption.
 Qed.
 
-(** Spines: variables and eliminations whose principal argument is a spine. *)
-Inductive spine : term → Prop :=
-| spine_var x : spine (var x)
-| spine_app i j A B t u : spine t → spine (app i j A B t u)
-| spine_pi1 i j A B t : spine t → spine (pi1 i j A B t)
-| spine_pi2 i j A B t : spine t → spine (pi2 i j A B t)
-| spine_rec l P t a b : spine t → spine (rec l P t a b).
-
 Lemma ne_spine Γ l n T :
   Γ ⊢ne< l > n : T →
   spine n.
@@ -286,11 +293,9 @@ Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
     l = lmax i j →
     Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
     nf_inv_data Γ l (pair i j A B v1 v2) T
-| nfi_ne n T0 V T :
+| nfi_ne n T0 T :
     Γ ⊢ne< l > n : T0 →
-    Γ ⊢nf< lsucc l > V : Sort l →
-    Γ ⊢< lsucc l > T0 ≡ V : Sort l →
-    ¬ is_neg_canonical V →
+    pos_or_spine T0 →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
@@ -363,8 +368,7 @@ Qed.
 Lemma nf_inv_spine Γ l n T :
   Γ ⊢nf< l > n : T →
   spine n →
-  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧
-    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ ¬ is_neg_canonical V.
+  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ pos_or_spine T0.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.

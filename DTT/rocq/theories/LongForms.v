@@ -143,10 +143,11 @@ Proof.
     + apply iha. assumption.
     + apply ihb. assumption.
   - (* neutral *)
-    intros Γ l n T V hn ihn hV ihV hTV hno u hu.
+    intros Γ l n T hn ihn hT u hu.
     destruct (ihn _ hu) as (H & c & -> & hH & hc & hi & hcn).
     destruct hH as [| h H hh _].
-    2:{ exfalso. eapply nf_not_negative. all: eassumption. }
+    2:{ exfalso. eapply pos_or_spine_not_negative. 2,3: eassumption.
+        apply conv_refl. eapply validity_ty_ty. eapply ne_typing. eassumption. }
     exact hcn.
   - (* conversion *)
     intros Γ l v T T' hv ih hTT u hu.

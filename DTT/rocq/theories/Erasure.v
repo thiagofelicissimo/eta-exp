@@ -161,7 +161,7 @@ Proof.
     apply conv_sym. eapply conv_subst1. 1: eassumption.
     apply annirr_conv. assumption.
   - (* neutral *)
-    intros Γ l n T V hn ihn hV _ hTV hT v' hv' e.
+    intros Γ l n T hn ihn hT v' hv' e.
     pose proof (erase_spine _ _ (ne_spine _ _ _ _ hn) e) as hs.
     destruct (nf_inv_spine _ _ _ _ hv' hs) as (T0 & hn' & hTT0 & _).
     destruct (ihn _ _ _ hn' e) as (h & _ & _).

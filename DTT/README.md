@@ -55,7 +55,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1192), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1207) |
 | Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
-| Definition 3.1 (η-long β-normal forms) | [`nf`](rocq/theories/LongNormalForms.v#L23) |
+| Definition 3.1 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
 | Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
 | Lemma 3.3 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
 | Lemma 3.4 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
@@ -117,14 +117,16 @@ Line numbers refer to the current version of the files.
 | Lemma 11.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 11.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
 | Lemma 11.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
-| Lemma 11.9 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1271), [`nf_not_negative`](rocq/theories/Postponement.v#L1285) |
+| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1334) |
+| Lemma 11.10 | [`red_be_star_spine`](rocq/theories/Postponement.v#L1434), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1450), [`spine_pred_beta`](rocq/theories/Postponement.v#L1471) |
+| Lemma 11.11 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1483), [`pos_or_spine_not_negative`](rocq/theories/Postponement.v#L1499) |
 | **Section 12: reducts of η-long β-normal forms** | |
-| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L280) |
-| Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L318) |
-| Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L354) |
-| Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L364) |
-| Corollary 12.6 | [`erasure_conv`](rocq/theories/LongForms.v#L382) |
-| Theorem 12.7 | [`long_factorisation`](rocq/theories/LongForms.v#L393) |
+| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L281) |
+| Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L319) |
+| Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L355) |
+| Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L365) |
+| Corollary 12.6 | [`erasure_conv`](rocq/theories/LongForms.v#L383) |
+| Theorem 12.7 | [`long_factorisation`](rocq/theories/LongForms.v#L394) |
 | **Section 13: weak head factorisation** | |
 | Definition 13.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 13.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
@@ -138,12 +140,12 @@ Line numbers refer to the current version of the files.
 | Definition 14.1 (normalisation algorithm) | [`whnf_ntype`](rocq/theories/Algorithm.v#L27), [`algo`](rocq/theories/Algorithm.v#L35) |
 | Lemma 14.2 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L171) |
 | Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L192) |
-| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L344), [`algo_complete`](rocq/theories/Algorithm.v#L803) |
+| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L339), [`algo_complete`](rocq/theories/Algorithm.v#L796) |
 | Remark 14.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 14.6 (soundness of the algorithm) | [`types_normalise`](rocq/theories/Algorithm.v#L846), [`algo_sound_gen`](rocq/theories/Algorithm.v#L849), [`algo_sound`](rocq/theories/Algorithm.v#L1104) |
-| Lemma 14.7 (determinism of the algorithm) | [`red_w_det`](rocq/theories/Algorithm.v#L1115), [`whnf_unique`](rocq/theories/Algorithm.v#L1126), [`algo_det`](rocq/theories/Algorithm.v#L1213) |
-| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1338) |
-| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1367) |
+| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L834), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L862), [`algo_sound_gen`](rocq/theories/Algorithm.v#L878), [`algo_sound`](rocq/theories/Algorithm.v#L1131) |
+| Lemma 14.7 (determinism of the algorithm) | [`red_w_det`](rocq/theories/Algorithm.v#L1141), [`whnf_unique`](rocq/theories/Algorithm.v#L1152), [`algo_det`](rocq/theories/Algorithm.v#L1239) |
+| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1364) |
+| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1391) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised. Section 5 (the proof in a nutshell) is an overview, with no counterpart in the formalisation.
-The hypotheses of Lemma 14.6 and Corollaries 14.8 and 14.9 (normalisation of types, reduction-free normalisation) are taken as assumptions.
+The hypothesis of Corollaries 14.8 and 14.9 (reduction-free normalisation) is taken as an assumption.
