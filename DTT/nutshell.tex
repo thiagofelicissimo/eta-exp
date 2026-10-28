@@ -113,7 +113,7 @@ The heart of the proof of completeness of the algorithm is the factorisation of 
     v \arrow[r, dashed, "\eta^*"'] & u'
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms reduce back to them, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms $\beta$-reduce back to them, up to annotation irrelevance, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=3.3em, column sep=8em]
     t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=-46pt}] \\
