@@ -956,6 +956,13 @@ Convertible terms have a common reduct for $\beta$-reduction together with $\eta
     t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
   \end{tikzcd}
 \]
+The diamond property of $\Redb$ follows, as usual, from the triangle property of the complete development $\cd{t}$ of $t$, which contracts all the redexes of $t$ at once (\cref{lem:triangle}):
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=3em]
+    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
+    & \cd{t}
+  \end{tikzcd}
+\]
 The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments (\cref{sec:head}). The commutation also relies on \cref{hyp:injectivity}. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
 \[
   \begin{tikzcd}[row sep=2em, column sep=3em]
