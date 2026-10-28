@@ -967,18 +967,6 @@ The expansion rule can be applied several times in a row, so $\Rede$ allows nest
   If $h = \Unitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
 
-\begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
-  If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
-\end{lemma}
-\begin{proof}
-  By \cref{lem:peta-basic}(2), $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$.
-  We proceed by induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $\Delta$, $\sigma$ and $\sigma'$.
-  For the congruence rule of a variable $x$ of $\Gamma$, we use $\Delta \vdash_l \sigma(x) \Rede \sigma'(x) : T[\sigma]$.
-  For the other congruence rules, the premises of $t[\sigma]$ in $\Delta$ are the premises of $t$ in $\Gamma$ with $\sigma$ applied, extended below binders, so we conclude by the induction hypothesis, applied below binders to the substitutions extended with $x \mapsto x$, using weakening.
-  For the conversion rule, we use stability of conversion under substitution.
-  For the expansion rule, $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:iterated}(3), applied to the list $h$, gives $\negh{\Delta}{T[\sigma']}{h[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{h[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{h[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{h[\sigma']}{t_0[\sigma']} = \etaexp{h}{t_0}[\sigma'] = t'[\sigma']$.
-\end{proof}
-
 \begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion}
   If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{H}{c}$ for some list of heads $H$ with $\negh{\Gamma}{T}{H}$ and some term $c$ such that $\Gamma \vdash_l t \Rede c : T$ is derivable by a congruence rule followed by applications of the conversion rule.
   In particular, $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$.
@@ -990,30 +978,6 @@ The expansion rule can be applied several times in a row, so $\Rede$ allows nest
 \end{proof}
 
 Note the role of the annotations in the last part of the lemma: the premises of $t$ are determined by $t$, so they are the same for all the expansions of $t$.
-
-\begin{lemma}[No expansions at $\Nat$]\label{lem:peta-nat}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $H$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions.
-  In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
-\end{lemma}
-\begin{proof}
-  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $l_h = 0$ and $\Gamma \vdash \Nat \equiv h : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $h$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
-\end{proof}
-
-We also need the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
-
-\begin{lemma}[Inversion of $\mathrel{\Red_\eta^*}$]\label{lem:eta-inv-elim}
-  Let $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$, where $w$ is not an introduction.
-  \begin{enumerate}
-    \item The term $v$ has the same constructor and levels as $w$.
-    \item If $w$ is a variable, $\zero$, a successor or an elimination, then for each premise $\Delta \vdash_k s : S$ of $v$ in $\Gamma$, the corresponding immediate subterm $s_w$ of $w$ satisfies $\Delta \vdash_k s \mathrel{\Red_\eta^*} s_w : S$.
-    \item If $w$ is a spine, then so is $v$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  An expansion produces an introduction, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not an introduction is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
-  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
-  (3) By induction on $w$, using (1) and (2) for the principal argument.
-\end{proof}
 
 \subsection{The diamond property}
 
@@ -1036,6 +1000,47 @@ We also need the following inversion property for sequences of parallel $\eta$-e
 \end{proof}
 
 The proof does not use injectivity: the heads of $H_1$ and $H_2$ are unrelated, and the expansions performed on one side are simply performed on the other side as well, which is possible because they are heads of the common type $T$.
+
+\subsection{Further properties}
+
+We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, and an inversion property for sequences of parallel $\eta$-expansions.
+
+\begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
+  If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
+\end{lemma}
+\begin{proof}
+  By \cref{lem:peta-basic}(2), $\Delta \vdash \sigma : \Gamma$ and $\Delta \vdash \sigma \equiv \sigma' : \Gamma$.
+  We proceed by induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $\Delta$, $\sigma$ and $\sigma'$.
+  For the congruence rule of a variable $x$ of $\Gamma$, we use $\Delta \vdash_l \sigma(x) \Rede \sigma'(x) : T[\sigma]$.
+  For the other congruence rules, the premises of $t[\sigma]$ in $\Delta$ are the premises of $t$ in $\Gamma$ with $\sigma$ applied, extended below binders, so we conclude by the induction hypothesis, applied below binders to the substitutions extended with $x \mapsto x$, using weakening.
+  For the conversion rule, we use stability of conversion under substitution.
+  For the expansion rule, $t' = \etaexp{h}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{h}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:iterated}(3), applied to the list $h$, gives $\negh{\Delta}{T[\sigma']}{h[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{h[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{h[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{h[\sigma']}{t_0[\sigma']} = \etaexp{h}{t_0}[\sigma'] = t'[\sigma']$.
+\end{proof}
+
+\begin{lemma}[No expansions at $\Nat$]\label{lem:peta-nat}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $H$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions.
+  In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
+\end{lemma}
+\begin{proof}
+  If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $l_h = 0$ and $\Gamma \vdash \Nat \equiv h : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $h$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+\end{proof}
+
+Finally, we show the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
+
+\begin{lemma}[Inversion of $\mathrel{\Red_\eta^*}$]\label{lem:eta-inv-elim}
+  Let $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$, where $w$ is not an introduction.
+  \begin{enumerate}
+    \item The term $v$ has the same constructor and levels as $w$.
+    \item If $w$ is a variable, $\zero$, a successor or an elimination, then for each premise $\Delta \vdash_k s : S$ of $v$ in $\Gamma$, the corresponding immediate subterm $s_w$ of $w$ satisfies $\Delta \vdash_k s \mathrel{\Red_\eta^*} s_w : S$.
+    \item If $w$ is a spine, then so is $v$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  An expansion produces an introduction, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not an introduction is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
+  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
+  (3) By induction on $w$, using (1) and (2) for the principal argument.
+\end{proof}
+
 \section{Parallel $\beta$-reduction}\label{sec:parallel-beta}
 
 Like $\beta$-reduction, parallel $\beta$-reduction is defined on raw terms, and its $\beta$-rules ignore annotations.
