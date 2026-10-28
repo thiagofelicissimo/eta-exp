@@ -510,7 +510,10 @@ We now define $\eta$-long $\beta$-normal forms, which are studied in \cref{sec:l
 \subsection{Long normal forms}\label{sec:long-nf-def}
 
 In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
-We call \emph{spines} the variables and the eliminations whose principal argument is a spine.
+We call \emph{spines}, also known as \emph{weak head neutral terms}, the variables and the eliminations whose principal argument is a spine, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
+\[
+  S ::= x \mid \app{i}{j}{z}{A}{B}{S}{t} \mid \proj{k}{i}{j}{z}{A}{B}{S} \mid \rec{l}{z}{P}{S}{a}{x}{y}{b}
+\]
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
