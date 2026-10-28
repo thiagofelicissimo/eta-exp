@@ -104,7 +104,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \maketitle
 
-This note gives an overview of a companion technical report, which proves the completeness of the type-directed normalisation algorithm for a dependent type theory with $\beta$- and $\eta$-rules, assuming only injectivity and non-confusion of type formers, that is, that convertible canonical types have the same type former and convertible arguments. The algorithm $\eta$-expands terms at negative types and computes weak head normal forms at the other types. The report shows that it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
+This note gives an overview of a companion technical report, which proves the completeness of the type-directed normalisation algorithm for a dependent type theory with $\beta$- and $\eta$-rules, featuring $\Pi$-types, $\Sigma$-types, a unit type and natural numbers, assuming only injectivity and non-confusion of type formers. The algorithm $\eta$-expands terms at negative types and computes weak head normal forms at the other types. The report shows that it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
 The heart of the proof of completeness of the algorithm is the factorisation of conversion to long normal forms: assuming injectivity and non-confusion, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
 \[
@@ -113,7 +113,7 @@ The heart of the proof of completeness of the algorithm is the factorisation of 
     v \arrow[r, dashed, "\eta^*"'] & u'
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms $\beta$-reduce back to them, up to annotation irrelevance, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms $\beta$-reduce back to them (up to annotation irrelevance), and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=3.3em, column sep=8em]
     t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=-46pt}] \\
@@ -206,8 +206,8 @@ As a consequence of postponement, we also show that the types of neutral long no
 \paragraph{From the factorisation to the algorithm.}
 The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the factorisation of conversion, it gives the second diagram below.
 \[
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-14pt}] & & v \\
+  \begin{tikzcd}[row sep=4em, column sep=6.5em]
+    t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
     & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
   \end{tikzcd}
   \qquad\qquad
