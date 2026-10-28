@@ -116,9 +116,9 @@ The heart of the proof of completeness of the algorithm is the factorisation of 
 Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms reduce back to them, and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=7em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{back to\\normal form}}"{xshift=-38pt}] \\
+    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=-38pt}] \\
     & w \arrow[dr, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
+    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
   \end{tikzcd}
 \]
 
@@ -159,7 +159,7 @@ The subtle point is the commutation, since expansions create redexes, as in $(\l
 A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance. The key case is a single parallel expansion, which is undone by complete development:
 \[
   \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{back to\\normal form}}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
+    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
     & u_1
   \end{tikzcd}
   \qquad\qquad
@@ -174,7 +174,7 @@ Annotation irrelevance cannot be avoided, since an expansion along a canonical f
 In a reduction to a long normal form, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance:
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=4em]
-    t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize postponement}"] & & s \arrow[d, dashed, no head, "\annirr"] \\
+    t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize $\eta$-postponement}"] & & s \arrow[d, dashed, no head, "\annirr"] \\
     v \arrow[rr, dashed, "\eta^*"'] & & s'
   \end{tikzcd}
 \]
