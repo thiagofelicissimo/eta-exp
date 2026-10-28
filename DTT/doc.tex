@@ -599,6 +599,11 @@ By induction on derivations, long normal forms and neutral forms are well typed,
 Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
 For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal forms of the same type, which are convertible and related by annotation irrelevance, but distinct.
 
+\begin{remark}[Choice of the definition]\label{rem:nf-choices}
+  Many non-equivalent definitions of long normal forms are possible, for which the hypothesis of normalisation, that every well-typed term is convertible to a long normal form, would nevertheless be equivalent. For instance, we do not require the annotations of abstractions, applications, pairs and projections to be normal. Similarly, in the rule from neutral to long normal forms, we only require the type of the neutral form to be a positive canonical type or a spine, whose arguments need not be normal. Many works on reduction-free normalisation use a neutral form in this rule instead, but this would be stronger than what some reduction-based approaches give, such as the certification of conversion checking of Adjedj, Lennon-Bertrand, Maillard, Pédrot and Pujet~\cite{adjedj2024martin}.
+  Since the completeness of the algorithm (\cref{thm:algorithm}) does not assume normalisation, we choose the weakest conditions we can, so that its hypothesis, that a term is convertible to a long normal form, is as weak as possible, and the theorem as strong as possible.
+\end{remark}
+
 \subsection{Annotation irrelevance}\label{sec:annirr-def}
 
 Two long normal forms of the same type can differ by their annotations, which are only determined up to conversion. Here, the \emph{annotations} of a term are its type annotations $A$ and $x.B$ in $\lam{i}{j}{x}{A}{B}{t}$, $\app{i}{j}{x}{A}{B}{t}{u}$, $\pairt{i}{j}{x}{A}{B}{a}{b}$ and $\proj{k}{i}{j}{x}{A}{B}{t}$, but not the arguments of type formers nor the motives of recursors. We relate terms which only differ by the conversion of their annotations with the following typed relation, defined in the same way as $\eta$-expansion in \cref{sec:eta-rel}.

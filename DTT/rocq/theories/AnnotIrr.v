@@ -18,7 +18,7 @@ Set Default Goal Selector "!".
 
 Reserved Notation "Γ ⊢< l > t ≈ u : T" (at level 50, l, t, u, T at next level).
 
-(** Definition 3.2. The annotations of abstractions, applications, pairs and
+(** Definition 3.3. The annotations of abstractions, applications, pairs and
   projections are compared by conversion, and the other immediate subterms, including
   the arguments of type formers and the motives of recursors, by annotation irrelevance. *)
 Inductive annirr : ctx → level → term → term → term → Prop :=
@@ -108,9 +108,9 @@ Inductive annirr : ctx → level → term → term → term → Prop :=
 
 where "Γ ⊢< l > t ≈ u : T" := (annirr Γ l t u T).
 
-(** ** Lemma 3.3 *)
+(** ** Lemma 3.4 *)
 
-(** Lemma 3.3(1) *)
+(** Lemma 3.4(1) *)
 Lemma annirr_refl Γ l t T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t ≈ t : T.
@@ -119,7 +119,7 @@ Proof.
   all: eauto using annirr, conv_refl.
 Qed.
 
-(** Lemma 3.3(4) *)
+(** Lemma 3.4(4) *)
 Lemma annirr_conv Γ l t u T :
   Γ ⊢< l > t ≈ u : T →
   Γ ⊢< l > t ≡ u : T.
@@ -178,7 +178,7 @@ Ltac ai_ren_side :=
   solve [ eauto using conv_ren, type_ren with sidecond
         | eapply meta_conv_ai ; [ eauto using conv_ren, type_ren with sidecond | eqtac ] ].
 
-(** Lemma 3.3(2), as stability under well-typed renamings. *)
+(** Lemma 3.4(2), as stability under well-typed renamings. *)
 Lemma annirr_ren Γ l t u T :
   Γ ⊢< l > t ≈ u : T →
   ∀ Δ ρ,
@@ -194,7 +194,7 @@ Proof.
     all: ai_ren_side.
 Qed.
 
-(** ** Substitution (Lemma 3.5) *)
+(** ** Substitution (Lemma 3.6) *)
 
 (** Annotation irrelevance, extended pointwise to substitutions (Section 2.3). *)
 Reserved Notation "Γ ⊢s σ ≈ τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -337,7 +337,7 @@ Ltac subst_conv_side :=
 Ltac ai_subst_side :=
   first [ ai_subst_ih | subst_conv_side ].
 
-(** Lemma 3.5 *)
+(** Lemma 3.6 *)
 Lemma annirr_subst Γ l t u T :
   Γ ⊢< l > t ≈ u : T →
   ∀ Δ σ τ,
@@ -361,7 +361,7 @@ Proof.
     + eapply subst_conv_sort. all: eassumption.
 Qed.
 
-(** Lemma 3.3(3), as stability under context conversion. *)
+(** Lemma 3.4(3), as stability under context conversion. *)
 
 Lemma AISubst_id_conv Γ Δ :
   ⊢ Γ ≡ Δ →
@@ -548,9 +548,9 @@ Proof.
   intros. eapply ai_conv. 1: eassumption. apply conv_sym. assumption.
 Qed.
 
-(** ** Symmetry and transitivity (Lemma 3.4) *)
+(** ** Symmetry and transitivity (Lemma 3.5) *)
 
-(** Lemma 3.4(1) *)
+(** Lemma 3.5(1) *)
 Lemma annirr_sym Γ l t u T :
   Γ ⊢< l > t ≈ u : T →
   Γ ⊢< l > u ≈ t : T.
@@ -744,7 +744,7 @@ Proof.
   intros h. apply annirr_inv in h. inversion h. all: reflexivity.
 Qed.
 
-(** Lemma 3.4(2) *)
+(** Lemma 3.5(2) *)
 Lemma annirr_trans Γ l t u v T :
   Γ ⊢< l > t ≈ u : T →
   Γ ⊢< l > u ≈ v : T →
@@ -822,7 +822,7 @@ Proof.
       eapply conv_conv_ext. 2: eassumption. apply conv_psucc. assumption.
 Qed.
 
-(** ** Annotation irrelevance preserves long normal forms (Lemma 3.6) *)
+(** ** Annotation irrelevance preserves long normal forms (Lemma 3.7) *)
 
 Lemma annirr_nf_ne :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ v', Γ ⊢< l > v ≈ v' : T → Γ ⊢nf< l > v' : T) ∧
@@ -910,7 +910,7 @@ Proof.
     eapply H. eapply annirr_conv_ty_sym. all: eassumption.
 Qed.
 
-(** Lemma 3.6 *)
+(** Lemma 3.7 *)
 Lemma annirr_nf Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢< l > v ≈ v' : T →

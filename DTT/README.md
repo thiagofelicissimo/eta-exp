@@ -56,14 +56,14 @@ Line numbers refer to the current version of the files.
 | Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
 | Definition 3.1 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
-| Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
-| Lemma 3.3 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
-| Lemma 3.4 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
-| Lemma 3.5 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L341) |
-| Lemma 3.6 | [`annirr_nf`](rocq/theories/AnnotIrr.v#L914), [`annirr_ne`](rocq/theories/AnnotIrr.v#L922) |
-| Definition 3.7 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
-| Lemma 3.8 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
-| Proposition 3.9 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
+| Definition 3.3 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
+| Lemma 3.4 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
+| Lemma 3.5 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
+| Lemma 3.6 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L341) |
+| Lemma 3.7 | [`annirr_nf`](rocq/theories/AnnotIrr.v#L914), [`annirr_ne`](rocq/theories/AnnotIrr.v#L922) |
+| Definition 3.8 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
+| Lemma 3.9 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
+| Proposition 3.10 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
 | Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg_form`](rocq/theories/NegativeTypes.v#L33) |
