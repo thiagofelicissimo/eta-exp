@@ -911,7 +911,14 @@ For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \redde u : T$ for t
 
 \section{The proof in a nutshell}\label{sec:nutshell}
 
-In this section, we leave contexts, levels and types implicit. The heart of the proof is the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding. Its proof is the following diagram.
+In this section, we leave contexts, levels and types implicit. The heart of the proof of completeness of the algorithm (\cref{thm:algorithm}) is the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}): assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
+\[
+  \begin{tikzcd}[row sep=2.5em, column sep=6em]
+    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] & u \arrow[d, dashed, no head, "\annirr"] \\
+    v \arrow[r, dashed, "\eta^*"'] & u'
+  \end{tikzcd}
+\]
+Its proof is the following diagram.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=7em]
     t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize confluence}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize back to $u$}"{xshift=-38pt}] \\
@@ -939,7 +946,13 @@ Convertible terms have a common reduct for $\beta$-reduction together with $\eta
     t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
   \end{tikzcd}
 \]
-The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments (\cref{sec:head}).
+The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments (\cref{sec:head}). The commutation also relies on \cref{hyp:injectivity}. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
+\[
+  \begin{tikzcd}[row sep=2em, column sep=3em]
+    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & \tunit\,u \\
+    s[u/x] &
+  \end{tikzcd}
+\]
 
 \paragraph{Reducts of long normal forms (\cref{sec:long-forms}).}
 A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance (\cref{thm:long-back}). The key case is a single parallel expansion, which is undone by complete development (\cref{lem:long-cd}):
@@ -967,6 +980,14 @@ In a reduction to a long normal form, the expansions can be postponed after the 
   \begin{tikzcd}[row sep=2.5em, column sep=3.2em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
+  \end{tikzcd}
+\]
+The left diagram follows from the right one by tiling. For an $\eta$-step followed by $n$ $\beta$-steps and a sequence of $\eta$-steps, as below, we use the right diagram, the diamond property of $\Redb$, the commutation (comm.), and the transport of reductions along annotation irrelevance (Sim.), and we conclude by induction on the bottom row, which has $n - 1$ $\beta$-steps (\cref{lem:postpone-normal}).
+\[
+  \begin{tikzcd}[row sep=3em, column sep=3.6em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & a \arrow[r, Rightarrow, "\beta"] & b \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & c \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"] \arrow[dr, phantom, "\text{\scriptsize comm.}"{xshift=-3pt}] & s \arrow[d, Rightarrow, dashed, "\beta"] \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[ur, phantom, "\text{\scriptsize right diagram}"{xshift=28pt, yshift=-2pt}] & w \arrow[r, dashed, no head, "\annirr"] \arrow[drr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[rr, phantom, pos=0.42, "\text{\scriptsize Sim.}"{yshift=-12pt}] & \cd{a} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"'] & d \arrow[r, Rightarrow, dashed, "\eta^*"'] \arrow[d, dashed, no head, "\annirr"] \arrow[dr, phantom, "\text{\scriptsize Sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
+    & & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e'
   \end{tikzcd}
 \]
 The final $\beta$-step on the right is needed because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). This is why $s$ must be a long normal form. As a consequence of postponement, we also show that the types of neutral long normal forms are not negative (\cref{lem:nf-no-head}), which is needed for the reducts of long normal forms.
