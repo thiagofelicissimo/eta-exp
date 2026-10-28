@@ -73,7 +73,7 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢ne< l > n : T →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T ≡ V : Sort l →
-    ¬ is_head V →
+    ¬ is_neg_head V →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
@@ -290,7 +290,7 @@ Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
     Γ ⊢ne< l > n : T0 →
     Γ ⊢nf< lsucc l > V : Sort l →
     Γ ⊢< lsucc l > T0 ≡ V : Sort l →
-    ¬ is_head V →
+    ¬ is_neg_head V →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
@@ -364,7 +364,7 @@ Lemma nf_inv_spine Γ l n T :
   Γ ⊢nf< l > n : T →
   spine n →
   ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧
-    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ ¬ is_head V.
+    ∃ V, Γ ⊢nf< lsucc l > V : Sort l ∧ Γ ⊢< lsucc l > T0 ≡ V : Sort l ∧ ¬ is_neg_head V.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.

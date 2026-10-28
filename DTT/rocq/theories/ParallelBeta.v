@@ -655,9 +655,9 @@ Proof.
 Qed.
 
 (** Complete developments of heads are heads. *)
-Lemma is_head_cd h :
-  is_head h →
-  is_head (cd h) ∧ hlvl (cd h) = hlvl h.
+Lemma is_neg_head_cd h :
+  is_neg_head h →
+  is_neg_head (cd h) ∧ hlvl (cd h) = hlvl h.
 Proof.
   intros []. all: cbn. all: auto.
 Qed.

@@ -179,8 +179,8 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative heads and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there.
-\Cref{sec:long-forms} first shows, using $\eta$-postponement, that spines are not convertible to canonical types, so that the types of neutral long normal forms have no negative head. It then shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
+\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape.
+\Cref{sec:long-forms} first deduces that the types of neutral long normal forms have no negative head, and then shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, shows that types convertible to canonical types reach weak head normal forms of the same shape, and shows that the algorithm is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure,sec:long-forms}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their type and level annotations, this shows that conversion can be decided by normalising and comparing erasures.
 Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
@@ -999,6 +999,22 @@ Note the role of the annotations in the last part of the lemma: the premises of 
   If $H$ contained a head $h$, then $\negh{\Gamma}{T}{h}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $l_h = 0$ and $\Gamma \vdash \Nat \equiv h : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $h$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{proof}
 
+We also need the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
+
+\begin{lemma}[Inversion of $\mathrel{\Red_\eta^*}$]\label{lem:eta-inv-elim}
+  Let $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$, where $w$ is not an introduction.
+  \begin{enumerate}
+    \item The term $v$ has the same constructor and levels as $w$.
+    \item If $w$ is a variable, $\zero$, a successor or an elimination, then for each premise $\Delta \vdash_k s : S$ of $v$ in $\Gamma$, the corresponding immediate subterm $s_w$ of $w$ satisfies $\Delta \vdash_k s \mathrel{\Red_\eta^*} s_w : S$.
+    \item If $w$ is a spine, then so is $v$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  An expansion produces an introduction, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not an introduction is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
+  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
+  (3) By induction on $w$, using (1) and (2) for the principal argument.
+\end{proof}
+
 \subsection{The diamond property}
 
 \begin{theorem}[Diamond property for $\Rede$]\label{thm:peta-diamond}
@@ -1588,36 +1604,9 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
   The problem is that the expansion $t \rede \pair{\pi_1\,t}{\pi_2\,t}$ duplicates $t$, and the $\beta$-step then acts on only one of the copies. This is also why \cref{thm:parallel-postponement} needs a final $\beta$-step on the right: here, $s \Redb t$, by contracting the redex left in the second copy.
 \end{remark}
 
-\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
+\subsection{Types convertible to canonical types}
 
-We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) $\beta$-reduces back to it, up to annotation irrelevance. We first show that the types of neutral long normal forms have no negative head (\cref{sec:canonical-whnf}).
-
-\begin{remark}
-  The results of this section rely on the fact that long normal forms are $\eta$-long, and they do not hold for all $\beta$-normal forms.
-  For instance, if $\Gamma = y :_0 \Nat \to \Nat$, then $\Gamma \vdash_0 y \rede \lam{0}{0}{z}{\Nat}{\Nat}{(\app{0}{0}{z}{\Nat}{\Nat}{y}{z})} : \Nat \to \Nat$, and the latter is $\beta$-normal and not related to $y$ by annotation irrelevance, so it does not $\beta$-reduce to a term related to $y$.
-\end{remark}
-
-\subsection{Types of neutral long normal forms}\label{sec:canonical-whnf}
-
-The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative head. To show that the reducts of a neutral long normal form are not expansions of it, we need that this type has no negative head, that is, that it is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type. This relies on the fact that spines are not convertible to canonical types, which we show using $\eta$-postponement.
-
-We first need the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an introduction. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
-
-\begin{lemma}[Inversion of $\mathrel{\Red_\eta^*}$]\label{lem:eta-inv-elim}
-  Let $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$, where $w$ is not an introduction.
-  \begin{enumerate}
-    \item The term $v$ has the same constructor and levels as $w$.
-    \item If $w$ is a variable, $\zero$, a successor or an elimination, then for each premise $\Delta \vdash_k s : S$ of $v$ in $\Gamma$, the corresponding immediate subterm $s_w$ of $w$ satisfies $\Delta \vdash_k s \mathrel{\Red_\eta^*} s_w : S$.
-    \item If $w$ is a spine, then so is $v$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  An expansion produces an introduction, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not an introduction is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
-  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
-  (3) By induction on $w$, using (1) and (2) for the principal argument.
-\end{proof}
-
-Using $\eta$-postponement (\cref{lem:postpone-normal}), we show that a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We cannot use \cref{thm:long-factorisation} here: it relies on the results of this section, and anyway the arguments of the canonical type need not have normal forms.
+As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms have no negative head, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type need not have normal forms.
 
 \begin{lemma}\label{lem:canonical-red}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$.
@@ -1631,16 +1620,16 @@ Using $\eta$-postponement (\cref{lem:postpone-normal}), we show that a type conv
   We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
-The $\beta$-reducts of spines are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules apply at its root. Hence spines cannot be convertible to canonical types.
+\section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
 
-\begin{corollary}\label{cor:spine-canonical}
-  Assume \cref{hyp:injectivity}. If $S$ is a spine and $C$ is a canonical type, then $\Gamma \vdash S \equiv C : \Univ{l}$ does not hold.
-\end{corollary}
-\begin{proof}
-  Otherwise, by \cref{lem:canonical-red}, $S \reddb C''$ for a canonical type $C''$. Since the $\beta$-reducts of spines are spines, $C''$ is a spine, which is impossible, since a spine is a variable or an elimination.
-\end{proof}
+We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) $\beta$-reduces back to it, up to annotation irrelevance.
 
-We can now relate the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) to negative heads.
+\begin{remark}
+  The results of this section rely on the fact that long normal forms are $\eta$-long, and they do not hold for all $\beta$-normal forms.
+  For instance, if $\Gamma = y :_0 \Nat \to \Nat$, then $\Gamma \vdash_0 y \rede \lam{0}{0}{z}{\Nat}{\Nat}{(\app{0}{0}{z}{\Nat}{\Nat}{y}{z})} : \Nat \to \Nat$, and the latter is $\beta$-normal and not related to $y$ by annotation irrelevance, so it does not $\beta$-reduce to a term related to $y$.
+\end{remark}
+
+The side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) is syntactic: it asks the long normal form of the type of the neutral form not to be a negative head. To show that the reducts of a neutral long normal form are not expansions of it, we first need that the type itself has no negative head.
 
 \begin{lemma}\label{lem:nf-no-head}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$ with $\Gamma \vdashnf V : \Univ{l}$, and $V$ is not a negative head, then $T$ has no negative head.
@@ -1648,12 +1637,10 @@ We can now relate the side condition of the rule from neutral to long normal for
 \begin{proof}
   Let $h$ be a negative head with $\negh{\Gamma}{T}{h}$. By uniqueness of types, $l_h = l$, so $\Gamma \vdash V \equiv h : \Univ{l}$.
   By induction on the derivation of $\Gamma \vdashnf V : \Univ{l}$, using \cref{hyp:injectivity} to exclude the introductions, whose types are $\Pi$-types, $\Sigma$-types, unit types or $\Nat$, $V$ is either a type former or a neutral form, and thus a spine in the second case.
-  In the first case, $V$ and $h$ are canonical types, so by \cref{hyp:injectivity}, $V$ is built with the same type former as $h$, and is thus a negative head, a contradiction. In the second case, we conclude by \cref{cor:spine-canonical}.
+  In the first case, $V$ and $h$ are canonical types, so by \cref{hyp:injectivity}, $V$ is built with the same type former as $h$, and is thus a negative head, a contradiction. In the second case, by \cref{lem:canonical-red}, $V \reddb C''$ for a canonical type $C''$. However, the $\beta$-reducts of spines are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root. Hence $C''$ is a spine, which is impossible, since a spine is a variable or an elimination.
 \end{proof}
 
 Conversely, if $T$ has no negative head, then $V$ is not a negative head, since a negative head $h$ of type $\Univ{l}$ is a negative head of itself, with $l_h = l$. Hence, assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms states that $T$ has no negative head, that is, that the neutral form cannot be $\eta$-expanded.
-
-\subsection{Reducts of long normal forms}
 
 \begin{lemma}[Complete developments undo expansions of long normal forms]\label{lem:long-cd}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l v \Rede u : T$, then $\Gamma \vdash_l \cd{u} \annirr v : T$.
@@ -2225,7 +2212,7 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form which is not a negative head, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{cor:spine-canonical}), which we show with $\eta$-postponement (\cref{sec:canonical-whnf}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be convertible to a long normal form which is not a negative head, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:nf-no-head}), which we show with $\eta$-postponement (\cref{lem:canonical-red}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative heads (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of heads (\cref{sec:iterated}). Two expansions of a term along different heads of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).

@@ -19,7 +19,7 @@ Set Default Goal Selector "!".
 (** ** Negative heads of a type (Definition 4.2)
 
   Heads are represented by terms, the canonical types built with a negative type former
-  ([is_head], Section 2.4), so that substitution applies to them directly. *)
+  ([is_neg_head], Section 2.4), so that substitution applies to them directly. *)
 
 (** The level [l_h] of a head [h]. *)
 Definition hlvl (h : term) : level :=
@@ -31,7 +31,7 @@ Definition hlvl (h : term) : level :=
 
 (** [T] has negative head [h] in [Γ]. *)
 Definition negh Γ T h : Prop :=
-  is_head h ∧ Γ ⊢< lsucc (hlvl h) > T ≡ h : Sort (hlvl h).
+  is_neg_head h ∧ Γ ⊢< lsucc (hlvl h) > T ≡ h : Sort (hlvl h).
 
 Notation "Γ ⊢ T ▹ h" := (negh Γ T h) (at level 50, T, h at next level).
 
@@ -46,7 +46,7 @@ Definition eta_exp (h t : term) : term :=
   end.
 
 Lemma head_typing Γ h :
-  is_head h →
+  is_neg_head h →
   ⊢ Γ →
   (∀ T, Γ ⊢< lsucc (hlvl h) > T ≡ h : Sort (hlvl h) → Γ ⊢< lsucc (hlvl h) > h : Sort (hlvl h)).
 Proof.
@@ -116,22 +116,22 @@ Qed.
 
 (** ** Substitution and iterated expansions (Section 4.4) *)
 
-Lemma is_head_subst h σ :
-  is_head h →
-  is_head (h <[ σ ]).
+Lemma is_neg_head_subst h σ :
+  is_neg_head h →
+  is_neg_head (h <[ σ ]).
 Proof.
   intros []. all: cbn. all: constructor.
 Qed.
 
 Lemma hlvl_subst h σ :
-  is_head h →
+  is_neg_head h →
   hlvl (h <[ σ ]) = hlvl h.
 Proof.
   intros []. all: reflexivity.
 Qed.
 
 Lemma eta_exp_subst h t σ :
-  is_head h →
+  is_neg_head h →
   (eta_exp h t) <[ σ ] = eta_exp (h <[ σ ]) (t <[ σ ]).
 Proof.
   intros []. all: cbn. 3: reflexivity.
@@ -160,7 +160,7 @@ Proof.
 Qed.
 
 Lemma etas_subst H t σ :
-  Forall is_head H →
+  Forall is_neg_head H →
   (etas H t) <[ σ ] = etas (map (subst_term σ) H) (t <[ σ ]).
 Proof.
   intros hH. induction hH as [| h H hh hH ih]. 1: reflexivity.
@@ -175,7 +175,7 @@ Lemma negh_subst Γ Δ σ T h :
   Δ ⊢ T <[ σ ] ▹ h <[ σ ].
 Proof.
   intros [hh hT] hΔ hσ. split.
-  - apply is_head_subst. assumption.
+  - apply is_neg_head_subst. assumption.
   - rewrite hlvl_subst. 2: assumption.
     eapply typing_conversion_subst in hT. 2,3: eassumption.
     exact hT.
@@ -194,7 +194,7 @@ Qed.
 
 Lemma neghs_heads Γ T H :
   neghs Γ T H →
-  Forall is_head H.
+  Forall is_neg_head H.
 Proof.
   intros h. induction h as [| h H [hh _] _ ih]. all: constructor. all: assumption.
 Qed.

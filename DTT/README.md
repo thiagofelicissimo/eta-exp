@@ -32,7 +32,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through lemmas that apply the congruence rules of a relation to a term whose immediate subterms are convertible to the ones of a reference term, with premises at the reference term: `peta_*_at` for `⇛η`, `ai_*_at` for annotation irrelevance, and the congruence rules of reflexive-transitive closures of typed relations in [`Congruence.v`](rocq/theories/Congruence.v), which give the composition of steps used in the proofs of Lemma 5.2(5) and Corollary 8.7. The premises of Definition 2.6 are therefore implicit.
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.5, with one inversion lemma for each constructor.
 - **Iterated expansions.** Lists of heads `H` are lists of terms, `etas H t` is `η_H(t)`, and `neghs Γ T H` states that all heads of `H` are negative heads of `T`. In Lemma 10.2(3), the list `H'` is computed by `last_heads H m`.
-- **Shapes.** Lemma 11.2(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
+- **Shapes.** Lemma 5.7(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
 - **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘ v : T`, `Γ ⊢ t ↘wh v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘newh n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and as in the simply typed formalisation for the first and third ones. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
@@ -52,7 +52,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L198), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L972), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L958), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L965) |
 | Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1089), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1177) |
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1192), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1207) |
-| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_head`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
+| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_head`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
 | Definition 3.1 (η-long β-normal forms) | [`nf`](rocq/theories/LongNormalForms.v#L23) |
 | Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
@@ -80,7 +80,10 @@ Line numbers refer to the current version of the files.
 | Lemma 5.4 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L374) |
 | Lemma 5.5 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L570), [`peta_inv`](rocq/theories/ParallelEta.v#L682) |
 | Lemma 5.6 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L703), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L715), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L727) |
-| Theorem 5.7 (diamond property for ⇛η) | [`peta_diamond`](rocq/theories/ParallelEta.v#L998) |
+| Lemma 5.7(1) (inversion of ⇛η*) | [`shape`](rocq/theories/ParallelEta.v#L921), [`peta_star_inv_shape`](rocq/theories/ParallelEta.v#L1002) |
+| Lemma 5.7(2) | [`peta_star_inv_var`](rocq/theories/ParallelEta.v#L1082), [`peta_star_inv_zero`](rocq/theories/ParallelEta.v#L1093), [`peta_star_inv_succ`](rocq/theories/ParallelEta.v#L1104), [`peta_star_inv_app`](rocq/theories/ParallelEta.v#L1118), [`peta_star_inv_pi1`](rocq/theories/ParallelEta.v#L1151), [`peta_star_inv_pi2`](rocq/theories/ParallelEta.v#L1180), [`peta_star_inv_rec`](rocq/theories/ParallelEta.v#L1209) |
+| Lemma 5.7(3) | [`peta_star_spine`](rocq/theories/ParallelEta.v#L1255) |
+| Theorem 5.8 (diamond property for ⇛η) | [`peta_diamond`](rocq/theories/ParallelEta.v#L1387) |
 | **Section 6: parallel β-reduction** | |
 | Definition 6.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/ParallelBeta.v#L99) |
 | Lemma 6.2 (basic properties of ⇛β) | [`pred_beta_refl`](rocq/theories/ParallelBeta.v#L163), [`red_beta_pred_beta`](rocq/theories/ParallelBeta.v#L170), [`pred_beta_red_beta_star`](rocq/theories/ParallelBeta.v#L179), [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L246), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L232), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L303), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L356) |
@@ -107,24 +110,20 @@ Line numbers refer to the current version of the files.
 | Proposition 9.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
 | Lemma 9.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L305) |
 | **Section 10: η-postponement** | |
-| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L207), [`cd_eta_nointro`](rocq/theories/Postponement.v#L274), [`last_heads`](rocq/theories/Postponement.v#L125), [`cd_etas`](rocq/theories/Postponement.v#L291), [`cd_app_etas`](rocq/theories/Postponement.v#L321), [`cd_pi1_etas`](rocq/theories/Postponement.v#L375), [`cd_pi2_etas`](rocq/theories/Postponement.v#L409) |
-| Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L490), [`parallel_postponement`](rocq/theories/Postponement.v#L792) |
-| Lemma 10.4 | [`normal_annirr_gen`](rocq/theories/Postponement.v#L858), [`normal_annirr_star`](rocq/theories/Postponement.v#L974) |
-| Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1067), [`postpone_normal`](rocq/theories/Postponement.v#L1102) |
-| Theorem 10.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1144) |
+| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_heads`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
+| Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |
+| Lemma 10.4 | [`normal_annirr_gen`](rocq/theories/Postponement.v#L826), [`normal_annirr_star`](rocq/theories/Postponement.v#L942) |
+| Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
+| Theorem 10.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
+| Lemma 10.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1236) |
 | **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2(1) (inversion of ⇛η*) | [`shape`](rocq/theories/LongForms.v#L29), [`peta_star_inv_shape`](rocq/theories/LongForms.v#L110) |
-| Lemma 11.2(2) | [`peta_star_inv_var`](rocq/theories/LongForms.v#L249), [`peta_star_inv_zero`](rocq/theories/LongForms.v#L260), [`peta_star_inv_succ`](rocq/theories/LongForms.v#L271), [`peta_star_inv_app`](rocq/theories/LongForms.v#L285), [`peta_star_inv_pi1`](rocq/theories/LongForms.v#L318), [`peta_star_inv_pi2`](rocq/theories/LongForms.v#L347), [`peta_star_inv_rec`](rocq/theories/LongForms.v#L376) |
-| Lemma 11.2(3) | [`peta_star_spine`](rocq/theories/LongForms.v#L422) |
-| Lemma 11.3 | [`canonical_pred_beta`](rocq/theories/LongForms.v#L479) |
-| Corollary 11.4 | [`pred_beta_star_spine`](rocq/theories/LongForms.v#L157), [`spine_canonical_conv`](rocq/theories/LongForms.v#L510) |
-| Lemma 11.5 | [`nf_no_head_negh`](rocq/theories/LongForms.v#L524) |
-| Lemma 11.6 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L584), [`long_cd`](rocq/theories/LongForms.v#L808) |
-| Lemma 11.7 | [`long_back`](rocq/theories/LongForms.v#L846) |
-| Theorem 11.8 | [`long_back_red`](rocq/theories/LongForms.v#L882) |
-| Corollary 11.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L892) |
-| Corollary 11.10 | [`erasure_conv`](rocq/theories/LongForms.v#L910) |
-| Theorem 11.11 | [`long_factorisation`](rocq/theories/LongForms.v#L921) |
+| Lemma 11.2 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1153), [`spine_canonical_conv`](rocq/theories/LongForms.v#L41), [`nf_no_head_negh`](rocq/theories/LongForms.v#L55) |
+| Lemma 11.3 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L115), [`long_cd`](rocq/theories/LongForms.v#L339) |
+| Lemma 11.4 | [`long_back`](rocq/theories/LongForms.v#L377) |
+| Theorem 11.5 | [`long_back_red`](rocq/theories/LongForms.v#L413) |
+| Corollary 11.6 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L423) |
+| Corollary 11.7 | [`erasure_conv`](rocq/theories/LongForms.v#L441) |
+| Theorem 11.8 | [`long_factorisation`](rocq/theories/LongForms.v#L452) |
 | **Section 12: weak head factorisation** | |
 | Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |

@@ -944,7 +944,7 @@ Proof.
 Qed.
 
 Lemma annirr_eta_gen Γ l t u T h h' :
-  is_head h →
+  is_neg_head h →
   Γ ⊢< l > t ≈ u : T →
   Γ ⊢ T ▹ h →
   canonical_conv Γ h h' →

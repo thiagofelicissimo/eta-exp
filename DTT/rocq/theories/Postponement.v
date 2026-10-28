@@ -17,31 +17,6 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** Introductions *)
-Definition is_intro (t : term) : bool :=
-  match t with
-  | lam _ _ _ _ _ | pair _ _ _ _ _ _ | star _ => true
-  | _ => false
-  end.
-
-Definition is_lam (t : term) : bool :=
-  match t with
-  | lam _ _ _ _ _ => true
-  | _ => false
-  end.
-
-Definition is_pair (t : term) : bool :=
-  match t with
-  | pair _ _ _ _ _ _ => true
-  | _ => false
-  end.
-
-Definition is_nat_intro (t : term) : bool :=
-  match t with
-  | zero | succ _ => true
-  | _ => false
-  end.
-
 (** ** Complete developments and renamings *)
 
 Lemma cd_app_nolam i j A B t u :
@@ -148,13 +123,6 @@ Proof.
   intros x hx. apply hH. apply hi. assumption.
 Qed.
 
-Lemma is_intro_eta h t :
-  is_head h →
-  is_intro (eta_exp h t) = true.
-Proof.
-  intros []. all: reflexivity.
-Qed.
-
 Section CdEta.
 
 Context `{HI : Injectivity}.
@@ -257,7 +225,7 @@ Proof.
 Qed.
 
 Lemma cd_eta_nointro_eq h m :
-  is_head h →
+  is_neg_head h →
   is_intro m = false →
   cd (eta_exp h m) = eta_exp (cd h) (cd m).
 Proof.
@@ -991,9 +959,6 @@ End NormalAnnirr.
 
 (** ** η-postponement (Lemma 10.5 and Theorem 10.6) *)
 
-Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< l > a ⇛η b : T) t u)
-  (at level 50, l, t, u, T at next level).
-
 Section Postponement.
 
 Context `{HI : Injectivity}.
@@ -1155,5 +1120,133 @@ Proof.
 Qed.
 
 End Postponement.
+
+(** ** Types convertible to canonical types (Lemma 10.8) *)
+
+Lemma pred_beta_shape t u s :
+  t ⇛β u →
+  shape t = Some s →
+  shape u = Some s.
+Proof.
+  intros h. destruct h. all: cbn. all: congruence.
+Qed.
+
+Lemma pred_beta_star_shape t u s :
+  t ⇛β* u →
+  shape t = Some s →
+  shape u = Some s.
+Proof.
+  intros h. induction h. all: eauto using pred_beta_shape.
+Qed.
+
+(** The parallel β-reducts of a spine are spines. *)
+Lemma pred_beta_spine t u :
+  spine t →
+  t ⇛β u →
+  spine u.
+Proof.
+  intros h. induction h in u |- *. all: intros hu. all: inversion hu. all: subst.
+  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  all: constructor. all: eauto.
+Qed.
+
+Lemma pred_beta_star_spine t u :
+  spine t →
+  t ⇛β* u →
+  spine u.
+Proof.
+  intros h hu. induction hu. all: eauto using pred_beta_spine.
+Qed.
+
+Section Canonical.
+
+Context `{HI : Injectivity}.
+
+Lemma red_be_star_pred_be Γ l T t u :
+  Γ ⊢< l > t →βη* u : T →
+  rtc pred_be Γ l T t u.
+Proof.
+  intros h. induction h.
+  - apply rt_step. apply red_be_pred_be. assumption.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma negh_sort Γ T h k :
+  Γ ⊢ T ▹ h →
+  Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
+  False.
+Proof.
+  intros hh hT.
+  eapply negh_conv in hh. 2: eassumption.
+  destruct hh as [hh hN].
+  eapply injectivity in hN.
+  - destruct hh. all: inversion hN.
+  - constructor.
+  - destruct hh. all: constructor.
+Qed.
+
+Lemma peta_sort_shape Γ l t u s :
+  Γ ⊢< lsucc l > t ⇛η u : Sort l →
+  shape t = Some s →
+  shape u = Some s.
+Proof.
+  intros h e.
+  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
+  destruct hH as [| h' H hh _].
+  - cbn [etas]. rewrite (pcong_shape_eq _ _ _ _ _ hc). assumption.
+  - exfalso. eapply negh_sort. 1: exact hh.
+    apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
+Qed.
+
+Lemma red_be_star_sort_shape Γ l t u s :
+  Γ ⊢< lsucc l > t →βη* u : Sort l →
+  shape t = Some s →
+  shape u = Some s.
+Proof.
+  intros h. induction h as [t u h | | ].
+  - destruct h as [[_ h] | h].
+    + apply pred_beta_shape. apply red_beta_pred_beta. assumption.
+    + eapply peta_sort_shape. apply red_eta_peta. eassumption.
+  - auto.
+  - auto.
+Qed.
+
+Lemma pred_be_star_shape Γ l T t w s :
+  rtc pred_be Γ l T t w →
+  shape w = Some s →
+  ∃ C, t ⇛β* C ∧ shape C = Some s.
+Proof.
+  intros h hw. apply clos_rt_rt1n_iff in h.
+  induction h as [t | t t1 w h1 h ih].
+  - exists t. split. 1: apply rt_refl. assumption.
+  - destruct (ih hw) as (C1 & ht1 & hC1).
+    destruct h1 as [[_ h1] | h1].
+    + exists C1. split. 2: assumption.
+      eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+    + destruct (postpone_normal _ _ _ _ _ C1 _ h1 ht1 (rt_refl _ _ _))
+        as (v & s1 & s2 & htv & hvs1 & hs2 & hs12).
+      exists v. split. 1: assumption.
+      eapply peta_star_inv_shape. 1: eassumption.
+      rewrite (annirr_shape _ _ _ _ _ hs12).
+      eapply pred_beta_star_shape. all: eassumption.
+Qed.
+
+(** Lemma 10.8 *)
+Lemma canonical_pred_beta Γ l T C :
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
+  canonical C →
+  ∃ s C'', shape C = Some s ∧ T ⇛β* C'' ∧ shape C'' = Some s.
+Proof.
+  intros h hC.
+  destruct (canonical_shape _ hC) as (s & hs).
+  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
+  pose proof (red_be_star_sort_shape _ _ _ _ _ hCw hs) as hws.
+  destruct (pred_be_star_shape _ _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hTw) hws)
+    as (C'' & hTC'' & hC'').
+  exists s, C''. auto.
+Qed.
+
+End Canonical.
 
 End Make.

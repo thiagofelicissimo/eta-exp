@@ -25,7 +25,7 @@ Set Default Goal Selector "!".
   [var 0], and the term is weakened. *)
 
 Definition whnf_ntype (C : term) : Prop :=
-  (∀ C', ¬ C →w C') ∧ ¬ is_head C.
+  (∀ C', ¬ C →w C') ∧ ¬ is_neg_head C.
 
 Reserved Notation "Γ ⊢ t ↘ v : A" (at level 50, t, v, A at next level).
 Reserved Notation "Γ ⊢ t ↘wh v : A" (at level 50, t, v, A at next level).
@@ -192,7 +192,7 @@ Qed.
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  ¬ is_head V →
+  ¬ is_neg_head V →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
   intros h hV hneg.
@@ -826,7 +826,7 @@ Qed.
 Lemma whnf_ntype_not_head Γ l C V :
   whnf_ntype C →
   Γ ⊢< lsucc l > C ≡ V : Sort l →
-  ¬ is_head V.
+  ¬ is_neg_head V.
 Proof.
   intros [hC hh] h hV. destruct hV.
   all: first [
