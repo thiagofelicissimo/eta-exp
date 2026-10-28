@@ -994,26 +994,24 @@ In a reduction to a long normal form, the expansions can be postponed after the 
     v \arrow[rr, dashed, "\eta^*"'] & & s'
   \end{tikzcd}
 \]
-By induction on the number of steps of the reduction from $t$ to $s$, moving them one at a time from the end, it suffices to move a single expansion to the end of a reduction already in postponed form (\cref{lem:postpone-normal}):
+By induction on the number of steps of the reduction from $t$ to $s$, moving them one at a time from the end, it suffices to move a single expansion to the end of a reduction already in postponed form (\cref{lem:postpone-normal}), as in the left diagram below. The basic tool for this is a parallel version of postponement, whose witnesses are again complete developments (\cref{thm:parallel-postponement}), as in the right diagram.
 \[
-  \begin{tikzcd}[row sep=2.5em, column sep=3em]
+  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
     v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
   \end{tikzcd}
-\]
-We move it past one $\beta$-step at a time, using a parallel version of postponement, whose witnesses are again complete developments (\cref{thm:parallel-postponement}):
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=3.2em]
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[d, Rightarrow, dashed, "\beta"] \\
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
   \end{tikzcd}
 \]
-The final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). Such steps eventually act on the target $s$, and this is why $s$ must be a long normal form: its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}).
+In the right diagram, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). Such steps eventually act on the target $s$, and this is why $s$ must be a long normal form: its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}).
 
-We then move the expansion by tiling, as below, by induction on the number $n$ of $\beta$-steps, the case $n = 0$ being immediate. We use the parallel version, the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance, and thus so is $e'$ (\cref{lem:annirr-nf}). Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
+The left diagram follows from the right one by induction on the number $n$ of $\beta$-steps, the case $n = 0$ being immediate, by the tiling below. We use the right diagram, the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance, and thus so is $e'$ (\cref{lem:annirr-nf}). Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
 \[
   \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize parallel version}"{xshift=10pt}] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize comm.}"] & s \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[d, dashed, no head, bend left=60, looseness=1.4, "\annirr"] \\
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize right diagram}"{xshift=10pt}] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize comm.}"] & s \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[d, dashed, no head, bend left=60, looseness=1.4, "\annirr"] \\
     & & \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize sim.}"{yshift=-4pt}] & d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] & w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drrr, phantom, "\text{\scriptsize i.h.}"] & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e' \arrow[d, dashed, no head, "\annirr"] \\
     v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
