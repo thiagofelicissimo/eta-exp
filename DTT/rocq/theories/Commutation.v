@@ -43,14 +43,14 @@ Section InversionIntro.
 
 Context `{HI : Injectivity}.
 
-Lemma negh_canonical Γ T h l C :
+Lemma neg_form_canonical Γ T h l C :
   Γ ⊢ T ▹ h →
   canonical C →
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical_conv Γ C h.
 Proof.
   intros [hh hT] hC hTC.
-  assert (e : l = hlvl h).
+  assert (e : l = nlvl h).
   { eapply validity_conv_left in hT, hTC. eapply sort_unique in hT. 2: exact hTC. lvl. }
   subst. eapply injectivity. 1: assumption.
   - destruct hh. all: constructor.
@@ -58,7 +58,7 @@ Proof.
 Qed.
 
 Lemma etas_lam_inv Γ T H i j A B A1 B1 s1 :
-  neghs Γ T H →
+  neg_forms Γ T H →
   Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
   Γ ⊢< lsucc i > A ≡ A1 : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
@@ -71,7 +71,7 @@ Proof.
   - cbn. exists A1, B1, s1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
     apply rt_refl.
   - destruct ih as (A2 & B2 & s2 & e & hA2 & hB2 & hs2).
-    pose proof (negh_canonical _ _ _ _ _ hh (canonical_pi i j A B) hT) as hc.
+    pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B) hT) as hc.
     inversion hc. subst.
     cbn. rewrite e. cbn.
     eexists _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
@@ -98,7 +98,7 @@ Proof.
 Qed.
 
 Lemma etas_pair_inv Γ T H i j A B A1 B1 a1 b1 :
-  neghs Γ T H →
+  neg_forms Γ T H →
   Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
   Γ ⊢< lsucc i > A ≡ A1 : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
@@ -111,7 +111,7 @@ Proof.
   - cbn. exists A1, B1, a1, b1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
     split. all: apply rt_refl.
   - destruct ih as (A2 & B2 & a2 & b2 & e & hA2 & hB2 & ha2 & hb2).
-    pose proof (negh_canonical _ _ _ _ _ hh (canonical_sigma i j A B) hT) as hc.
+    pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B) hT) as hc.
     inversion hc. subst.
     cbn. rewrite e.
     eexists _, _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.

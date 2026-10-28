@@ -654,10 +654,10 @@ Proof.
   exists (cd t). split. all: apply triangle. all: assumption.
 Qed.
 
-(** Complete developments of heads are heads. *)
-Lemma is_neg_head_cd h :
-  is_neg_head h →
-  is_neg_head (cd h) ∧ hlvl (cd h) = hlvl h.
+(** Complete developments of negative canonical types are negative canonical types. *)
+Lemma is_neg_canonical_cd h :
+  is_neg_canonical h →
+  is_neg_canonical (cd h) ∧ nlvl (cd h) = nlvl h.
 Proof.
   intros []. all: cbn. all: auto.
 Qed.

@@ -19,9 +19,9 @@ Arguments cd t : simpl nomatch.
 
 (** ** Auxiliary lemmas *)
 
-Lemma last_heads_intro H m :
+Lemma last_forms_intro H m :
   is_intro m = true →
-  last_heads H m = [].
+  last_forms H m = [].
 Proof.
   intros e. induction H as [| h [| h' H] ih].
   - reflexivity.
@@ -48,28 +48,28 @@ Proof.
   apply cd_conv. eapply peta_typing_r. eassumption.
 Qed.
 
-Ltac no_heads hH :=
+Ltac no_forms hH :=
   destruct hH as [| ? ? ?hh0 ?] ;
-  [ | exfalso ; first [ eapply negh_sort ; eassumption | eapply negh_nat ; eassumption ] ].
+  [ | exfalso ; first [ eapply neg_form_sort ; eassumption | eapply neg_form_nat ; eassumption ] ].
 
 (** Lemma 11.2, together with the statement (2) about neutral forms of its proof. *)
 Lemma long_cd_gen :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ u, Γ ⊢< l > v ⇛η u : T → Γ ⊢< l > cd u ≈ v : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ u, Γ ⊢< l > n ⇛η u : T →
-    ∃ H c, u = etas H c ∧ neghs Γ T H ∧ pcong Γ l n c T ∧ is_intro c = false ∧
+    ∃ H c, u = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l n c T ∧ is_intro c = false ∧
       Γ ⊢< l > cd c ≈ n : T).
 Proof.
   apply nf_mutind.
   - (* universe *)
     intros Γ l hΓ u hu.
     destruct (peta_inv _ _ _ _ _ hu) as (H & c & -> & hH & hc).
-    inversion hc. subst. no_heads hH.
+    inversion hc. subst. no_forms hH.
     cbn. apply annirr_refl. constructor. assumption.
   - (* Π *)
     intros Γ i j A B hA ihA hB ihB u hu.
     destruct (peta_inv _ _ _ _ _ hu) as (H & c & -> & hH & hc).
     destruct (pc_pi_inv _ _ _ _ _ _ _ _ hc) as (A1 & B1 & -> & hA1 & hB1 & _ & hT).
-    no_heads hH. cbn [etas].
+    no_forms hH. cbn [etas].
     change (cd (Pi i j A1 B1)) with (Pi i j (cd A1) (cd B1)).
     eapply ai_pi_at.
     + apply peta_cd. eassumption.
@@ -79,7 +79,7 @@ Proof.
     intros Γ i j A B hA ihA hB ihB u hu.
     destruct (peta_inv _ _ _ _ _ hu) as (H & c & -> & hH & hc).
     destruct (pc_sigma_inv _ _ _ _ _ _ _ _ hc) as (A1 & B1 & -> & hA1 & hB1 & _ & hT).
-    no_heads hH. cbn [etas].
+    no_forms hH. cbn [etas].
     change (cd (Sigma i j A1 B1)) with (Sigma i j (cd A1) (cd B1)).
     eapply ai_sigma_at.
     + apply peta_cd. eassumption.
@@ -88,12 +88,12 @@ Proof.
   - (* unit type *)
     intros Γ l hΓ u hu.
     destruct (peta_inv _ _ _ _ _ hu) as (H & c & -> & hH & hc).
-    inversion hc. subst. no_heads hH.
+    inversion hc. subst. no_forms hH.
     cbn. apply annirr_refl. constructor. assumption.
   - (* natural numbers *)
     intros Γ hΓ u hu.
     destruct (peta_inv _ _ _ _ _ hu) as (H & c & -> & hH & hc).
-    inversion hc. subst. no_heads hH.
+    inversion hc. subst. no_forms hH.
     cbn. apply annirr_refl. constructor. assumption.
   - (* unit *)
     intros Γ l hΓ u hu.
@@ -101,7 +101,7 @@ Proof.
     pose proof (pc_atom_inv _ _ _ _ _ hc) as e. cbn in e. subst.
     eapply annirr_trans.
     1:{ eapply cd_etas. 2: eassumption. constructor. assumption. }
-    rewrite last_heads_intro by reflexivity.
+    rewrite last_forms_intro by reflexivity.
     cbn. apply annirr_refl. constructor. assumption.
   - (* zero *)
     intros Γ hΓ u hu.
@@ -118,7 +118,7 @@ Proof.
     pose proof (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc)) as hct.
     destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & _ & hT).
     eapply annirr_trans. 1: (eapply cd_etas ; eassumption).
-    rewrite last_heads_intro by reflexivity. cbn [etas].
+    rewrite last_forms_intro by reflexivity. cbn [etas].
     change (cd (lam i j A1 B1 v1)) with (lam i j (cd A1) (cd B1) (cd v1)).
     eapply ai_lam_at.
     + apply peta_cd. eassumption.
@@ -132,7 +132,7 @@ Proof.
     pose proof (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc)) as hct.
     destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & a1 & b1 & -> & hA1 & hB1 & ha1 & hb1 & _ & hT).
     eapply annirr_trans. 1: (eapply cd_etas ; eassumption).
-    rewrite last_heads_intro by reflexivity. cbn [etas].
+    rewrite last_forms_intro by reflexivity. cbn [etas].
     change (cd (pair i j A1 B1 a1 b1)) with (pair i j (cd A1) (cd B1) (cd a1) (cd b1)).
     eapply ai_pair_at.
     + apply peta_cd. eassumption.
@@ -146,7 +146,7 @@ Proof.
     intros Γ l n T V hn ihn hV ihV hTV hno u hu.
     destruct (ihn _ hu) as (H & c & -> & hH & hc & hi & hcn).
     destruct hH as [| h H hh _].
-    2:{ exfalso. eapply nf_no_head_negh. all: eassumption. }
+    2:{ exfalso. eapply nf_not_negative. all: eassumption. }
     exact hcn.
   - (* conversion *)
     intros Γ l v T T' hv ih hTT u hu.
@@ -176,7 +176,7 @@ Proof.
     { eapply type_conv. 2: exact hPi. eapply peta_typing_r. exact hd'. }
     assert (hv1' : Γ ⊢< i > v1 : A1).
     { eapply type_conv. 2: exact hAA. eapply peta_typing_r. eassumption. }
-    destruct (cd_app_etas _ _ _ _ _ _ d v1 hd1 (neghs_conv _ _ _ _ _ hK hPi) hv1') as [h1 _].
+    destruct (cd_app_etas _ _ _ _ _ _ d v1 hd1 (neg_forms_conv _ _ _ _ _ hK hPi) hv1') as [h1 _].
     eapply annirr_trans.
     1:{ eapply annirr_conv_ty_sym. 1: exact h1.
         eapply conv_subst1. 1: exact hBB. apply peta_conv_sound. assumption. }
@@ -204,7 +204,7 @@ Proof.
       by (apply conv_sigma' ; assumption).
     assert (hd1 : Γ ⊢< lmax i j > d : Sigma i j A1 B1).
     { eapply type_conv. 2: exact hSig. eapply peta_typing_r. exact hd'. }
-    destruct (cd_pi1_etas _ _ _ _ _ _ d hd1 (neghs_conv _ _ _ _ _ hK hSig)) as [h1 _].
+    destruct (cd_pi1_etas _ _ _ _ _ _ d hd1 (neg_forms_conv _ _ _ _ _ hK hSig)) as [h1 _].
     eapply annirr_trans.
     1:{ eapply annirr_conv_ty_sym. 1: exact h1. exact hAA. }
     rewrite cd_pi1_nopair by (apply is_intro_false ; assumption).
@@ -231,7 +231,7 @@ Proof.
     { eapply type_conv. 2: exact hSig. eapply peta_typing_r. exact hd'. }
     assert (hp : Γ ⊢< i > pi1 i j A B n ≡ pi1 i j A1 B1 d : A).
     { econstructor. all: eauto using validity_conv_left, peta_conv_sound. }
-    destruct (cd_pi2_etas _ _ _ _ _ _ d hd1 (neghs_conv _ _ _ _ _ hK hSig)) as [h1 _].
+    destruct (cd_pi2_etas _ _ _ _ _ _ d hd1 (neg_forms_conv _ _ _ _ _ hK hSig)) as [h1 _].
     eapply annirr_trans.
     1:{ eapply annirr_conv_ty_sym. 1: exact h1.
         eapply conv_subst1. 1: exact hBB. exact hp. }
@@ -252,7 +252,7 @@ Proof.
     split. 1: assumption. split. 1: assumption. split. 1: reflexivity.
     destruct (ihn _ hm1) as (K & d & -> & hK & hd & hdi & hdn).
     destruct hK as [| k K hk _].
-    2:{ exfalso. eapply negh_nat. 1: exact hk.
+    2:{ exfalso. eapply neg_form_nat. 1: exact hk.
         apply conv_refl. constructor. eapply validity_ty_ctx. eapply ne_typing. eassumption. }
     cbn [etas].
     assert (hnat : is_nat_intro d = false).
@@ -270,7 +270,7 @@ Proof.
     intros Γ l n T T' hn ih hTT u hu.
     destruct (ih u (peta_conv_ty_sym _ _ _ _ _ _ hu hTT)) as (H & c & e & hH & hc & hi & hcn).
     exists H, c. split. 1: assumption.
-    split. 1: (eapply neghs_conv ; eassumption).
+    split. 1: (eapply neg_forms_conv ; eassumption).
     split. 1: (eapply pcong_conv ; eassumption).
     split. 1: assumption.
     eapply annirr_conv_ty. all: eassumption.

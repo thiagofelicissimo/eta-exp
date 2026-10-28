@@ -13,7 +13,7 @@ theories/BasicMetaTheory.v
 theories/MetaUtil.v
 theories/Injectivity.v
 theories/LongNormalForms.v
-theories/Heads.v
+theories/NegativeTypes.v
 theories/AnnotIrr.v
 theories/Erasure.v
 theories/Reduction.v

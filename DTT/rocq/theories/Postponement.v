@@ -97,29 +97,29 @@ Qed.
 
 (** ** Complete developments absorb expansions (Lemma 10.2) *)
 
-Fixpoint last_heads (H : list term) (m : term) : list term :=
+Fixpoint last_forms (H : list term) (m : term) : list term :=
   match H with
   | [] => []
   | [h] => if is_intro m then [] else [h]
-  | _ :: H' => last_heads H' m
+  | _ :: H' => last_forms H' m
   end.
 
-Lemma last_heads_incl H m :
-  incl (last_heads H m) H.
+Lemma last_forms_incl H m :
+  incl (last_forms H m) H.
 Proof.
   induction H as [| h [| h' H] ih].
   - intros x [].
   - cbn. destruct (is_intro m). 1: intros x []. apply incl_refl.
-  - change (last_heads (h :: h' :: H) m) with (last_heads (h' :: H) m).
+  - change (last_forms (h :: h' :: H) m) with (last_forms (h' :: H) m).
     intros x hx. right. apply ih. assumption.
 Qed.
 
-Lemma neghs_incl Γ T H H' :
-  neghs Γ T H →
+Lemma neg_forms_incl Γ T H H' :
+  neg_forms Γ T H →
   incl H' H →
-  neghs Γ T H'.
+  neg_forms Γ T H'.
 Proof.
-  intros hH hi. unfold neghs in *. rewrite Forall_forall in *.
+  intros hH hi. unfold neg_forms in *. rewrite Forall_forall in *.
   intros x hx. apply hH. apply hi. assumption.
 Qed.
 
@@ -148,11 +148,11 @@ Proof.
   intros h. apply annirr_refl. apply cd_typing. assumption.
 Qed.
 
-Lemma cd_head_conv Γ T h :
+Lemma cd_neg_form_conv Γ T h :
   Γ ⊢ T ▹ h →
   Γ ⊢ T ▹ cd h ∧ canonical_conv Γ (cd h) h.
 Proof.
-  intros hTh. pose proof (negh_inv _ _ _ hTh) as hc.
+  intros hTh. pose proof (neg_form_inv _ _ _ hTh) as hc.
   destruct hTh as [hh hT]. destruct hh as [i j A B | i j A B | k]. all: cbn in *.
   - destruct hc as [hA hB].
     assert (hA' : Γ ⊢< lsucc i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
@@ -179,12 +179,12 @@ Lemma cd_eta_intro Γ l m T h :
   Γ ⊢< l > cd (eta_exp h m) ≈ cd m : T.
 Proof.
   intros hm hTh hi.
-  pose proof (negh_inv _ _ _ hTh) as hc.
+  pose proof (neg_form_inv _ _ _ hTh) as hc.
   destruct (eta_typing _ _ _ _ _ hm hTh) as (-> & _ & _).
   destruct hTh as [hh hT].
   eapply annirr_conv_ty_sym. 2: eassumption.
   eapply type_conv in hm. 2: eassumption.
-  destruct hh as [i j C D | i j C D | k]. all: cbn [hlvl eta_exp] in hc, hT, hm |- *.
+  destruct hh as [i j C D | i j C D | k]. all: cbn [nlvl eta_exp] in hc, hT, hm |- *.
   all: destruct m. all: try discriminate.
   all: pose proof hm as hm' ; apply type_inv in hm' ; inversion hm' ; subst.
   all: try solve [ exfalso ; eapply injectivity in conv_ty ; [ inversion conv_ty | constructor | constructor ] ].
@@ -225,7 +225,7 @@ Proof.
 Qed.
 
 Lemma cd_eta_nointro_eq h m :
-  is_neg_head h →
+  is_neg_canonical h →
   is_intro m = false →
   cd (eta_exp h m) = eta_exp (cd h) (cd m).
 Proof.
@@ -250,7 +250,7 @@ Proof.
   assert (e : cd (eta_exp h m) = eta_exp (cd h) (cd m)).
   { apply cd_eta_nointro_eq. 2: assumption. apply hTh. }
   split. 1: assumption.
-  rewrite e. destruct (cd_head_conv _ _ _ hTh) as [hTh' hc].
+  rewrite e. destruct (cd_neg_form_conv _ _ _ hTh) as [hTh' hc].
   eapply annirr_eta_gen. 1: apply hTh'. 2,3: eassumption.
   apply cd_refl. assumption.
 Qed.
@@ -258,8 +258,8 @@ Qed.
 (** Lemma 10.2(3) *)
 Lemma cd_etas Γ l m T H :
   Γ ⊢< l > m : T →
-  neghs Γ T H →
-  Γ ⊢< l > cd (etas H m) ≈ etas (last_heads H m) (cd m) : T.
+  neg_forms Γ T H →
+  Γ ⊢< l > cd (etas H m) ≈ etas (last_forms H m) (cd m) : T.
 Proof.
   intros hm hH. induction hH as [| h H hh hH ih].
   - cbn. apply cd_refl. assumption.
@@ -267,7 +267,7 @@ Proof.
     + cbn. destruct (is_intro m) eqn:e.
       * apply cd_eta_intro. all: assumption.
       * apply cd_eta_nointro. all: assumption.
-    + change (last_heads (h :: h' :: H) m) with (last_heads (h' :: H) m).
+    + change (last_forms (h :: h' :: H) m) with (last_forms (h' :: H) m).
       eapply annirr_trans. 2: exact ih.
       cbn [etas]. apply cd_eta_intro. 2: assumption.
       * exact (proj1 (etas_typing _ _ _ _ (h' :: H) hm hH)).
@@ -276,19 +276,19 @@ Qed.
 
 (** Lemma 10.2(4), for applications. *)
 Lemma etas_pi_lam Γ i j A B H m :
-  neghs Γ (Pi i j A B) H →
+  neg_forms Γ (Pi i j A B) H →
   H ≠ [] →
   is_lam (etas H m) = true.
 Proof.
   intros hH hne. destruct hH as [| h H hh hH]. 1: contradiction.
-  pose proof (negh_canonical _ _ _ _ _ hh (canonical_pi i j A B)
+  pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B)
     (conv_refl _ _ _ _ (validity_conv_left _ _ _ _ _ (proj2 hh)))) as hc.
   inversion hc. subst. reflexivity.
 Qed.
 
 Lemma cd_app_etas Γ i j A B H m q :
   Γ ⊢< lmax i j > m : Pi i j A B →
-  neghs Γ (Pi i j A B) H →
+  neg_forms Γ (Pi i j A B) H →
   Γ ⊢< i > q : A →
   Γ ⊢< j > cd (app i j A B (etas H m) q) ≈ cd (app i j A B m q) : B <[ q .. ] ∧
   (is_lam m = true → cd (app i j A B (etas H m) q) = cd (app i j A B m q)).
@@ -299,7 +299,7 @@ Proof.
   assert (happ : Γ ⊢< j > app i j A B m q : B <[ q .. ]) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (negh_canonical _ _ _ _ _ hh (canonical_pi i j A B)
+  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B)
       (conv_refl _ _ _ _ hPi)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     destruct (is_lam (etas H m)) eqn:e.
@@ -330,19 +330,19 @@ Qed.
 
 (** Lemma 10.2(4), for projections. *)
 Lemma etas_sigma_pair Γ i j A B H m :
-  neghs Γ (Sigma i j A B) H →
+  neg_forms Γ (Sigma i j A B) H →
   H ≠ [] →
   is_pair (etas H m) = true.
 Proof.
   intros hH hne. destruct hH as [| h H hh hH]. 1: contradiction.
-  pose proof (negh_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
     (conv_refl _ _ _ _ (validity_conv_left _ _ _ _ _ (proj2 hh)))) as hc.
   inversion hc. subst. reflexivity.
 Qed.
 
 Lemma cd_pi1_etas Γ i j A B H m :
   Γ ⊢< lmax i j > m : Sigma i j A B →
-  neghs Γ (Sigma i j A B) H →
+  neg_forms Γ (Sigma i j A B) H →
   Γ ⊢< i > cd (pi1 i j A B (etas H m)) ≈ cd (pi1 i j A B m) : A ∧
   (is_pair m = true → cd (pi1 i j A B (etas H m)) = cd (pi1 i j A B m)).
 Proof.
@@ -352,7 +352,7 @@ Proof.
   assert (hp : Γ ⊢< i > pi1 i j A B m : A) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (negh_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
       (conv_refl _ _ _ _ hSig)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     change (cd (pi1 i j A B (pair i j A' B' (pi1 i j A' B' (etas H m)) (pi2 i j A' B' (etas H m)))))
@@ -376,7 +376,7 @@ Qed.
 
 Lemma cd_pi2_etas Γ i j A B H m :
   Γ ⊢< lmax i j > m : Sigma i j A B →
-  neghs Γ (Sigma i j A B) H →
+  neg_forms Γ (Sigma i j A B) H →
   Γ ⊢< j > cd (pi2 i j A B (etas H m)) ≈ cd (pi2 i j A B m) : B <[ (pi1 i j A B m) .. ] ∧
   (is_pair m = true → cd (pi2 i j A B (etas H m)) = cd (pi2 i j A B m)).
 Proof.
@@ -386,7 +386,7 @@ Proof.
   assert (hp : Γ ⊢< j > pi2 i j A B m : B <[ (pi1 i j A B m) .. ]) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (negh_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
       (conv_refl _ _ _ _ hSig)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     change (cd (pi2 i j A B (pair i j A' B' (pi1 i j A' B' (etas H m)) (pi2 i j A' B' (etas H m)))))
@@ -433,15 +433,15 @@ Context `{HI : Injectivity}.
   the last one. *)
 Lemma postpone_finish Γ l t c T H wc :
   Γ ⊢< l > c : T →
-  neghs Γ T H →
+  neg_forms Γ T H →
   Γ ⊢< l > cd t ⇛η wc : T →
   Γ ⊢< l > wc ≈ cd c : T →
   ∃ w, Γ ⊢< l > cd t ⇛η w : T ∧ Γ ⊢< l > w ≈ cd (etas H c) : T.
 Proof.
   intros hc hH h1 h2.
-  assert (hH' : neghs Γ T (last_heads H c)).
-  { eapply neghs_incl. 1: eassumption. apply last_heads_incl. }
-  exists (etas (last_heads H c) wc). split.
+  assert (hH' : neg_forms Γ T (last_forms H c)).
+  { eapply neg_forms_incl. 1: eassumption. apply last_forms_incl. }
+  exists (etas (last_forms H c) wc). split.
   - apply peta_stack_r. all: assumption.
   - eapply annirr_trans.
     + apply annirr_etas. all: eassumption.
@@ -512,7 +512,7 @@ Proof.
     pose proof (pcong_shape _ _ _ _ _ hd) as (dl & _ & _).
     assert (hd' : Γ ⊢< lmax l0 l1 > d : Pi l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eapply pcong_peta. eassumption. }
-    assert (hK' : neghs Γ (Pi l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
+    assert (hK' : neg_forms Γ (Pi l0 l1 A1 B1) K) by (eapply neg_forms_conv ; eassumption).
     assert (hq1' : Γ ⊢< l0 > q1 : A1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eassumption. }
     destruct (cd_app_etas _ _ _ _ _ _ _ _ hd' hK' hq1') as (hcd & hcd_eq).
@@ -600,7 +600,7 @@ Proof.
     pose proof (pcong_shape _ _ _ _ _ hd) as (_ & dp & _).
     assert (hd' : Γ ⊢< lmax l0 l1 > d : Sigma l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eapply pcong_peta. eassumption. }
-    assert (hK' : neghs Γ (Sigma l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
+    assert (hK' : neg_forms Γ (Sigma l0 l1 A1 B1) K) by (eapply neg_forms_conv ; eassumption).
     destruct (cd_pi1_etas _ _ _ _ _ _ _ hd' hK') as (hcd & hcd_eq).
     assert (hTA : Γ ⊢< lsucc l0 > T ≡ A1 : Sort l0) by (eapply conv_trans ; eassumption).
     destruct (is_pair t3) eqn:e.
@@ -646,7 +646,7 @@ Proof.
     assert (hsd : Γ ⊢< lmax l0 l1 > t3 ⇛η d : Sigma l0 l1 t1 t2) by (eapply pcong_peta ; eassumption).
     assert (hd' : Γ ⊢< lmax l0 l1 > d : Sigma l0 l1 A1 B1).
     { eapply type_conv. 2: eassumption. eapply peta_typing_r. eassumption. }
-    assert (hK' : neghs Γ (Sigma l0 l1 A1 B1) K) by (eapply neghs_conv ; eassumption).
+    assert (hK' : neg_forms Γ (Sigma l0 l1 A1 B1) K) by (eapply neg_forms_conv ; eassumption).
     destruct (cd_pi2_etas _ _ _ _ _ _ _ hd' hK') as (hcd & hcd_eq).
     assert (hp : Γ ⊢< l0 > pi1 l0 l1 t1 t2 t3 ≡ pi1 l0 l1 A1 B1 d : t1).
     { econstructor. 1-3: assumption. apply peta_conv_sound. assumption. }
@@ -1174,13 +1174,13 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-Lemma negh_sort Γ T h k :
+Lemma neg_form_sort Γ T h k :
   Γ ⊢ T ▹ h →
   Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
   False.
 Proof.
   intros hh hT.
-  eapply negh_conv in hh. 2: eassumption.
+  eapply neg_form_conv in hh. 2: eassumption.
   destruct hh as [hh hN].
   eapply injectivity in hN.
   - destruct hh. all: inversion hN.
@@ -1197,7 +1197,7 @@ Proof.
   destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
   destruct hH as [| h' H hh _].
   - cbn [etas]. rewrite (pcong_shape_eq _ _ _ _ _ hc). assumption.
-  - exfalso. eapply negh_sort. 1: exact hh.
+  - exfalso. eapply neg_form_sort. 1: exact hh.
     apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
 Qed.
 
@@ -1281,23 +1281,23 @@ Proof.
 Qed.
 
 (** A type convertible to a long normal form which is not a Π-type, a Σ-type or a unit
-  type has no negative head (Lemma 10.9). *)
-Lemma nf_no_head_negh Γ l T V h :
+  type is not negative (Lemma 10.9). *)
+Lemma nf_not_negative Γ l T V h :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  ¬ is_neg_head V →
+  ¬ is_neg_canonical V →
   Γ ⊢ T ▹ h →
   False.
 Proof.
   intros hTV hV hneg [hh hTh].
   assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
-  assert (e : hlvl h = l).
+  assert (e : nlvl h = l).
   { eapply validity_conv_left in hTh. eapply sort_unique in hTh. 2: exact hT. lvl. }
   subst.
-  assert (hVh : Γ ⊢< lsucc (hlvl h) > V ≡ h : Sort (hlvl h)).
+  assert (hVh : Γ ⊢< lsucc (nlvl h) > V ≡ h : Sort (nlvl h)).
   { eapply conv_trans. 2: eassumption. apply conv_sym. assumption. }
   assert (hcan : canonical h) by (destruct hh ; constructor).
-  destruct (proj1 nf_sort_shape _ _ _ _ hV (hlvl h)
+  destruct (proj1 nf_sort_shape _ _ _ _ hV (nlvl h)
     (conv_refl _ _ _ _ (validity_ty_ty _ _ _ _ (nf_typing _ _ _ _ hV)))) as [(s & hs) | hs].
   - eapply injectivity in hVh. 2: eapply shape_canonical ; eassumption. 2: assumption.
     destruct hh. all: inversion hVh. all: subst. all: apply hneg. all: constructor.

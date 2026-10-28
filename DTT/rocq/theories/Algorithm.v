@@ -25,7 +25,7 @@ Set Default Goal Selector "!".
   [var 0], and the term is weakened. *)
 
 Definition whnf_ntype (C : term) : Prop :=
-  (∀ C', ¬ C →w C') ∧ ¬ is_neg_head C.
+  (∀ C', ¬ C →w C') ∧ ¬ is_neg_canonical C.
 
 Reserved Notation "Γ ⊢ t ↘ v : A" (at level 50, t, v, A at next level).
 Reserved Notation "Γ ⊢ t ↘wh v : A" (at level 50, t, v, A at next level).
@@ -192,7 +192,7 @@ Qed.
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   Γ ⊢nf< lsucc l > V : Sort l →
-  ¬ is_neg_head V →
+  ¬ is_neg_canonical V →
   ∃ C, T →w* C ∧ whnf_ntype C.
 Proof.
   intros h hV hneg.
@@ -823,10 +823,10 @@ Proof.
   - exfalso. eapply hC. eassumption.
 Qed.
 
-Lemma whnf_ntype_not_head Γ l C V :
+Lemma whnf_ntype_not_neg_canonical Γ l C V :
   whnf_ntype C →
   Γ ⊢< lsucc l > C ≡ V : Sort l →
-  ¬ is_neg_head V.
+  ¬ is_neg_canonical V.
 Proof.
   intros [hC hh] h hV. destruct hV.
   all: first [
@@ -980,7 +980,7 @@ Proof.
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
     destruct (hV _ _ _ hCt) as (V & hV' & hCV).
     split.
-    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_not_head. all: eassumption.
+    + eapply nf_ne. 1,2,3: eassumption. eapply whnf_ntype_not_neg_canonical. all: eassumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
     intros Γ x k A hx l T0 hm.

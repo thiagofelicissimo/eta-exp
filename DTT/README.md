@@ -31,7 +31,8 @@ The formalisation follows the paper closely, with the following differences in p
 - **Injectivity.** Hypothesis 2.7 is the type class `Injectivity`, of which the results that use it take an instance as argument.
 - **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through lemmas that apply the congruence rules of a relation to a term whose immediate subterms are convertible to the ones of a reference term, with premises at the reference term: `peta_*_at` for `⇛η`, `ai_*_at` for annotation irrelevance, and the congruence rules of reflexive-transitive closures of typed relations in [`Congruence.v`](rocq/theories/Congruence.v), which give the composition of steps used in the proofs of Lemma 5.2(5) and Corollary 8.7. The premises of Definition 2.6 are therefore implicit.
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.4, with one inversion lemma for each constructor.
-- **Iterated expansions.** Lists of heads `H` are lists of terms, `etas H t` is `η_H(t)`, and `neghs Γ T H` states that all heads of `H` are negative heads of `T`. In Lemma 10.2(3), the list `H'` is computed by `last_heads H m`.
+- **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `Γ ⊢ T ▹ h` (`neg_form Γ T h`) states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
+- **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
 - **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
 - **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘ v : T`, `Γ ⊢ t ↘wh v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘newh n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and as in the simply typed formalisation for the first and third ones. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
@@ -52,7 +53,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L198), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L972), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L958), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L965) |
 | Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1089), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1177) |
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1192), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1207) |
-| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_head`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
+| Hypothesis 2.7 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`canonical_conv`](rocq/theories/Injectivity.v#L42), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
 | Definition 3.1 (η-long β-normal forms) | [`nf`](rocq/theories/LongNormalForms.v#L23) |
 | Definition 3.2 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
@@ -65,12 +66,12 @@ Line numbers refer to the current version of the files.
 | Proposition 3.9 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
-| Definition 4.2 (negative heads of a type) | [`hlvl`](rocq/theories/Heads.v#L25), [`negh`](rocq/theories/Heads.v#L33) |
-| Definition 4.3 (η-expansion of a term along a head) | [`eta_exp`](rocq/theories/Heads.v#L40) |
-| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/Heads.v#L92) |
+| Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg_form`](rocq/theories/NegativeTypes.v#L33) |
+| Definition 4.3 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L40) |
+| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L92) |
 | Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L982), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L997) |
-| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/Heads.v#L144), [`neghs`](rocq/theories/Heads.v#L150) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/Heads.v#L155), [`etas_subst`](rocq/theories/Heads.v#L162), [`neghs_subst`](rocq/theories/Heads.v#L184), [`etas_typing`](rocq/theories/Heads.v#L202) |
+| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L144), [`neg_forms`](rocq/theories/NegativeTypes.v#L150) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L155), [`etas_subst`](rocq/theories/NegativeTypes.v#L162), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L184), [`etas_typing`](rocq/theories/NegativeTypes.v#L202) |
 | Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L78) |
 | Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L240), [`red_eta_typing_l`](rocq/theories/Reduction.v#L251), [`red_eta_typing_r`](rocq/theories/Reduction.v#L258) |
 | **Section 5: parallel η-expansion** | |
@@ -110,13 +111,13 @@ Line numbers refer to the current version of the files.
 | Proposition 9.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
 | Lemma 9.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L305) |
 | **Section 10: η-postponement** | |
-| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_heads`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
+| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_forms`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
 | Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |
 | Lemma 10.4 | [`normal_annirr_gen`](rocq/theories/Postponement.v#L826), [`normal_annirr_star`](rocq/theories/Postponement.v#L942) |
 | Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 10.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
 | Lemma 10.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
-| Lemma 10.9 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1271), [`nf_no_head_negh`](rocq/theories/Postponement.v#L1285) |
+| Lemma 10.9 | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1271), [`nf_not_negative`](rocq/theories/Postponement.v#L1285) |
 | **Section 11: reducts of η-long β-normal forms** | |
 | Lemma 11.2 (complete developments undo expansions of long normal forms) | [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L280) |
 | Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L318) |

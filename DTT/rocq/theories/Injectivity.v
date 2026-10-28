@@ -30,13 +30,13 @@ Inductive canonical : term → Prop :=
 
 #[export] Hint Constructors canonical : core.
 
-(** Negative heads: the canonical types built with a negative type former. *)
-Inductive is_neg_head : term → Prop :=
-| head_pi i j A B : is_neg_head (Pi i j A B)
-| head_sigma i j A B : is_neg_head (Sigma i j A B)
-| head_unit l : is_neg_head (Unit l).
+(** Negative canonical types: the canonical types built with a negative type former. *)
+Inductive is_neg_canonical : term → Prop :=
+| negc_pi i j A B : is_neg_canonical (Pi i j A B)
+| negc_sigma i j A B : is_neg_canonical (Sigma i j A B)
+| negc_unit l : is_neg_canonical (Unit l).
 
-#[export] Hint Constructors is_neg_head : core.
+#[export] Hint Constructors is_neg_canonical : core.
 
 (** The situations allowed by Hypothesis 2.7 for convertible canonical types. *)
 Inductive canonical_conv (Γ : ctx) : term → term → Prop :=

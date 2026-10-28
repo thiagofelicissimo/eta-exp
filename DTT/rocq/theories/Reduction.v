@@ -271,7 +271,7 @@ Proof.
   intros h. induction h in Δ |- * ; intros hc.
   1:{ constructor.
     + eapply conv_in_ctx_ty. all: eassumption.
-    + eapply negh_conv_ctx. all: eassumption. }
+    + eapply neg_form_conv_ctx. all: eassumption. }
   27:{ econstructor. 1: eauto. eapply conv_in_ctx_conv. all: eassumption. }
   all: econstructor.
   all: try solve [ eauto using conv_in_ctx_ty ].

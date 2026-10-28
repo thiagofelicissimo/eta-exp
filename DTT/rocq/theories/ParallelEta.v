@@ -188,7 +188,7 @@ Ltac peta_typing :=
 
 (** ** Weakening, substitution and context conversion *)
 
-Lemma negh_ren Γ Δ ρ T h :
+Lemma neg_form_ren Γ Δ ρ T h :
   Γ ⊢ T ▹ h →
   ⊢ Δ →
   Δ ⊢r ρ : Γ →
@@ -196,12 +196,12 @@ Lemma negh_ren Γ Δ ρ T h :
 Proof.
   intros [hh hT] hΔ hρ. split.
   - destruct hh. all: constructor.
-  - replace (hlvl (ρ ⋅ h)) with (hlvl h) by (destruct hh ; reflexivity).
+  - replace (nlvl (ρ ⋅ h)) with (nlvl h) by (destruct hh ; reflexivity).
     eapply conv_ren in hT. 2,3: eassumption. 2: reflexivity. exact hT.
 Qed.
 
 Lemma eta_exp_ren h t ρ :
-  is_neg_head h →
+  is_neg_canonical h →
   ρ ⋅ (eta_exp h t) = eta_exp (ρ ⋅ h) (ρ ⋅ t).
 Proof.
   intros []. all: cbn. 3: reflexivity.
@@ -229,7 +229,7 @@ Proof.
     all: peta_ren_side.
   - rewrite eta_exp_ren. 2: apply H0.
     econstructor. 1: eauto.
-    eapply negh_ren. all: eassumption.
+    eapply neg_form_ren. all: eassumption.
 Qed.
 
 Lemma peta_weak Γ l t u T i A :
@@ -392,8 +392,8 @@ Proof.
   - destruct H0 as [hh hT].
     rewrite eta_exp_subst. 2: assumption.
     econstructor. 1: eauto.
-    split. 1: apply is_neg_head_subst ; assumption.
-    rewrite hlvl_subst. 2: assumption.
+    split. 1: apply is_neg_canonical_subst ; assumption.
+    rewrite nlvl_subst. 2: assumption.
     eapply subst_conv. all: eauto.
   - econstructor. 1: eauto.
     eapply subst_conv_sort. all: eassumption.
@@ -511,7 +511,7 @@ Qed.
 (** Lemma 5.3(1) *)
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
-  neghs Γ T H →
+  neg_forms Γ T H →
   Γ ⊢< l > t ⇛η etas H t' : T.
 Proof.
   intros h hH. induction hH. 1: assumption.
@@ -524,7 +524,7 @@ Lemma peta_eta Γ l t t' T h :
   Γ ⊢< l > eta_exp h t ⇛η eta_exp h t' : T.
 Proof.
   intros htt hTh.
-  pose proof (negh_inv _ _ _ hTh) as hcomp.
+  pose proof (neg_form_inv _ _ _ hTh) as hcomp.
   destruct (eta_typing _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as (-> & _ & _).
   destruct hTh as [hh hT].
   eapply peta_conv_ty_sym. 2: eassumption.
@@ -553,7 +553,7 @@ Qed.
 (** Lemma 5.3(2) *)
 Lemma peta_stack Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
-  neghs Γ T H →
+  neg_forms Γ T H →
   Γ ⊢< l > etas H t ⇛η etas H t' : T.
 Proof.
   intros h hH. induction hH. 1: assumption.
@@ -681,7 +681,7 @@ Qed.
 (** Lemma 5.4 *)
 Lemma peta_inv Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
-  ∃ H c, v = etas H c ∧ neghs Γ T H ∧ pcong Γ l t c T.
+  ∃ H c, v = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l t c T.
 Proof.
   intros h.
   assert (hT : Γ ⊢< lsucc l > T : Sort l).
@@ -692,7 +692,7 @@ Proof.
        constructor. all: assumption. }
   16:{ destruct IHh as (Hs & c & -> & hH & hc). 1: eauto using validity_conv_left.
        exists Hs, c. split. 1: reflexivity. split.
-       - eapply neghs_conv. all: eassumption.
+       - eapply neg_forms_conv. all: eassumption.
        - eapply pcong_conv. all: eassumption. }
   all: eexists [], _ ; split ; [ reflexivity | split ; [ constructor | ] ].
   all: econstructor ; eauto using conv_refl.
@@ -1070,7 +1070,7 @@ Proof.
   destruct (peta_inv _ _ _ _ _ h) as (Hs & c & -> & hH & hc).
   destruct hH as [| h' Hs hh hH].
   - assumption.
-  - exfalso. eapply negh_nat. all: eassumption.
+  - exfalso. eapply neg_form_nat. all: eassumption.
 Qed.
 
 Lemma peta_zero_inv `{HI : Injectivity} Γ l v T :
@@ -1082,7 +1082,7 @@ Proof.
   inversion hc. subst.
   destruct hH as [| h' Hs hh hH].
   - reflexivity.
-  - exfalso. eapply negh_nat. all: eassumption.
+  - exfalso. eapply neg_form_nat. all: eassumption.
 Qed.
 
 Lemma peta_succ_inv `{HI : Injectivity} Γ l n v T :
@@ -1094,7 +1094,7 @@ Proof.
   inversion hc. subst.
   destruct hH as [| h' Hs hh hH].
   - eexists. split. 1: reflexivity. assumption.
-  - exfalso. eapply negh_nat. all: eassumption.
+  - exfalso. eapply neg_form_nat. all: eassumption.
 Qed.
 
 (** Sequences of parallel η-expansions. *)
@@ -1127,7 +1127,7 @@ Definition is_nat_intro (t : term) : bool :=
   end.
 
 Lemma is_intro_eta h t :
-  is_neg_head h →
+  is_neg_canonical h →
   is_intro (eta_exp h t) = true.
 Proof.
   intros []. all: reflexivity.
@@ -1174,7 +1174,7 @@ Proof.
 Qed.
 
 Lemma etas_cons_intro h H c :
-  is_neg_head h →
+  is_neg_canonical h →
   is_intro (etas (h :: H) c) = true.
 Proof.
   intros hh. cbn. apply is_intro_eta. assumption.
