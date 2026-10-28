@@ -298,28 +298,6 @@ Proof.
   intros. eapply (proj1 long_cd_gen). all: eassumption.
 Qed.
 
-Lemma pbeta_star_typed Γ l T a b :
-  Γ ⊢< l > a : T →
-  a ⇛β* b →
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b.
-Proof.
-  intros ha h. apply clos_rt_rt1n_iff in h.
-  induction h as [a | a a1 b h1 h ih].
-  - apply rt_refl.
-  - eapply rt_trans. 1: (apply rt_step ; split ; eassumption).
-    apply ih. eapply pred_beta_typing. all: eassumption.
-Qed.
-
-Lemma typed_pbeta_star Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
-  a ⇛β* b.
-Proof.
-  intros h. induction h as [a b [_ h] | | ].
-  - apply rt_step. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 Lemma pred_be_typing_l Γ l a b T :
   pred_be Γ l a b T →
   Γ ⊢< l > a : T.

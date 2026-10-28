@@ -1249,7 +1249,7 @@ Proof.
   exists s, C''. auto.
 Qed.
 
-(** ** Expansions of spines (Lemma 11.9) *)
+(** ** Types convertible to spines (Lemma 11.9) *)
 
 Lemma pred_beta_star_congr (f : term → term) t t' :
   (∀ u u', u ⇛β u' → f u ⇛β f u') →
@@ -1330,7 +1330,7 @@ Proof.
     apply rt_step. cbn. constructor. apply pred_beta_refl.
 Qed.
 
-(** Lemma 11.9 *)
+(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.9). *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
@@ -1385,32 +1385,26 @@ Qed.
 (** The parallel β- and η-reducts of a spine whose type is a universe parallel
   β-reduce to spines. *)
 
-Lemma pred_beta_star_strip t t1 t2 :
-  t ⇛β t1 →
-  t ⇛β* t2 →
-  ∃ t3, t1 ⇛β* t3 ∧ t2 ⇛β t3.
+Lemma pbeta_star_typed Γ l T a b :
+  Γ ⊢< l > a : T →
+  a ⇛β* b →
+  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b.
 Proof.
-  intros h1 h2. apply clos_rt_rt1n_iff in h2.
-  induction h2 as [t | t t' t2 h h2 ih] in t1, h1 |- *.
-  - exists t1. split. 1: apply rt_refl. assumption.
-  - destruct (pred_beta_diamond _ _ _ h1 h) as (t3 & h13 & h'3).
-    destruct (ih _ h'3) as (t4 & h34 & h24).
-    exists t4. split. 2: assumption.
-    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+  intros ha h. apply clos_rt_rt1n_iff in h.
+  induction h as [a | a a1 b h1 h ih].
+  - apply rt_refl.
+  - eapply rt_trans. 1: (apply rt_step ; split ; eassumption).
+    apply ih. eapply pred_beta_typing. all: eassumption.
 Qed.
 
-Lemma commutation_star t S0 Γ l t' T :
-  t ⇛β* S0 →
-  Γ ⊢< l > t ⇛η t' : T →
-  ∃ X, Γ ⊢< l > S0 ⇛η X : T ∧ t' ⇛β* X.
+Lemma typed_pbeta_star Γ l T a b :
+  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
+  a ⇛β* b.
 Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  induction h as [t | t t1 S0 h1 h ih] in t' |- *. all: intros h'.
-  - exists t'. split. 1: assumption. apply rt_refl.
-  - destruct (commutation _ _ _ _ _ _ h1 h') as (t2 & h12 & h'2).
-    destruct (ih _ h12) as (X & hX & h2X).
-    exists X. split. 1: assumption.
-    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+  intros h. induction h as [a b [_ h] | | ].
+  - apply rt_step. assumption.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
 Qed.
 
 Lemma red_be_spine_step Γ l t u :
@@ -1420,15 +1414,19 @@ Lemma red_be_spine_step Γ l t u :
 Proof.
   intros h (S0 & hS0 & hs0). destruct h as [[_ h] | h].
   - apply red_beta_pred_beta in h.
-    destruct (pred_beta_star_strip _ _ _ h hS0) as (t3 & hu3 & hS3).
+    destruct (strip _ _ (proj1 (diamond_commute _) ltac:(intros ? ? ? ? ? ; eapply pred_beta_diamond ; eassumption))
+      _ _ _ h hS0) as (t3 & hu3 & hS3).
     exists t3. split. 1: assumption. eapply pred_beta_spine. all: eassumption.
   - apply red_eta_peta in h.
-    destruct (commutation_star _ _ _ _ _ _ hS0 h) as (X & hX & huX).
+    pose proof (peta_typing_l _ _ _ _ _ h) as ht.
+    destruct (strip _ _ (commute_sym _ _ (pbeta_peta_commute Γ (lsucc l) (Sort l))) _ _ _ h
+      (pbeta_star_typed _ _ _ _ _ ht hS0)) as (X & huX & hX).
+    apply typed_pbeta_star in huX.
     destruct (peta_spine_etas _ _ _ _ _ hs0 hX) as (H & S' & hH & hS' & hXS').
     destruct hH as [| h0 H hh _].
     + exists S'. split. 2: assumption. eapply rt_trans. all: eassumption.
     + exfalso. eapply neg_form_sort. 1: exact hh.
-      apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
+      apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
 Qed.
 
 Lemma red_be_star_spine Γ l S w :
@@ -1444,8 +1442,6 @@ Proof.
   - auto.
   - auto.
 Qed.
-
-(** ** Types convertible to spines (Lemma 11.10) *)
 
 Lemma pred_be_star_spine Γ l T t w :
   rtc pred_be Γ l T t w →
@@ -1467,7 +1463,7 @@ Proof.
       eapply pred_beta_star_spine. all: eassumption.
 Qed.
 
-(** Lemma 11.10 *)
+(** Lemma 11.9 *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
   spine S →

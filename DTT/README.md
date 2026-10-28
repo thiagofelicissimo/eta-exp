@@ -117,15 +117,14 @@ Line numbers refer to the current version of the files.
 | Lemma 11.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 11.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
 | Lemma 11.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
-| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1334) |
-| Lemma 11.10 | [`red_be_star_spine`](rocq/theories/Postponement.v#L1434), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1450), [`spine_pred_beta`](rocq/theories/Postponement.v#L1471) |
+| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1334), [`red_be_star_spine`](rocq/theories/Postponement.v#L1432), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1446), [`spine_pred_beta`](rocq/theories/Postponement.v#L1467) |
 | **Section 12: reducts of η-long β-normal forms** | |
-| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1483), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
-| Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L331) |
-| Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L367) |
-| Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L377) |
-| Corollary 12.6 | [`erasure_conv`](rocq/theories/LongForms.v#L395) |
-| Theorem 12.7 | [`long_factorisation`](rocq/theories/LongForms.v#L406) |
+| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1479), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
+| Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
+| Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |
+| Corollary 12.6 | [`erasure_conv`](rocq/theories/LongForms.v#L373) |
+| Theorem 12.7 | [`long_factorisation`](rocq/theories/LongForms.v#L384) |
 | **Section 13: weak head factorisation** | |
 | Definition 13.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 13.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |

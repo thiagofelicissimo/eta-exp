@@ -1761,11 +1761,12 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
 
 For spines, the argument is similar, but the reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded. For instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
-\begin{lemma}\label{lem:spine-eta}
-  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_l S \Rede u : T$, then $u \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{T}{\overline{\nu}}$.
+\begin{lemma}\label{lem:spine-red}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv S : \Univ{l}$, where $S$ is a spine, then $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$.
 \end{lemma}
 \begin{proof}
-  By induction on $S$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, where $\Gamma \vdash_l S \Rede c : T$ is derived by a congruence rule followed by conversions. By \cref{lem:pbeta-basic}(5), it suffices to show that $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
+  We first show the following claim: if $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{U}{\overline{\nu}}$.
+  We proceed by induction on $S$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_k S \Rede c : U$ is derived by a congruence rule followed by conversions. By \cref{lem:pbeta-basic}(5), it suffices to show that $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
   If $S$ is a variable, then $c = S$.
   If $S = \app{i}{j}{x}{A}{B}{S_1}{a}$, then $c = \app{i}{j}{x}{A'}{B'}{c_1}{a'}$ with $\Gamma \vdash_{i \vee j} S_1 \Rede c_1 : \Pit{i}{j}{x}{A}{B}$, so by the induction hypothesis, $c_1 \mathrel{\Red_\beta^*} \etaexp{\overline{\mu}}{S_1'}$ for a spine $S_1'$ and a list $\overline{\mu}$ of canonical forms of $\Pit{i}{j}{x}{A}{B}$, which are $\Pi$-types by \cref{hyp:injectivity}. An application of an expansion along a $\Pi$-type is a $\beta$-redex:
   \[
@@ -1774,14 +1775,9 @@ For spines, the argument is similar, but the reducts of a spine need not be spin
   so $c \mathrel{\Red_\beta^*} \app{i}{j}{x}{A'}{B'}{\etaexp{\overline{\mu}}{S_1'}}{a'} \mathrel{\Red_\beta^*} \app{i_1}{j_1}{x}{A_1}{B_1}{S_1'}{a'}$ for some annotations, which is a spine.
   The case of projections is similar, since the canonical forms of a $\Sigma$-type are $\Sigma$-types, and $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\Sigt{i'}{j'}{x}{A'}{B'}}{t}} \Redb \proj{k}{i'}{j'}{x}{A'}{B'}{t}$.
   If $S$ is a recursor, then its principal argument has type $\Nat$, which is not negative by \cref{hyp:injectivity}, so the list given by the induction hypothesis is empty, and $c$ reduces to a recursor whose principal argument is a spine.
-\end{proof}
 
-\begin{lemma}\label{lem:spine-red}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv S : \Univ{l}$, where $S$ is a spine, then $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$.
-\end{lemma}
-\begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash S \reddbe w : \Univ{l}$ for some $w$.
-  We first show that every term $t$ of the second sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position in the sequence. This holds for $S$. Assume that it holds for $t$, and let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine since $S_t$ is one. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{thm:commutation}, applied along $t \mathrel{\Red_\beta^*} S_t$, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-eta}, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ of canonical forms of $\Univ{l}$, which is empty by \cref{hyp:injectivity}, so $t' \mathrel{\Red_\beta^*} S'$.
+  We now prove the lemma. By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash S \reddbe w : \Univ{l}$ for some $w$.
+  We first show that every term $t$ of the second sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position in the sequence. This holds for $S$. Assume that it holds for $t$, and let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine since $S_t$ is one. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ of canonical forms of $\Univ{l}$, which is empty by \cref{hyp:injectivity}, so $t' \mathrel{\Red_\beta^*} S'$.
   In particular, $w \mathrel{\Red_\beta^*} S_w$ for a spine $S_w$. We conclude as in the proof of \cref{lem:canonical-red}: $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} S''$ for some spine $S''$, by induction on $k$. If $k = 0$, we take $S'' := S_w$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and, by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} S_1$ for a spine $S_1$. If $T \Redb T_1$, we take $S'' := S_1$. If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal} gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $S_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. Then $s'$ is a spine, and so are $s$, since annotation irrelevance compares terms structurally, and $v$, by \cref{lem:eta-inv-elim}(3). We take $S'' := v$.
 \end{proof}
 
