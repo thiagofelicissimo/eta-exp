@@ -118,9 +118,9 @@ Line numbers refer to the current version of the files.
 | Lemma 11.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 11.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
 | Lemma 11.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
-| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1339), [`red_be_star_spine`](rocq/theories/Postponement.v#L1437), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1451), [`spine_pred_beta`](rocq/theories/Postponement.v#L1472) |
+| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1335), [`red_be_star_spine`](rocq/theories/Postponement.v#L1433), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1447), [`spine_pred_beta`](rocq/theories/Postponement.v#L1468) |
 | **Section 12: reducts of η-long β-normal forms** | |
-| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1484), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1480), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
 | Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
 | Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
 | Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |

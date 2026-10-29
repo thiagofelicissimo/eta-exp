@@ -1238,7 +1238,7 @@ Qed.
 Lemma canonical_pred_beta Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
-  ∃ C'', T ⇛β* C'' ∧ canonical C'' ∧ canonical_conv Γ C'' C.
+  ∃ C'', T ⇛β* C'' ∧ canonical C''.
 Proof.
   intros h hC.
   destruct (canonical_shape _ hC) as (s & hs).
@@ -1246,12 +1246,8 @@ Proof.
   pose proof (red_be_star_sort_shape _ _ _ _ _ hCw hs) as hws.
   destruct (pred_be_star_shape _ _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hTw) hws)
     as (C'' & hTC'' & hC'').
-  pose proof (shape_canonical _ _ hC'') as hcan.
-  exists C''. split. 1: assumption. split. 1: assumption.
-  eapply injectivity. 1,2: assumption.
-  eapply conv_trans. 2: exact h.
-  apply conv_sym. eapply pred_beta_star_conv. 2: eassumption.
-  eapply validity_conv_left. eassumption.
+  exists C''. split. 1: assumption.
+  eapply shape_canonical. eassumption.
 Qed.
 
 (** ** Types convertible to spines (Lemma 11.9) *)
@@ -1488,7 +1484,7 @@ Lemma spine_canonical_conv Γ l S C :
   False.
 Proof.
   intros h hS hC.
-  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hSC'' & hC'' & _).
+  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hSC'' & hC'').
   pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
   destruct hs. all: inversion hC''.
 Qed.

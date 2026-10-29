@@ -267,7 +267,7 @@ Lemma canonical_whnf Γ l T C :
   ∃ C', T ↘w C' ∧ canonical C' ∧ canonical_conv Γ C' C.
 Proof.
   intros h hC.
-  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hTC'' & hcan'' & _).
+  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hTC'' & hcan'').
   destruct (canonical_shape _ hcan'') as (s & hC'').
   destruct (w_factorisation _ _ hTC'') as (C' & hTC' & hC'C'').
   assert (hC' : shape C' = Some s) by (rewrite (pred_iota_star_shape _ _ hC'C'') ; assumption).
