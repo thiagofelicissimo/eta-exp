@@ -1,12 +1,13 @@
-(** * Congruence of reflexive-transitive closures of typed relations
+(** * Congruence of closures of typed relations
 
   Let [R] be a typed relation, sound with respect to conversion, closed under
   conversion of types and context conversion, and with the congruence rules of the
   η-expansion relation (Definition 4.9), which reduce one immediate subterm and keep
   the typing premises of the source for the other subterms. Then its
-  reflexive-transitive closure, for fixed context, level and type, has the
-  congruence rules reducing all immediate subterms, by reducing them one after the
-  other. This is the argument of the proofs of Lemma 6.2(5) and Corollary 9.7. *)
+  reflexive-transitive closure and its reflexive-symmetric-transitive closure, for
+  fixed context, level and type, have the congruence rules reducing all immediate
+  subterms, by reducing them one after the other. This is the argument of the proofs
+  of Lemmas 4.12 and 6.2(5). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -30,6 +31,11 @@ Definition trel := ctx → level → term → term → term → Prop.
   type. *)
 Definition rtc (R : trel) Γ l T : relation term :=
   clos_refl_trans term (λ t u, R Γ l t u T).
+
+(** The reflexive-symmetric-transitive closure of a typed relation, at fixed context,
+  level and type. *)
+Definition rstc (R : trel) Γ l T : relation term :=
+  clos_refl_sym_trans term (λ t u, R Γ l t u T).
 
 Section Congruence.
 
@@ -242,9 +248,6 @@ Proof.
         eapply conv_trans. 2: eassumption. eauto.
 Qed.
 
-Ltac lift f :=
-  eapply rt_trans ; [ eapply (rtc_lift f) ; [ eassumption | intros ?s ?s' ?hs ?hss' | eassumption ] | ].
-
 Lemma rtc_typing Γ l T t u :
   Γ ⊢< l > t : T →
   rtc R Γ l T t u →
@@ -253,52 +256,167 @@ Proof.
   intros. eapply validity_conv_right. eapply rtc_sound. all: eassumption.
 Qed.
 
-(** Congruence rules *)
+Lemma rtc_succ Γ t t' :
+  rtc R Γ lzero Nat t t' →
+  rtc R Γ lzero Nat (succ t) (succ t').
+Proof.
+  intros h. induction h.
+  - apply rt_step. eauto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
 
-Lemma rtc_Pi Γ i j A B A' B' :
+(** The same for the reflexive-symmetric-transitive closure: a backward step is
+  lifted like a forward one, since its source is convertible to the original
+  subterm. *)
+
+Lemma rstc_sound_gen Γ l T t0 t u :
+  Γ ⊢< l > t0 ≡ t : T →
+  rstc R Γ l T t u →
+  Γ ⊢< l > t0 ≡ u : T.
+Proof.
+  intros h0 h. apply Operators_Properties.clos_rst_rst1n_iff in h.
+  induction h as [| t t1 u [h1 | h1] h ih] in h0 |- *.
+  - assumption.
+  - apply ih. eapply conv_trans. 1: eassumption. eauto.
+  - apply ih. eapply conv_trans. 1: eassumption. apply conv_sym. eauto.
+Qed.
+
+Lemma rstc_sound Γ l T t u :
+  Γ ⊢< l > t : T →
+  rstc R Γ l T t u →
+  Γ ⊢< l > t ≡ u : T.
+Proof.
+  intros ht h. eapply rstc_sound_gen. 2: eassumption. apply conv_refl. assumption.
+Qed.
+
+Lemma rstc_conv Γ l A B t u :
+  rstc R Γ l A t u →
+  Γ ⊢< lsucc l > A ≡ B : Sort l →
+  rstc R Γ l B t u.
+Proof.
+  intros h hAB. induction h.
+  - apply rst_step. eauto.
+  - apply rst_refl.
+  - apply rst_sym. assumption.
+  - eapply rst_trans. all: eassumption.
+Qed.
+
+Lemma rstc_ctx Γ Δ l T t u :
+  rstc R Γ l T t u →
+  ⊢ Γ ≡ Δ →
+  rstc R Δ l T t u.
+Proof.
+  intros h hc. induction h.
+  - apply rst_step. eauto.
+  - apply rst_refl.
+  - apply rst_sym. assumption.
+  - eapply rst_trans. all: eassumption.
+Qed.
+
+Lemma rstc_lift (f : term → term) Γ' l' S Γ l T s0 s1 :
+  Γ' ⊢< l' > s0 : S →
+  (∀ s s', Γ' ⊢< l' > s0 ≡ s : S → R Γ' l' s s' S → R Γ l (f s) (f s') T) →
+  rstc R Γ' l' S s0 s1 →
+  rstc R Γ l T (f s0) (f s1).
+Proof.
+  intros hs0 hf h.
+  enough (gen : ∀ s, clos_refl_sym_trans_1n term (λ t u, R Γ' l' t u S) s s1 →
+    Γ' ⊢< l' > s0 ≡ s : S → rstc R Γ l T (f s) (f s1)).
+  { apply gen. 2: (apply conv_refl ; assumption).
+    apply Operators_Properties.clos_rst_rst1n_iff. assumption. }
+  clear h. intros s hs. induction hs as [| s s1 s2 [h1 | h1] h ih]. all: intros h0.
+  - apply rst_refl.
+  - eapply rst_trans.
+    + apply rst_step. apply hf. all: eassumption.
+    + apply ih. eapply conv_trans. 1: eassumption. eauto.
+  - assert (h0' : Γ' ⊢< l' > s0 ≡ s1 : S).
+    { eapply conv_trans. 1: eassumption. apply conv_sym. eauto. }
+    eapply rst_trans.
+    + apply rst_sym. apply rst_step. apply hf. all: eassumption.
+    + apply ih. assumption.
+Qed.
+
+Lemma rstc_succ Γ t t' :
+  rstc R Γ lzero Nat t t' →
+  rstc R Γ lzero Nat (succ t) (succ t').
+Proof.
+  intros h. induction h.
+  - apply rst_step. eauto.
+  - apply rst_refl.
+  - apply rst_sym. assumption.
+  - eapply rst_trans. all: eassumption.
+Qed.
+
+(** ** Congruence rules, for any closure of [R] with transitivity and lifting *)
+
+Section Closure.
+
+Variable C : ctx → level → term → relation term.
+
+Hypothesis C_trans : ∀ Γ l T a b c, C Γ l T a b → C Γ l T b c → C Γ l T a c.
+Hypothesis C_sound : ∀ Γ l T t u, Γ ⊢< l > t : T → C Γ l T t u → Γ ⊢< l > t ≡ u : T.
+Hypothesis C_lift : ∀ (f : term → term) Γ' l' S Γ l T s0 s1,
+  Γ' ⊢< l' > s0 : S →
+  (∀ s s', Γ' ⊢< l' > s0 ≡ s : S → R Γ' l' s s' S → R Γ l (f s) (f s') T) →
+  C Γ' l' S s0 s1 →
+  C Γ l T (f s0) (f s1).
+
+Ltac lift f :=
+  eapply C_trans ; [ eapply (C_lift f) ; [ eassumption | intros ?s ?s' ?hs ?hss' | eassumption ] | ].
+
+Lemma cong_typing Γ l T t u :
+  Γ ⊢< l > t : T →
+  C Γ l T t u →
+  Γ ⊢< l > u : T.
+Proof.
+  intros. eapply validity_conv_right. eapply C_sound. all: eassumption.
+Qed.
+
+Lemma cong_Pi Γ i j A B A' B' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Pi i j A B) (Pi i j A' B').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Pi i j A B) (Pi i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using cong_typing.
   lift (λ x, Pi i j A x).
   { apply R_Pi_2. all: assumption. }
-  eapply (rtc_lift (λ x, Pi i j x B')). 1,3: eassumption.
+  eapply (C_lift (λ x, Pi i j x B')). 1,3: eassumption.
   intros s s' hs hss'. apply R_Pi_1. 1: assumption.
   eapply ty_conv_ext. all: eassumption.
 Qed.
 
-Lemma rtc_Sigma Γ i j A B A' B' :
+Lemma cong_Sigma Γ i j A B A' B' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Sigma i j A B) (Sigma i j A' B').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Sigma i j A B) (Sigma i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using cong_typing.
   lift (λ x, Sigma i j A x).
   { apply R_Sigma_2. all: assumption. }
-  eapply (rtc_lift (λ x, Sigma i j x B')). 1,3: eassumption.
+  eapply (C_lift (λ x, Sigma i j x B')). 1,3: eassumption.
   intros s s' hs hss'. apply R_Sigma_1. 1: assumption.
   eapply ty_conv_ext. all: eassumption.
 Qed.
 
-Lemma rtc_lam Γ i j A B t A' B' t' :
+Lemma cong_lam Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ,, (i , A) ⊢< j > t : B →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R (Γ ,, (i , A)) j B t t' →
-  rtc R Γ (lmax i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C (Γ ,, (i , A)) j B t t' →
+  C Γ (lmax i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ,, (i , A) ⊢< j > t' : B) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using C_sound.
+  assert (ht' : Γ ,, (i , A) ⊢< j > t' : B) by eauto using cong_typing.
   lift (λ x, lam i j A B x).
   { apply R_lam_3. all: assumption. }
   lift (λ x, lam i j A x t').
@@ -307,7 +425,7 @@ Proof.
       eapply type_conv. 1: eassumption. eauto using conv_trans.
     - apply conv_pi'. 1: apply conv_refl ; assumption.
       apply conv_sym. assumption. }
-  eapply (rtc_lift (λ x, lam i j x B' t')). 1,3: eassumption.
+  eapply (C_lift (λ x, lam i j x B' t')). 1,3: eassumption.
   intros s s' hs hss'. eapply R_conv.
   - apply R_lam_1. 1: assumption.
     + eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right.
@@ -315,21 +433,21 @@ Proof.
   - apply conv_sym. apply conv_pi'. all: assumption.
 Qed.
 
-Lemma rtc_app Γ i j A B t u A' B' t' u' :
+Lemma cong_app Γ i j A B t u A' B' t' u' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ⊢< i > u : A →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ (lmax i j) (Pi i j A B) t t' →
-  rtc R Γ i A u u' →
-  rtc R Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ (lmax i j) (Pi i j A B) t t' →
+  C Γ i A u u' →
+  C Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
 Proof.
   intros hA hB ht hu hAA hBB htt huu.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t' : Pi i j A B) by eauto using rtc_typing.
-  assert (hu' : Γ ⊢< i > u ≡ u' : A) by eauto using rtc_sound.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using C_sound.
+  assert (ht' : Γ ⊢< lmax i j > t' : Pi i j A B) by eauto using cong_typing.
+  assert (hu' : Γ ⊢< i > u ≡ u' : A) by eauto using C_sound.
   lift (λ x, app i j A B x u).
   { apply R_app_3. all: assumption. }
   lift (λ x, app i j A B t' x).
@@ -345,7 +463,7 @@ Proof.
       + eapply validity_conv_right. eassumption.
     - eapply conv_subst1. 1: (apply conv_sym ; eassumption).
       apply conv_sym. assumption. }
-  eapply (rtc_lift (λ x, app i j x B' t' u')). 1,3: eassumption.
+  eapply (C_lift (λ x, app i j x B' t' u')). 1,3: eassumption.
   intros s s' hs hss'.
   assert (hBB' : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j s B' : Sort (lmax i j)).
   { apply conv_pi'. all: assumption. }
@@ -358,21 +476,21 @@ Proof.
     apply conv_sym. assumption.
 Qed.
 
-Lemma rtc_pair Γ i j A B a b A' B' a' b' :
+Lemma cong_pair Γ i j A B a b A' B' a' b' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< i > a : A →
   Γ ⊢< j > b : B <[ a .. ] →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ i A a a' →
-  rtc R Γ j (B <[ a .. ]) b b' →
-  rtc R Γ (lmax i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ i A a a' →
+  C Γ j (B <[ a .. ]) b b' →
+  C Γ (lmax i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
 Proof.
   intros hA hB ha hb hAA hBB haa hbb.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ha' : Γ ⊢< i > a ≡ a' : A) by eauto using rtc_sound.
-  assert (hb' : Γ ⊢< j > b' : B <[ a .. ]) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using C_sound.
+  assert (ha' : Γ ⊢< i > a ≡ a' : A) by eauto using C_sound.
+  assert (hb' : Γ ⊢< j > b' : B <[ a .. ]) by eauto using cong_typing.
   lift (λ x, pair i j A B a x).
   { apply R_pair_4. all: assumption. }
   lift (λ x, pair i j A B x b').
@@ -387,7 +505,7 @@ Proof.
         eapply conv_subst1. all: eassumption.
     - apply conv_sigma'. 1: apply conv_refl ; assumption.
       apply conv_sym. assumption. }
-  eapply (rtc_lift (λ x, pair i j x B' a' b')). 1,3: eassumption.
+  eapply (C_lift (λ x, pair i j x B' a' b')). 1,3: eassumption.
   intros s s' hs hss'.
   eapply R_conv.
   - apply R_pair_1. 1: assumption.
@@ -398,25 +516,25 @@ Proof.
   - apply conv_sym. apply conv_sigma'. 1: assumption. assumption.
 Qed.
 
-Lemma rtc_pi1 Γ i j A B t A' B' t' :
+Lemma cong_pi1 Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Sigma i j A B →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ (lmax i j) (Sigma i j A B) t t' →
-  rtc R Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ (lmax i j) (Sigma i j A B) t t' →
+  C Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t' : Sigma i j A B) by eauto using rtc_typing.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using C_sound.
+  assert (ht' : Γ ⊢< lmax i j > t' : Sigma i j A B) by eauto using cong_typing.
   lift (λ x, pi1 i j A B x).
   { apply R_pi1_3. all: assumption. }
   lift (λ x, pi1 i j A x t').
   { apply R_pi1_2. 1,2: assumption.
     eapply type_conv. 1: eassumption. apply conv_sigma'. 1: apply conv_refl ; assumption.
     assumption. }
-  eapply (rtc_lift (λ x, pi1 i j x B' t')). 1,3: eassumption.
+  eapply (C_lift (λ x, pi1 i j x B' t')). 1,3: eassumption.
   intros s s' hs hss'.
   eapply R_conv.
   - apply R_pi1_1. 1: assumption.
@@ -425,18 +543,18 @@ Proof.
   - apply conv_sym. assumption.
 Qed.
 
-Lemma rtc_pi2 Γ i j A B t A' B' t' :
+Lemma cong_pi2 Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Sigma i j A B →
-  rtc R Γ (lsucc i) (Sort i) A A' →
-  rtc R (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rtc R Γ (lmax i j) (Sigma i j A B) t t' →
-  rtc R Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
+  C Γ (lsucc i) (Sort i) A A' →
+  C (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
+  C Γ (lmax i j) (Sigma i j A B) t t' →
+  C Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rtc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B) by eauto using rtc_sound.
+  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using C_sound.
+  assert (ht' : Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B) by eauto using C_sound.
   assert (hp : Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A B t' : A).
   { econstructor. all: eauto using conv_refl. }
   lift (λ x, pi2 i j A B x).
@@ -453,7 +571,7 @@ Proof.
       { eapply conv_sym. econstructor. 1: assumption. 1: apply conv_refl ; assumption.
         all: assumption. }
       eapply conv_subst1. 2: eassumption. apply conv_sym. assumption. }
-  eapply (rtc_lift (λ x, pi2 i j x B' t')). 1,3: eassumption.
+  eapply (C_lift (λ x, pi2 i j x B' t')). 1,3: eassumption.
   intros s s' hs hss'.
   assert (hS : Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j s B' : Sort (lmax i j)).
   { apply conv_sigma'. all: assumption. }
@@ -467,31 +585,21 @@ Proof.
     apply conv_sym. assumption.
 Qed.
 
-Lemma rtc_succ Γ t t' :
-  rtc R Γ lzero Nat t t' →
-  rtc R Γ lzero Nat (succ t) (succ t').
-Proof.
-  intros h. induction h.
-  - apply rt_step. eauto.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma rtc_rec Γ l P t a b P' t' a' b' :
+Lemma cong_rec Γ l P t a b P' t' a' b' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
   Γ ⊢< lzero > t : Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
   Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
-  rtc R (Γ ,, (lzero , Nat)) (lsucc l) (Sort l) P P' →
-  rtc R Γ lzero Nat t t' →
-  rtc R Γ l (P <[ zero .. ]) a a' →
-  rtc R (Γ ,, (lzero , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
-  rtc R Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
+  C (Γ ,, (lzero , Nat)) (lsucc l) (Sort l) P P' →
+  C Γ lzero Nat t t' →
+  C Γ l (P <[ zero .. ]) a a' →
+  C (Γ ,, (lzero , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
+  C Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
 Proof.
   intros hP ht ha hb hPP htt haa hbb.
-  assert (ht' : Γ ⊢< lzero > t ≡ t' : Nat) by eauto using rtc_sound.
-  assert (ha' : Γ ⊢< l > a' : P <[ zero .. ]) by eauto using rtc_typing.
-  assert (hb' : Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using rtc_typing.
+  assert (ht' : Γ ⊢< lzero > t ≡ t' : Nat) by eauto using C_sound.
+  assert (ha' : Γ ⊢< l > a' : P <[ zero .. ]) by eauto using cong_typing.
+  assert (hb' : Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using cong_typing.
   lift (λ x, rec l P x a b).
   { eapply R_conv.
     - apply R_rec_2. all: assumption.
@@ -504,7 +612,7 @@ Proof.
   { eapply R_conv.
     - apply R_rec_4. all: try eassumption. eapply validity_conv_right. eassumption.
     - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
-  eapply (rtc_lift (λ x, rec l x t' a' b')). 1,3: eassumption.
+  eapply (C_lift (λ x, rec l x t' a' b')). 1,3: eassumption.
   intros s s' hs hss'.
   eapply R_conv.
   - apply R_rec_1. 1: assumption.
@@ -516,6 +624,34 @@ Proof.
       eapply type_conv. 1: eassumption. apply conv_psucc. assumption.
   - apply conv_sym. eapply conv_subst1. 1: eassumption. assumption.
 Qed.
+
+End Closure.
+
+(** Instances for the two closures *)
+
+Lemma rtc_trans Γ l T a b c : rtc R Γ l T a b → rtc R Γ l T b c → rtc R Γ l T a c.
+Proof. apply rt_trans. Qed.
+
+Lemma rstc_trans Γ l T a b c : rstc R Γ l T a b → rstc R Γ l T b c → rstc R Γ l T a c.
+Proof. apply rst_trans. Qed.
+
+Definition rtc_Pi := cong_Pi (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_Sigma := cong_Sigma (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_lam := cong_lam (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_app := cong_app (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_pair := cong_pair (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_pi1 := cong_pi1 (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_pi2 := cong_pi2 (rtc R) rtc_trans rtc_sound rtc_lift.
+Definition rtc_rec := cong_rec (rtc R) rtc_trans rtc_sound rtc_lift.
+
+Definition rstc_Pi := cong_Pi (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_Sigma := cong_Sigma (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_lam := cong_lam (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_app := cong_app (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_pair := cong_pair (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_pi1 := cong_pi1 (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_pi2 := cong_pi2 (rstc R) rstc_trans rstc_sound rstc_lift.
+Definition rstc_rec := cong_rec (rstc R) rstc_trans rstc_sound rstc_lift.
 
 End Congruence.
 

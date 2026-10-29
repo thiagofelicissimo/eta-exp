@@ -29,7 +29,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Levels and judgements.** The level `l⁺` of the paper is `lsucc l`, `i ∨ j` is `lmax i j`, `0` is `lzero`, and the universe `U_l` is `Sort l`. The judgements are written `Γ ⊢< l > t : A` and `Γ ⊢< l > t ≡ u : A`, and the typed relations of the paper similarly, for instance `Γ ⊢< l > t ⇛η u : A`, `Γ ⊢< l > t ≈ u : A` (annotation irrelevance) and `Γ ⊢nf< l > v : A` (long normal forms).
 - **Binders.** In `Pi i j A B`, `lam i j A B t`, `app i j A B t u`, `Sigma i j A B`, `pair i j A B a b`, `pi1 i j A B t` and `pi2 i j A B t`, the annotation `B` (and the body `t` of an abstraction) is below a binder. In `rec l P n a b`, the motive `P` has one bound variable, and the step case `b` has two: the index `var 1 : ℕ` and the result of the recursive call `var 0`. The paper's `b[m/x, r/y]` is `b <[ r .: m .. ]`, and `P[suc x/z]` is `P <[ psucc ]`.
 - **Injectivity.** Hypothesis 2.8 is the type class `Injectivity`, of which the results that use it take an instance as argument.
-- **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through lemmas that apply the congruence rules of a relation to a term whose immediate subterms are convertible to the ones of a reference term, with premises at the reference term: `peta_*_at` for `⇛η`, `ai_*_at` for annotation irrelevance, and the congruence rules of reflexive-transitive closures of typed relations in [`Congruence.v`](rocq/theories/Congruence.v), which give the composition of steps used in the proofs of Lemma 6.2(5) and Corollary 9.7. The premises of Definition 2.6 are therefore implicit.
+- **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through lemmas that apply the congruence rules of a relation to a term whose immediate subterms are convertible to the ones of a reference term, with premises at the reference term: `peta_*_at` for `⇛η`, `ai_*_at` for annotation irrelevance, and the congruence rules of reflexive-transitive and reflexive-symmetric-transitive closures of typed relations in [`Congruence.v`](rocq/theories/Congruence.v), which give the composition of steps used in the proofs of Lemmas 4.12 and 6.2(5). The premises of Definition 2.6 are therefore implicit.
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 6.4, with one inversion lemma for each constructor.
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `Γ ⊢ T ▹ h` (`neg_form Γ T h`) states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 11.2(3), the list `ν̄'` is computed by `last_forms H m`.
@@ -75,6 +75,8 @@ Line numbers refer to the current version of the files.
 | Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L155), [`etas_subst`](rocq/theories/NegativeTypes.v#L162), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L184), [`etas_typing`](rocq/theories/NegativeTypes.v#L202) |
 | Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L78) |
 | Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L240), [`red_eta_typing_l`](rocq/theories/Reduction.v#L251), [`red_eta_typing_r`](rocq/theories/Reduction.v#L258) |
+| Definition 4.11 (βη-reduction) | [`red_be`](rocq/theories/BetaEta.v#L25), [`convr`](rocq/theories/BetaEta.v#L35) |
+| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L120), [`conv_convr`](rocq/theories/BetaEta.v#L181) |
 | **Section 6: parallel η-expansion** | |
 | Definition 6.1 (parallel η-expansion) | [`peta`](rocq/theories/ParallelEta.v#L27) |
 | Lemma 6.2 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/ParallelEta.v#L122), [`peta_conv_sound`](rocq/theories/ParallelEta.v#L131), [`peta_ren`](rocq/theories/ParallelEta.v#L217), [`peta_conv_ctx`](rocq/theories/ParallelEta.v#L427), [`red_eta_peta`](rocq/theories/ParallelEta.v#L465), [`peta_red_eta`](rocq/theories/ParallelEta.v#L488) |
@@ -103,11 +105,9 @@ Line numbers refer to the current version of the files.
 | Lemma 9.1 (strip) | [`strip`](rocq/theories/AbstractRewriting.v#L44), [`strip_nsteps`](rocq/theories/AbstractRewriting.v#L200) |
 | Lemma 9.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L94) |
 | Lemma 9.3 (Hindley–Rosen) | [`hindley_rosen`](rocq/theories/AbstractRewriting.v#L220) |
-| Definition 9.4 (βη-reduction) | [`red_be`](rocq/theories/Confluence.v#L22), [`convr`](rocq/theories/Confluence.v#L32) |
-| Definition 9.5 | [`tpbeta`](rocq/theories/Confluence.v#L37), [`pred_be`](rocq/theories/Confluence.v#L44) |
-| Theorem 9.6 (confluence) | [`confluence`](rocq/theories/Confluence.v#L144) |
-| Corollary 9.7 (Church–Rosser) | [`conv_joinable_gen`](rocq/theories/Confluence.v#L224), [`church_rosser`](rocq/theories/Confluence.v#L377) |
-| Lemma 9.8 | [`conv_convr`](rocq/theories/Confluence.v#L401) |
+| Definition 9.4 | [`tpbeta`](rocq/theories/Confluence.v#L22), [`pred_be`](rocq/theories/Confluence.v#L29) |
+| Theorem 9.5 (confluence) | [`confluence`](rocq/theories/Confluence.v#L83) |
+| Corollary 9.6 (Church–Rosser) | [`church_rosser`](rocq/theories/Confluence.v#L126) |
 | **Section 10: transporting reductions along annotation irrelevance** | |
 | Proposition 10.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
 | Lemma 10.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L464) |

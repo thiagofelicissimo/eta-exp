@@ -754,7 +754,7 @@ The converse holds for long normal forms of the same type. Its proof follows the
 
 \section{Reduction}\label{sec:reduction}
 
-The reductions defined in this section are not part of the specification of the type theory, which consists of typing and conversion: they are tools to study conversion and the normalisation algorithm.
+The reductions defined in this section are not part of the specification of the type theory, which consists of typing and conversion: they are tools to study conversion and the normalisation algorithm. They suffice to study conversion, since it is the equivalence closure of their union on well-typed terms (\cref{lem:conv-red}).
 We orient the $\beta$-rules of conversion as usual, and the $\eta$-rules as expansions, as the algorithm does. The other orientation of the $\eta$-rules, as contractions, interacts badly with $\beta$-reduction: in the untyped $\lambda$-calculus with pairs, Klop showed that $\beta$-reduction together with surjective pairing $\pair{\pi_1\,t}{\pi_2\,t} \red t$ is not confluent.
 Since $\eta$-expansion depends on types, it is a typed relation, while $\beta$-reduction is defined on raw terms.
 
@@ -934,6 +934,29 @@ Assuming \cref{hyp:injectivity}, $\Nat$ is not negative, so the principal argume
 
 For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \redde u : T$ for the reflexive-transitive closure of the relation $\Gamma \vdash_l {-} \rede {-} : T$. By \cref{lem:eta-basic}, all the terms of such a sequence have type $T$ in $\Gamma$, and are convertible to each other.
 
+\subsection{$\beta\eta$-reduction and conversion}\label{sec:betaeta}
+
+We now put $\beta$-reduction and $\eta$-expansion together, and show that they generate conversion. This justifies the study of reduction in the rest of this report: questions about conversion, such as the completeness of the normalisation algorithm, become questions about sequences of reduction steps.
+
+\begin{definition}[$\beta\eta$-reduction]\label{def:betaeta}
+  We write $\Gamma \vdash_l t \redbe u : T$ if either $t \redb u$ and $\Gamma \vdash_l t \equiv u : T$, or $\Gamma \vdash_l t \rede u : T$.
+  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \reddbe u : T$ for the reflexive-transitive closure of this relation, and $\Gamma \vdash_l t \convr u : T$ for its reflexive-symmetric-transitive closure.
+\end{definition}
+
+The $\beta$-steps are thus restricted to convertible terms of type $T$, as are the $\eta$-steps by \cref{lem:eta-basic}. Hence all the terms of a sequence $\Gamma \vdash_l t \convr u : T$ are convertible to each other, and well typed as soon as one of them is. Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:pbeta-sr}), so that the condition on the $\beta$-steps amounts to $\Gamma \vdash_l t : T$; asking for the conversion instead makes the following lemma independent of this hypothesis.
+
+\begin{lemma}[Conversion and $\beta\eta$-reduction]\label{lem:conv-red}
+  $\Gamma \vdash_l t \equiv u : T$ if and only if $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t \convr u : T$.
+\end{lemma}
+\begin{proof}
+  The converse implication follows from the remark above, by reflexivity, symmetry and transitivity of conversion. We show the direct implication by induction on the derivation of $\Gamma \vdash_l t \equiv u : T$, the typing of $t$ following from validity.
+  \begin{itemize}
+    \item Reflexivity, symmetry and transitivity follow from the ones of $\convr$. For the conversion of types, both kinds of steps are closed under the conversion of types, by the conversion rule of conversion for $\beta$-steps and by the conversion rule of $\rede$ for $\eta$-steps.
+    \item The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the negative canonical type read off the syntactic type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$.
+    \item Congruence rules. The induction hypothesis relates the corresponding immediate subterms of $t$ and $u$ by $\convr$, at the corresponding premises, and we relate $t$ and $u$ by replacing their subterms one after the other. By the remark above, the terms of each of these sequences are well typed and convertible to the original subterm. Hence, by context conversion, each of their steps, forward or backward, is lifted to a step between the whole terms, with the typing premises of the source for the other subterms: by the compatible closure of $\redb$ and the congruence rule of conversion for $\beta$-steps, and by a congruence rule of $\rede$ for $\eta$-steps, followed in both cases by the conversion of types. \qedhere
+  \end{itemize}
+\end{proof}
+
 \section{The proof in a nutshell}\label{sec:nutshell}
 
 This section gives an overview of the proof of our main result, the completeness of the algorithm: we explain its structure top-down, illustrate each step with diagrams, and point to the sections where the details are given. We leave contexts, levels and types implicit, and label each diagram stating a result with the reference of that result. The heart of the proof of completeness of the algorithm (\cref{thm:algorithm}) is the factorisation of conversion to long normal forms: assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
@@ -952,8 +975,8 @@ Its proof, in the diagram below, rests on three building blocks: the Church--Ros
   \end{tikzcd}
 \]
 
-\paragraph{Church--Rosser (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
-Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. This follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
+\paragraph{Church--Rosser (\cref{sec:betaeta,sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
+Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. Since conversion is the equivalence closure of this reduction on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
 \[
   \begin{tikzcd}[row sep=3em, column sep=4.5em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:peta-diamond}}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
@@ -1411,7 +1434,7 @@ By contrast, treating the congruence cases of abstractions and pairs as the case
 
 \section{Confluence}\label{sec:confluence}
 
-We now show that $\beta$-reduction together with $\eta$-expansion is confluent on well-typed terms, and that it generates conversion.
+We now show that $\beta\eta$-reduction (\cref{def:betaeta}) is confluent on well-typed terms. Since it generates conversion (\cref{lem:conv-red}), convertible terms thus have a common reduct.
 
 \subsection{Abstract rewriting}\label{sec:abstract-rewriting}
 
@@ -1448,21 +1471,14 @@ The following is the Hindley--Rosen lemma~\cite{bezem2003term}, in the form in w
 
 \subsection{Confluence of $\beta$-reduction and $\eta$-expansion}
 
-\begin{definition}[$\beta\eta$-reduction]\label{def:betaeta}
-  We write $\Gamma \vdash_l t \redbe u : T$ if either $\Gamma \vdash_l t : T$ and $t \redb u$, or $\Gamma \vdash_l t \rede u : T$.
-  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \reddbe u : T$ for the reflexive-transitive closure of this relation, and $\Gamma \vdash_l t \convr u : T$ for its reflexive-symmetric-transitive closure.
-\end{definition}
-
-Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:pbeta-sr}), so all the terms of such sequences have type $T$ in $\Gamma$.
-
 We will show confluence by applying the results of \cref{sec:abstract-rewriting} to the union of the two parallel reductions, which is also used in the rest of this report.
 
 \begin{definition}\label{def:R}
   We write $\Gamma \vdash_l t \Redb u : T$ when $t \Redb u$ and $\Gamma \vdash_l t \equiv u : T$. For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$.
 \end{definition}
 
-Like $\eta$-expansion, the relation $\Gamma \vdash_l t \Redb u : T$ is thus a typed version of parallel $\beta$-reduction. Assuming \cref{hyp:injectivity}, by \cref{lem:pbeta-sr}, it holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$.
-By \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, assuming \cref{hyp:injectivity}, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
+Like the $\beta$-steps of \cref{def:betaeta}, the relation $\Gamma \vdash_l t \Redb u : T$ is thus restricted to convertible terms of type $T$. Assuming \cref{hyp:injectivity}, by \cref{lem:pbeta-sr}, it holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$.
+By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \reddbe t_1 : T$ and $\Gamma \vdash_l t \reddbe t_2 : T$, then $\Gamma \vdash_l t_1 \reddbe t_3 : T$ and $\Gamma \vdash_l t_2 \reddbe t_3 : T$ for some $t_3$.
@@ -1478,24 +1494,7 @@ By \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), 
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$, then $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l u \reddbe w : T$ for some $w$.
 \end{corollary}
 \begin{proof}
-  We first note that a $\beta$-step $\Gamma \vdash_l t \redbe u : T$ gives $\Gamma \vdash_l t \equiv u : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:pbeta-sr}, and so does an $\eta$-step, by \cref{lem:eta-basic}. Hence, by transitivity of conversion, the terms of a sequence $\Gamma \vdash_l t \reddbe w : T$ are convertible to $t$, and well typed if $t$ is.
-
-  We proceed by induction on the derivation of $\Gamma \vdash_l t \equiv u : T$.
-  \begin{itemize}
-    \item Reflexivity, symmetry and the conversion of types. For reflexivity, we take $w := t$, and symmetry follows from the induction hypothesis. The rule of conversion of types follows from the fact that both kinds of steps are closed under the conversion of types, by the conversion rule of typing for $\beta$-steps and by the conversion rule of $\rede$ for $\eta$-steps.
-    \item Transitivity. If $\Gamma \vdash_l t \equiv v : T$ and $\Gamma \vdash_l v \equiv u : T$, the induction hypothesis gives $w_1$ and $w_2$ with $\Gamma \vdash_l t \reddbe w_1 : T$, $\Gamma \vdash_l v \reddbe w_1 : T$, $\Gamma \vdash_l v \reddbe w_2 : T$ and $\Gamma \vdash_l u \reddbe w_2 : T$. By \cref{thm:confluence} applied to the two sequences from $v$, $w_1$ and $w_2$ have a common reduct $w$, which is a common reduct of $t$ and $u$.
-    \item The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the negative canonical type read off the syntactic type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$. In both cases, we take $w := u$.
-    \item Congruence rules. The induction hypothesis gives common reducts of the corresponding immediate subterms of $t$ and $u$, at the corresponding premises, and we reduce $t$ and $u$ to the same term by replacing their subterms one after the other, as in the proof of \cref{lem:peta-basic}(5). By the remark above, the intermediate terms of these sequences are well typed and convertible to the original subterms. Hence, by context conversion, each step for a subterm is lifted to a step for the whole term: by the compatible closure for $\beta$-steps, and by a congruence rule of $\rede$ followed by the conversion rule for $\eta$-steps. \qedhere
-  \end{itemize}
-\end{proof}
-
-Conversely, conversion is the equivalence closure of $\beta\eta$-reduction on well-typed terms.
-
-\begin{lemma}\label{lem:conv-red}
-  Assume \cref{hyp:injectivity}. Then $\Gamma \vdash_l t \equiv u : T$ if and only if $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t \convr u : T$.
-\end{lemma}
-\begin{proof}
-  The direct implication follows from \cref{cor:church-rosser}, since $t$ is well typed by validity. For the converse implication, each step of the sequence is a conversion, as noted in the proof of \cref{cor:church-rosser}, and we conclude by symmetry and transitivity of conversion, the terms of the sequence being well typed by induction on its length.
+  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr u : T$. We proceed by induction on the number of steps of this sequence. If it is empty, we take $w := t$. Otherwise, its first step goes from $t$ to some $v$, forward or backward, and the induction hypothesis gives $\Gamma \vdash_l v \reddbe w' : T$ and $\Gamma \vdash_l u \reddbe w' : T$ for some $w'$. If $\Gamma \vdash_l t \redbe v : T$, we take $w := w'$. If $\Gamma \vdash_l v \redbe t : T$, then \cref{thm:confluence}, applied to this step and to $\Gamma \vdash_l v \reddbe w' : T$, gives $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l w' \reddbe w : T$ for some $w$, and we conclude since $\Gamma \vdash_l u \reddbe w' \reddbe w : T$.
 \end{proof}
 
 \begin{remark}\label{rem:confluence-hyp}

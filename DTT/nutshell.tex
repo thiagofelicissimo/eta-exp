@@ -125,7 +125,7 @@ Its proof, in the diagram below, rests on three building blocks: the Church--Ros
 \]
 
 \paragraph{Church--Rosser.}
-Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. This follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
+Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. Since conversion is the equivalence closure of this reduction on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
 \[
   \begin{tikzcd}[row sep=3em, column sep=4.5em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
