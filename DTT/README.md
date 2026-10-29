@@ -35,7 +35,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 11.2(3), the list `ν̄'` is computed by `last_forms H m`.
 - **Shapes.** Lemma 6.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 12.2(2).
 - **Parallel reductions with sizes.** In Section 13, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 13.4 are weighted counts `occ e t`, so that they can be pushed under binders.
-- **The algorithm.** The four judgements of Definition 14.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Definition 13.1) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+- **The algorithm.** The four judgements of Definition 14.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 14) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
 The following table links the definitions and results of the paper to the formalisation.
 Line numbers refer to the current version of the files.
@@ -126,24 +126,24 @@ Line numbers refer to the current version of the files.
 | Corollary 12.6 | [`erasure_conv`](rocq/theories/LongForms.v#L373) |
 | Theorem 12.7 | [`long_factorisation`](rocq/theories/LongForms.v#L384) |
 | **Section 13: weak head factorisation** | |
-| Definition 13.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L520), [`wnf`](rocq/theories/WeakHeadFactorisation.v#L465), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L468), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L475), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L512) |
-| Definition 13.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L569) |
-| Lemma 13.3 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L599), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L617), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L634) |
+| Definition 13.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
+| Definition 13.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
+| Lemma 13.3 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L542), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L560), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L577) |
 | Lemma 13.4 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L368), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L414) |
-| Lemma 13.5 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L659), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L731) |
-| Lemma 13.6 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L741) |
-| Lemma 13.7 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L756) |
-| Theorem 13.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L772) |
+| Lemma 13.5 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L602), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L674) |
+| Lemma 13.6 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L684) |
+| Lemma 13.7 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L699) |
+| Theorem 13.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L715) |
 | **Section 14: completeness of type-directed normalisation** | |
-| Definition 14.1 (normalisation algorithm) | [`whnf_ntype`](rocq/theories/Algorithm.v#L27), [`algo`](rocq/theories/Algorithm.v#L35) |
-| Lemma 14.2 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L205) |
-| Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L226) |
-| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L382), [`algo_complete`](rocq/theories/Algorithm.v#L841) |
+| Definition 14.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
+| Lemma 14.2 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L264) |
+| Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L285) |
+| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L441), [`algo_complete`](rocq/theories/Algorithm.v#L900) |
 | Remark 14.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L869), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L897), [`algo_sound_gen`](rocq/theories/Algorithm.v#L913), [`algo_sound`](rocq/theories/Algorithm.v#L1166) |
-| Lemma 14.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1194) |
-| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1318) |
-| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1345) |
+| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L928), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L956), [`algo_sound_gen`](rocq/theories/Algorithm.v#L972), [`algo_sound`](rocq/theories/Algorithm.v#L1225) |
+| Lemma 14.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1253) |
+| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1377) |
+| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1404) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised. Section 5 (the proof in a nutshell) is an overview, with no counterpart in the formalisation.
 The hypothesis of Corollaries 14.8 and 14.9 (reduction-free normalisation) is taken as an assumption.

@@ -1956,10 +1956,8 @@ Since $\beta$-reduction is untyped and ignores the annotations of redexes, the d
     {n \red_{\mathsf{w}} n'}
     {\rec{l}{z}{P}{n}{a}{x}{y}{b} \red_{\mathsf{w}} \rec{l}{z}{P}{n'}{a}{x}{y}{b}}
   \end{mathpar}
-  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure, and $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$.
+  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
 \end{definition}
-
-The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence weak head normal forms are unique: if $t \wnf a$ and $t \wnf b$, then $a = b$.
 
 Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal.
 
@@ -2117,6 +2115,8 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
 We finally study a type-directed normalisation algorithm, of the kind used in proof assistants.
 At a negative type it $\eta$-expands the term, and at other types it computes a weak head normal form, and recursively normalises its subterms.
 The type at which a term is normalised need not be syntactically a type former, but only convertible to one, so the algorithm needs to compute the weak head normal forms of types. Each of its two judgements, for arbitrary terms and for neutral terms, therefore comes with a variant: the main judgement first computes the weak head normal form of the type, and then proceeds according to its shape; and the judgement for neutral terms, which synthesises their types, computes the weak head normal form of the synthesised type before eliminating a neutral term.
+
+We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence weak head normal forms are unique: if $t \wnf a$ and $t \wnf b$, then $a = b$.
 
 \begin{definition}[Normalisation algorithm]\label{def:algorithm}
   We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the spine $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
@@ -2318,7 +2318,7 @@ Conversely, on well-typed inputs, the algorithm only returns long normal forms c
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  We use that weak head normal forms are unique (\cref{sec:w}).
+  We use that weak head normal forms are unique.
   We proceed by simultaneous induction on the first derivations, inverting the second ones.
   For (1), the weak head normal forms $C$ and $C'$ of $T$ given by the two derivations are equal, and we conclude by (2).
   For (2), the rule is determined by the shape of $C$, except at $\Nat$ and at universes, where it is determined by the weak head normal form of $t$, which is unique: it is $\zero$, a successor, a type former, or, for the rule for neutral terms, a spine. The rule for neutral terms does not apply at $\Pi$-types, $\Sigma$-types and $\Unit$, by its premise. In each case, we conclude by the induction hypotheses.
