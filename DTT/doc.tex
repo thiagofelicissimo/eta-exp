@@ -1544,8 +1544,8 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \annirr u : T$ and $u \Redb u'$, then $t \Redb t'$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $t'$.
   \[
     \begin{tikzcd}
-      t \arrow[r, Rightarrow, dashed, "\beta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
-      u \arrow[r, Rightarrow, "\beta"'] & u'
+      u \arrow[r, Rightarrow, "\beta"] \arrow[d, no head, "\annirr"'] & u' \arrow[d, dashed, no head, "\annirr"] \\
+      t \arrow[r, Rightarrow, dashed, "\beta"'] & t'
     \end{tikzcd}
   \]
 \end{lemma}
