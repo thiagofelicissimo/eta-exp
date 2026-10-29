@@ -118,9 +118,9 @@ Line numbers refer to the current version of the files.
 | Lemma 11.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1032), [`postpone_normal`](rocq/theories/Postponement.v#L1067) |
 | Theorem 11.6 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1109) |
 | Lemma 11.8 | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1238) |
-| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1334), [`red_be_star_spine`](rocq/theories/Postponement.v#L1432), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1446), [`spine_pred_beta`](rocq/theories/Postponement.v#L1467) |
+| Lemma 11.9 | [`peta_spine_etas`](rocq/theories/Postponement.v#L1339), [`red_be_star_spine`](rocq/theories/Postponement.v#L1437), [`pred_be_star_spine`](rocq/theories/Postponement.v#L1451), [`spine_pred_beta`](rocq/theories/Postponement.v#L1472) |
 | **Section 12: reducts of η-long β-normal forms** | |
-| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1479), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 12.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1155), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1484), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
 | Lemma 12.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
 | Theorem 12.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
 | Corollary 12.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |
@@ -138,13 +138,13 @@ Line numbers refer to the current version of the files.
 | **Section 14: completeness of type-directed normalisation** | |
 | Definition 14.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
 | Lemma 14.2 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L264) |
-| Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L285) |
-| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L441), [`algo_complete`](rocq/theories/Algorithm.v#L900) |
+| Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L286) |
+| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L442), [`algo_complete`](rocq/theories/Algorithm.v#L901) |
 | Remark 14.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L928), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L956), [`algo_sound_gen`](rocq/theories/Algorithm.v#L972), [`algo_sound`](rocq/theories/Algorithm.v#L1225) |
-| Lemma 14.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1253) |
-| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1377) |
-| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1404) |
+| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L929), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L957), [`algo_sound_gen`](rocq/theories/Algorithm.v#L973), [`algo_sound`](rocq/theories/Algorithm.v#L1226) |
+| Lemma 14.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1254) |
+| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1378) |
+| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1405) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised. Section 5 (the proof in a nutshell) is an overview, with no counterpart in the formalisation.
 The hypothesis of Corollaries 14.8 and 14.9 (reduction-free normalisation) is taken as an assumption.

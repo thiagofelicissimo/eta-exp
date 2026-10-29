@@ -1759,7 +1759,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
 \begin{lemma}\label{lem:canonical-red}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ with $\cconv{\Gamma}{C''}{C}$.
 \end{lemma}
 \begin{proof}
   In this proof, we say that a term has the \emph{shape} of $C$ if it is a canonical type built with the same type former and the same levels as $C$.
@@ -1767,7 +1767,7 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
   Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} C''$ for some $C''$ with the shape of $C$, by induction on $k$. If $k = 0$, we take $C'' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} C_1$ for some $C_1$ with the shape of $C$.
   If $T \Redb T_1$, we take $C'' := C_1$.
   If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal}, applied to $T \Rede T_1 \mathrel{\Red_\beta^*} C_1$ followed by the empty sequence of $\Rede$-steps, gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $C_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. By \cref{lem:pbeta-basic}(3), $s'$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s$, and since $s$ is a type former, so does $v$ by \cref{lem:eta-inv-elim}(1). We take $C'' := v$.
-  We conclude by \cref{lem:pbeta-basic}(2).
+  We conclude by \cref{lem:pbeta-basic}(2): $T \reddb C''$, so $\Gamma \vdash C'' \equiv T \equiv C : \Univ{l}$, and $\cconv{\Gamma}{C''}{C}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 For spines, the argument is similar, but the reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded. For instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
@@ -2226,7 +2226,7 @@ The algorithm computes the weak head normal form of the type of every term it no
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$.
 \end{lemma}
 \begin{proof}
-  By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which is built with the same type former as $C''$ by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C' \equiv T \equiv C : \Univ{l}$, so $\cconv{\Gamma}{C'}{C}$ by \cref{hyp:injectivity}.
+  By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C' \equiv T \equiv C : \Univ{l}$, so $\cconv{\Gamma}{C'}{C}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 The types of neutral long normal forms also reach weak head normal forms.
