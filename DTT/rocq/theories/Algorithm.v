@@ -258,9 +258,9 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normal forms of canonical types (Lemma 14.2) *)
+(** ** Weak head normal forms of types (Lemma 14.2) *)
 
-(** Lemma 14.2 *)
+(** Lemma 14.2(1) *)
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -281,8 +281,21 @@ Proof.
   - apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** ** Weak head normal forms of the types of neutral forms (Lemma 14.3) *)
+(** Lemma 14.2(2) *)
+Lemma spine_whnf Γ l T V :
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  spine V →
+  ∃ C, T ↘w C ∧ spine C.
+Proof.
+  intros h hs.
+  destruct (spine_pred_beta _ _ _ _ h hs) as (S' & hTS' & hS').
+  destruct (w_factorisation _ _ hTS') as (C & hTC & hCS').
+  assert (hCs : spine C) by (eapply pred_iota_star_spine ; eassumption).
+  exists C. split. 2: assumption. split. 1: assumption.
+  intros C' hC. eapply spine_red_w. all: eassumption.
+Qed.
 
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 14.3). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -297,18 +310,13 @@ Proof.
     inversion hCV. subst. exists (Sort k). split. 1: assumption.
     split. 2: (intros hh ; inversion hh).
     intros C' hC'. inversion hC'.
-  - destruct (spine_pred_beta _ _ _ _ h hs) as (S' & hTS' & hS').
-    destruct (w_factorisation _ _ hTS') as (C & hTC & hCS').
-    assert (hCs : spine C) by (eapply pred_iota_star_spine ; eassumption).
-    assert (hCw : wnf C) by (intros C' hC ; eapply spine_red_w ; eassumption).
-    exists C. split. 1: (split ; assumption).
-    split.
-    + assumption.
-    + intros hh. destruct hh. all: inversion hCs.
+  - destruct (spine_whnf _ _ _ _ h hs) as (C & hTC & hCs).
+    exists C. split. 1: assumption. split. 1: apply hTC.
+    intros hh. destruct hh. all: inversion hCs.
 Qed.
 
 
-(** ** Completeness (Theorem 14.4) *)
+(** ** Completeness (Theorem 14.3) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -897,7 +905,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 14.4 *)
+(** Theorem 14.3 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -909,7 +917,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 14.6) *)
+(** ** Soundness (Lemma 14.5) *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -1222,7 +1230,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 14.6 *)
+(** Lemma 14.5 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -1231,7 +1239,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 14.7) *)
+(** ** Determinism of the algorithm (Lemma 14.6) *)
 
 (** Two weak head normal forms of the same term are equal; when they have different
   shapes, or when one of them is a spine and the other is not, this is a
@@ -1250,7 +1258,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 14.7 *)
+(** Lemma 14.6 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -1374,7 +1382,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 14.8 *)
+(** Corollary 14.7 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1401,7 +1409,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 14.9 *)
+(** Corollary 14.8 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

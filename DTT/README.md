@@ -82,7 +82,7 @@ Line numbers refer to the current version of the files.
 | Lemma 6.4 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L570), [`peta_inv`](rocq/theories/ParallelEta.v#L682) |
 | Theorem 6.5 (diamond property for ⇛η) | [`peta_diamond`](rocq/theories/ParallelEta.v#L960) |
 | Lemma 6.6 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L374) |
-| Lemma 6.7 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L1064), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L1076), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L1088) |
+| Remark 6.7 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L1064), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L1076), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L1088) |
 | Lemma 6.8(1) (inversion of ⇛η*) | [`shape`](rocq/theories/ParallelEta.v#L1145), [`peta_star_inv_shape`](rocq/theories/ParallelEta.v#L1226) |
 | Lemma 6.8(2) | [`peta_star_inv_var`](rocq/theories/ParallelEta.v#L1306), [`peta_star_inv_zero`](rocq/theories/ParallelEta.v#L1317), [`peta_star_inv_succ`](rocq/theories/ParallelEta.v#L1328), [`peta_star_inv_app`](rocq/theories/ParallelEta.v#L1342), [`peta_star_inv_pi1`](rocq/theories/ParallelEta.v#L1375), [`peta_star_inv_pi2`](rocq/theories/ParallelEta.v#L1404), [`peta_star_inv_rec`](rocq/theories/ParallelEta.v#L1433) |
 | Lemma 6.8(3) | [`peta_star_spine`](rocq/theories/ParallelEta.v#L1479) |
@@ -138,14 +138,13 @@ Line numbers refer to the current version of the files.
 | Theorem 13.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L715) |
 | **Section 14: completeness of type-directed normalisation** | |
 | Definition 14.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
-| Lemma 14.2 (weak head normal forms of canonical types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L264) |
-| Lemma 14.3 | [`neutral_type_whnf`](rocq/theories/Algorithm.v#L286) |
-| Theorem 14.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L442), [`algo_complete`](rocq/theories/Algorithm.v#L901) |
-| Remark 14.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 14.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L929), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L957), [`algo_sound_gen`](rocq/theories/Algorithm.v#L973), [`algo_sound`](rocq/theories/Algorithm.v#L1226) |
-| Lemma 14.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1254) |
-| Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1378) |
-| Corollary 14.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1405) |
+| Lemma 14.2 (weak head normal forms of types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L264), [`spine_whnf`](rocq/theories/Algorithm.v#L285) |
+| Theorem 14.3 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L450), [`algo_complete`](rocq/theories/Algorithm.v#L909) |
+| Remark 14.4 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Lemma 14.5 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L937), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L965), [`algo_sound_gen`](rocq/theories/Algorithm.v#L981), [`algo_sound`](rocq/theories/Algorithm.v#L1234) |
+| Lemma 14.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1262) |
+| Corollary 14.7 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1386) |
+| Corollary 14.8 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1413) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised. Section 5 (the proof in a nutshell) is an overview, with no counterpart in the formalisation.
-The hypothesis of Corollaries 14.8 and 14.9 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollaries 14.7 and 14.8 (reduction-free normalisation) is taken as an assumption.

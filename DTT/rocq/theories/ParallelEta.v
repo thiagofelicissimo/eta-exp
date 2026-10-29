@@ -1059,7 +1059,7 @@ Qed.
   Substitution (Lemma 6.6) is shown above, since the formalisation uses it for context
   conversion. *)
 
-(** ** No expansions at [Nat] (Lemma 6.7) *)
+(** ** No expansions at [Nat] (Remark 6.7) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →

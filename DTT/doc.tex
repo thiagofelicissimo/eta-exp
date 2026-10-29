@@ -600,7 +600,7 @@ We call \emph{spines}, also known as \emph{weak head neutral terms}, the variabl
 
 The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
 In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires $\eta$-postponement (see the proof of \cref{lem:long-cd}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
-The condition does not require the arguments of a spine type to be normal: the normalisation algorithm of \cref{sec:algorithm} only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:neutral-type-whnf}.
+The condition does not require the arguments of a spine type to be normal: the normalisation algorithm of \cref{sec:algorithm} only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:canonical-whnf}.
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
 For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal forms of the same type, which are convertible and related by annotation irrelevance, but distinct.
@@ -1159,13 +1159,9 @@ We now show further properties of parallel $\eta$-expansion, which are not neede
   For the expansion rule, $t' = \etaexp{\nu}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{\nu}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, \cref{lem:iterated}(3), applied to the list $\nu$, gives $\negh{\Delta}{T[\sigma']}{\nu[\sigma']}$, and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{\nu[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{\nu[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{\nu[\sigma']}{t_0[\sigma']} = \etaexp{\nu}{t_0}[\sigma'] = t'[\sigma']$.
 \end{proof}
 
-\begin{lemma}[No expansions at $\Nat$]\label{lem:peta-nat}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions.
-  In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$.
-\end{lemma}
-\begin{proof}
-  If $\overline{\nu}$ contained an element $\nu$, then $\negh{\Gamma}{T}{\nu}$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$ would give, by uniqueness of types, $l_\nu = 0$ and $\Gamma \vdash \Nat \equiv \nu : \Univ{0}$, which is impossible by \cref{hyp:injectivity}, since $\nu$ is built with $\Pi$, $\Sigma$ or $\mathbf{1}$. The second part follows, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
-\end{proof}
+\begin{remark}[No expansions at $\Nat$]\label{rem:peta-nat}
+  Assuming \cref{hyp:injectivity}, no type convertible to $\Nat$ is negative (\cref{sec:heads}). Hence, if $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions. In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+\end{remark}
 
 Finally, we show the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an abstraction, a pair or $\tunitl{k}$. We write $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$ for a sequence of steps $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(4), $\Gamma \vdash_l v \redde w : T$ implies $\Gamma \vdash_l v \mathrel{\Red_\eta^*} w : T$.
 
@@ -1396,12 +1392,12 @@ We can now show that parallel $\beta$-reduction and parallel $\eta$-expansion co
     We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by the product $\beta$-rule of $\Redb$, and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}, and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
 
     \item Case of the first recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\zero}{a}{x}{y}{b}$ and $t' = a'$ with $a \Redb a'$.
-    By \cref{lem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
+    By \cref{rem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
     By the induction hypothesis, we get $a'''$ with $\Gamma \vdash_l a' \Rede a''' : P[\zero/z]$ and $a_1 \Redb a'''$.
     We take $c''' := a'''$, so that $c \Redb a'''$ by the first recursor $\beta$-rule, and $\Gamma \vdash_l t' \Rede a''' : T$ by the conversion rule.
 
     \item Case of the second recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}$ and $t' = b'[n'/x, r'/y]$, where $r' := \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, with $P \Redb P'$, $n \Redb n'$, $a \Redb a'$ and $b \Redb b'$.
-    By \cref{lem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{a_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $a_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $a$ and $b$ at the corresponding premises.
+    By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{a_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $a_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $a$ and $b$ at the corresponding premises.
     By the induction hypothesis, we get $P''', n''', a'''$ and $b'''$ joining these reductions.
     Let $r''' := \rec{l}{z}{P'''}{n'''}{a'''}{x}{y}{b'''}$ and $c''' := b'''[n'''/x, r'''/y]$.
     By the second recursor $\beta$-rule, $c \Redb c'''$.
@@ -1657,7 +1653,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   We proceed by cases on $t$.
   \begin{itemize}
     \item Case of a variable or of a constructor without arguments. Then $c = t = \cd{t}$, and we take $w_c := t$.
-    \item Case of a type former, of an introduction, or of a recursor whose principal argument is neither $\zero$ nor of the form $\suc\,m$. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and similarly for $c$, whose principal argument is then neither $\zero$ nor a successor by \cref{lem:peta-nat}. For each immediate subterm $s$ of $t$ which is not an annotation, the induction hypothesis applied to $s \Rede s_1$, where $s_1$ is the corresponding subterm of $c$, gives $w_s$ with $\cd{s} \Rede w_s$ and $w_s \annirr \cd{s_1}$. We let $w_c$ be obtained from $\cd{t}$ by replacing each $\cd{s}$ by $w_s$, and conclude by the congruence rules of $\Rede$ and $\annirr$.
+    \item Case of a type former, of an introduction, or of a recursor whose principal argument is neither $\zero$ nor of the form $\suc\,m$. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and similarly for $c$, whose principal argument is then neither $\zero$ nor a successor by \cref{rem:peta-nat}. For each immediate subterm $s$ of $t$ which is not an annotation, the induction hypothesis applied to $s \Rede s_1$, where $s_1$ is the corresponding subterm of $c$, gives $w_s$ with $\cd{s} \Rede w_s$ and $w_s \annirr \cd{s_1}$. We let $w_c$ be obtained from $\cd{t}$ by replacing each $\cd{s}$ by $w_s$, and conclude by the congruence rules of $\Rede$ and $\annirr$.
     \item Case $t = \app{i}{j}{x}{A}{B}{s}{q}$. Then $c = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1}$ with $\Gamma \vdash_{i \vee j} s \Rede s_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $s_1 = \etaexp{\overline{\mu}}{d}$ for some $\overline{\mu}$ and some $d$ such that $\Gamma \vdash_{i \vee j} s \Rede d : \Pit{i}{j}{x}{A}{B}$ by a congruence rule followed by conversions, so $d$ has the same constructor as $s$. The annotations $A_1$ and $B_1$ are convertible to $A$ and $B$, so $\Gamma \vdash_{i \vee j} d : \Pit{i}{j}{x}{A_1}{B_1}$, $\negh{\Gamma}{\Pit{i}{j}{x}{A_1}{B_1}}{\overline{\mu}}$ and $\Gamma \vdash_i q_1 : A_1$ by the conversion rules, and by \cref{lem:cd-eta}(4), $\Gamma \vdash \cd{c} \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})}$, and these terms are equal if $d$ is an abstraction.
     \begin{itemize}
       \item If $s = \lam{i'}{j'}{x}{A'}{B'}{p}$, then $d = \lam{i'}{j'}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_{i'} A' \vdash_{j'} p \Rede p_1 : B'$, and by \cref{hyp:injectivity}, $i = i'$, $j = j'$ and $A'$ is convertible to $A$. Thus $\cd{t} = \cd{p}[\cd{q}/x]$ and $\cd{c} = \cd{p_1}[\cd{q_1}/x]$.
@@ -1665,7 +1661,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
       \item Otherwise, $s$ and $d$ are not abstractions, so $\cd{t} = \app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{s}}{\cd{q}}$ and $\cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} = \app{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{d}}{\cd{q_1}}$. The induction hypothesis, applied to $s \Rede d$ and $q \Rede q_1$, gives $w_s$ and $w_q$, and we take $w_c := \app{i}{j}{x}{\cd{A}}{\cd{B}}{w_s}{w_q}$. Then $\cd{t} \Rede w_c$ by the congruence rule, and $w_c \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} \annirr \cd{c}$.
     \end{itemize}
     \item Case $t = \proj{k}{i}{j}{x}{A}{B}{s}$. Similarly, by \cref{lem:peta-inversion} and \cref{lem:cd-eta}(4), distinguishing whether $s$ is a pair or not.
-    \item Case $t = \rec{l}{z}{P}{n}{a}{x}{y}{b}$ with $n = \zero$ or $n = \suc\,m$. Then $c = \rec{l}{z}{P_1}{n_1}{a_1}{x}{y}{b_1}$, and by \cref{lem:peta-nat}, $n_1 = \zero$ if $n = \zero$, and $n_1 = \suc\,m_1$ with $\Gamma \vdash_0 m \Rede m_1 : \Nat$ if $n = \suc\,m$.
+    \item Case $t = \rec{l}{z}{P}{n}{a}{x}{y}{b}$ with $n = \zero$ or $n = \suc\,m$. Then $c = \rec{l}{z}{P_1}{n_1}{a_1}{x}{y}{b_1}$, and by \cref{rem:peta-nat}, $n_1 = \zero$ if $n = \zero$, and $n_1 = \suc\,m_1$ with $\Gamma \vdash_0 m \Rede m_1 : \Nat$ if $n = \suc\,m$.
     In the first case, $\cd{t} = \cd{a}$ and $\cd{c} = \cd{a_1}$, and we conclude by the induction hypothesis and the conversion rule.
     In the second case, $\cd{t} = \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y]$ and $\cd{c} = \cd{b_1}[\cd{m_1}/x, \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{a_1}}{x}{y}{\cd{b_1}}/y]$. The induction hypothesis gives $w_P$, $w_m$, $w_a$ and $w_b$, and we take $w_c := w_b[w_m/x, \rec{l}{z}{w_P}{w_m}{w_a}{x}{y}{w_b}/y]$. We conclude by the congruence rule for recursors and \cref{lem:peta-subst} for $\Rede$, and by the rule for recursors and \cref{lem:annirr-subst} for $\annirr$. \qedhere
   \end{itemize}
@@ -1833,7 +1829,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \]
     where the equality holds because $d$ is not an abstraction, and we conclude by \cref{lem:annirr-equiv}.
     \item Case $n = \proj{k}{i}{j}{x}{A}{B}{m}$. Similarly, by \cref{lem:cd-eta}(4), since the term $d$ given by the induction hypothesis is not a pair.
-    \item Case $n = \rec{l}{z}{P}{m}{v_1}{x}{y}{v_2}$. Then $c = \rec{l}{z}{P_1}{m_1}{v_1'}{x}{y}{v_2'}$, where $m_1$, $v_1'$ and $v_2'$ are $\Rede$-reducts of $m$, $v_1$ and $v_2$. By the induction hypothesis and \cref{lem:peta-nat}, $m_1 = d$ with $d$ not an introduction and $\Gamma \vdash \cd{m_1} \annirr m$, and $\Gamma \vdash \cd{v_k'} \annirr v_k$ in the corresponding contexts, and $\Gamma, z :_0 \Nat \vdash \cd{P_1} \annirr P$ by (1) for the motive. In particular, $m_1$ is neither $\zero$ nor a successor, so $\cd{c} = \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{v_1'}}{x}{y}{\cd{v_2'}}$, which is related to $n$ by annotation irrelevance.
+    \item Case $n = \rec{l}{z}{P}{m}{v_1}{x}{y}{v_2}$. Then $c = \rec{l}{z}{P_1}{m_1}{v_1'}{x}{y}{v_2'}$, where $m_1$, $v_1'$ and $v_2'$ are $\Rede$-reducts of $m$, $v_1$ and $v_2$. By the induction hypothesis and \cref{rem:peta-nat}, $m_1 = d$ with $d$ not an introduction and $\Gamma \vdash \cd{m_1} \annirr m$, and $\Gamma \vdash \cd{v_k'} \annirr v_k$ in the corresponding contexts, and $\Gamma, z :_0 \Nat \vdash \cd{P_1} \annirr P$ by (1) for the motive. In particular, $m_1$ is neither $\zero$ nor a successor, so $\cd{c} = \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{v_1'}}{x}{y}{\cd{v_2'}}$, which is related to $n$ by annotation irrelevance.
   \end{itemize}
 
   (1) We proceed by cases on the derivation of $\Gamma \vdashnf_l v : T$.
@@ -2223,28 +2219,21 @@ Only the motive of a recursor is read off the term, as it cannot be recovered fr
 The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}. On the other hand, the arguments of type formers and the motives of recursors are normalised.
 The rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
-\subsection{Weak head normal forms of types}\label{sec:whnf-types}
+\subsection{Completeness}\label{sec:whnf-types}
 
-The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We show that types convertible to canonical types, and the types of neutral long normal forms, reach weak head normal forms. Both cases follow from \cref{lem:canonical-red,lem:spine-red} and weak head factorisation.
+The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We first show that types convertible to canonical types or to spines, such as the types of long normal forms, reach weak head normal forms, using \cref{lem:canonical-red,lem:spine-red} and weak head factorisation.
 
-\begin{lemma}[Weak head normal forms of canonical types]\label{lem:canonical-whnf}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$.
+\begin{lemma}[Weak head normal forms of types]\label{lem:canonical-whnf}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash T \equiv V : \Univ{l}$.
+  \begin{enumerate}
+    \item If $V$ is a canonical type, then $T \wnf C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$.
+    \item If $V$ is a spine, then $T \wnf C$ for a spine $C$.
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C' \equiv T \equiv C : \Univ{l}$, so $\cconv{\Gamma}{C'}{C}$ by \cref{hyp:injectivity}.
+  (1) By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} C''$ for some $C$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
+  (2) By \cref{lem:spine-red}, $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments, and thus has no $\red_{\mathsf{w}}$-step.
 \end{proof}
-
-The types of neutral long normal forms also reach weak head normal forms.
-
-\begin{lemma}\label{lem:neutral-type-whnf}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is a positive canonical type or a spine, then $T \wnf C$ for some $C$ which is neither a $\Pi$-type, nor a $\Sigma$-type, nor $\Unit$.
-\end{lemma}
-\begin{proof}
-  If $V$ is a positive canonical type, then by \cref{lem:canonical-whnf}, $T \wnf C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$, so that $C = V$.
-  If $V$ is a spine, then by \cref{lem:spine-red}, $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments. Hence $C$ has no $\red_{\mathsf{w}}$-step, and is not a type former.
-\end{proof}
-
-\subsection{Completeness}
 
 \begin{theorem}[Completeness of the algorithm]\label{thm:algorithm}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $\Gamma \vdash_l v \annirr u : T$ for some $v$.
@@ -2277,7 +2266,7 @@ The types of neutral long normal forms also reach weak head normal forms.
     \item Case $u = \zero$. By \cref{lem:canonical-whnf}, $T \wnf \Nat$. By \cref{thm:long-factorisation}, $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} u' : T$, and $u' \annirr \zero$, so $u' = \zero$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$. Then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}, so $t \wnf \zero$. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u_1$. As in the previous case, $T \wnf \Nat$, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $v \mathrel{\Red_\eta^*} u' \annirr u$. By \cref{lem:eta-inv-elim,lem:iota-basic}, $u' = \suc\,u_1'$, $v = \suc\,v_1$ and $s = \suc\,s_1$, so that $t \wnf \suc\,s_1$, with $s_1 \mathrel{\Red_\beta^*} v_1 \mathrel{\Red_\eta^*} u_1' \annirr u_1$, so $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:canonical-whnf}, applied to $T$ and to $t$, $T \wnf \Univ{k}$ and $t \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $v_A \annirr A_0$ and $v_B \annirr B_0$, and we conclude with the corresponding rule, since $\Pit{i}{j}{x}{v_A}{v_B} \annirr u$, using context conversion. The other type formers are similar.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:neutral-type-whnf}, $T \wnf C$, where $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$. In particular, $s$ is a spine, so $t \wnf s$, and we conclude with the rule for neutral terms. \qedhere
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:canonical-whnf}, $T \wnf C$, where $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise; in both cases, $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$. In particular, $s$ is a spine, so $t \wnf s$, and we conclude with the rule for neutral terms. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2373,7 +2362,7 @@ We now go through the changes that the dependent setting requires. They have two
 In the simply typed report, types form a separate syntactic category, and only abstractions and recursors are annotated with types, which is enough to make the type of a well-typed term unique, on the nose.
 Here, types are terms, related by typed conversion, and they are organised in a hierarchy of universes indexed by an abstract level structure (\cref{rem:levels}). All introductions and eliminations are annotated with levels and types, but the type of a term is only unique up to conversion (\cref{prop:metatheory}).
 The annotations determine the premises of the typing rule of a term (\cref{def:premises}), which allows us to state the congruence rules of all the typed relations of this report uniformly, by replacing typing premises by premises of the relation.
-\Cref{hyp:injectivity}, the injectivity and non-confusion of type formers, has no counterpart in the simply typed report. We use it to show that parallel $\beta$-reduction, whose $\beta$-rules ignore annotations, preserves typing (\cref{lem:pbeta-sr}), that terms of type $\Nat$ have no expansions (\cref{lem:peta-nat}), and, in many places, to relate the annotations of an introduction to the ones of the elimination or of the negative canonical type it meets.
+\Cref{hyp:injectivity}, the injectivity and non-confusion of type formers, has no counterpart in the simply typed report. We use it to show that parallel $\beta$-reduction, whose $\beta$-rules ignore annotations, preserves typing (\cref{lem:pbeta-sr}), that terms of type $\Nat$ have no expansions (\cref{rem:peta-nat}), and, in many places, to relate the annotations of an introduction to the ones of the elimination or of the negative canonical type it meets.
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.

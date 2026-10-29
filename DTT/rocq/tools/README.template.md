@@ -45,4 +45,4 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised. Section 5 (the proof in a nutshell) is an overview, with no counterpart in the formalisation.
-The hypothesis of Corollaries 14.8 and 14.9 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollaries 14.7 and 14.8 (reduction-free normalisation) is taken as an assumption.
