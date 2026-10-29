@@ -239,7 +239,7 @@ Proof.
   intros. apply Forall_app. split. all: assumption.
 Qed.
 
-(** Assuming Hypothesis 2.7, two canonical forms of the same type have the same type
+(** Assuming Hypothesis 2.8, two canonical forms of the same type have the same type
   former and levels, and convertible components, and no type convertible to [Nat] is
   negative. *)
 

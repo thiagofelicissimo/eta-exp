@@ -88,6 +88,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
 \newcommand{\etaexp}[2]{\eta_{#1}(#2)}
 \newcommand{\annirr}{\approx}
+\newcommand{\cconv}[3]{#1 \vdash #2 \simeq #3} % componentwise conversion of canonical types
 
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
@@ -488,8 +489,8 @@ We call \emph{canonical types} the terms built with a type former, that is, the 
 \]
 Negative canonical types describe a negative type former together with its arguments, and are used to $\eta$-expand terms whose type is convertible to them (\cref{sec:heads}). The other canonical types, $\Nat$ and the universes $\Univ{l}$, are called \emph{positive canonical types}.
 
-\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
-  If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then we are in one of the following situations:
+\begin{definition}[Componentwise conversion]\label{def:canonical-conv}
+  Two canonical types $C$ and $C'$ are \emph{componentwise convertible} in $\Gamma$, written $\cconv{\Gamma}{C}{C'}$, in the following situations:
   \begin{itemize}
     \item $C = \Pit{i}{j}{x}{A}{B}$ and $C' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
     \item $C = \Sigt{i}{j}{x}{A}{B}$ and $C' = \Sigt{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$;
@@ -497,6 +498,10 @@ Negative canonical types describe a negative type former together with its argum
     \item $C = C' = \Unitl{k}$ for some $k$;
     \item $C = C' = \Nat$.
   \end{itemize}
+\end{definition}
+
+\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity}
+  If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then $\cconv{\Gamma}{C}{C'}$.
 \end{hypothesis}
 
 In other words, convertible canonical types are built with the same type former and the same levels (non-confusion), and their arguments are convertible (injectivity).
@@ -804,7 +809,7 @@ This extends to all canonical forms of the type of $t$.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
 
-Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\nu$ and $\nu'$ are built with the same constructor and levels, and their components are convertible, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
+Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\cconv{\Gamma}{\nu}{\nu'}$, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
 Expansions along the same negative canonical type, or, assuming \cref{hyp:injectivity}, along canonical forms of the same type, preserve annotation irrelevance.
 
@@ -816,7 +821,7 @@ Expansions along the same negative canonical type, or, assuming \cref{hyp:inject
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{lem:eta-typing}, $l = l_\nu$, and in the second case $l = l_{\nu'}$, so that $\Gamma \vdash \nu \equiv \nu' : \Univ{l}$. In both cases, $\nu$ and $\nu'$ (with $\nu' := \nu$ in the first case) are built with the same constructor and levels, and their components are convertible: in the first case by validity, inversion and reflexivity of conversion, and in the second case by \cref{hyp:injectivity}. By the conversion rule, $\Gamma \vdash_l t \annirr u : \nu$.
+  By \cref{lem:eta-typing}, $l = l_\nu$, and in the second case $l = l_{\nu'}$, so that $\Gamma \vdash \nu \equiv \nu' : \Univ{l}$. In both cases, $\cconv{\Gamma}{\nu}{\nu'}$, with $\nu' := \nu$ in the first case: in the first case by validity, inversion and reflexivity of conversion, and in the second case by \cref{hyp:injectivity}. By the conversion rule, $\Gamma \vdash_l t \annirr u : \nu$.
   \begin{itemize}
     \item If $\nu = \Pit{i}{j}{x}{A}{B}$ and $\nu' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2) and weakening, $\Gamma, x :_i A \vdash_l t \annirr u : \nu$, and these conversions also hold in $\Gamma, x :_i A$. Hence, by the congruence rule for applications, with $\Gamma, x :_i A \vdash_i x \annirr x : A$,
     \[
@@ -2218,10 +2223,10 @@ The rules do not check that the input is well typed, and we do not assume normal
 The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We show that types convertible to canonical types, and the types of neutral long normal forms, reach weak head normal forms. Both cases follow from \cref{lem:canonical-red,lem:spine-red} and weak head factorisation.
 
 \begin{lemma}[Weak head normal forms of canonical types]\label{lem:canonical-whnf}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \wnf C'$ for a canonical type $C'$ built with the same type former and the same levels as $C$, and thus with arguments convertible to the ones of $C$, by \cref{hyp:injectivity}.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$.
 \end{lemma}
 \begin{proof}
-  By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which is built with the same type former and levels as $C''$ by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step.
+  By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$ built with the same type former and the same levels as $C$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C' \mathrel{\Red_\iota^*} C''$ for some $C'$, which is built with the same type former as $C''$ by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C' \equiv T \equiv C : \Univ{l}$, so $\cconv{\Gamma}{C'}{C}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 The types of neutral long normal forms also reach weak head normal forms.
@@ -2230,7 +2235,7 @@ The types of neutral long normal forms also reach weak head normal forms.
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv V : \Univ{l}$, where $V$ is a positive canonical type or a spine, then $T \wnf C$ for some $C$ which is neither a $\Pi$-type, nor a $\Sigma$-type, nor $\Unit$.
 \end{lemma}
 \begin{proof}
-  If $V$ is a positive canonical type, then by \cref{lem:canonical-whnf}, $T \wnf C$ for a canonical type $C$ built with the same type former as $V$.
+  If $V$ is a positive canonical type, then by \cref{lem:canonical-whnf}, $T \wnf C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$, so that $C = V$.
   If $V$ is a spine, then by \cref{lem:spine-red}, $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments. Hence $C$ has no $\red_{\mathsf{w}}$-step, and is not a type former.
 \end{proof}
 
