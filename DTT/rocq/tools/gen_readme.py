@@ -55,7 +55,7 @@ TABLE = [
   ('Section 7: parallel β-reduction', None),
   ('Definition 7.1 (parallel β-reduction)', [('ParallelBeta.v', 'pred_beta')]),
   ('Lemma 7.2 (basic properties of ⇛β)', [('ParallelBeta.v', 'pred_beta_refl'), ('ParallelBeta.v', 'red_beta_pred_beta'), ('ParallelBeta.v', 'pred_beta_red_beta_star'), ('ParallelBeta.v', 'pred_beta_pi_inv'), ('ParallelBeta.v', 'pred_beta_lam_inv'), ('ParallelBeta.v', 'pred_beta_subst'), ('ParallelBeta.v', 'pred_beta_etas')]),
-  ('Lemma 7.3 (subject reduction)', [('ParallelBeta.v', 'pred_beta_conv'), ('ParallelBeta.v', 'pred_beta_typing')), ('ParallelBeta.v', 'tpbeta')]),
+  ('Lemma 7.3 (subject reduction)', [('ParallelBeta.v', 'pred_beta_conv'), ('ParallelBeta.v', 'pred_beta_typing'), ('ParallelBeta.v', 'tpbeta')]),
   ('Definition 7.4 (complete development)', [('ParallelBeta.v', 'cd')]),
   ('Lemma 7.5 (triangle property)', [('ParallelBeta.v', 'triangle')]),
   ('Theorem 7.6 (diamond property for ⇛β)', [('ParallelBeta.v', 'pred_beta_diamond')]),
