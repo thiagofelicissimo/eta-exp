@@ -1136,7 +1136,7 @@ End Postponement.
 
 (** ** Consequences for types (Section 11.3)
 
-  Types convertible to canonical types (Lemma 11.9). *)
+  Types convertible to canonical types (Lemmas 11.9 and 11.10). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1204,37 +1204,82 @@ Proof.
     apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
 Qed.
 
-Lemma red_be_star_sort_shape Γ l t u s :
-  Γ ⊢< lsucc l > t →βη* u : Sort l →
+Lemma pbeta_star_typed Γ l T a b :
+  Γ ⊢< l > a : T →
+  a ⇛β* b →
+  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b.
+Proof.
+  intros ha h. apply clos_rt_rt1n_iff in h.
+  induction h as [a | a a1 b h1 h ih].
+  - apply rt_refl.
+  - eapply rt_trans. 1: (apply rt_step ; split ; eassumption).
+    apply ih. eapply pred_beta_typing. all: eassumption.
+Qed.
+
+Lemma typed_pbeta_star_pred_be Γ l T a b :
+  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
+  rtc pred_be Γ l T a b.
+Proof.
+  intros h. induction h.
+  - apply rt_step. left. assumption.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma pred_be_star_sort_shape Γ l t u s :
+  rtc pred_be Γ (lsucc l) (Sort l) t u →
   shape t = Some s →
   shape u = Some s.
 Proof.
-  intros h. induction h as [t u h | | ].
-  - destruct h as [[_ h] | h].
-    + apply pred_beta_shape. apply red_beta_pred_beta. assumption.
-    + eapply peta_sort_shape. apply red_eta_peta. eassumption.
-  - auto.
-  - auto.
+  intros h. induction h as [a b [[_ h] | h] | | ]. all: eauto.
+  - intros. eapply pred_beta_shape. all: eassumption.
+  - intros. eapply peta_sort_shape. all: eassumption.
+Qed.
+
+Lemma rtc_pred_be_red_be Γ l T t u :
+  rtc pred_be Γ l T t u →
+  Γ ⊢< l > t →βη* u : T.
+Proof.
+  intros h. induction h. 2: apply rt_refl.
+  - apply pred_be_red_be. assumption.
+  - eapply rt_trans. all: eassumption.
 Qed.
 
 (** Lemma 11.9 *)
+Lemma canonical_reducts Γ l C w :
+  canonical C →
+  rtc pred_be Γ (lsucc l) (Sort l) C w →
+  Γ ⊢< lsucc l > C : Sort l →
+  canonical w ∧ canonical_conv Γ C w.
+Proof.
+  intros hC h hCt.
+  destruct (canonical_shape _ hC) as (s & hs).
+  pose proof (shape_canonical _ _ (pred_be_star_sort_shape _ _ _ _ _ h hs)) as hcan.
+  split. 1: assumption.
+  eapply injectivity. 1,2: assumption.
+  apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
+Qed.
+
+(** Lemma 11.10 *)
 Lemma canonical_pred_beta Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
   ∃ C'', T ⇛β* C'' ∧ canonical C'' ∧ canonical_conv Γ C'' C.
 Proof.
   intros h hC.
-  destruct (canonical_shape _ hC) as (s & hs).
   destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
-  pose proof (red_be_star_sort_shape _ _ _ _ _ hCw hs) as hws.
   assert (hw : Γ ⊢< lsucc l > w : Sort l).
   { eapply rtc_be_typing. 2: exact hTw. eapply validity_conv_left. eassumption. }
+  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
+  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
   destruct (postponement_gen _ _ _ _ _ hw (red_be_star_pred_be _ _ _ _ _ hTw))
     as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
+  destruct (canonical_reducts _ _ _ _ hwc (typed_pbeta_star_pred_be _ _ _ _ _ (pbeta_star_typed _ _ _ _ _ hw hws2)) hw)
+    as (hs2c & _).
+  destruct (canonical_shape _ hs2c) as (s & hs2).
   assert (hC'' : shape C'' = Some s).
   { eapply peta_star_inv_shape. 1: eassumption.
-    rewrite (annirr_shape _ _ _ _ _ hs12).
-    eapply pred_beta_star_shape. all: eassumption. }
+    rewrite (annirr_shape _ _ _ _ _ hs12). assumption. }
   pose proof (shape_canonical _ _ hC'') as hcan.
   exists C''. split. 1: assumption. split. 1: assumption.
   eapply injectivity. 1,2: assumption.
@@ -1243,7 +1288,7 @@ Proof.
   eapply validity_conv_left. eassumption.
 Qed.
 
-(** ** Types convertible to spines (Lemma 11.10) *)
+(** ** Types convertible to spines (Lemma 11.11) *)
 
 Lemma pred_beta_star_congr (f : term → term) t t' :
   (∀ u u', u ⇛β u' → f u ⇛β f u') →
@@ -1324,7 +1369,7 @@ Proof.
     apply rt_step. cbn. constructor. apply pred_beta_refl.
 Qed.
 
-(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.10). *)
+(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.11). *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
@@ -1379,18 +1424,6 @@ Qed.
 (** The parallel β- and η-reducts of a spine whose type is a universe parallel
   β-reduce to spines. *)
 
-Lemma pbeta_star_typed Γ l T a b :
-  Γ ⊢< l > a : T →
-  a ⇛β* b →
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b.
-Proof.
-  intros ha h. apply clos_rt_rt1n_iff in h.
-  induction h as [a | a a1 b h1 h ih].
-  - apply rt_refl.
-  - eapply rt_trans. 1: (apply rt_step ; split ; eassumption).
-    apply ih. eapply pred_beta_typing. all: eassumption.
-Qed.
-
 Lemma typed_pbeta_star Γ l T a b :
   clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
   a ⇛β* b.
@@ -1437,16 +1470,6 @@ Proof.
   - auto.
 Qed.
 
-Lemma typed_pbeta_star_pred_be Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
-  rtc pred_be Γ l T a b.
-Proof.
-  intros h. induction h.
-  - apply rt_step. left. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 Lemma rtc_pred_be_typing Γ l T t u :
   Γ ⊢< l > t : T →
   rtc pred_be Γ l T t u →
@@ -1457,7 +1480,7 @@ Proof.
   - eapply peta_typing_r. eassumption.
 Qed.
 
-(** Lemma 11.10 *)
+(** Lemma 11.11 *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
   spine S →

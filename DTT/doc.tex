@@ -1719,6 +1719,12 @@ In this lemma, $s$ need not be a long normal form, and it may itself need to $\b
 
 \begin{lemma}[$\eta$-postponement up to $\beta$-reducts of the target]\label{lem:postponement-gen}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l s : T$. If $\Gamma \vdash_l t \Redbe[*] s : T$, then $t \mathrel{\Red_\beta^*} v$, $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s' : T$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
+  \[
+    \begin{tikzcd}[column sep=3em]
+      t \arrow[rr, Rightarrow, "(\beta\vee\eta)^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \end{tikzcd}
+  \]
 \end{lemma}
 \begin{proof}
   By induction on the length of the sequence. If it is empty, then $t = s$, and we take $v := s' := s'' := s$, using \cref{lem:annirr-basic}(1).
@@ -1759,15 +1765,23 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 \subsection{Consequences for types}
 
-As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type of the same shape, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
+As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
+
+The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments.
+
+\begin{lemma}\label{lem:canonical-reducts}
+  Assume \cref{hyp:injectivity}. If $C$ is a canonical type and $\Gamma \vdash C \Redbe[*] w : \Univ{l}$, then $w$ is a canonical type with $\cconv{\Gamma}{C}{w}$.
+\end{lemma}
+\begin{proof}
+  No step of the sequence takes place at the root: a canonical type is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is a canonical type built with the same type former and levels as $C$. Moreover, $\Gamma \vdash C \equiv w : \Univ{l}$ by \cref{lem:pbeta-sr,lem:peta-basic}, so $\cconv{\Gamma}{C}{w}$ by \cref{hyp:injectivity}.
+\end{proof}
 
 \begin{lemma}\label{lem:canonical-red}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ with $\cconv{\Gamma}{C''}{C}$.
 \end{lemma}
 \begin{proof}
-  In this proof, we say that a term has the \emph{shape} of $C$ if it is a canonical type built with the same type former and the same levels as $C$.
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ has the shape of $C$.
-  By \cref{lem:postponement-gen}, applied to $\Gamma \vdash T \Redbe[*] w : \Univ{l}$, we get $T \mathrel{\Red_\beta^*} C'' \mathrel{\Red_\eta^*} s'$, $w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $C''$, $s'$ and $s''$. By \cref{lem:pbeta-basic}(3), $s''$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s'$, and since $s'$ is a type former, so does $C''$ by \cref{lem:eta-inv-elim}(1).
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$, which is a canonical type by \cref{lem:canonical-reducts}.
+  By \cref{lem:postponement-gen}, applied to $\Gamma \vdash T \Redbe[*] w : \Univ{l}$, we get $T \mathrel{\Red_\beta^*} C'' \mathrel{\Red_\eta^*} s'$, $w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $C''$, $s'$ and $s''$. By \cref{lem:canonical-reducts}, applied to $w \mathrel{\Red_\beta^*} s''$, whose steps are well typed by \cref{lem:pbeta-sr}, $s''$ is a canonical type. Since annotation irrelevance compares type formers structurally, so is $s'$, and so is $C''$ by \cref{lem:eta-inv-elim}(1).
   We conclude by \cref{lem:pbeta-basic}(2): $T \reddb C''$, so $\Gamma \vdash C'' \equiv T \equiv C : \Univ{l}$, and $\cconv{\Gamma}{C''}{C}$ by \cref{hyp:injectivity}.
 \end{proof}
 
