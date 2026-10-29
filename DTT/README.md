@@ -110,7 +110,7 @@ Line numbers refer to the current version of the files.
 | Lemma 9.8 | [`conv_convr`](rocq/theories/Confluence.v#L401) |
 | **Section 10: transporting reductions along annotation irrelevance** | |
 | Proposition 10.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
-| Lemma 10.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L305) |
+| Lemma 10.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L464) |
 | **Section 11: η-postponement** | |
 | Lemma 11.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_forms`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
 | Theorem 11.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |

@@ -949,9 +949,9 @@ Proof.
   induction h as [| u u1 w hu1 h ih].
   - assumption.
   - apply ih.
-    destruct (annirr_pbeta _ _ _ _ _ _ (annirr_sym _ _ _ _ _ huv) hu1) as (v1 & hv1 & hv1u1).
+    destruct (annirr_pbeta _ _ _ _ _ _ hu1 huv) as (v1 & hv1 & hu1v1).
     eapply annirr_trans.
-    + apply annirr_sym. eassumption.
+    + exact hu1v1.
     + eapply normal_annirr. all: eassumption.
 Qed.
 
@@ -990,7 +990,7 @@ Lemma annirr_pbeta_nsteps Γ l T n t u u' :
 Proof.
   intros htu h. induction h as [| n u u1 u' h1 h ih] in t, htu |- *.
   - exists t. split. 1: constructor. assumption.
-  - destruct (annirr_pbeta _ _ _ _ _ _ htu h1) as (t1 & ht1 & ht1u1).
+  - destruct (annirr_pbeta_r _ _ _ _ _ _ htu h1) as (t1 & ht1 & ht1u1).
     destruct (ih _ ht1u1) as (t' & ht' & ht'u').
     exists t'. split. 2: assumption. econstructor. all: eassumption.
 Qed.

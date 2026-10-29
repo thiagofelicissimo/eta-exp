@@ -301,8 +301,8 @@ Proof.
   intros h ht. eapply pred_beta_conv. 2: eassumption. eapply annirr_typing_l. eassumption.
 Qed.
 
-(** Lemma 10.2 *)
-Lemma annirr_pbeta Γ l t u u' T :
+(** Lemma 10.2, with the roles of t and u swapped *)
+Lemma annirr_pbeta_r Γ l t u u' T :
   Γ ⊢< l > t ≈ u : T →
   u ⇛β u' →
   ∃ t', t ⇛β t' ∧ Γ ⊢< l > t' ≈ u' : T.
@@ -458,6 +458,17 @@ Proof.
     + unfold psucc. asimpl. eapply conv_sort_refl_subst1.
       * eauto using validity_conv_left.
       * constructor. apply conv_sym. assumption.
+Qed.
+
+(** Lemma 10.2 *)
+Lemma annirr_pbeta Γ l t t' u T :
+  t ⇛β t' →
+  Γ ⊢< l > t ≈ u : T →
+  ∃ u', u ⇛β u' ∧ Γ ⊢< l > t' ≈ u' : T.
+Proof.
+  intros ht h. apply annirr_sym in h.
+  destruct (annirr_pbeta_r _ _ _ _ _ _ h ht) as (u' & hu' & h').
+  exists u'. split. 1: assumption. apply annirr_sym. assumption.
 Qed.
 
 End SimulationBeta.
