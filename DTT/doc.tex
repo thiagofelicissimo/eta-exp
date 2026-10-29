@@ -1767,44 +1767,33 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
-The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments.
+The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
-\begin{lemma}\label{lem:canonical-reducts}
-  Assume \cref{hyp:injectivity}. If $C$ is a canonical type and $\Gamma \vdash C \Redbe[*] w : \Univ{l}$, then $w$ is a canonical type with $\cconv{\Gamma}{C}{w}$.
+\begin{lemma}[Reducts of canonical types and spines]\label{lem:canonical-reducts}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbe[*] w : \Univ{l}$.
+  \begin{enumerate}
+    \item If $V$ is a canonical type, then $w$ is a canonical type with $\cconv{\Gamma}{V}{w}$.
+    \item If $V$ is a spine, then $w \reddb S$ for a spine $S$.
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
-  No step of the sequence takes place at the root: a canonical type is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is a canonical type built with the same type former and levels as $C$. Moreover, $\Gamma \vdash C \equiv w : \Univ{l}$ by \cref{lem:pbeta-sr,lem:peta-basic}, so $\cconv{\Gamma}{C}{w}$ by \cref{hyp:injectivity}.
+  (1) No step of the sequence takes place at the root: a canonical type is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is a canonical type built with the same type former and levels as $V$. Moreover, $\Gamma \vdash V \equiv w : \Univ{l}$ by \cref{lem:pbeta-sr,lem:peta-basic}, so $\cconv{\Gamma}{V}{w}$ by \cref{hyp:injectivity}.
+
+  (2) We first show that if $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$, where $c$ is obtained from $S$ by a congruence rule. We show that $c \mathrel{\Red_\beta^*} S'$ by induction on $S$. If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $u_1 = \etaexp{\overline{\mu}}{c_1}$ and $c_1 \mathrel{\Red_\beta^*} S_1'$ by the induction hypothesis. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former eliminated by $S$, and there are none for recursors, since $\Nat$ is not negative. An elimination of an expansion along such a type is a $\beta$-redex, which contracts to the elimination of the expanded term, as in $\app{i}{j}{x}{A}{B}{\etaexp{\Pit{i'}{j'}{x}{A'}{B'}}{t}}{a} \Redb \app{i'}{j'}{x}{A'}{B'}{t}{a}$. Hence $c$ $\beta$-reduces to the elimination of $c_1$, and then to the elimination of $S_1'$, which is a spine.
+
+  We now show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X = \etaexp{\overline{\nu}}{c}$ with $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} S'$. We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
-\begin{lemma}\label{lem:canonical-red}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv C : \Univ{l}$, where $C$ is a canonical type, then $T \reddb C''$ for a canonical type $C''$ with $\cconv{\Gamma}{C''}{C}$.
+\begin{lemma}[Types convertible to canonical types and spines]\label{lem:canonical-red}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash T \equiv V : \Univ{l}$.
+  \begin{enumerate}
+    \item If $V$ is a canonical type, then $T \reddb C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$.
+    \item If $V$ is a spine, then $T \reddb S$ for a spine $S$.
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$, which is a canonical type by \cref{lem:canonical-reducts}.
-  By \cref{lem:postponement-gen}, applied to $\Gamma \vdash T \Redbe[*] w : \Univ{l}$, we get $T \mathrel{\Red_\beta^*} C'' \mathrel{\Red_\eta^*} s'$, $w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $C''$, $s'$ and $s''$. By \cref{lem:canonical-reducts}, applied to $w \mathrel{\Red_\beta^*} s''$, whose steps are well typed by \cref{lem:pbeta-sr}, $s''$ is a canonical type. Since annotation irrelevance compares type formers structurally, so is $s'$, and so is $C''$ by \cref{lem:eta-inv-elim}(1).
-  We conclude by \cref{lem:pbeta-basic}(2): $T \reddb C''$, so $\Gamma \vdash C'' \equiv T \equiv C : \Univ{l}$, and $\cconv{\Gamma}{C''}{C}$ by \cref{hyp:injectivity}.
-\end{proof}
-
-For spines, the argument is similar, but the reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded. For instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
-
-\begin{lemma}\label{lem:spine-red}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash T \equiv S : \Univ{l}$, where $S$ is a spine, then $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$.
-\end{lemma}
-\begin{proof}
-  We first show the following claim: if $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{U}{\overline{\nu}}$.
-  We proceed by induction on $S$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_k S \Rede c : U$ is derived by a congruence rule followed by conversions. By \cref{lem:pbeta-basic}(5), it suffices to show that $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
-  If $S$ is a variable, then $c = S$.
-  If $S = \app{i}{j}{x}{A}{B}{S_1}{a}$, then $c = \app{i}{j}{x}{A'}{B'}{c_1}{a'}$ with $\Gamma \vdash_{i \vee j} S_1 \Rede c_1 : \Pit{i}{j}{x}{A}{B}$, so by the induction hypothesis, $c_1 \mathrel{\Red_\beta^*} \etaexp{\overline{\mu}}{S_1'}$ for a spine $S_1'$ and a list $\overline{\mu}$ of canonical forms of $\Pit{i}{j}{x}{A}{B}$, which are $\Pi$-types by \cref{hyp:injectivity}. An application of an expansion along a $\Pi$-type is a $\beta$-redex:
-  \[
-    \app{i}{j}{x}{A'}{B'}{\etaexp{\Pit{i'}{j'}{x}{A''}{B''}}{t}}{a'} \Redb \app{i'}{j'}{x}{A''}{B''}{t}{a'},
-  \]
-  so $c \mathrel{\Red_\beta^*} \app{i}{j}{x}{A'}{B'}{\etaexp{\overline{\mu}}{S_1'}}{a'} \mathrel{\Red_\beta^*} \app{i_1}{j_1}{x}{A_1}{B_1}{S_1'}{a'}$ for some annotations, which is a spine.
-  The case of projections is similar, since the canonical forms of a $\Sigma$-type are $\Sigma$-types, and $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\Sigt{i'}{j'}{x}{A'}{B'}}{t}} \Redb \proj{k}{i'}{j'}{x}{A'}{B'}{t}$.
-  If $S$ is a recursor, then its principal argument has type $\Nat$, which is not negative by \cref{hyp:injectivity}, so the list given by the induction hypothesis is empty, and $c$ reduces to a recursor whose principal argument is a spine.
-
-  We now prove the lemma. By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash S \reddbe w : \Univ{l}$ for some $w$.
-  We first show that every term $t$ of the second sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position in the sequence. This holds for $S$. Assume that it holds for $t$, and let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine since $S_t$ is one. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ of canonical forms of $\Univ{l}$, which is empty by \cref{hyp:injectivity}, so $t' \mathrel{\Red_\beta^*} S'$.
-  In particular, $w \mathrel{\Red_\beta^*} S_w$ for a spine $S_w$, so $\Gamma \vdash T \Redbe[*] S_w : \Univ{l}$. By \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} S'' \mathrel{\Red_\eta^*} s'$, $S_w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $S''$, $s'$ and $s''$. Then $s''$ is a spine, and so are $s'$, since annotation irrelevance compares terms structurally, and $S''$, by \cref{lem:eta-inv-elim}(3).
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbe[*] w' : \Univ{l}$, using \cref{lem:pbeta-basic}(2), \cref{lem:peta-basic}(4) and \cref{lem:pbeta-sr}, so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
+  In case (1), $s''$ is a canonical type by \cref{lem:canonical-reducts}(1), since the steps of $w' \mathrel{\Red_\beta^*} s''$ are well typed by \cref{lem:pbeta-sr}; in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3). We conclude by \cref{lem:pbeta-basic}(2), with $C := V''$ or $S := V''$; in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
@@ -1852,7 +1841,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \item Case of a pair. Similar to the previous case.
     \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
     \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it is not negative, and $\overline{\nu} = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
-    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. Then $T$ is not negative. Indeed, let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash T \equiv \nu : \Univ{l}$. If $T$ is a positive canonical type, this contradicts \cref{hyp:injectivity}. If $T$ is a spine, then by \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, which is impossible, since the $\beta$-reducts of spines are spines. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. Then $T$ is not negative. Indeed, let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash T \equiv \nu : \Univ{l}$. If $T$ is a positive canonical type, this contradicts \cref{hyp:injectivity}. If $T$ is a spine, then by \cref{lem:canonical-red}(1), $T \reddb C''$ for a canonical type $C''$, which is impossible, since the $\beta$-reducts of spines are spines. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2235,7 +2224,7 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 \subsection{Completeness}\label{sec:whnf-types}
 
-The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We first show that types convertible to canonical types or to spines, such as the types of long normal forms, reach weak head normal forms, using \cref{lem:canonical-red,lem:spine-red} and weak head factorisation.
+The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We first show that types convertible to canonical types or to spines, such as the types of long normal forms, reach weak head normal forms, using \cref{lem:canonical-red} and weak head factorisation.
 
 \begin{lemma}[Weak head normal forms of types]\label{lem:canonical-whnf}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash T \equiv V : \Univ{l}$.
@@ -2245,8 +2234,8 @@ The algorithm computes the weak head normal form of the type of every term it no
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By \cref{lem:canonical-red}, $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} C''$ for some $C$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
-  (2) By \cref{lem:spine-red}, $T \mathrel{\Red_\beta^*} S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments, and thus has no $\red_{\mathsf{w}}$-step.
+  (1) By \cref{lem:canonical-red}(1), $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} C''$ for some $C$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
+  (2) By \cref{lem:canonical-red}(2), $T \reddb S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments, and thus has no $\red_{\mathsf{w}}$-step.
 \end{proof}
 
 \begin{theorem}[Completeness of the algorithm]\label{thm:algorithm}

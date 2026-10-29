@@ -1148,7 +1148,7 @@ End Postponement.
 
 (** ** Consequences for types (Section 11.3)
 
-  Types convertible to canonical types (Lemmas 11.9 and 11.10). *)
+  Reducts of canonical types and types convertible to canonical types (Lemmas 11.9(1) and 11.10(1)). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1257,7 +1257,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 11.9 *)
+(** Lemma 11.9(1) *)
 Lemma canonical_reducts Γ l C w :
   canonical C →
   rtc pred_be Γ (lsucc l) (Sort l) C w →
@@ -1272,7 +1272,7 @@ Proof.
   apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
 Qed.
 
-(** Lemma 11.10 *)
+(** Lemma 11.10(1) *)
 Lemma canonical_pred_beta Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -1300,7 +1300,7 @@ Proof.
   eapply validity_conv_left. eassumption.
 Qed.
 
-(** ** Types convertible to spines (Lemma 11.11) *)
+(** ** Reducts of spines and types convertible to spines (Lemmas 11.9(2) and 11.10(2)) *)
 
 Lemma pred_beta_star_congr (f : term → term) t t' :
   (∀ u u', u ⇛β u' → f u ⇛β f u') →
@@ -1381,7 +1381,7 @@ Proof.
     apply rt_step. cbn. constructor. apply pred_beta_refl.
 Qed.
 
-(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.11). *)
+(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.9(2)). *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
@@ -1446,18 +1446,16 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-Lemma red_be_spine_step Γ l t u :
-  Γ ⊢< lsucc l > t →βη u : Sort l →
+Lemma pred_be_spine_step Γ l t u :
+  pred_be Γ (lsucc l) t u (Sort l) →
   (∃ S, t ⇛β* S ∧ spine S) →
   ∃ S, u ⇛β* S ∧ spine S.
 Proof.
   intros h (S0 & hS0 & hs0). destruct h as [[_ h] | h].
-  - apply red_beta_pred_beta in h.
-    destruct (strip _ _ (proj1 (diamond_commute _) ltac:(intros ? ? ? ? ? ; eapply pred_beta_diamond ; eassumption))
+  - destruct (strip _ _ (proj1 (diamond_commute _) ltac:(intros ? ? ? ? ? ; eapply pred_beta_diamond ; eassumption))
       _ _ _ h hS0) as (t3 & hu3 & hS3).
     exists t3. split. 1: assumption. eapply pred_beta_spine. all: eassumption.
-  - apply red_eta_peta in h.
-    pose proof (peta_typing_l _ _ _ _ _ h) as ht.
+  - pose proof (peta_typing_l _ _ _ _ _ h) as ht.
     destruct (strip _ _ (commute_sym _ _ (pbeta_peta_commute Γ (lsucc l) (Sort l))) _ _ _ h
       (pbeta_star_typed _ _ _ _ _ ht hS0)) as (X & huX & hX).
     apply typed_pbeta_star in huX.
@@ -1468,8 +1466,9 @@ Proof.
       apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
 Qed.
 
-Lemma red_be_star_spine Γ l S w :
-  Γ ⊢< lsucc l > S →βη* w : Sort l →
+(** Lemma 11.9(2) *)
+Lemma spine_reducts Γ l S w :
+  rtc pred_be Γ (lsucc l) (Sort l) S w →
   spine S →
   ∃ S', w ⇛β* S' ∧ spine S'.
 Proof.
@@ -1477,12 +1476,12 @@ Proof.
   assert (gen : (∃ S', S ⇛β* S' ∧ spine S') → ∃ S', w ⇛β* S' ∧ spine S').
   2:{ apply gen. exists S. split. 1: apply rt_refl. assumption. }
   clear hS. induction h as [t u h | | t u v _ ih1 _ ih2].
-  - eapply red_be_spine_step. eassumption.
+  - eapply pred_be_spine_step. eassumption.
   - auto.
   - auto.
 Qed.
 
-(** Lemma 11.11 *)
+(** Lemma 11.10(2) *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
   spine S →
@@ -1490,7 +1489,7 @@ Lemma spine_pred_beta Γ l T S :
 Proof.
   intros h hS.
   destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hSw).
-  destruct (red_be_star_spine _ _ _ _ hSw hS) as (Sw & hwSw & hSw').
+  destruct (spine_reducts _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hSw) hS) as (Sw & hwSw & hSw').
   assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
   assert (hw : Γ ⊢< lsucc l > w : Sort l) by (eapply rtc_be_typing ; [ exact hT | exact hTw ]).
   assert (hTSw : rtc pred_be Γ (lsucc l) (Sort l) T Sw).
