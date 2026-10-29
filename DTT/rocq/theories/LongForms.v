@@ -302,7 +302,7 @@ Lemma pred_be_typing_l Γ l a b T :
   pred_be Γ l a b T →
   Γ ⊢< l > a : T.
 Proof.
-  intros [[h _] | h]. 1: assumption. eapply peta_typing_l. eassumption.
+  intros [[h _] | h]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
 (** Lemma 12.3 *)

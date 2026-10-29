@@ -1020,12 +1020,13 @@ Proof.
 Qed.
 
 Lemma pbeta_peta_commute Γ l T :
-  commute (λ a b, Γ ⊢< l > a : T ∧ a ⇛β b) (λ a b, Γ ⊢< l > a ⇛η b : T).
+  commute (λ a b, Γ ⊢< l > a ⇛β b : T) (λ a b, Γ ⊢< l > a ⇛η b : T).
 Proof.
   intros a b c [ha hb] hc.
   destruct (commutation _ _ _ _ _ _ hb hc) as (d & hbd & hcd).
   exists d. split. 1: assumption.
-  split. 2: assumption. eapply peta_typing_r. eassumption.
+  split. 2: assumption. eapply pred_beta_conv. 2: eassumption.
+  eapply peta_typing_r. eassumption.
 Qed.
 
 (** Lemma 11.5 *)
@@ -1052,7 +1053,7 @@ Proof.
     assert (hv : Γ ⊢< l > v : T).
     { eapply validity_conv_right. eapply pbeta_nsteps_conv. 2: eassumption.
       eapply pred_beta_typing. 1: exact hu. assumption. }
-    destruct (strip _ _ (pbeta_peta_commute Γ l T) _ _ _ (conj hv hvd) hvs) as (e & hde & [_ hse]).
+    destruct (strip _ _ (pbeta_peta_commute Γ l T) _ _ _ (conj (pred_beta_conv _ _ _ _ _ hv hvd) hvd) hvs) as (e & hde & [_ hse]).
     destruct (annirr_pbeta_nsteps _ _ _ _ _ _ _ hwu hud) as (d' & hwd' & hd'd).
     destruct (peta_simulation_star _ _ _ _ _ _ hde (annirr_sym _ _ _ _ _ hd'd)) as (e' & hd'e' & hee').
     destruct (IH _ _ _ _ _ _ _ htw hwd' hd'e') as (v' & s' & f & htv' & hv's' & he'f & hs'f).
@@ -1090,7 +1091,7 @@ Lemma rtc_pred_be_typing_l Γ l T t s :
   Γ ⊢< l > t : T.
 Proof.
   intros h hs. apply clos_rt_rt1n_iff in h. destruct h as [| y z hxy _]. 1: assumption.
-  destruct hxy as [[hx _] | hxy]. 1: assumption. eapply peta_typing_l. eassumption.
+  destruct hxy as [[hx _] | hxy]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
 (** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 11.6). *)
@@ -1219,17 +1220,17 @@ Qed.
 Lemma pbeta_star_typed Γ l T a b :
   Γ ⊢< l > a : T →
   a ⇛β* b →
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b.
+  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b.
 Proof.
   intros ha h. apply clos_rt_rt1n_iff in h.
   induction h as [a | a a1 b h1 h ih].
   - apply rt_refl.
-  - eapply rt_trans. 1: (apply rt_step ; split ; eassumption).
+  - eapply rt_trans. 1: (apply rt_step ; split ; [ eapply pred_beta_conv ; eassumption | eassumption ]).
     apply ih. eapply pred_beta_typing. all: eassumption.
 Qed.
 
 Lemma typed_pbeta_star_pred_be Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
+  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b →
   rtc pred_be Γ l T a b.
 Proof.
   intros h. induction h.
@@ -1437,7 +1438,7 @@ Qed.
   β-reduce to spines. *)
 
 Lemma typed_pbeta_star Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x : T ∧ x ⇛β y) a b →
+  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b →
   a ⇛β* b.
 Proof.
   intros h. induction h as [a b [_ h] | | ].

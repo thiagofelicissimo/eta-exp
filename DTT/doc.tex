@@ -1244,6 +1244,8 @@ Since the $\beta$-rules ignore annotations, preservation of typing relies on inj
   The other $\beta$-rules are similar, using injectivity of $\Sigma$ for projections. For the second recursor $\beta$-rule, no injectivity is needed, since the motive of the recursor in the reduct is a reduct of the motive of the source.
 \end{proof}
 
+Like $\eta$-expansion, parallel $\beta$-reduction can be restricted to well-typed terms: we write $\Gamma \vdash_l t \Redb u : T$ when $t \Redb u$ and $\Gamma \vdash_l t \equiv u : T$. Assuming \cref{hyp:injectivity}, by \cref{lem:pbeta-sr}, this holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$.
+
 Parallel $\beta$-reduction has the diamond property, which follows from the triangle property of complete developments, following Takahashi~\cite{takahashi1995parallel}: the complete development $\cd{t}$ of $t$ contracts all the redexes of $t$ at once, and every parallel reduct of $t$ reduces to $\cd{t}$ in one parallel step. Annotations play no special role: like the $\beta$-rules, complete developments ignore the annotations of the redexes they contract, and they develop all the other annotations.
 
 \begin{definition}[Complete development]\label{def:cd}
@@ -1458,18 +1460,18 @@ Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:p
 We will show confluence by applying the results of \cref{sec:abstract-rewriting} to the union of the two parallel reductions, which is also used in the rest of this report.
 
 \begin{definition}\label{def:R}
-  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Rede {-} : T$ and ${-} \Redb {-}$ restricted to terms of type $T$ in $\Gamma$, at level $l$. Each step of such a sequence is thus either a $\Redb$-step from a term of type $T$ or a $\Rede$-step.
+  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$.
 \end{definition}
 
-By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, and by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$, assuming \cref{hyp:injectivity}. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
+By \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, assuming \cref{hyp:injectivity}, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \reddbe t_1 : T$ and $\Gamma \vdash_l t \reddbe t_2 : T$, then $\Gamma \vdash_l t_1 \reddbe t_3 : T$ and $\Gamma \vdash_l t_2 \reddbe t_3 : T$ for some $t_3$.
 \end{theorem}
 \begin{proof}
-  For fixed $\Gamma$, $l$ and $T$, let $R$ be the restriction of $\Redb$ to terms of type $T$ in $\Gamma$, at level $l$, and let $S$ be the relation $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbes {-} : T$ is $(R \cup S)^*$.
-  By \cref{thm:pbeta-diamond}, $R$ has the diamond property, the results being well typed by \cref{lem:pbeta-sr}, and by \cref{thm:peta-diamond}, so does $S$.
-  By \cref{thm:commutation}, $R$ and $S$ commute, since the targets of $S$ are well typed by \cref{lem:peta-basic}(2).
+  For fixed $\Gamma$, $l$ and $T$, let $R$ and $S$ be the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbes {-} : T$ is $(R \cup S)^*$.
+  By \cref{thm:pbeta-diamond}, $R$ has the diamond property, the results being convertible by \cref{lem:pbeta-sr}, and by \cref{thm:peta-diamond}, so does $S$.
+  By \cref{thm:commutation} and \cref{lem:pbeta-sr}, $R$ and $S$ commute, since the targets of $S$ are well typed by \cref{lem:peta-basic}(2).
   By \cref{lem:hindley-rosen}, $R \cup S$ is confluent, and we conclude since $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 \end{proof}
 
@@ -1728,7 +1730,7 @@ In this lemma, $s$ need not be a long normal form, and it may itself need to $\b
 \end{lemma}
 \begin{proof}
   By induction on the length of the sequence. If it is empty, then $t = s$, and we take $v := s' := s'' := s$, using \cref{lem:annirr-basic}(1).
-  Otherwise, its first step goes from $t$ to some $a$, and $\Gamma \vdash_l a \Redbes s : T$, where $\Gamma \vdash_l a : T$ by \cref{lem:pbeta-sr,lem:peta-basic}, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s_1$, $s \mathrel{\Red_\beta^*} s_1''$ and $\Gamma \vdash s_1 \annirr s_1''$ for some $b$, $s_1$ and $s_1''$.
+  Otherwise, its first step goes from $t$ to some $a$, and $\Gamma \vdash_l a \Redbes s : T$, where $\Gamma \vdash_l a : T$ by validity, since both kinds of steps imply conversion (\cref{lem:peta-basic}(2)), and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s_1$, $s \mathrel{\Red_\beta^*} s_1''$ and $\Gamma \vdash s_1 \annirr s_1''$ for some $b$, $s_1$ and $s_1''$.
   If $t \Redb a$, we conclude with $v := b$, $s' := s_1$ and $s'' := s_1''$.
   If $\Gamma \vdash_l t \Rede a : T$, then \cref{lem:postpone-normal} gives $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s_1 \mathrel{\Red_\beta^*} s_2$ and $\Gamma \vdash s' \annirr s_2$ for some $v$, $s'$ and $s_2$. By \cref{lem:annirr-pbeta} applied to $\Gamma \vdash s_1'' \annirr s_1$ and to each step of $s_1 \mathrel{\Red_\beta^*} s_2$, we have $s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s'' \annirr s_2$ for some $s''$, and we conclude since $s \mathrel{\Red_\beta^*} s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
 \end{proof}
@@ -1792,8 +1794,8 @@ The reducts of a canonical type are canonical types, since its expansions and $\
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, using \cref{lem:pbeta-basic}(2), \cref{lem:peta-basic}(4) and \cref{lem:pbeta-sr}, so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
-  In case (1), $s''$ is a canonical type by \cref{lem:canonical-reducts}(1), since the steps of $w' \mathrel{\Red_\beta^*} s''$ are well typed by \cref{lem:pbeta-sr}; in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3). We conclude by \cref{lem:pbeta-basic}(2), with $C := V''$ or $S := V''$; in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
+  In case (1), $s''$ is a canonical type by \cref{lem:canonical-reducts}(1), since $\Gamma \vdash w' \Redbes s'' : \Univ{l}$ by \cref{lem:pbeta-sr}; in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3). We conclude by \cref{lem:pbeta-basic}(2), with $C := V''$ or $S := V''$; in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}

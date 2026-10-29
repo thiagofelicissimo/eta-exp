@@ -34,7 +34,7 @@ Definition convr Γ l T : relation term :=
 
 (** The union of the two parallel reductions (Definition 9.5). *)
 Definition pred_be : trel :=
-  λ Γ l t u T, (Γ ⊢< l > t : T ∧ t ⇛β u) ∨ Γ ⊢< l > t ⇛η u : T.
+  λ Γ l t u T, Γ ⊢< l > t ⇛β u : T ∨ Γ ⊢< l > t ⇛η u : T.
 
 Section Confluence.
 
@@ -117,7 +117,7 @@ Lemma pred_be_red_be Γ l t u T :
   Γ ⊢< l > t →βη* u : T.
 Proof.
   intros [[ht h] | h].
-  - apply red_beta_red_be. 1: assumption.
+  - apply red_beta_red_be. 1: (eapply validity_conv_left ; eassumption).
     apply pred_beta_red_beta_star. assumption.
   - apply red_eta_red_be. apply peta_red_eta. assumption.
 Qed.
@@ -127,7 +127,8 @@ Lemma red_be_pred_be Γ l t u T :
   pred_be Γ l t u T.
 Proof.
   intros [[ht h] | h].
-  - left. split. 1: assumption. apply red_beta_pred_beta. assumption.
+  - apply red_beta_pred_beta in h. left. split. 2: assumption.
+    eapply pred_beta_conv. all: eassumption.
   - right. apply red_eta_peta. assumption.
 Qed.
 
@@ -137,19 +138,21 @@ Theorem confluence Γ l T t t1 t2 :
   Γ ⊢< l > t →βη* t2 : T →
   ∃ t3, Γ ⊢< l > t1 →βη* t3 : T ∧ Γ ⊢< l > t2 →βη* t3 : T.
 Proof.
-  set (R := λ t u, Γ ⊢< l > t : T ∧ t ⇛β u).
+  set (R := λ t u, Γ ⊢< l > t ⇛β u : T).
   set (S := λ t u, Γ ⊢< l > t ⇛η u : T).
   assert (hc : confluent (union R S)).
   { apply hindley_rosen.
-    - intros a b c [ha hb] [_ hc].
+    - intros a b c [hab hb] [hac hc].
       destruct (pred_beta_diamond _ _ _ hb hc) as (d & hbd & hcd).
       exists d. split. all: split. 2,4: assumption.
-      all: eapply pred_beta_typing. all: eassumption.
+      all: eapply pred_beta_conv. 2,4: eassumption.
+      all: eapply validity_conv_right. all: eassumption.
     - intros a b c hb hc. eapply peta_diamond. all: eassumption.
-    - intros a b c [ha hb] hc.
+    - intros a b c [hab hb] hc.
       destruct (commutation _ _ _ _ _ _ hb hc) as (d & hbd & hcd).
       exists d. split. 1: assumption.
-      split. 2: assumption. eapply peta_typing_r. eassumption. }
+      split. 2: assumption. eapply pred_beta_conv. 2: eassumption.
+      eapply peta_typing_r. eassumption. }
   assert (e : ∀ a b, clos_refl_trans term (union R S) a b ↔ Γ ⊢< l > a →βη* b : T).
   { intros a b. split.
     - intros h. induction h as [a b [h | h] | | ].
