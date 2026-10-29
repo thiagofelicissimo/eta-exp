@@ -1,4 +1,4 @@
-(** * Reducts of η-long β-normal forms (Section 12) *)
+(** * Reducts of η-long β-normal forms (Section 11) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -52,7 +52,7 @@ Ltac no_forms hH :=
   destruct hH as [| ? ? ?hh0 ?] ;
   [ | exfalso ; first [ eapply neg_form_sort ; eassumption | eapply neg_form_nat ; eassumption ] ].
 
-(** Lemma 12.2, together with the statement (2) about neutral forms of its proof. *)
+(** Lemma 11.2, together with the statement (2) about neutral forms of its proof. *)
 Lemma long_cd_gen :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ u, Γ ⊢< l > v ⇛η u : T → Γ ⊢< l > cd u ≈ v : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ u, Γ ⊢< l > n ⇛η u : T →
@@ -289,7 +289,7 @@ Proof.
     eapply annirr_conv_ty. all: eassumption.
 Qed.
 
-(** Lemma 12.2 *)
+(** Lemma 11.2 *)
 Lemma long_cd Γ l v u T :
   Γ ⊢nf< l > v : T →
   Γ ⊢< l > v ⇛η u : T →
@@ -305,7 +305,7 @@ Proof.
   intros [[h _] | h]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
-(** Lemma 12.3 *)
+(** Lemma 11.3 *)
 Lemma long_back Γ l t u T :
   Γ ⊢nf< l > t : T →
   rtc pred_be Γ l T t u →
@@ -341,7 +341,7 @@ Proof.
   apply red_be_star_pred_be. assumption.
 Qed.
 
-(** Theorem 12.4 *)
+(** Theorem 11.4 *)
 Theorem long_back_red Γ l t u T :
   Γ ⊢nf< l > t : T →
   Γ ⊢< l > t →βη* u : T →
@@ -351,7 +351,7 @@ Proof.
   exists t'. split. 2: assumption. apply pred_beta_star_red_beta_star. assumption.
 Qed.
 
-(** Corollary 12.5 *)
+(** Corollary 11.5 *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -369,7 +369,7 @@ Proof.
   - eapply normal_annirr_star. 2,3: eassumption. left. assumption.
 Qed.
 
-(** Corollary 12.6 *)
+(** Corollary 11.6 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -380,7 +380,7 @@ Proof.
   - intros e. apply annirr_conv. apply erase_nf. all: assumption.
 Qed.
 
-(** Theorem 12.7 *)
+(** Theorem 11.7 *)
 Theorem long_factorisation Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →

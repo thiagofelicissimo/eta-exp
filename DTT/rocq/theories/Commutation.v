@@ -1,4 +1,4 @@
-(** * Commutation (Section 8) *)
+(** * Commutation (Section 7) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -16,7 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Head reduction (Definition 8.1)
+(** ** Head reduction (Definition 7.1)
 
   Steps only take place at the root, and the argument of a functional redex is a
   variable. *)
@@ -37,7 +37,7 @@ Proof.
   rasimpl. apply subst_var0_shift.
 Qed.
 
-(** ** Inversion for [⇛η] on introductions (Lemma 8.2) *)
+(** ** Inversion for [⇛η] on introductions (Lemma 7.2) *)
 
 Section InversionIntro.
 
@@ -80,7 +80,7 @@ Proof.
     constructor.
 Qed.
 
-(** Lemma 8.2(1) *)
+(** Lemma 7.2(1) *)
 Lemma peta_lam_inv Γ l i j A B s v T :
   Γ ⊢< l > lam i j A B s ⇛η v : T →
   ∃ A'' B'' s'' s1, v = lam i j A'' B'' s'' ∧
@@ -120,7 +120,7 @@ Proof.
     + eapply rt_trans. 2: exact hb2. apply rt_step. constructor.
 Qed.
 
-(** Lemma 8.2(2) *)
+(** Lemma 7.2(2) *)
 Lemma peta_pair_inv Γ l i j A B a b v T :
   Γ ⊢< l > pair i j A B a b ⇛η v : T →
   ∃ A'' B'' a'' b'' a1 b1, v = pair i j A'' B'' a'' b'' ∧
@@ -139,7 +139,7 @@ Qed.
 
 End InversionIntro.
 
-(** ** Renaming reflects parallel β-reduction (Lemma 8.3)
+(** ** Renaming reflects parallel β-reduction (Lemma 7.3)
 
   The paper states this for the substitution of a variable for a variable. With
   de Bruijn indices, it holds for an arbitrary renaming: renaming neither creates nor
@@ -182,7 +182,7 @@ Proof.
   rewrite rinstInst'_term. apply ext_term. intros []. all: reflexivity.
 Qed.
 
-(** Lemma 8.3 *)
+(** Lemma 7.3 *)
 Corollary pred_beta_var_reflect s w p :
   s <[ (var w) .. ] ⇛β p →
   ∃ s', s ⇛β s' ∧ p = s' <[ (var w) .. ].
@@ -193,7 +193,7 @@ Proof.
   rewrite subst_var_ren. reflexivity.
 Qed.
 
-(** ** Absorption of head reduction (Lemma 8.4) *)
+(** ** Absorption of head reduction (Lemma 7.4) *)
 
 Lemma red_head_absorb s r p :
   red_head s r →
@@ -207,7 +207,7 @@ Proof.
   - constructor. assumption.
 Qed.
 
-(** Lemma 8.4 *)
+(** Lemma 7.4 *)
 Lemma absorption s r p :
   s →h* r →
   r ⇛β p →
@@ -219,7 +219,7 @@ Proof.
   - intros hr. apply ih. eapply red_head_absorb. all: eassumption.
 Qed.
 
-(** ** Commutation of parallel reductions (Theorem 8.6) *)
+(** ** Commutation of parallel reductions (Theorem 7.6) *)
 
 Lemma PSubst_id Γ :
   ⊢ Γ →
@@ -251,7 +251,7 @@ Section Commutation.
 
 Context `{HI : Injectivity}.
 
-(** Theorem 8.6 *)
+(** Theorem 7.6 *)
 Theorem commutation t t' Γ l t'' T :
   t ⇛β t' →
   Γ ⊢< l > t ⇛η t'' : T →

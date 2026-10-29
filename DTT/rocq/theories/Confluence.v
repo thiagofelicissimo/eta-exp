@@ -1,4 +1,4 @@
-(** * Confluence (Section 9) *)
+(** * Confluence (Section 8) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -17,7 +17,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** Typed parallel β-reduction (Definition 9.4): [t ⇛β u] between convertible terms of type
+(** Typed parallel β-reduction (Definition 8.4): [t ⇛β u] between convertible terms of type
   [T]. *)
 Definition tpbeta Γ l t u T : Prop :=
   Γ ⊢< l > t ≡ u : T ∧ t ⇛β u.
@@ -25,7 +25,7 @@ Definition tpbeta Γ l t u T : Prop :=
 Notation "Γ ⊢< l > t ⇛β u : T" := (tpbeta Γ l t u T)
   (at level 50, l, t, u, T at next level).
 
-(** The union of the two parallel reductions (Definition 9.4). *)
+(** The union of the two parallel reductions (Definition 8.4). *)
 Definition pred_be : trel :=
   λ Γ l t u T, Γ ⊢< l > t ⇛β u : T ∨ Γ ⊢< l > t ⇛η u : T.
 
@@ -58,7 +58,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Confluence (Theorem 9.5) *)
+(** ** Confluence (Theorem 8.5) *)
 
 Lemma pred_be_red_be Γ l t u T :
   pred_be Γ l t u T →
@@ -79,7 +79,7 @@ Proof.
   - right. apply red_eta_peta. assumption.
 Qed.
 
-(** Theorem 9.5 *)
+(** Theorem 8.5 *)
 Theorem confluence Γ l T t t1 t2 :
   Γ ⊢< l > t →βη* t1 : T →
   Γ ⊢< l > t →βη* t2 : T →
@@ -118,7 +118,7 @@ Proof.
   exists t3. split. all: apply e. all: assumption.
 Qed.
 
-(** ** Church–Rosser (Corollary 9.6)
+(** ** Church–Rosser (Corollary 8.6)
 
   Convertible terms are related by the equivalence closure of [→βη] (Lemma 4.12), and
   confluence turns such a sequence of steps into a common reduct. *)

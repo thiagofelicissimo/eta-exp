@@ -1,4 +1,4 @@
-(** * η-postponement (Section 11) *)
+(** * η-postponement (Section 10) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -95,7 +95,7 @@ Proof.
       cbn. f_equal. all: eauto.
 Qed.
 
-(** ** Complete developments absorb expansions (Lemma 11.2) *)
+(** ** Complete developments absorb expansions (Lemma 10.2) *)
 
 Fixpoint last_forms (H : list term) (m : term) : list term :=
   match H with
@@ -171,7 +171,7 @@ Proof.
   - split. 1: split. 1: constructor. 1: assumption. constructor.
 Qed.
 
-(** Lemma 11.2(1) *)
+(** Lemma 10.2(1) *)
 Lemma cd_eta_intro Γ l m T h :
   Γ ⊢< l > m : T →
   Γ ⊢ T ▹ h →
@@ -238,7 +238,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(** Lemma 11.2(2) *)
+(** Lemma 10.2(2) *)
 Lemma cd_eta_nointro Γ l m T h :
   Γ ⊢< l > m : T →
   Γ ⊢ T ▹ h →
@@ -255,7 +255,7 @@ Proof.
   apply cd_refl. assumption.
 Qed.
 
-(** Lemma 11.2(3) *)
+(** Lemma 10.2(3) *)
 Lemma cd_etas Γ l m T H :
   Γ ⊢< l > m : T →
   neg_forms Γ T H →
@@ -274,7 +274,7 @@ Proof.
       * apply is_intro_eta. inversion hH. apply H2.
 Qed.
 
-(** Lemma 11.2(4), for applications. *)
+(** Lemma 10.2(4), for applications. *)
 Lemma etas_pi_lam Γ i j A B H m :
   neg_forms Γ (Pi i j A B) H →
   H ≠ [] →
@@ -328,7 +328,7 @@ Proof.
       * apply cd_refl. assumption.
 Qed.
 
-(** Lemma 11.2(4), for projections. *)
+(** Lemma 10.2(4), for projections. *)
 Lemma etas_sigma_pair Γ i j A B H m :
   neg_forms Γ (Sigma i j A B) H →
   H ≠ [] →
@@ -411,7 +411,7 @@ Qed.
 
 End CdEta.
 
-(** ** Parallel η-postponement (Theorem 11.3) *)
+(** ** Parallel η-postponement (Theorem 10.3) *)
 
 Fixpoint size (t : term) : nat :=
   match t with
@@ -756,7 +756,7 @@ Proof.
         eapply conv_trans. 1: (apply cd_conv ; eassumption). apply peta_conv_sound. assumption.
 Qed.
 
-(** Theorem 11.3 *)
+(** Theorem 10.3 *)
 Theorem parallel_postponement Γ l t t1 u T :
   Γ ⊢< l > t ⇛η t1 : T →
   t1 ⇛β u →
@@ -769,7 +769,7 @@ Qed.
 
 End ParallelPostponement.
 
-(** ** Reductions to long normal forms (Section 11.2) *)
+(** ** Reductions to long normal forms (Section 10.2) *)
 
 Lemma pred_beta_app_inv i j A B t u w :
   app i j A B t u ⇛β w →
@@ -822,7 +822,7 @@ Proof.
   intros. eapply pred_beta_conv. all: eassumption.
 Qed.
 
-(** Lemma 11.4(1) *)
+(** Lemma 10.4(1) *)
 Lemma normal_annirr_gen :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ w, v ⇛β w → Γ ⊢< l > w ≈ v : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ w, n ⇛β w → Γ ⊢< l > w ≈ n : T).
@@ -938,7 +938,7 @@ Proof.
   intros [h | h]. 1: apply nf_typing ; assumption. apply ne_typing. assumption.
 Qed.
 
-(** Lemma 11.4(2) *)
+(** Lemma 10.4(2) *)
 Lemma normal_annirr_star Γ l u v w T :
   Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
   Γ ⊢< l > u ≈ v : T →
@@ -957,7 +957,7 @@ Qed.
 
 End NormalAnnirr.
 
-(** ** η-postponement (Lemmas 11.5 and 11.6, Theorem 11.7) *)
+(** ** η-postponement (Lemmas 10.5 and 10.6, Theorem 10.7) *)
 
 Section Postponement.
 
@@ -1029,7 +1029,7 @@ Proof.
   eapply peta_typing_r. eassumption.
 Qed.
 
-(** Lemma 11.5 *)
+(** Lemma 10.5 *)
 Lemma postpone_normal_n n :
   ∀ Γ l t u v s T,
     Γ ⊢< l > t ⇛η u : T →
@@ -1094,7 +1094,7 @@ Proof.
   destruct hxy as [[hx _] | hxy]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
-(** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 11.6). *)
+(** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 10.6). *)
 Lemma postponement_gen Γ l T t s :
   Γ ⊢< l > t : T →
   rtc pred_be Γ l T t s →
@@ -1128,7 +1128,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Theorem 11.7 *)
+(** Theorem 10.7 *)
 Theorem normal_postponement Γ l T t s :
   Γ ⊢nf< l > s : T →
   Γ ⊢< l > t →βη* s : T →
@@ -1147,9 +1147,9 @@ Qed.
 
 End Postponement.
 
-(** ** Consequences for types (Section 11.3)
+(** ** Consequences for types (Section 10.3)
 
-  Reducts of canonical types and types convertible to canonical types (Lemmas 11.9(1) and 11.10(1)). *)
+  Reducts of canonical types and types convertible to canonical types (Lemmas 10.9(1) and 10.10(1)). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1258,7 +1258,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 11.9(1) *)
+(** Lemma 10.9(1) *)
 Lemma canonical_reducts Γ l C w :
   canonical C →
   rtc pred_be Γ (lsucc l) (Sort l) C w →
@@ -1273,7 +1273,7 @@ Proof.
   apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
 Qed.
 
-(** Lemma 11.10(1) *)
+(** Lemma 10.10(1) *)
 Lemma canonical_pred_beta Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -1301,7 +1301,7 @@ Proof.
   eapply validity_conv_left. eassumption.
 Qed.
 
-(** ** Reducts of spines and types convertible to spines (Lemmas 11.9(2) and 11.10(2)) *)
+(** ** Reducts of spines and types convertible to spines (Lemmas 10.9(2) and 10.10(2)) *)
 
 Lemma pred_beta_star_congr (f : term → term) t t' :
   (∀ u u', u ⇛β u' → f u ⇛β f u') →
@@ -1382,7 +1382,7 @@ Proof.
     apply rt_step. cbn. constructor. apply pred_beta_refl.
 Qed.
 
-(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 11.9(2)). *)
+(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 10.9(2)). *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
@@ -1467,7 +1467,7 @@ Proof.
       apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
 Qed.
 
-(** Lemma 11.9(2) *)
+(** Lemma 10.9(2) *)
 Lemma spine_reducts Γ l S w :
   rtc pred_be Γ (lsucc l) (Sort l) S w →
   spine S →
@@ -1482,7 +1482,7 @@ Proof.
   - auto.
 Qed.
 
-(** Lemma 11.10(2) *)
+(** Lemma 10.10(2) *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
   spine S →
@@ -1504,7 +1504,7 @@ Proof.
   eapply pred_beta_star_spine. all: eassumption.
 Qed.
 
-(** Spines are not convertible to canonical types (proof of Lemma 12.2). *)
+(** Spines are not convertible to canonical types (proof of Lemma 11.2). *)
 Lemma spine_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
   spine S →

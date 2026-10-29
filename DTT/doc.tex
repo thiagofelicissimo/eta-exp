@@ -193,7 +193,7 @@ The formalisation follows the paper closely; the correspondence between the two 
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:nutshell} then explains the proof in a nutshell, with diagrams, and motivates the properties shown in the following sections. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
 \Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that types convertible to canonical types $\beta$-reduce to canonical types of the same shape, and that the types of neutral long normal forms are not negative.
 \Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
@@ -953,122 +953,9 @@ The $\beta$-steps are thus restricted to convertible terms of type $T$, as are t
   \begin{itemize}
     \item Reflexivity, symmetry and transitivity follow from the ones of $\convr$. For the conversion of types, both kinds of steps are closed under the conversion of types, by the conversion rule of conversion for $\beta$-steps and by the conversion rule of $\rede$ for $\eta$-steps.
     \item The $\beta$-rules of conversion are $\beta$-steps, and the $\eta$-rules are expansion steps along the negative canonical type read off the syntactic type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$.
-    \item Congruence rules. The induction hypothesis relates the corresponding immediate subterms of $t$ and $u$ by $\convr$, at the corresponding premises, and we relate $t$ and $u$ by replacing their subterms one after the other. By the remark above, the terms of each of these sequences are well typed and convertible to the original subterm. Hence, by context conversion, each of their steps, forward or backward, is lifted to a step between the whole terms, with the typing premises of the source for the other subterms: by the compatible closure of $\redb$ and the congruence rule of conversion for $\beta$-steps, and by a congruence rule of $\rede$ for $\eta$-steps, followed in both cases by the conversion of types. \qedhere
+    \item Congruence rules. The induction hypothesis relates the corresponding immediate subterms of $t$ and $u$ by $\convr$, at the corresponding premises, and we relate $t$ and $u$ by replacing their subterms one after the other. By the remark above, the terms of each of these sequences are well typed and convertible to the original subterm. Hence, by context conversion, under which $\rede$ is stable by induction on its derivation, each of their steps, forward or backward, is lifted to a step between the whole terms, with the typing premises of the source for the other subterms: by the compatible closure of $\redb$ and the congruence rule of conversion for $\beta$-steps, and by a congruence rule of $\rede$ for $\eta$-steps, followed in both cases by the conversion of types. \qedhere
   \end{itemize}
 \end{proof}
-
-\section{The proof in a nutshell}\label{sec:nutshell}
-
-This section gives an overview of the proof of our main result, the completeness of the algorithm: we explain its structure top-down, illustrate each step with diagrams, and point to the sections where the details are given. We leave contexts, levels and types implicit, and label each diagram stating a result with the reference of that result. The heart of the proof of completeness of the algorithm (\cref{thm:algorithm}) is the factorisation of conversion to long normal forms: assuming \cref{hyp:injectivity}, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=6em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:long-factorisation}}"] & u \arrow[d, dashed, no head, "\annirr"] \\
-    v \arrow[r, dashed, "\eta^*"'] & u'
-  \end{tikzcd}
-\]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property (\cref{cor:church-rosser}), the fact that the reducts of long normal forms $\beta$-reduce back to them (up to annotation irrelevance, \cref{thm:long-back}), and $\eta$-postponement (\cref{thm:normal-postponement}). We now describe them, before explaining how the completeness of the algorithm follows.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=7em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{cor:church-rosser}}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=-38pt}] \\
-    & w \arrow[dr, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize\cref{thm:normal-postponement}}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
-  \end{tikzcd}
-\]
-
-\paragraph{Church--Rosser (\cref{sec:betaeta,sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}).}
-Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. Since conversion is the equivalence closure of this reduction on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
-\[
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:peta-diamond}}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
-  \end{tikzcd}
-  \qquad
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:pbeta-diamond}}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\beta"'] & t_3
-  \end{tikzcd}
-  \qquad
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:commutation}}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
-  \end{tikzcd}
-\]
-The diamond property of $\Redb$ follows, as usual, from the triangle property of the complete development $\cd{t}$ of $t$, which contracts all the redexes of $t$ at once:
-\[
-  \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize\cref{lem:triangle}}"{xshift=14pt, yshift=12pt}] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    & \cd{t}
-  \end{tikzcd}
-\]
-The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments (\cref{sec:head}). The commutation also relies on \cref{hyp:injectivity}. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
-\[
-  \begin{tikzcd}[row sep=2em, column sep=3em]
-    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & \tunit\,u \\
-    s[u/x] &
-  \end{tikzcd}
-\]
-
-\paragraph{Reducts of long normal forms (\cref{sec:long-forms}).}
-A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance. The key case is a single parallel expansion, which is undone by complete development:
-\[
-  \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\cref{thm:long-back}}"{xshift=14pt, yshift=12pt}] & w \arrow[d, dashed, "\beta^*"] \\
-    & u_1
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\cref{lem:long-cd}}"{xshift=14pt, yshift=12pt}] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-    & \cd{u}
-  \end{tikzcd}
-\]
-Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$ (\cref{rem:postponement-annirr}). We therefore transport reductions along annotation irrelevance (\cref{sec:annotation-irrelevance}).
-
-\paragraph{$\eta$-postponement (\cref{sec:postponement}).}
-In a reduction to a long normal form, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance:
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=4em]
-    t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize\cref{thm:normal-postponement}}"] & & s \arrow[d, dashed, no head, "\annirr"] \\
-    v \arrow[rr, dashed, "\eta^*"'] & & s'
-  \end{tikzcd}
-\]
-We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form (\cref{lem:postpone-normal}, left diagram below). This in turn follows from a simpler form of postponement, for a single parallel $\beta$-step (\cref{thm:parallel-postponement}, right diagram), as we explain after the diagrams.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize\cref{lem:postpone-normal}}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
-    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[drr, phantom, "\text{\scriptsize\cref{thm:parallel-postponement}}"] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[d, Rightarrow, dashed, "\beta"] \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
-  \end{tikzcd}
-\]
-In \cref{thm:parallel-postponement}, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$ (\cref{rem:postponement-products}). Such steps eventually act on the target $s$, and this is why $s$ must be a long normal form: its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}).
-
-\Cref{lem:postpone-normal} follows from \cref{thm:parallel-postponement} by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides \cref{thm:parallel-postponement}, we use the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance, and thus so is $e'$ (\cref{lem:annirr-nf}). Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
-\[
-  \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize\cref{thm:parallel-postponement}}"{xshift=6pt}] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize comm.}"] & s \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[d, dashed, no head, bend left=60, looseness=1.4, "\annirr"] \\
-    & & \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize sim.}"{yshift=-4pt}] & d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] & w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drrr, phantom, "\text{\scriptsize i.h.}"] & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e' \arrow[d, dashed, no head, "\annirr"] \\
-    v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
-  \end{tikzcd}
-\]
-
-\paragraph{From the factorisation to the algorithm (\cref{sec:w,sec:algorithm}).}
-The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with \cref{thm:long-factorisation}, it gives the second diagram below.
-\[
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize\cref{thm:w-factorisation}}"{yshift=-14pt}] & & v \\
-    & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
-    t \arrow[rrr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & & u \arrow[d, dashed, no head, "\annirr"] \\
-    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[rr, dashed, "\eta^*"'] & & u'
-  \end{tikzcd}
-\]
-This shows that, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$, the weak head normal form $s$ of $t$ has the same constructor as $u$, with convertible immediate subterms. Completeness (\cref{thm:algorithm}) follows by induction on $u$.
 
 \section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
 
@@ -1114,7 +1001,7 @@ The expansion rule can be applied several times in a row, so $\Rede$ allows nest
   (3) By induction on the derivation, using \cref{prop:metatheory} and \cref{lem:iterated}(3) for the expansion rule.
   (4) By induction on the derivation of $\Gamma \vdash_l t \rede t' : T$, using (1) for the subterms that are not reduced, and, for the expansion rule of $\rede$, the expansion rule of $\Rede$ applied to $\Gamma \vdash_l t \Rede t : T$.
   (5) By induction on the derivation. For the expansion rule, the induction hypothesis gives $\Gamma \vdash_l t \redde t_0 : T$, and $\Gamma \vdash_l t_0 \rede \etaexp{\nu}{t_0} : T$ by the expansion rule of $\rede$, since $\Gamma \vdash_l t_0 : T$ by (2). For the conversion rule, we use the conversion rule of $\rede$.
-  For a congruence rule, we reduce the immediate subterms one after the other. After some of them have been reduced, the term obtained is well typed, and its premises are the ones of the source up to the conversion of their contexts and types, by (2). The sequence given by the induction hypothesis for the next subterm is thus moved to the corresponding premise by context conversion and the conversion rule of $\rede$, which is stable under context conversion by the same argument as in (3), and lifted by the congruence rules of $\rede$, followed by the conversion rule.
+  For a congruence rule, we replace the immediate subterms one after the other, lifting each step of the sequences given by the induction hypothesis by a congruence rule of $\rede$, as in the proof of \cref{lem:conv-red}.
 \end{proof}
 
 \begin{lemma}[Stacking expansions]\label{lem:stacking}

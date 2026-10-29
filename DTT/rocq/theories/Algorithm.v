@@ -1,4 +1,4 @@
-(** * Completeness of type-directed normalisation (Section 14) *)
+(** * Completeness of type-directed normalisation (Section 13) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -15,7 +15,7 @@ Import CombineNotations.
 
 Set Default Goal Selector "!".
 
-(** ** Weak head normal forms (Section 14) *)
+(** ** Weak head normal forms (Section 13) *)
 
 (** Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
   has no [→w]-step. *)
@@ -74,7 +74,7 @@ Proof.
   intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
 Qed.
 
-(** ** The algorithm (Definition 14.1)
+(** ** The algorithm (Definition 13.1)
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
   [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
@@ -258,9 +258,9 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normal forms of types (Lemma 14.2) *)
+(** ** Weak head normal forms of types (Lemma 13.2) *)
 
-(** Lemma 14.2(1) *)
+(** Lemma 13.2(1) *)
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -281,7 +281,7 @@ Proof.
   - apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 14.2(2) *)
+(** Lemma 13.2(2) *)
 Lemma spine_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   spine V →
@@ -295,7 +295,7 @@ Proof.
   intros C' hC. eapply spine_red_w. all: eassumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 14.3). *)
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 13.3). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -316,7 +316,7 @@ Proof.
 Qed.
 
 
-(** ** Completeness (Theorem 14.3) *)
+(** ** Completeness (Theorem 13.3) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -905,7 +905,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 14.3 *)
+(** Theorem 13.3 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -917,7 +917,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 14.5) *)
+(** ** Soundness (Lemma 13.5) *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -1230,7 +1230,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 14.5 *)
+(** Lemma 13.5 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -1239,7 +1239,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 14.6) *)
+(** ** Determinism of the algorithm (Lemma 13.6) *)
 
 (** Two weak head normal forms of the same term are equal; when they have different
   shapes, or when one of them is a spine and the other is not, this is a
@@ -1258,7 +1258,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 14.6 *)
+(** Lemma 13.6 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -1382,7 +1382,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 14.7 *)
+(** Corollary 13.7 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1409,7 +1409,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 14.8 *)
+(** Corollary 13.8 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

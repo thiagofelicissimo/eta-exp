@@ -7,7 +7,7 @@
   reflexive-transitive closure and its reflexive-symmetric-transitive closure, for
   fixed context, level and type, have the congruence rules reducing all immediate
   subterms, by reducing them one after the other. This is the argument of the proofs
-  of Lemmas 4.12 and 6.2(5). *)
+  of Lemmas 4.12 and 5.2(5). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.

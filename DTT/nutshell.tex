@@ -96,6 +96,14 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
 
+\newcommand{\postponementtiling}[6]{%
+  \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize #1}"{xshift=10pt}] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& s \arrow[d, Rightarrow, dashed, "\beta"] \& \\
+    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize #4}"{yshift=-4pt}] \& d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #5}"] \& e \arrow[d, dashed, no head, "\annirr"] \arrow[ddr, Rightarrow, dashed, bend left=25, "\beta^*"] \& \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] \& w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drr, phantom, "\text{\scriptsize #6}"] \& \& d' \arrow[r, Rightarrow, dashed, "\eta^*"'] \& e' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #4}"{xshift=-4pt, yshift=10pt}] \& \\
+    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] \& \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
+  \end{tikzcd}}
+
 \begin{document}
 
 \date{October 2026}
@@ -180,11 +188,11 @@ In a reduction to a long normal form, the expansions can be postponed after the 
     v \arrow[rr, dashed, "\eta^*"'] & & s'
   \end{tikzcd}
 \]
-We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form (left diagram below). This in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
+We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. This is done by postponing an expansion, a result in which the target $s$ may need to $\beta$-reduce (left diagram below). Since $s$ is a long normal form, this is enough to conclude: the $\beta$-reducts of the terms related to $s$ by annotation irrelevance are themselves related to $s$ by annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize appending an expansion}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, dashed, no head, "\annirr"] \\
-    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] & & & s'
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize\shortstack{postponing\\an expansion}}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+    v' \arrow[rr, Rightarrow, dashed, "\eta^*"'] & & s' \arrow[r, dashed, no head, "\annirr"'] & s''
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=2.5em, column sep=3.4em]
@@ -192,16 +200,11 @@ We proceed by induction on the number of steps of the reduction from $t$ to $s$:
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
   \end{tikzcd}
 \]
-In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, and this is why $s$ must be a long normal form: its $\beta$-reducts are related to it by annotation irrelevance.
+In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce when postponing an expansion.
 
-The left diagram follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$, the commutation, and the transport of reductions along annotation irrelevance (sim.). Since $s$ is a long normal form, so is its $\beta$-reduct $e$, which is related to it by annotation irrelevance, and thus so is $e'$. Hence the induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and we get $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr e' \annirr e \annirr s$.
+Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$, the commutation of $\Redb$ and $\Rede$ (comm.), and the transport of reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $e'$ are transported to $e$, giving $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr s''$ with $s \Redb e \mathrel{\Red_\beta^*} s''$.
 \[
-  \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize\shortstack{single-step\\postponement}}"{xshift=10pt}] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize comm.}"] & s \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[d, dashed, no head, bend left=60, looseness=1.4, "\annirr"] \\
-    & & \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize sim.}"{yshift=-4pt}] & d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize sim.}"] & e \arrow[d, dashed, no head, "\annirr"] \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] & w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drrr, phantom, "\text{\scriptsize i.h.}"] & & d' \arrow[r, Rightarrow, dashed, "\eta^*"'] & e' \arrow[d, dashed, no head, "\annirr"] \\
-    v' \arrow[rrrr, Rightarrow, dashed, "\eta^*"'] & & & & s'
-  \end{tikzcd}
+  \postponementtiling{\shortstack{single-step\\postponement}}{diamond}{comm.}{sim.}{sim.}{i.h.}
 \]
 
 \paragraph{From the factorisation to the algorithm.}

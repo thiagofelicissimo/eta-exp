@@ -1,4 +1,4 @@
-(** * Transporting reductions along annotation irrelevance (Section 10) *)
+(** * Transporting reductions along annotation irrelevance (Section 9) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -158,7 +158,7 @@ Proof.
     eapply annirr_conv_ty. 1: eassumption. apply conv_psucc. assumption.
 Qed.
 
-(** ** Simulation of [⇛η] (Proposition 10.1) *)
+(** ** Simulation of [⇛η] (Proposition 9.1) *)
 
 Proposition peta_simulation Γ l t t' u T :
   Γ ⊢< l > t ⇛η t' : T →
@@ -261,7 +261,7 @@ Proof.
     + eapply annirr_conv_ty. all: eassumption.
 Qed.
 
-(** ** Simulation of [⇛β] (Lemma 10.2) *)
+(** ** Simulation of [⇛β] (Lemma 9.2) *)
 
 Lemma AISubst_id Γ :
   ⊢ Γ →
@@ -301,7 +301,7 @@ Proof.
   intros h ht. eapply pred_beta_conv. 2: eassumption. eapply annirr_typing_l. eassumption.
 Qed.
 
-(** Lemma 10.2, with the roles of t and u swapped *)
+(** Lemma 9.2, with the roles of t and u swapped *)
 Lemma annirr_pbeta_r Γ l t u u' T :
   Γ ⊢< l > t ≈ u : T →
   u ⇛β u' →
@@ -460,7 +460,7 @@ Proof.
       * constructor. apply conv_sym. assumption.
 Qed.
 
-(** Lemma 10.2 *)
+(** Lemma 9.2 *)
 Lemma annirr_pbeta Γ l t t' u T :
   t ⇛β t' →
   Γ ⊢< l > t ≈ u : T →
