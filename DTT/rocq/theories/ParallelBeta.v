@@ -564,13 +564,6 @@ Qed.
 
 End SubjectReduction.
 
-(** Typed parallel β-reduction (Section 7): [t ⇛β u] between convertible terms of type
-  [T]. *)
-Definition tpbeta Γ l t u T : Prop :=
-  Γ ⊢< l > t ≡ u : T ∧ t ⇛β u.
-
-Notation "Γ ⊢< l > t ⇛β u : T" := (tpbeta Γ l t u T)
-  (at level 50, l, t, u, T at next level).
 
 (** ** Complete developments (Definition 7.4) *)
 

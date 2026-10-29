@@ -89,10 +89,10 @@ Line numbers refer to the current version of the files.
 | **Section 7: parallel β-reduction** | |
 | Definition 7.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/ParallelBeta.v#L99) |
 | Lemma 7.2 (basic properties of ⇛β) | [`pred_beta_refl`](rocq/theories/ParallelBeta.v#L163), [`red_beta_pred_beta`](rocq/theories/ParallelBeta.v#L170), [`pred_beta_red_beta_star`](rocq/theories/ParallelBeta.v#L179), [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L246), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L232), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L303), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L356) |
-| Lemma 7.3 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L493), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L535), [`tpbeta`](rocq/theories/ParallelBeta.v#L569) |
-| Definition 7.4 (complete development) | [`cd`](rocq/theories/ParallelBeta.v#L577) |
-| Lemma 7.5 (triangle property) | [`triangle`](rocq/theories/ParallelBeta.v#L605) |
-| Theorem 7.6 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L656) |
+| Lemma 7.3 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L493), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L535) |
+| Definition 7.4 (complete development) | [`cd`](rocq/theories/ParallelBeta.v#L570) |
+| Lemma 7.5 (triangle property) | [`triangle`](rocq/theories/ParallelBeta.v#L598) |
+| Theorem 7.6 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L649) |
 | **Section 8: commutation** | |
 | Definition 8.1 (head reduction) | [`red_head`](rocq/theories/Commutation.v#L24) |
 | Lemma 8.2 (inversion for ⇛η on introductions) | [`peta_lam_inv`](rocq/theories/Commutation.v#L84), [`peta_pair_inv`](rocq/theories/Commutation.v#L124) |
@@ -104,10 +104,10 @@ Line numbers refer to the current version of the files.
 | Lemma 9.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L94) |
 | Lemma 9.3 (Hindley–Rosen) | [`hindley_rosen`](rocq/theories/AbstractRewriting.v#L220) |
 | Definition 9.4 (βη-reduction) | [`red_be`](rocq/theories/Confluence.v#L22), [`convr`](rocq/theories/Confluence.v#L32) |
-| Definition 9.5 | [`pred_be`](rocq/theories/Confluence.v#L36) |
-| Theorem 9.6 (confluence) | [`confluence`](rocq/theories/Confluence.v#L136) |
-| Corollary 9.7 (Church–Rosser) | [`conv_joinable_gen`](rocq/theories/Confluence.v#L216), [`church_rosser`](rocq/theories/Confluence.v#L369) |
-| Lemma 9.8 | [`conv_convr`](rocq/theories/Confluence.v#L393) |
+| Definition 9.5 | [`tpbeta`](rocq/theories/Confluence.v#L37), [`pred_be`](rocq/theories/Confluence.v#L44) |
+| Theorem 9.6 (confluence) | [`confluence`](rocq/theories/Confluence.v#L144) |
+| Corollary 9.7 (Church–Rosser) | [`conv_joinable_gen`](rocq/theories/Confluence.v#L224), [`church_rosser`](rocq/theories/Confluence.v#L377) |
+| Lemma 9.8 | [`conv_convr`](rocq/theories/Confluence.v#L401) |
 | **Section 10: transporting reductions along annotation irrelevance** | |
 | Proposition 10.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
 | Lemma 10.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L305) |

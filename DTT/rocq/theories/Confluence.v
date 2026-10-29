@@ -32,6 +32,14 @@ Notation "Γ ⊢< l > t →βη* u : T" := (rtc red_be Γ l T t u)
 Definition convr Γ l T : relation term :=
   clos_refl_sym_trans term (λ t u, Γ ⊢< l > t →βη u : T).
 
+(** Typed parallel β-reduction (Definition 9.5): [t ⇛β u] between convertible terms of type
+  [T]. *)
+Definition tpbeta Γ l t u T : Prop :=
+  Γ ⊢< l > t ≡ u : T ∧ t ⇛β u.
+
+Notation "Γ ⊢< l > t ⇛β u : T" := (tpbeta Γ l t u T)
+  (at level 50, l, t, u, T at next level).
+
 (** The union of the two parallel reductions (Definition 9.5). *)
 Definition pred_be : trel :=
   λ Γ l t u T, Γ ⊢< l > t ⇛β u : T ∨ Γ ⊢< l > t ⇛η u : T.

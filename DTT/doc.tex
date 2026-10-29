@@ -1244,8 +1244,6 @@ Since the $\beta$-rules ignore annotations, preservation of typing relies on inj
   The other $\beta$-rules are similar, using injectivity of $\Sigma$ for projections. For the second recursor $\beta$-rule, no injectivity is needed, since the motive of the recursor in the reduct is a reduct of the motive of the source.
 \end{proof}
 
-Like $\eta$-expansion, parallel $\beta$-reduction can be restricted to well-typed terms: we write $\Gamma \vdash_l t \Redb u : T$ when $t \Redb u$ and $\Gamma \vdash_l t \equiv u : T$. Assuming \cref{hyp:injectivity}, by \cref{lem:pbeta-sr}, this holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$.
-
 Parallel $\beta$-reduction has the diamond property, which follows from the triangle property of complete developments, following Takahashi~\cite{takahashi1995parallel}: the complete development $\cd{t}$ of $t$ contracts all the redexes of $t$ at once, and every parallel reduct of $t$ reduces to $\cd{t}$ in one parallel step. Annotations play no special role: like the $\beta$-rules, complete developments ignore the annotations of the redexes they contract, and they develop all the other annotations.
 
 \begin{definition}[Complete development]\label{def:cd}
@@ -1460,9 +1458,10 @@ Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:p
 We will show confluence by applying the results of \cref{sec:abstract-rewriting} to the union of the two parallel reductions, which is also used in the rest of this report.
 
 \begin{definition}\label{def:R}
-  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$.
+  We write $\Gamma \vdash_l t \Redb u : T$ when $t \Redb u$ and $\Gamma \vdash_l t \equiv u : T$. For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$.
 \end{definition}
 
+Like $\eta$-expansion, the relation $\Gamma \vdash_l t \Redb u : T$ is thus a typed version of parallel $\beta$-reduction. Assuming \cref{hyp:injectivity}, by \cref{lem:pbeta-sr}, it holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$.
 By \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, assuming \cref{hyp:injectivity}, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
