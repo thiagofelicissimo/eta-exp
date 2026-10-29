@@ -1719,7 +1719,19 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   We thus have $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d' \mathrel{\Red_\eta^*} e'$, so by the induction hypothesis, $\cd{t} \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s'$, $e' \mathrel{\Red_\beta^*} f$ and $\Gamma \vdash s' \annirr f$ for some $v'$, $s'$ and $f$. By \cref{lem:annirr-pbeta} applied to $\Gamma \vdash e \annirr e'$ and to each step of $e' \mathrel{\Red_\beta^*} f$, we have $e \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s'' \annirr f$ for some $s''$. We conclude since $t \Redb \cd{t}$, $s \Redb e \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
-In this lemma, $s$ need not be a long normal form, and it may itself need to $\beta$-reduce: the term $e$ given by the strip lemma is only a $\beta$-reduct of $s$. When $s$ is a long normal form, its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}), which gives the following. Note that the intermediate terms need not be $\beta$-normal, even when $s$ is, since the expansions of terms of unit type can erase redexes, as in $(\lambda x.\tunit)\,y \rede \tunit$.
+In this lemma, $s$ need not be a long normal form, and it may itself need to $\beta$-reduce: the term $e$ given by the strip lemma is only a $\beta$-reduct of $s$. Iterating it, we can postpone all the expansions of a sequence, up to a $\beta$-reduct of its target.
+
+\begin{lemma}[$\eta$-postponement up to $\beta$-reducts of the target]\label{lem:postponement-gen}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l s : T$. If $\Gamma \vdash_l t \Redbe[*] s : T$, then $t \mathrel{\Red_\beta^*} v$, $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s' : T$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
+\end{lemma}
+\begin{proof}
+  By induction on the length of the sequence. If it is empty, then $t = s$, and we take $v := s' := s'' := s$, using \cref{lem:annirr-basic}(1).
+  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[*] s : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s_1$, $s \mathrel{\Red_\beta^*} s_1''$ and $\Gamma \vdash s_1 \annirr s_1''$ for some $b$, $s_1$ and $s_1''$.
+  If $t \Redb a$, we conclude with $v := b$, $s' := s_1$ and $s'' := s_1''$.
+  If $\Gamma \vdash_l t \Rede a : T$, then \cref{lem:postpone-normal} gives $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s_1 \mathrel{\Red_\beta^*} s_2$ and $\Gamma \vdash s' \annirr s_2$ for some $v$, $s'$ and $s_2$. By \cref{lem:annirr-pbeta} applied to $\Gamma \vdash s_1'' \annirr s_1$ and to each step of $s_1 \mathrel{\Red_\beta^*} s_2$, we have $s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s'' \annirr s_2$ for some $s''$, and we conclude since $s \mathrel{\Red_\beta^*} s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
+\end{proof}
+
+When $s$ is a long normal form, its $\beta$-reducts are related to it by annotation irrelevance (\cref{lem:normal-annirr}), which gives the following. Note that the intermediate terms need not be $\beta$-normal, even when $s$ is, since the expansions of terms of unit type can erase redexes, as in $(\lambda x.\tunit)\,y \rede \tunit$.
 
 \begin{theorem}[$\eta$-postponement]\label{thm:normal-postponement}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdashnf_l s : T$. If $\Gamma \vdash_l t \reddbe s : T$, then $t \reddb v$, $\Gamma \vdash_l v \redde s' : T$ and $\Gamma \vdash_l s' \annirr s : T$ for some $v$ and $s'$.
@@ -1731,12 +1743,7 @@ In this lemma, $s$ need not be a long normal form, and it may itself need to $\b
   \]
 \end{theorem}
 \begin{proof}
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] s : T$, and by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5), the reflexive-transitive closures of the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$ are included in $\reddb$ and $\Gamma \vdash_l {-} \redde {-} : T$, respectively.
-  Therefore, it suffices to show that $\Gamma \vdash_l t \Redbe[k] s : T$ implies $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$ and $\Gamma \vdash s' \annirr s$ for some $v$ and $s'$, which we do by induction on $k$.
-  If $k = 0$, then $t = s$, and we take $v := s' := s$, using \cref{lem:annirr-basic}(1).
-  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[k-1] s : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s''$ and $\Gamma \vdash s'' \annirr s$ for some $b$ and $s''$.
-  If $t \Redb a$, we conclude with $v := b$ and $s' := s''$.
-  If $\Gamma \vdash_l t \Rede a : T$, then \cref{lem:postpone-normal} gives $v$, $s'$ and $s'''$ with $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s'' \mathrel{\Red_\beta^*} s'''$ and $\Gamma \vdash s' \annirr s'''$. Since $s$ is a long normal form and $\Gamma \vdash s'' \annirr s$, \cref{lem:normal-annirr}(2) gives $\Gamma \vdash s''' \annirr s$, and we conclude by \cref{lem:annirr-equiv}.
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] s : T$, so by \cref{lem:postponement-gen}, $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $v$, $s'$ and $s''$. Since $s$ is a long normal form, $\Gamma \vdash s'' \annirr s$ by \cref{lem:normal-annirr}(2), so $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}, and we conclude by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5).
 \end{proof}
 
 By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. The assumption that $s$ is a long normal form cannot be dropped either.
@@ -1764,9 +1771,7 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
 \begin{proof}
   In this proof, we say that a term has the \emph{shape} of $C$ if it is a canonical type built with the same type former and the same levels as $C$.
   By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash C \reddbe w : \Univ{l}$ for some $w$. In the second sequence, no step takes place at the root: $C$ is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence $w$ has the shape of $C$.
-  Then $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} C''$ for some $C''$ with the shape of $C$, by induction on $k$. If $k = 0$, we take $C'' := T$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and $\Gamma \vdash T_1 \Redbe[k-1] w : \Univ{l}$, and by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} C_1$ for some $C_1$ with the shape of $C$.
-  If $T \Redb T_1$, we take $C'' := C_1$.
-  If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal}, applied to $T \Rede T_1 \mathrel{\Red_\beta^*} C_1$ followed by the empty sequence of $\Rede$-steps, gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $C_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. By \cref{lem:pbeta-basic}(3), $s'$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s$, and since $s$ is a type former, so does $v$ by \cref{lem:eta-inv-elim}(1). We take $C'' := v$.
+  By \cref{lem:postponement-gen}, applied to $\Gamma \vdash T \Redbe[*] w : \Univ{l}$, we get $T \mathrel{\Red_\beta^*} C'' \mathrel{\Red_\eta^*} s'$, $w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $C''$, $s'$ and $s''$. By \cref{lem:pbeta-basic}(3), $s''$ has the shape of $C$. Since type formers and their levels are compared structurally by $\annirr$, so does $s'$, and since $s'$ is a type former, so does $C''$ by \cref{lem:eta-inv-elim}(1).
   We conclude by \cref{lem:pbeta-basic}(2): $T \reddb C''$, so $\Gamma \vdash C'' \equiv T \equiv C : \Univ{l}$, and $\cconv{\Gamma}{C''}{C}$ by \cref{hyp:injectivity}.
 \end{proof}
 
@@ -1789,7 +1794,7 @@ For spines, the argument is similar, but the reducts of a spine need not be spin
 
   We now prove the lemma. By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash S \reddbe w : \Univ{l}$ for some $w$.
   We first show that every term $t$ of the second sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position in the sequence. This holds for $S$. Assume that it holds for $t$, and let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine since $S_t$ is one. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ of canonical forms of $\Univ{l}$, which is empty by \cref{hyp:injectivity}, so $t' \mathrel{\Red_\beta^*} S'$.
-  In particular, $w \mathrel{\Red_\beta^*} S_w$ for a spine $S_w$. We conclude as in the proof of \cref{lem:canonical-red}: $\Gamma \vdash T \Redbe[k] w : \Univ{l}$ for some $k$, and we show that $T \mathrel{\Red_\beta^*} S''$ for some spine $S''$, by induction on $k$. If $k = 0$, we take $S'' := S_w$. Otherwise, $\Gamma \vdash T \Redbe T_1 : \Univ{l}$ and, by the induction hypothesis, $T_1 \mathrel{\Red_\beta^*} S_1$ for a spine $S_1$. If $T \Redb T_1$, we take $S'' := S_1$. If $\Gamma \vdash T \Rede T_1 : \Univ{l}$, then \cref{lem:postpone-normal} gives $T \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s$, $S_1 \mathrel{\Red_\beta^*} s'$ and $\Gamma \vdash s \annirr s'$ for some $v$, $s$ and $s'$. Then $s'$ is a spine, and so are $s$, since annotation irrelevance compares terms structurally, and $v$, by \cref{lem:eta-inv-elim}(3). We take $S'' := v$.
+  In particular, $w \mathrel{\Red_\beta^*} S_w$ for a spine $S_w$, so $\Gamma \vdash T \Redbe[*] S_w : \Univ{l}$. By \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} S'' \mathrel{\Red_\eta^*} s'$, $S_w \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $S''$, $s'$ and $s''$. Then $s''$ is a spine, and so are $s'$, since annotation irrelevance compares terms structurally, and $S''$, by \cref{lem:eta-inv-elim}(3).
 \end{proof}
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
