@@ -1084,17 +1084,29 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
+Lemma rtc_pred_be_typing_l Γ l T t s :
+  rtc pred_be Γ l T t s →
+  Γ ⊢< l > s : T →
+  Γ ⊢< l > t : T.
+Proof.
+  intros h hs. apply clos_rt_rt1n_iff in h. destruct h as [| y z hxy _]. 1: assumption.
+  destruct hxy as [[hx _] | hxy]. 1: assumption. eapply peta_typing_l. eassumption.
+Qed.
+
 (** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 11.6). *)
 Lemma postponement_gen Γ l T t s :
-  Γ ⊢< l > s : T →
+  Γ ⊢< l > t : T →
   rtc pred_be Γ l T t s →
   ∃ v s' s'', t ⇛β* v ∧ Γ ⊢< l > v ⇛η* s' : T ∧ s ⇛β* s'' ∧ Γ ⊢< l > s' ≈ s'' : T.
 Proof.
-  intros hs h. apply clos_rt_rt1n_iff in h.
+  intros ht h. apply clos_rt_rt1n_iff in h.
   induction h as [t | t a s ha h ih].
   - exists t, t, t. split. 1: apply rt_refl. split. 1: apply rt_refl. split. 1: apply rt_refl.
     apply annirr_refl. assumption.
-  - destruct (ih hs) as (b & s1 & s1'' & hab & hbs1 & hs1'' & hs1s1'').
+  - destruct ih as (b & s1 & s1'' & hab & hbs1 & hs1'' & hs1s1'').
+    { destruct ha as [[_ ha] | ha].
+      - eapply pred_beta_typing. all: eassumption.
+      - eapply peta_typing_r. eassumption. }
     destruct ha as [[_ ha] | ha].
     + exists b, s1, s1''. refine (conj _ (conj hbs1 (conj hs1'' hs1s1''))).
       eapply rt_trans. 2: eassumption. apply rt_step. assumption.
@@ -1122,7 +1134,7 @@ Theorem normal_postponement Γ l T t s :
   ∃ v s', t →β* v ∧ Γ ⊢< l > v →η* s' : T ∧ Γ ⊢< l > s' ≈ s : T.
 Proof.
   intros hs h.
-  destruct (postponement_gen _ _ _ _ _ (nf_typing _ _ _ _ hs) (red_be_star_pred_be _ _ _ _ _ h))
+  destruct (postponement_gen _ _ _ _ _ (rtc_pred_be_typing_l _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ h) (nf_typing _ _ _ _ hs)) (red_be_star_pred_be _ _ _ _ _ h))
     as (v & s' & s'' & htv & hvs' & hss'' & hs's'').
   exists v, s'. split. 2: split.
   - apply pred_beta_star_red_beta_star. assumption.
@@ -1272,7 +1284,7 @@ Proof.
   { eapply rtc_be_typing. 2: exact hTw. eapply validity_conv_left. eassumption. }
   assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
   destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
-  destruct (postponement_gen _ _ _ _ _ hw (red_be_star_pred_be _ _ _ _ _ hTw))
+  destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ hTw))
     as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
   destruct (canonical_reducts _ _ _ _ hwc (typed_pbeta_star_pred_be _ _ _ _ _ (pbeta_star_typed _ _ _ _ _ hw hws2)) hw)
     as (hs2c & _).
@@ -1470,16 +1482,6 @@ Proof.
   - auto.
 Qed.
 
-Lemma rtc_pred_be_typing Γ l T t u :
-  Γ ⊢< l > t : T →
-  rtc pred_be Γ l T t u →
-  Γ ⊢< l > u : T.
-Proof.
-  intros ht h. induction h as [a b [[_ h] | h] | | ]. all: eauto.
-  - eapply pred_beta_typing. all: eassumption.
-  - eapply peta_typing_r. eassumption.
-Qed.
-
 (** Lemma 11.11 *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
@@ -1494,7 +1496,7 @@ Proof.
   assert (hTSw : rtc pred_be Γ (lsucc l) (Sort l) T Sw).
   { eapply rt_trans. 1: (apply red_be_star_pred_be ; eassumption).
     apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
-  destruct (postponement_gen _ _ _ _ _ (rtc_pred_be_typing _ _ _ _ _ hT hTSw) hTSw)
+  destruct (postponement_gen _ _ _ _ _ hT hTSw)
     as (v & s1 & s2 & hTv & hvs1 & hSws2 & hs12).
   exists v. split. 1: assumption.
   eapply peta_star_spine. 1: eassumption.
