@@ -53,7 +53,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Red}{\Rrightarrow}
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
-\newcommand{\Redbe}[1][]{\mathrel{\Red_{\beta\vee\eta}^{#1}}}
+\newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
 \newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
 \newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
@@ -1458,19 +1458,19 @@ Assuming \cref{hyp:injectivity}, $\beta$-reduction preserves typing (\cref{lem:p
 We will show confluence by applying the results of \cref{sec:abstract-rewriting} to the union of the two parallel reductions, which is also used in the rest of this report.
 
 \begin{definition}\label{def:R}
-  We write $\Gamma \vdash_l t \Redbe u : T$ if either $\Gamma \vdash_l t : T$ and $t \Redb u$, or $\Gamma \vdash_l t \Rede u : T$. For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbe[k] u : T$ and $\Gamma \vdash_l t \Redbe[*] u : T$ for the $k$-fold composition and the reflexive-transitive closure of this relation.
+  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the union of the relations $\Gamma \vdash_l {-} \Rede {-} : T$ and ${-} \Redb {-}$ restricted to terms of type $T$ in $\Gamma$, at level $l$. Each step of such a sequence is thus either a $\Redb$-step from a term of type $T$ or a $\Rede$-step.
 \end{definition}
 
-By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \redbe u : T$ implies $\Gamma \vdash_l t \Redbe u : T$, and by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(5), $\Gamma \vdash_l t \Redbe u : T$ implies $\Gamma \vdash_l t \reddbe u : T$, assuming \cref{hyp:injectivity}. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbe[*] {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
+By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), a step $\Gamma \vdash_l t \redbe u : T$ is a step of $\Gamma \vdash_l t \Redbes u : T$, and by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(5), each step of $\Gamma \vdash_l t \Redbes u : T$ gives $\Gamma \vdash_l t \reddbe u : T$, assuming \cref{hyp:injectivity}. Hence, assuming \cref{hyp:injectivity}, the relations $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 
 \begin{theorem}[Confluence]\label{thm:confluence}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \reddbe t_1 : T$ and $\Gamma \vdash_l t \reddbe t_2 : T$, then $\Gamma \vdash_l t_1 \reddbe t_3 : T$ and $\Gamma \vdash_l t_2 \reddbe t_3 : T$ for some $t_3$.
 \end{theorem}
 \begin{proof}
-  For fixed $\Gamma$, $l$ and $T$, let $R$ be the restriction of $\Redb$ to terms of type $T$ in $\Gamma$, at level $l$, and let $S$ be the relation $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbe {-} : T$ is $R \cup S$.
+  For fixed $\Gamma$, $l$ and $T$, let $R$ be the restriction of $\Redb$ to terms of type $T$ in $\Gamma$, at level $l$, and let $S$ be the relation $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbes {-} : T$ is $(R \cup S)^*$.
   By \cref{thm:pbeta-diamond}, $R$ has the diamond property, the results being well typed by \cref{lem:pbeta-sr}, and by \cref{thm:peta-diamond}, so does $S$.
   By \cref{thm:commutation}, $R$ and $S$ commute, since the targets of $S$ are well typed by \cref{lem:peta-basic}(2).
-  By \cref{lem:hindley-rosen}, $R \cup S$ is confluent, and we conclude since $\Gamma \vdash_l {-} \Redbe[*] {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
+  By \cref{lem:hindley-rosen}, $R \cup S$ is confluent, and we conclude since $\Gamma \vdash_l {-} \Redbes {-} : T$ and $\Gamma \vdash_l {-} \reddbe {-} : T$ coincide.
 \end{proof}
 
 \begin{corollary}[Church--Rosser]\label{cor:church-rosser}
@@ -1718,17 +1718,17 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
 In this lemma, $s$ need not be a long normal form, and it may itself need to $\beta$-reduce: the term $e$ given by the strip lemma is only a $\beta$-reduct of $s$. Iterating it, we can postpone all the expansions of a sequence, up to a $\beta$-reduct of its target.
 
 \begin{lemma}[$\eta$-postponement up to $\beta$-reducts of the target]\label{lem:postponement-gen}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t : T$. If $\Gamma \vdash_l t \Redbe[*] s : T$, then $t \mathrel{\Red_\beta^*} v$, $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s' : T$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t : T$. If $\Gamma \vdash_l t \Redbes s : T$, then $t \mathrel{\Red_\beta^*} v$, $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s' : T$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
   \[
     \begin{tikzcd}[column sep=3em]
-      t \arrow[rr, Rightarrow, "(\beta\vee\eta)^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
       v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
   By induction on the length of the sequence. If it is empty, then $t = s$, and we take $v := s' := s'' := s$, using \cref{lem:annirr-basic}(1).
-  Otherwise, $\Gamma \vdash_l t \Redbe a : T$ and $\Gamma \vdash_l a \Redbe[*] s : T$, where $\Gamma \vdash_l a : T$ by \cref{lem:pbeta-sr,lem:peta-basic}, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s_1$, $s \mathrel{\Red_\beta^*} s_1''$ and $\Gamma \vdash s_1 \annirr s_1''$ for some $b$, $s_1$ and $s_1''$.
+  Otherwise, its first step goes from $t$ to some $a$, and $\Gamma \vdash_l a \Redbes s : T$, where $\Gamma \vdash_l a : T$ by \cref{lem:pbeta-sr,lem:peta-basic}, and by the induction hypothesis, $a \mathrel{\Red_\beta^*} b \mathrel{\Red_\eta^*} s_1$, $s \mathrel{\Red_\beta^*} s_1''$ and $\Gamma \vdash s_1 \annirr s_1''$ for some $b$, $s_1$ and $s_1''$.
   If $t \Redb a$, we conclude with $v := b$, $s' := s_1$ and $s'' := s_1''$.
   If $\Gamma \vdash_l t \Rede a : T$, then \cref{lem:postpone-normal} gives $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s_1 \mathrel{\Red_\beta^*} s_2$ and $\Gamma \vdash s' \annirr s_2$ for some $v$, $s'$ and $s_2$. By \cref{lem:annirr-pbeta} applied to $\Gamma \vdash s_1'' \annirr s_1$ and to each step of $s_1 \mathrel{\Red_\beta^*} s_2$, we have $s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s'' \annirr s_2$ for some $s''$, and we conclude since $s \mathrel{\Red_\beta^*} s_1'' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
 \end{proof}
@@ -1745,7 +1745,7 @@ When $s$ is a long normal form, its $\beta$-reducts are related to it by annotat
   \]
 \end{theorem}
 \begin{proof}
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] s : T$, where $t$ is well typed, either as the source of the first step or as $s$ if the sequence is empty, so by \cref{lem:postponement-gen}, $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $v$, $s'$ and $s''$. Since $s$ is a long normal form, $\Gamma \vdash s'' \annirr s$ by \cref{lem:normal-annirr}(2), so $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}, and we conclude by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5).
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbes s : T$, where $t$ is well typed, either as the source of the first step or as $s$ if the sequence is empty, so by \cref{lem:postponement-gen}, $t \mathrel{\Red_\beta^*} v \mathrel{\Red_\eta^*} s'$, $s \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $v$, $s'$ and $s''$. Since $s$ is a long normal form, $\Gamma \vdash s'' \annirr s$ by \cref{lem:normal-annirr}(2), so $\Gamma \vdash s' \annirr s$ by \cref{lem:annirr-equiv}, and we conclude by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(5).
 \end{proof}
 
 By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. The assumption that $s$ is a long normal form cannot be dropped either.
@@ -1770,7 +1770,7 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
 The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
 \begin{lemma}[Reducts of canonical types and spines]\label{lem:canonical-reducts}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbe[*] w : \Univ{l}$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbes w : \Univ{l}$.
   \begin{enumerate}
     \item If $V$ is a canonical type, then $w$ is a canonical type with $\cconv{\Gamma}{V}{w}$.
     \item If $V$ is a spine, then $w \reddb S$ for a spine $S$.
@@ -1781,7 +1781,7 @@ The reducts of a canonical type are canonical types, since its expansions and $\
 
   (2) We first show that if $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$, where $c$ is obtained from $S$ by a congruence rule. We show that $c \mathrel{\Red_\beta^*} S'$ by induction on $S$. If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $u_1 = \etaexp{\overline{\mu}}{c_1}$ and $c_1 \mathrel{\Red_\beta^*} S_1'$ by the induction hypothesis. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former eliminated by $S$, and there are none for recursors, since $\Nat$ is not negative. An elimination of an expansion along such a type is a $\beta$-redex, which contracts to the elimination of the expanded term, as in $\app{i}{j}{x}{A}{B}{\etaexp{\Pit{i'}{j'}{x}{A'}{B'}}{t}}{a} \Redb \app{i'}{j'}{x}{A'}{B'}{t}{a}$. Hence $c$ $\beta$-reduces to the elimination of $c_1$, and then to the elimination of $S_1'$, which is a spine.
 
-  We now show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $\Gamma \vdash t \Redbe t' : \Univ{l}$ be the next step. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X = \etaexp{\overline{\nu}}{c}$ with $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} S'$. We conclude by \cref{lem:pbeta-basic}(2).
+  We now show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $t'$ be the next term of the sequence. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X = \etaexp{\overline{\nu}}{c}$ with $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} S'$. We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
 \begin{lemma}[Types convertible to canonical types and spines]\label{lem:canonical-red}
@@ -1792,7 +1792,7 @@ The reducts of a canonical type are canonical types, since its expansions and $\
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbe[*] w' : \Univ{l}$, using \cref{lem:pbeta-basic}(2), \cref{lem:peta-basic}(4) and \cref{lem:pbeta-sr}, so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, using \cref{lem:pbeta-basic}(2), \cref{lem:peta-basic}(4) and \cref{lem:pbeta-sr}, so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
   In case (1), $s''$ is a canonical type by \cref{lem:canonical-reducts}(1), since the steps of $w' \mathrel{\Red_\beta^*} s''$ are well typed by \cref{lem:pbeta-sr}; in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3). We conclude by \cref{lem:pbeta-basic}(2), with $C := V''$ or $S := V''$; in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
 \end{proof}
 
@@ -1848,30 +1848,30 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
 The lemma cannot hold on the nose: the annotations of the abstractions and pairs of $\cd{u}$ come from the last expansions performed, and are only convertible to the ones of $v$; this is the situation of \cref{rem:postponement-annirr}.
 
 \begin{lemma}\label{lem:long-back}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \Redbe[*] u : T$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash_l t' \annirr t : T$ for some $t'$.
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \Redbes u : T$, then $u \mathrel{\Red_\beta^*} t'$ and $\Gamma \vdash_l t' \annirr t : T$ for some $t'$.
   \[
     \begin{tikzcd}
-      t \arrow[r, Rightarrow, "(\beta\vee\eta)^*"] \arrow[dr, dashed, no head, "\annirr"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      t \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
       & t'
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
-  We show that $\Gamma \vdash_l t \Redbe[\ell] u : T$ implies the result, by induction on $\ell$.
-  If $\ell = 0$, then $u = t$, and we take $t' := t$.
-  Otherwise, $\Gamma \vdash_l t \Redbe[\ell-1] a : T$ and $\Gamma \vdash_l a \Redbe u : T$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
+  By induction on the length of the sequence.
+  If it is empty, then $u = t$, and we take $t' := t$.
+  Otherwise, $\Gamma \vdash_l t \Redbes a : T$ and the last step goes from $a$ to $u$, and by the induction hypothesis, $a \mathrel{\Red_\beta^n} t''$ with $\Gamma \vdash t'' \annirr t$ for some $n$ and $t''$.
   \begin{itemize}
     \item If $a \Redb u$, then by \cref{lem:strip} applied to $a \Redb u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:pbeta-diamond}, we have $u \mathrel{\Red_\beta^n} d$ and $t'' \Redb d$ for some $d$. Since $t$ is a long normal form, $\Gamma \vdash d \annirr t$ by \cref{lem:normal-annirr}(2), and we take $t' := d$:
     \[
       \begin{tikzcd}[row sep=large, column sep=large]
-        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[drr, dashed, no head, bend right=60, looseness=1.3, "\annirr"'] & a \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
+        t \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[drr, dashed, no head, bend right=60, looseness=1.3, "\annirr"'] & a \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
         & t'' \arrow[r, Rightarrow, dashed, "\beta"'] & d
       \end{tikzcd}
     \]
     \item If $\Gamma \vdash_l a \Rede u : T$, then by \cref{lem:strip} applied to $a \Rede u$ and $a \mathrel{\Red_\beta^n} t''$, using \cref{thm:commutation}, we have $u \mathrel{\Red_\beta^n} d$ and $\Gamma \vdash_l t'' \Rede d : T$ for some $d$. Since $\Gamma \vdash t'' \annirr t$, the term $t''$ is a long normal form of type $T$ by \cref{lem:annirr-nf}, so $\Gamma \vdash \cd{d} \annirr t''$ by \cref{lem:long-cd}. We take $t' := \cd{d}$, so that $u \mathrel{\Red_\beta^n} d \Redb \cd{d}$ by \cref{lem:triangle}, and $\Gamma \vdash \cd{d} \annirr t$ by \cref{lem:annirr-equiv}:
     \[
       \begin{tikzcd}[row sep=large, column sep=large]
-        t \arrow[r, Rightarrow, "(\beta\vee\eta)^{\ell-1}"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[ddrr, dashed, no head, bend right=40, "\annirr"'] & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
+        t \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, no head, "\annirr"'] \arrow[dr, phantom, "\text{i.h.}"{font=\scriptsize, xshift=7pt, yshift=7pt}] \arrow[ddrr, dashed, no head, bend right=40, "\annirr"'] & a \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^n"] & u \arrow[d, Rightarrow, dashed, "\beta^n"] \\
         & t'' \arrow[r, Rightarrow, dashed, "\eta"'] & d \arrow[d, Rightarrow, dashed, "\beta"] \\
         & & \cd{d}
       \end{tikzcd}
@@ -1884,7 +1884,7 @@ The lemma cannot hold on the nose: the annotations of the abstractions and pairs
   Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l t : T$ and $\Gamma \vdash_l t \reddbe u : T$, then $u \reddb t'$ and $\Gamma \vdash_l t' \annirr t : T$ for some $t'$.
 \end{theorem}
 \begin{proof}
-  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbe[*] u : T$, and ${\Red_\beta^*} = {\reddb}$ by \cref{lem:pbeta-basic}(2). We conclude by \cref{lem:long-back}.
+  By \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4), $\Gamma \vdash_l t \Redbes u : T$, and ${\Red_\beta^*} = {\reddb}$ by \cref{lem:pbeta-basic}(2). We conclude by \cref{lem:long-back}.
 \end{proof}
 
 \begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique}
