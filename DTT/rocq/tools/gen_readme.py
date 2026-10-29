@@ -92,7 +92,7 @@ TABLE = [
   ('Corollary 12.6', [('LongForms.v', 'erasure_conv')]),
   ('Theorem 12.7', [('LongForms.v', 'long_factorisation')]),
   ('Section 13: weak head factorisation', None),
-  ('Definition 13.1 (weak head reduction)', [('WeakHeadFactorisation.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_red_beta')]),
+  ('Definition 13.1 (weak head reduction)', [('WeakHeadFactorisation.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_red_beta'), ('WeakHeadFactorisation.v', 'wnf'), ('WeakHeadFactorisation.v', 'red_w_nf'), ('WeakHeadFactorisation.v', 'red_w_det'), ('WeakHeadFactorisation.v', 'red_w_nf_det')]),
   ('Definition 13.2 (internal parallel reduction)', [('WeakHeadFactorisation.v', 'pred_iota')]),
   ('Lemma 13.3', [('WeakHeadFactorisation.v', 'pred_iota_pred_beta'), ('WeakHeadFactorisation.v', 'iota_inv'), ('WeakHeadFactorisation.v', 'pred_iota_star_inv')]),
   ('Lemma 13.4 (substitution with size)', [('WeakHeadFactorisation.v', 'pbs_subst'), ('WeakHeadFactorisation.v', 'pbs_subst_one')]),
@@ -107,7 +107,7 @@ TABLE = [
   ('Theorem 14.4 (completeness of the algorithm)', [('Algorithm.v', 'algo_complete_gen'), ('Algorithm.v', 'algo_complete')]),
   ('Remark 14.5 (type-in-type)', [('Instances.v', 'DTTTypeInType')]),
   ('Lemma 14.6 (soundness of the algorithm)', [('Algorithm.v', 'wnf_typed'), ('Algorithm.v', 'whnf_ntype_pos_or_spine'), ('Algorithm.v', 'algo_sound_gen'), ('Algorithm.v', 'algo_sound')]),
-  ('Lemma 14.7 (determinism of the algorithm)', [('Algorithm.v', 'red_w_det'), ('Algorithm.v', 'whnf_unique'), ('Algorithm.v', 'algo_det')]),
+  ('Lemma 14.7 (determinism of the algorithm)', [('Algorithm.v', 'algo_det')]),
   ('Corollary 14.8 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
   ('Corollary 14.9 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
 ]

@@ -460,6 +460,63 @@ where "t →w u" := (red_w t u).
 
 Notation "t →w* u" := (clos_refl_trans term red_w t u) (at level 70).
 
+(** Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
+  has no [→w]-step. *)
+Definition wnf (t : term) : Prop :=
+  ∀ c, ¬ t →w c.
+
+Definition red_w_nf (t u : term) : Prop :=
+  t →w* u ∧ wnf u.
+
+Notation "t ↘w u" := (red_w_nf t u) (at level 70).
+
+(** Weak head reduction is deterministic, so weak head normal forms are unique. *)
+
+Lemma red_w_det t a b :
+  t →w a →
+  t →w b →
+  a = b.
+Proof.
+  intros h1. induction h1 in b |- *. all: intros h2. all: inversion h2. all: subst.
+  all: try reflexivity.
+  all: try solve [ match goal with h : _ →w _ |- _ => solve [ inversion h ] end ].
+  all: f_equal. all: auto.
+Qed.
+
+Lemma whnf_refl C C' :
+  (∀ C'', ¬ C →w C'') →
+  C →w* C' →
+  C' = C.
+Proof.
+  intros hC h. apply clos_rt_rt1n_iff in h. destruct h as [| y z h1 _].
+  - reflexivity.
+  - exfalso. eapply hC. eassumption.
+Qed.
+
+Lemma whnf_unique t a b :
+  t →w* a →
+  t →w* b →
+  (∀ c, ¬ a →w c) →
+  (∀ c, ¬ b →w c) →
+  a = b.
+Proof.
+  intros ha. apply clos_rt_rt1n_iff in ha.
+  induction ha as [t | t t1 a h1 h ih] in b |- *. all: intros hb na nb.
+  - symmetry. eapply whnf_refl. all: eassumption.
+  - apply clos_rt_rt1n_iff in hb. destruct hb as [| t2 b h2 hb].
+    + exfalso. eapply nb. eassumption.
+    + pose proof (red_w_det _ _ _ h1 h2). subst.
+      apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
+Qed.
+
+Lemma red_w_nf_det t a b :
+  t ↘w a →
+  t ↘w b →
+  a = b.
+Proof.
+  intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
+Qed.
+
 Lemma red_w_red_beta t u :
   t →w u →
   t →β u.
