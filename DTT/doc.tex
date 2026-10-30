@@ -1682,7 +1682,17 @@ The reducts of a canonical type are canonical types, since its expansions and $\
 \begin{proof}
   (1) No step of the sequence takes place at the root: a canonical type is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is a canonical type built with the same type former and levels as $V$. Moreover, $\Gamma \vdash V \equiv w : \Univ{l}$ by \cref{lem:pbeta-sr,lem:peta-basic}, so $\cconv{\Gamma}{V}{w}$ by \cref{hyp:injectivity}.
 
-  (2) We show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $t'$ be the next term of the sequence. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-expansions}, $X = \etaexp{\overline{\nu}}{c}$ with $c \reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} X = c \reddb S'$. We conclude by \cref{lem:pbeta-basic}(2).
+  (2) By induction on the length of the sequence, we show that $w \mathrel{\Red_\beta^*} S$ for a spine $S$, and we conclude by \cref{lem:pbeta-basic}(2). If the sequence is empty, then $w = V$. Otherwise, $\Gamma \vdash V \Redbes t : \Univ{l}$ and the last step goes from $t$ to $w$, and the induction hypothesis gives $t \mathrel{\Red_\beta^*} S_t$ for a spine $S_t$.
+  \begin{itemize}
+    \item If $t \Redb w$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $w \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine.
+    \item If $\Gamma \vdash t \Rede w : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $w \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-expansions}, $X = \etaexp{\overline{\nu}}{c}$ with $c \reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative. Hence $w \mathrel{\Red_\beta^*} X = c \reddb S'$, using \cref{lem:pbeta-basic}(2), as in the following diagram. \qedhere
+    \[
+      \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
+        V \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & w \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
+        & S_t \arrow[r, Rightarrow, dashed, "\eta"'] & X \arrow[r, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
+      \end{tikzcd}
+    \]
+  \end{itemize}
 \end{proof}
 
 \begin{lemma}[Types convertible to canonical types and spines]\label{lem:canonical-red}
