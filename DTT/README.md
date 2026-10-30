@@ -118,11 +118,11 @@ Line numbers refer to the current version of the files.
 | Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1033), [`postpone_normal`](rocq/theories/Postponement.v#L1068) |
 | Lemma 10.6 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L1098) |
 | Theorem 10.7 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1132) |
-| Lemma 10.9 (expansions of spines) | [`peta_spine_etas`](rocq/theories/Postponement.v#L1350) |
-| Lemma 10.10 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`spine_reducts`](rocq/theories/Postponement.v#L1435) |
-| Lemma 10.11 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1450) |
+| Lemma 10.9 (expansions of spines) | [`peta_spine_etas`](rocq/theories/Postponement.v#L1343) |
+| Lemma 10.10 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`spine_reducts`](rocq/theories/Postponement.v#L1434) |
+| Lemma 10.11 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1449) |
 | **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1472), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1471), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
 | Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
 | Theorem 11.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
 | Corollary 11.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |
