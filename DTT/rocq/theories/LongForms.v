@@ -50,7 +50,7 @@ Qed.
 
 Ltac no_forms hH :=
   destruct hH as [| ? ? ?hh0 ?] ;
-  [ | exfalso ; first [ eapply neg_form_sort ; eassumption | eapply neg_form_nat ; eassumption ] ].
+  [ | exfalso ; first [ eapply neg_sort ; eassumption | eapply neg_nat ; eassumption ] ].
 
 (** Lemma 11.2, together with the statement (2) about neutral forms of its proof. *)
 Lemma long_cd_gen :
@@ -265,7 +265,7 @@ Proof.
     split. 1: assumption. split. 1: assumption. split. 1: reflexivity.
     destruct (ihn _ hm1) as (K & d & -> & hK & hd & hdi & hdn).
     destruct hK as [| k K hk _].
-    2:{ exfalso. eapply neg_form_nat. 1: exact hk.
+    2:{ exfalso. eapply neg_nat. 1: exact hk.
         apply conv_refl. constructor. eapply validity_ty_ctx. eapply ne_typing. eassumption. }
     cbn [etas].
     assert (hnat : is_nat_intro d = false).

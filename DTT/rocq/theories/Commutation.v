@@ -57,7 +57,7 @@ Proof.
   - cbn. exists A1, B1, s1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
     apply rt_refl.
   - destruct ih as (A2 & B2 & s2 & e & hA2 & hB2 & hs2).
-    pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B) hT) as hc.
+    pose proof (neg_canonical _ _ _ _ _ hh (canonical_pi i j A B) hT) as hc.
     inversion hc. subst.
     cbn. rewrite e. cbn.
     eexists _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
@@ -97,7 +97,7 @@ Proof.
   - cbn. exists A1, B1, a1, b1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
     split. all: apply rt_refl.
   - destruct ih as (A2 & B2 & a2 & b2 & e & hA2 & hB2 & ha2 & hb2).
-    pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B) hT) as hc.
+    pose proof (neg_canonical _ _ _ _ _ hh (canonical_sigma i j A B) hT) as hc.
     inversion hc. subst.
     cbn. rewrite e.
     eexists _, _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.

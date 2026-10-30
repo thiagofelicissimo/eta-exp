@@ -248,7 +248,7 @@ Qed.
   A type is non-negative when it has no negative canonical form. *)
 
 Lemma pred_be_spine_step_nonneg Γ l T t u :
-  (∀ h, ¬ Γ ⊢ T ▹ h) →
+  (∀ h, ¬ neg Γ T h) →
   pred_be Γ l t u T →
   (∃ S, t ⇛β* S ∧ spine S) →
   ∃ S, u ⇛β* S ∧ spine S.
@@ -270,7 +270,7 @@ Qed.
 
 (** Lemma 14.4 *)
 Lemma spine_reducts_nonneg Γ l T S w :
-  (∀ h, ¬ Γ ⊢ T ▹ h) →
+  (∀ h, ¬ neg Γ T h) →
   rtc pred_be Γ l T S w →
   spine S →
   ∃ S', w ⇛β* S' ∧ spine S'.
@@ -312,7 +312,7 @@ Qed.
 
 (** Theorem 14.5 *)
 Theorem spine_injectivity Γ l T S S' :
-  (∀ h, ¬ Γ ⊢ T ▹ h) →
+  (∀ h, ¬ neg Γ T h) →
   spine S →
   spine S' →
   Γ ⊢< l > S ≡ S' : T →

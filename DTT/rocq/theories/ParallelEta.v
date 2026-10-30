@@ -106,7 +106,7 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 | peta_expand Γ l t t' T h :
     Γ ⊢< l > t ⇛η t' : T →
-    Γ ⊢ T ▹ h →
+    neg Γ T h →
     Γ ⊢< l > t ⇛η eta_exp h t' : T
 
 | peta_conv Γ l t t' A B :
@@ -188,11 +188,11 @@ Ltac peta_typing :=
 
 (** ** Weakening, substitution and context conversion *)
 
-Lemma neg_form_ren Γ Δ ρ T h :
-  Γ ⊢ T ▹ h →
+Lemma neg_ren Γ Δ ρ T h :
+  neg Γ T h →
   ⊢ Δ →
   Δ ⊢r ρ : Γ →
-  Δ ⊢ ρ ⋅ T ▹ ρ ⋅ h.
+  neg Δ (ρ ⋅ T) (ρ ⋅ h).
 Proof.
   intros [hh hT] hΔ hρ. split.
   - destruct hh. all: constructor.
@@ -229,7 +229,7 @@ Proof.
     all: peta_ren_side.
   - rewrite eta_exp_ren. 2: apply H0.
     econstructor. 1: eauto.
-    eapply neg_form_ren. all: eassumption.
+    eapply neg_ren. all: eassumption.
 Qed.
 
 Lemma peta_weak Γ l t u T i A :
@@ -520,11 +520,11 @@ Qed.
 
 Lemma peta_eta Γ l t t' T h :
   Γ ⊢< l > t ⇛η t' : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   Γ ⊢< l > eta_exp h t ⇛η eta_exp h t' : T.
 Proof.
   intros htt hTh.
-  pose proof (neg_form_inv _ _ _ hTh) as hcomp.
+  pose proof (neg_inv _ _ _ hTh) as hcomp.
   destruct (eta_typing _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as (-> & _ & _).
   destruct hTh as [hh hT].
   eapply peta_conv_ty_sym. 2: eassumption.
@@ -1070,7 +1070,7 @@ Proof.
   destruct (peta_inv _ _ _ _ _ h) as (Hs & c & -> & hH & hc).
   destruct hH as [| h' Hs hh hH].
   - assumption.
-  - exfalso. eapply neg_form_nat. all: eassumption.
+  - exfalso. eapply neg_nat. all: eassumption.
 Qed.
 
 Lemma peta_zero_inv `{HI : Injectivity} Γ l v T :
@@ -1082,7 +1082,7 @@ Proof.
   inversion hc. subst.
   destruct hH as [| h' Hs hh hH].
   - reflexivity.
-  - exfalso. eapply neg_form_nat. all: eassumption.
+  - exfalso. eapply neg_nat. all: eassumption.
 Qed.
 
 Lemma peta_succ_inv `{HI : Injectivity} Γ l n v T :
@@ -1094,7 +1094,7 @@ Proof.
   inversion hc. subst.
   destruct hH as [| h' Hs hh hH].
   - eexists. split. 1: reflexivity. assumption.
-  - exfalso. eapply neg_form_nat. all: eassumption.
+  - exfalso. eapply neg_nat. all: eassumption.
 Qed.
 
 (** Sequences of parallel η-expansions. *)
@@ -1505,7 +1505,7 @@ Proof.
   intros hH hT. eapply Forall_impl. 2: exact hH.
   intros h hh.
   assert (hc : canonical_conv Γ (Pi i j A B) h).
-  { eapply neg_form_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
+  { eapply neg_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
   inversion hc. eauto.
 Qed.
 
@@ -1517,7 +1517,7 @@ Proof.
   intros hH hT. eapply Forall_impl. 2: exact hH.
   intros h hh.
   assert (hc : canonical_conv Γ (Sigma i j A B) h).
-  { eapply neg_form_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
+  { eapply neg_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
   inversion hc. eauto.
 Qed.
 
@@ -1571,7 +1571,7 @@ Proof.
   - inversion hc. subst.
     destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
     destruct hH1 as [| h1 H1 hh1 _].
-    2:{ exfalso. eapply neg_form_nat. 1: exact hh1.
+    2:{ exfalso. eapply neg_nat. 1: exact hh1.
         apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption. }
     eexists (rec _ _ S1 _ _). refine (conj eq_refl (conj hH (conj _ _))).
     + constructor. assumption.

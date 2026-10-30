@@ -946,12 +946,12 @@ Qed.
 Lemma annirr_eta_gen Γ l t u T h h' :
   is_neg_canonical h →
   Γ ⊢< l > t ≈ u : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   canonical_conv Γ h h' →
   Γ ⊢< l > eta_exp h t ≈ eta_exp h' u : T.
 Proof.
   intros hh htu hTh hc.
-  pose proof (neg_form_inv _ _ _ hTh) as hcomp.
+  pose proof (neg_inv _ _ _ hTh) as hcomp.
   destruct (eta_typing _ _ _ _ _ (annirr_typing_l _ _ _ _ _ htu) hTh) as (-> & _ & _).
   destruct hTh as [_ hT].
   eapply annirr_conv_ty_sym. 2: eassumption.
@@ -981,11 +981,11 @@ Qed.
 (** Lemma 4.5(1) *)
 Lemma annirr_eta Γ l t u T h :
   Γ ⊢< l > t ≈ u : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   Γ ⊢< l > eta_exp h t ≈ eta_exp h u : T.
 Proof.
   intros htu hTh.
-  pose proof (neg_form_inv _ _ _ hTh) as hcomp.
+  pose proof (neg_inv _ _ _ hTh) as hcomp.
   eapply annirr_eta_gen. 1: apply hTh. 1,2: eassumption.
   destruct hTh as [hh _]. destruct hh as [i j A B | i j A B | k].
   - destruct hcomp. constructor. all: apply conv_refl. all: assumption.
@@ -996,13 +996,13 @@ Qed.
 (** Lemma 4.5(2) *)
 Lemma annirr_eta_inj `{Injectivity} Γ l t u T h h' :
   Γ ⊢< l > t ≈ u : T →
-  Γ ⊢ T ▹ h →
-  Γ ⊢ T ▹ h' →
+  neg Γ T h →
+  neg Γ T h' →
   Γ ⊢< l > eta_exp h t ≈ eta_exp h' u : T.
 Proof.
   intros htu hTh hTh'.
   eapply annirr_eta_gen. 1: apply hTh. 1,2: eassumption.
-  eapply neg_form_unique. all: eassumption.
+  eapply neg_unique. all: eassumption.
 Qed.
 
 (** Iterated version of Lemma 4.5(1). *)

@@ -33,7 +33,7 @@ TABLE = [
   ('Proposition 3.10', [('Erasure.v', 'erase_nf'), ('Erasure.v', 'erase_ne')]),
   ('Section 4: reduction', None),
   ('Definition 4.1 (β-reduction)', [('Reduction.v', 'red_beta')]),
-  ('Definition 4.2 (negative types)', [('NegativeTypes.v', 'nlvl'), ('NegativeTypes.v', 'neg_form')]),
+  ('Definition 4.2 (negative types)', [('NegativeTypes.v', 'nlvl'), ('NegativeTypes.v', 'neg')]),
   ('Definition 4.3 (η-expansion of a term along a negative canonical type)', [('NegativeTypes.v', 'eta_exp')]),
   ('Lemma 4.4 (typing of η-expansions)', [('NegativeTypes.v', 'eta_typing')]),
   ('Lemma 4.5 (compatibility with expansions)', [('AnnotIrr.v', 'annirr_eta'), ('AnnotIrr.v', 'annirr_eta_inj')]),

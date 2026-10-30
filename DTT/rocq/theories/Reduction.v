@@ -126,7 +126,7 @@ Inductive red_eta : ctx → level → term → term → term → Prop :=
 
 | eta_expand Γ l t T h :
     Γ ⊢< l > t : T →
-    Γ ⊢ T ▹ h →
+    neg Γ T h →
     Γ ⊢< l > t →η eta_exp h t : T
 
 | eta_Pi_1 Γ i j A B A' :
@@ -318,7 +318,7 @@ Proof.
   intros h. induction h in Δ |- * ; intros hc.
   1:{ constructor.
     + eapply conv_in_ctx_ty. all: eassumption.
-    + eapply neg_form_conv_ctx. all: eassumption. }
+    + eapply neg_conv_ctx. all: eassumption. }
   27:{ econstructor. 1: eauto. eapply conv_in_ctx_conv. all: eassumption. }
   all: econstructor.
   all: try solve [ eauto using conv_in_ctx_ty ].

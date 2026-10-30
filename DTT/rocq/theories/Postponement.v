@@ -148,11 +148,11 @@ Proof.
   intros h. apply annirr_refl. apply cd_typing. assumption.
 Qed.
 
-Lemma cd_neg_form_conv Γ T h :
-  Γ ⊢ T ▹ h →
-  Γ ⊢ T ▹ cd h ∧ canonical_conv Γ (cd h) h.
+Lemma cd_neg_conv Γ T h :
+  neg Γ T h →
+  neg Γ T (cd h) ∧ canonical_conv Γ (cd h) h.
 Proof.
-  intros hTh. pose proof (neg_form_inv _ _ _ hTh) as hc.
+  intros hTh. pose proof (neg_inv _ _ _ hTh) as hc.
   destruct hTh as [hh hT]. destruct hh as [i j A B | i j A B | k]. all: cbn in *.
   - destruct hc as [hA hB].
     assert (hA' : Γ ⊢< lsucc i > A ≡ cd A : Sort i) by (apply cd_conv ; assumption).
@@ -174,12 +174,12 @@ Qed.
 (** Lemma 10.2(1) *)
 Lemma cd_eta_intro Γ l m T h :
   Γ ⊢< l > m : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   is_intro m = true →
   Γ ⊢< l > cd (eta_exp h m) ≈ cd m : T.
 Proof.
   intros hm hTh hi.
-  pose proof (neg_form_inv _ _ _ hTh) as hc.
+  pose proof (neg_inv _ _ _ hTh) as hc.
   destruct (eta_typing _ _ _ _ _ hm hTh) as (-> & _ & _).
   destruct hTh as [hh hT].
   eapply annirr_conv_ty_sym. 2: eassumption.
@@ -241,7 +241,7 @@ Qed.
 (** Lemma 10.2(2) *)
 Lemma cd_eta_nointro Γ l m T h :
   Γ ⊢< l > m : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   is_intro m = false →
   cd (eta_exp h m) = eta_exp (cd h) (cd m) ∧
   Γ ⊢< l > cd (eta_exp h m) ≈ eta_exp h (cd m) : T.
@@ -250,7 +250,7 @@ Proof.
   assert (e : cd (eta_exp h m) = eta_exp (cd h) (cd m)).
   { apply cd_eta_nointro_eq. 2: assumption. apply hTh. }
   split. 1: assumption.
-  rewrite e. destruct (cd_neg_form_conv _ _ _ hTh) as [hTh' hc].
+  rewrite e. destruct (cd_neg_conv _ _ _ hTh) as [hTh' hc].
   eapply annirr_eta_gen. 1: apply hTh'. 2,3: eassumption.
   apply cd_refl. assumption.
 Qed.
@@ -281,7 +281,7 @@ Lemma etas_pi_lam Γ i j A B H m :
   is_lam (etas H m) = true.
 Proof.
   intros hH hne. destruct hH as [| h H hh hH]. 1: contradiction.
-  pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B)
+  pose proof (neg_canonical _ _ _ _ _ hh (canonical_pi i j A B)
     (conv_refl _ _ _ _ (validity_conv_left _ _ _ _ _ (proj2 hh)))) as hc.
   inversion hc. subst. reflexivity.
 Qed.
@@ -299,7 +299,7 @@ Proof.
   assert (happ : Γ ⊢< j > app i j A B m q : B <[ q .. ]) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_pi i j A B)
+  - pose proof (neg_canonical _ _ _ _ _ hh (canonical_pi i j A B)
       (conv_refl _ _ _ _ hPi)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     destruct (is_lam (etas H m)) eqn:e.
@@ -335,7 +335,7 @@ Lemma etas_sigma_pair Γ i j A B H m :
   is_pair (etas H m) = true.
 Proof.
   intros hH hne. destruct hH as [| h H hh hH]. 1: contradiction.
-  pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  pose proof (neg_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
     (conv_refl _ _ _ _ (validity_conv_left _ _ _ _ _ (proj2 hh)))) as hc.
   inversion hc. subst. reflexivity.
 Qed.
@@ -352,7 +352,7 @@ Proof.
   assert (hp : Γ ⊢< i > pi1 i j A B m : A) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  - pose proof (neg_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
       (conv_refl _ _ _ _ hSig)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     change (cd (pi1 i j A B (pair i j A' B' (pi1 i j A' B' (etas H m)) (pi2 i j A' B' (etas H m)))))
@@ -386,7 +386,7 @@ Proof.
   assert (hp : Γ ⊢< j > pi2 i j A B m : B <[ (pi1 i j A B m) .. ]) by (econstructor ; eassumption).
   induction hH as [| h H hh hH ih].
   - cbn. split. 2: reflexivity. apply cd_refl. assumption.
-  - pose proof (neg_form_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
+  - pose proof (neg_canonical _ _ _ _ _ hh (canonical_sigma i j A B)
       (conv_refl _ _ _ _ hSig)) as hc.
     inversion hc. subst. cbn [etas eta_exp].
     change (cd (pi2 i j A B (pair i j A' B' (pi1 i j A' B' (etas H m)) (pi2 i j A' B' (etas H m)))))
@@ -1190,13 +1190,13 @@ Section Canonical.
 
 Context `{HI : Injectivity}.
 
-Lemma neg_form_sort Γ T h k :
-  Γ ⊢ T ▹ h →
+Lemma neg_sort Γ T h k :
+  neg Γ T h →
   Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
   False.
 Proof.
   intros hh hT.
-  eapply neg_form_conv in hh. 2: eassumption.
+  eapply neg_conv in hh. 2: eassumption.
   destruct hh as [hh hN].
   eapply injectivity in hN.
   - destruct hh. all: inversion hN.
@@ -1213,7 +1213,7 @@ Proof.
   destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
   destruct hH as [| h' H hh _].
   - cbn [etas]. rewrite (pcong_shape_eq _ _ _ _ _ hc). assumption.
-  - exfalso. eapply neg_form_sort. 1: exact hh.
+  - exfalso. eapply neg_sort. 1: exact hh.
     apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
 Qed.
 
@@ -1330,7 +1330,7 @@ Proof.
     destruct hH as [| h0 H hh _].
     + exists S'. split. 2: assumption. eapply rt_trans. 1: exact huX.
       apply red_beta_star_pred_beta_star. exact hcS'.
-    + exfalso. eapply neg_form_sort. 1: exact hh.
+    + exfalso. eapply neg_sort. 1: exact hh.
       apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
 Qed.
 

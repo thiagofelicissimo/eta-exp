@@ -30,10 +30,8 @@ Definition nlvl (h : term) : level :=
   end.
 
 (** [T] is negative in [Γ], with canonical form [h]. *)
-Definition neg_form Γ T h : Prop :=
+Definition neg Γ T h : Prop :=
   is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
-
-Notation "Γ ⊢ T ▹ h" := (neg_form Γ T h) (at level 50, T, h at next level).
 
 (** ** η-expansion along a negative canonical type (Definition 4.3) *)
 
@@ -53,10 +51,10 @@ Proof.
   intros _ _ T hT. eapply validity_conv_right. eassumption.
 Qed.
 
-Lemma neg_form_conv Γ T T' h l :
-  Γ ⊢ T ▹ h →
+Lemma neg_conv Γ T T' h l :
+  neg Γ T h →
   Γ ⊢< lsucc l > T ≡ T' : Sort l →
-  Γ ⊢ T' ▹ h.
+  neg Γ T' h.
 Proof.
   intros [hh hT] hTT'. split. 1: assumption.
   assert (l = nlvl h) as ->.
@@ -65,18 +63,18 @@ Proof.
   eauto using conv_trans, conv_sym.
 Qed.
 
-Lemma neg_form_conv_ctx Γ Δ T h :
-  Γ ⊢ T ▹ h →
+Lemma neg_conv_ctx Γ Δ T h :
+  neg Γ T h →
   ⊢ Γ ≡ Δ →
-  Δ ⊢ T ▹ h.
+  neg Δ T h.
 Proof.
   intros [hh hT] hc. split. 1: assumption.
   eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
 (** The components of a canonical form are well typed. *)
-Lemma neg_form_inv Γ T h :
-  Γ ⊢ T ▹ h →
+Lemma neg_inv Γ T h :
+  neg Γ T h →
   match h with
   | Pi i j A B | Sigma i j A B =>
     Γ ⊢< lsucc i > A : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B : Sort j
@@ -91,13 +89,13 @@ Qed.
 (** Lemma 4.4 *)
 Lemma eta_typing Γ l t T h :
   Γ ⊢< l > t : T →
-  Γ ⊢ T ▹ h →
+  neg Γ T h →
   l = nlvl h ∧
   Γ ⊢< l > eta_exp h t : T ∧
   Γ ⊢< l > t ≡ eta_exp h t : T.
 Proof.
   intros ht hh.
-  pose proof (neg_form_inv _ _ _ hh) as hc.
+  pose proof (neg_inv _ _ _ hh) as hc.
   destruct hh as [hh hT].
   assert (l = nlvl h) as ->.
   { apply validity_ty_ty in ht. eapply validity_conv_left in hT.
@@ -148,7 +146,7 @@ Fixpoint etas (H : list term) (t : term) : term :=
   end.
 
 Definition neg_forms Γ T (H : list term) : Prop :=
-  Forall (neg_form Γ T) H.
+  Forall (neg Γ T) H.
 
 (** Lemma 4.8 *)
 
@@ -168,11 +166,11 @@ Proof.
   rewrite ih. reflexivity.
 Qed.
 
-Lemma neg_form_subst Γ Δ σ T h :
-  Γ ⊢ T ▹ h →
+Lemma neg_subst Γ Δ σ T h :
+  neg Γ T h →
   ⊢ Δ →
   Δ ⊢s σ : Γ →
-  Δ ⊢ T <[ σ ] ▹ h <[ σ ].
+  neg Δ (T <[ σ ]) (h <[ σ ]).
 Proof.
   intros [hh hT] hΔ hσ. split.
   - apply is_neg_canonical_subst. assumption.
@@ -189,7 +187,7 @@ Lemma neg_forms_subst Γ Δ σ T H :
 Proof.
   intros hH hΔ hσ. unfold neg_forms in *.
   induction hH. all: cbn. all: constructor.
-  all: eauto using neg_form_subst.
+  all: eauto using neg_subst.
 Qed.
 
 Lemma neg_forms_canonical Γ T H :
@@ -219,7 +217,7 @@ Lemma neg_forms_conv Γ T T' H l :
   neg_forms Γ T' H.
 Proof.
   intros hH hT. induction hH. all: constructor. 2: assumption.
-  eapply neg_form_conv. all: eassumption.
+  eapply neg_conv. all: eassumption.
 Qed.
 
 Lemma neg_forms_conv_ctx Γ Δ T H :
@@ -228,7 +226,7 @@ Lemma neg_forms_conv_ctx Γ Δ T H :
   neg_forms Δ T H.
 Proof.
   intros hH hc. induction hH. all: constructor. 2: assumption.
-  eapply neg_form_conv_ctx. all: eassumption.
+  eapply neg_conv_ctx. all: eassumption.
 Qed.
 
 Lemma neg_forms_app Γ T H H' :
@@ -247,9 +245,9 @@ Section Injectivity.
 
 Context `{Injectivity}.
 
-Lemma neg_form_unique Γ T h h' :
-  Γ ⊢ T ▹ h →
-  Γ ⊢ T ▹ h' →
+Lemma neg_unique Γ T h h' :
+  neg Γ T h →
+  neg Γ T h' →
   canonical_conv Γ h h'.
 Proof.
   intros [hh hT] [hh' hT'].
@@ -262,13 +260,13 @@ Proof.
   - eapply conv_trans. 1: apply conv_sym. all: eassumption.
 Qed.
 
-Lemma neg_form_nat Γ T h :
-  Γ ⊢ T ▹ h →
+Lemma neg_nat Γ T h :
+  neg Γ T h →
   Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
   False.
 Proof.
   intros hh hT.
-  eapply neg_form_conv in hh. 2: eassumption.
+  eapply neg_conv in hh. 2: eassumption.
   destruct hh as [hh hN].
   eapply injectivity in hN.
   - destruct hh. all: inversion hN.
@@ -278,8 +276,8 @@ Qed.
 
 (** A negative canonical form of a type convertible to a canonical type is built
   with the same type former. *)
-Lemma neg_form_canonical Γ T h l C :
-  Γ ⊢ T ▹ h →
+Lemma neg_canonical Γ T h l C :
+  neg Γ T h →
   canonical C →
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical_conv Γ C h.

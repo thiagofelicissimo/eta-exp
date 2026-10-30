@@ -31,7 +31,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Injectivity.** Hypothesis 2.8 is the type class `Injectivity`, of which the results that use it take an instance as argument.
 - **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through lemmas that apply the congruence rules of a relation to a term whose immediate subterms are convertible to the ones of a reference term, with premises at the reference term: `peta_*_at` for `⇛η`, `ai_*_at` for annotation irrelevance, and the congruence rules of reflexive-transitive and reflexive-symmetric-transitive closures of typed relations in [`Congruence.v`](rocq/theories/Congruence.v), which give the composition of steps used in the proofs of Lemmas 4.12 and 5.2(5). The premises of Definition 2.6 are therefore implicit.
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.4, with one inversion lemma for each constructor.
-- **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `Γ ⊢ T ▹ h` (`neg_form Γ T h`) states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
+- **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
 - **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
@@ -67,12 +67,12 @@ Line numbers refer to the current version of the files.
 | Proposition 3.10 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
-| Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg_form`](rocq/theories/NegativeTypes.v#L33) |
-| Definition 4.3 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L40) |
-| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L92) |
+| Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
+| Definition 4.3 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
+| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L90) |
 | Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L982), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L997) |
-| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L144), [`neg_forms`](rocq/theories/NegativeTypes.v#L150) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L155), [`etas_subst`](rocq/theories/NegativeTypes.v#L162), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L184), [`etas_typing`](rocq/theories/NegativeTypes.v#L202), [`app_etas`](rocq/theories/Reduction.v#L83), [`pi1_etas`](rocq/theories/Reduction.v#L95), [`pi2_etas`](rocq/theories/Reduction.v#L106) |
+| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L142), [`neg_forms`](rocq/theories/NegativeTypes.v#L148) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L153), [`etas_subst`](rocq/theories/NegativeTypes.v#L160), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L182), [`etas_typing`](rocq/theories/NegativeTypes.v#L200), [`app_etas`](rocq/theories/Reduction.v#L83), [`pi1_etas`](rocq/theories/Reduction.v#L95), [`pi2_etas`](rocq/theories/Reduction.v#L106) |
 | Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L125) |
 | Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L287), [`red_eta_typing_l`](rocq/theories/Reduction.v#L298), [`red_eta_typing_r`](rocq/theories/Reduction.v#L305) |
 | Definition 4.11 (βη-reduction) | [`red_be`](rocq/theories/BetaEta.v#L25), [`convr`](rocq/theories/BetaEta.v#L35) |
