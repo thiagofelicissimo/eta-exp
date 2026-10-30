@@ -1281,15 +1281,12 @@ Lemma canonical_pred_beta Γ l T C :
 Proof.
   intros h hC.
   destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
-  assert (hw : Γ ⊢< lsucc l > w : Sort l).
-  { eapply rtc_be_typing. 2: exact hTw. eapply validity_conv_left. eassumption. }
   assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
   destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
   destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ hTw))
     as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
-  destruct (canonical_reducts _ _ _ _ hwc (typed_pbeta_star_pred_be _ _ _ _ _ (pbeta_star_typed _ _ _ _ _ hw hws2)) hw)
-    as (hs2c & _).
-  destruct (canonical_shape _ hs2c) as (s & hs2).
+  destruct (canonical_shape _ hwc) as (s & hws).
+  pose proof (pred_beta_star_shape _ _ _ hws2 hws) as hs2.
   assert (hC'' : shape C'' = Some s).
   { eapply peta_star_inv_shape. 1: eassumption.
     rewrite (annirr_shape _ _ _ _ _ hs12). assumption. }
