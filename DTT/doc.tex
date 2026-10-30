@@ -1063,7 +1063,7 @@ The proof does not use injectivity: the elements of $\overline{\nu}_1$ and $\ove
 
 \subsection{Further properties}
 
-We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, and an inversion property for sequences of parallel $\eta$-expansions.
+We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, an inversion property for sequences of parallel $\eta$-expansions, and the fact that the expansions of spines are undone by $\beta$-reduction.
 
 \begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
   If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
@@ -1095,6 +1095,16 @@ Finally, we show the following inversion property for sequences of parallel $\et
   An expansion produces an abstraction, a pair or $\tunitl{k}$, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not of this form is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
   (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \mathrel{\Red_\eta^*} w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
   (3) By induction on $w$, using (1) and (2) for the principal argument.
+\end{proof}
+
+Conversely, the parallel $\eta$-expansions of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction.
+
+\begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
+  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \reddb S'$ for a spine $S'$.
+\end{lemma}
+\begin{proof}
+  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule.
+  If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is an elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination. By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \reddb S_1'$ for a spine $S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:iterated}(5), $c$ $\beta$-reduces to an elimination of $c_1$, and then, by the compatible closure of $\redb$, to an elimination of $S_1'$, which is a spine.
 \end{proof}
 
 \section{Parallel $\beta$-reduction}\label{sec:parallel-beta}
@@ -1662,15 +1672,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
-The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
-
-\begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
-  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \reddb S'$ for a spine $S'$.
-\end{lemma}
-\begin{proof}
-  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule.
-  If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is an elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination. By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \reddb S_1'$ for a spine $S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:iterated}(5), $c$ $\beta$-reduces to an elimination of $c_1$, and then, by the compatible closure of $\redb$, to an elimination of $S_1'$, which is a spine.
-\end{proof}
+The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded, but such expansions are undone by $\beta$-reduction (\cref{lem:spine-expansions}). Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
 \begin{lemma}[Reducts of canonical types and spines]\label{lem:canonical-reducts}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbes w : \Univ{l}$.

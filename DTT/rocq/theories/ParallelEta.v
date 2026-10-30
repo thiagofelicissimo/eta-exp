@@ -1484,6 +1484,101 @@ Proof.
   intros h. induction h. all: eauto using peta_spine.
 Qed.
 
+(** ** Expansions of spines (Lemma 5.9) *)
+
+Lemma red_beta_star_congr (f : term → term) t t' :
+  (∀ u u', u →β u' → f u →β f u') →
+  t →β* t' →
+  f t →β* f t'.
+Proof.
+  intros hf h. induction h.
+  - apply rt_step. auto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma neg_forms_pi Γ i j A B H :
+  neg_forms Γ (Pi i j A B) H →
+  Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j) →
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H.
+Proof.
+  intros hH hT. eapply Forall_impl. 2: exact hH.
+  intros h hh.
+  assert (hc : canonical_conv Γ (Pi i j A B) h).
+  { eapply neg_form_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
+  inversion hc. eauto.
+Qed.
+
+Lemma neg_forms_sigma Γ i j A B H :
+  neg_forms Γ (Sigma i j A B) H →
+  Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j) →
+  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H.
+Proof.
+  intros hH hT. eapply Forall_impl. 2: exact hH.
+  intros h hh.
+  assert (hc : canonical_conv Γ (Sigma i j A B) h).
+  { eapply neg_form_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
+  inversion hc. eauto.
+Qed.
+
+(** Lemma 5.9: a parallel η-expansion of a spine is an iterated expansion of a term
+  that β-reduces to a spine. *)
+Lemma peta_spine_etas Γ l S u T :
+  spine S →
+  Γ ⊢< l > S ⇛η u : T →
+  ∃ H c S', u = etas H c ∧ neg_forms Γ T H ∧ spine S' ∧ c →β* S'.
+Proof.
+  intros hS. induction hS in Γ, l, u, T |- *. all: intros h.
+  all: destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
+  all: exists H, c.
+  - pose proof (pc_atom_inv _ _ _ _ _ hc) as e. cbn in e. subst.
+    exists (var x). refine (conj eq_refl (conj hH (conj _ _))).
+    + constructor.
+    + apply rt_refl.
+  - inversion hc. subst.
+    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
+    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)).
+    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
+    destruct (app_etas H1 c1 i j A' B' u' (neg_forms_pi _ _ _ _ _ _ hH1 hPi))
+      as (i' & j' & A'' & B'' & happ).
+    exists (app i' j' A'' B'' S1 u'). refine (conj eq_refl (conj hH (conj _ _))).
+    + constructor. assumption.
+    + eapply rt_trans. 1: exact happ.
+      apply (red_beta_star_congr (λ x, app i' j' A'' B'' x u')). 2: assumption.
+      intros. apply beta_app_3. assumption.
+  - inversion hc. subst.
+    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
+    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
+    destruct (pi1_etas H1 c1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
+      as (i' & j' & A'' & B'' & hp).
+    exists (pi1 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
+    + constructor. assumption.
+    + eapply rt_trans. 1: exact hp.
+      apply (red_beta_star_congr (λ x, pi1 i' j' A'' B'' x)). 2: assumption.
+      intros. apply beta_pi1_3. assumption.
+  - inversion hc. subst.
+    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
+    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
+    destruct (pi2_etas H1 c1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
+      as (i' & j' & A'' & B'' & hp).
+    exists (pi2 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
+    + constructor. assumption.
+    + eapply rt_trans. 1: exact hp.
+      apply (red_beta_star_congr (λ x, pi2 i' j' A'' B'' x)). 2: assumption.
+      intros. apply beta_pi2_3. assumption.
+  - inversion hc. subst.
+    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
+    destruct hH1 as [| h1 H1 hh1 _].
+    2:{ exfalso. eapply neg_form_nat. 1: exact hh1.
+        apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption. }
+    eexists (rec _ _ S1 _ _). refine (conj eq_refl (conj hH (conj _ _))).
+    + constructor. assumption.
+    + cbn [etas]. apply (red_beta_star_congr (λ x, rec _ _ x _ _)). 2: eassumption.
+      intros. apply beta_rec_2. assumption.
+Qed.
+
 End EtaStar.
 
 End Make.

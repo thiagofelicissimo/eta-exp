@@ -88,6 +88,7 @@ Line numbers refer to the current version of the files.
 | Lemma 5.8(1) (inversion of ⇛η*) | [`shape`](rocq/theories/ParallelEta.v#L1145), [`peta_star_inv_shape`](rocq/theories/ParallelEta.v#L1226) |
 | Lemma 5.8(2) | [`peta_star_inv_var`](rocq/theories/ParallelEta.v#L1306), [`peta_star_inv_zero`](rocq/theories/ParallelEta.v#L1317), [`peta_star_inv_succ`](rocq/theories/ParallelEta.v#L1328), [`peta_star_inv_app`](rocq/theories/ParallelEta.v#L1342), [`peta_star_inv_pi1`](rocq/theories/ParallelEta.v#L1375), [`peta_star_inv_pi2`](rocq/theories/ParallelEta.v#L1404), [`peta_star_inv_rec`](rocq/theories/ParallelEta.v#L1433) |
 | Lemma 5.8(3) | [`peta_star_spine`](rocq/theories/ParallelEta.v#L1479) |
+| Lemma 5.9 (expansions of spines) | [`peta_spine_etas`](rocq/theories/ParallelEta.v#L1526) |
 | **Section 6: parallel β-reduction** | |
 | Definition 6.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/ParallelBeta.v#L99) |
 | Lemma 6.2 (basic properties of ⇛β) | [`pred_beta_refl`](rocq/theories/ParallelBeta.v#L163), [`red_beta_pred_beta`](rocq/theories/ParallelBeta.v#L170), [`pred_beta_red_beta_star`](rocq/theories/ParallelBeta.v#L179), [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L246), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L232), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L303), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L356) |
@@ -97,10 +98,10 @@ Line numbers refer to the current version of the files.
 | Theorem 6.6 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L649) |
 | **Section 7: commutation** | |
 | Definition 7.1 (head reduction) | [`red_head`](rocq/theories/Commutation.v#L24) |
-| Lemma 7.2 (inversion for ⇛η on introductions) | [`peta_lam_inv`](rocq/theories/Commutation.v#L84), [`peta_pair_inv`](rocq/theories/Commutation.v#L124) |
-| Lemma 7.3 (variable substitution reflects ⇛β) | [`pred_beta_ren_reflect`](rocq/theories/Commutation.v#L157), [`pred_beta_var_reflect`](rocq/theories/Commutation.v#L186) |
-| Lemma 7.4 (⇛β absorbs head reduction) | [`absorption`](rocq/theories/Commutation.v#L211) |
-| Theorem 7.6 (commutation) | [`commutation`](rocq/theories/Commutation.v#L255) |
+| Lemma 7.2 (inversion for ⇛η on introductions) | [`peta_lam_inv`](rocq/theories/Commutation.v#L70), [`peta_pair_inv`](rocq/theories/Commutation.v#L110) |
+| Lemma 7.3 (variable substitution reflects ⇛β) | [`pred_beta_ren_reflect`](rocq/theories/Commutation.v#L143), [`pred_beta_var_reflect`](rocq/theories/Commutation.v#L172) |
+| Lemma 7.4 (⇛β absorbs head reduction) | [`absorption`](rocq/theories/Commutation.v#L197) |
+| Theorem 7.6 (commutation) | [`commutation`](rocq/theories/Commutation.v#L241) |
 | **Section 8: confluence** | |
 | Lemma 8.1 (strip) | [`strip`](rocq/theories/AbstractRewriting.v#L44), [`strip_nsteps`](rocq/theories/AbstractRewriting.v#L200) |
 | Lemma 8.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L94) |
@@ -118,11 +119,10 @@ Line numbers refer to the current version of the files.
 | Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1033), [`postpone_normal`](rocq/theories/Postponement.v#L1068) |
 | Lemma 10.6 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L1098) |
 | Theorem 10.7 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1132) |
-| Lemma 10.9 (expansions of spines) | [`peta_spine_etas`](rocq/theories/Postponement.v#L1343) |
-| Lemma 10.10 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`spine_reducts`](rocq/theories/Postponement.v#L1434) |
-| Lemma 10.11 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1449) |
+| Lemma 10.9 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`spine_reducts`](rocq/theories/Postponement.v#L1341) |
+| Lemma 10.10 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1356) |
 | **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1471), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1378), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
 | Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
 | Theorem 11.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
 | Corollary 11.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |

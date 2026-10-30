@@ -43,20 +43,6 @@ Section InversionIntro.
 
 Context `{HI : Injectivity}.
 
-Lemma neg_form_canonical Γ T h l C :
-  Γ ⊢ T ▹ h →
-  canonical C →
-  Γ ⊢< lsucc l > T ≡ C : Sort l →
-  canonical_conv Γ C h.
-Proof.
-  intros [hh hT] hC hTC.
-  assert (e : l = nlvl h).
-  { eapply validity_conv_left in hT, hTC. eapply sort_unique in hT. 2: exact hTC. lvl. }
-  subst. eapply injectivity. 1: assumption.
-  - destruct hh. all: constructor.
-  - eapply conv_trans. 2: eassumption. apply conv_sym. assumption.
-Qed.
-
 Lemma etas_lam_inv Γ T H i j A B A1 B1 s1 :
   neg_forms Γ T H →
   Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
