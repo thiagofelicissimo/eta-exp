@@ -1063,7 +1063,7 @@ The proof does not use injectivity: the elements of $\overline{\nu}_1$ and $\ove
 
 \subsection{Further properties}
 
-We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, an inversion property for sequences of parallel $\eta$-expansions, and the fact that the expansions of spines are undone by $\beta$-reduction.
+We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, an inversion property for sequences of parallel $\eta$-expansions, and the shape of the parallel $\eta$-expansions of spines.
 
 \begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
   If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
@@ -1097,7 +1097,7 @@ Finally, we show the following inversion property for sequences of parallel $\et
   (3) By induction on $w$, using (1) and (2) for the principal argument.
 \end{proof}
 
-Conversely, the parallel $\eta$-expansions of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction.
+Conversely, the parallel $\eta$-expansions of a spine need not be spines: the spine can be expanded at its root, and so can the principal arguments of its eliminations, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$ if $f$ has a $\Pi$-type. The expansions of principal arguments create $\beta$-redexes, whose contraction gives a spine again, possibly with other annotations and expanded non-principal arguments. Hence a parallel $\eta$-expansion of a spine is an iterated expansion of a term that $\beta$-reduces to a spine.
 
 \begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
   Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \reddb S'$ for a spine $S'$.
@@ -1672,7 +1672,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
-The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded, but such expansions are undone by $\beta$-reduction (\cref{lem:spine-expansions}). Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
+The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded, but the $\beta$-redexes created in this way contract to spines (\cref{lem:spine-expansions}). Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
 \begin{lemma}[Reducts of canonical types and spines]\label{lem:canonical-reducts}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbes w : \Univ{l}$.
