@@ -112,12 +112,12 @@ TABLE = [
   ('Lemma 13.6 (determinism of the algorithm)', [('Algorithm.v', 'algo_det')]),
   ('Corollary 13.7 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
   ('Corollary 13.8 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
-  ('Section 14: bonus: injectivity of spines at positive types', None),
+  ('Section 14: bonus: injectivity of spines at non-negative types', None),
   ('Definition 14.1 (spine comparison)', [('SpineInjectivity.v', 'spine_cmp')]),
   ('Lemma 14.2 (basic properties of spine comparison)', [('SpineInjectivity.v', 'spine_cmp_spine'), ('SpineInjectivity.v', 'spine_cmp_sym'), ('SpineInjectivity.v', 'spine_cmp_trans'), ('SpineInjectivity.v', 'spine_cmp_sound')]),
   ('Lemma 14.3 (spine comparison of reducts)', [('SpineInjectivity.v', 'pbeta_star_spine_cmp'), ('SpineInjectivity.v', 'peta_star_spine_cmp'), ('SpineInjectivity.v', 'annirr_spine_cmp')]),
-  ('Lemma 14.4 (reducts of spines at positive types)', [('SpineInjectivity.v', 'spine_reducts_pos')]),
-  ('Theorem 14.5 (injectivity of spines at positive types)', [('SpineInjectivity.v', 'spine_cmp_reduct'), ('SpineInjectivity.v', 'spine_injectivity')]),
+  ('Lemma 14.4 (reducts of spines at non-negative types)', [('SpineInjectivity.v', 'spine_reducts_nonneg')]),
+  ('Theorem 14.5 (injectivity of spines at non-negative types)', [('SpineInjectivity.v', 'spine_cmp_reduct'), ('SpineInjectivity.v', 'spine_injectivity')]),
 ]
 
 DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'

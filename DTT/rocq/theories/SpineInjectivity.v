@@ -1,4 +1,4 @@
-(** * Injectivity of spines at positive types (Section 14) *)
+(** * Injectivity of spines at non-negative types (Section 14) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -243,11 +243,11 @@ Proof.
     all: apply annirr_conv. all: assumption.
 Qed.
 
-(** ** Reducts of spines at positive types (Lemma 14.4, generalising Lemma 10.9(2))
+(** ** Reducts of spines at non-negative types (Lemma 14.4, generalising Lemma 10.9(2))
 
-  A type is positive when it has no negative canonical form. *)
+  A type is non-negative when it has no negative canonical form. *)
 
-Lemma pred_be_spine_step_pos Γ l T t u :
+Lemma pred_be_spine_step_nonneg Γ l T t u :
   (∀ h, ¬ Γ ⊢ T ▹ h) →
   pred_be Γ l t u T →
   (∃ S, t ⇛β* S ∧ spine S) →
@@ -269,7 +269,7 @@ Proof.
 Qed.
 
 (** Lemma 14.4 *)
-Lemma spine_reducts_pos Γ l T S w :
+Lemma spine_reducts_nonneg Γ l T S w :
   (∀ h, ¬ Γ ⊢ T ▹ h) →
   rtc pred_be Γ l T S w →
   spine S →
@@ -279,12 +279,12 @@ Proof.
   assert (gen : (∃ S', S ⇛β* S' ∧ spine S') → ∃ S', w ⇛β* S' ∧ spine S').
   2:{ apply gen. exists S. split. 1: apply rt_refl. assumption. }
   clear hS. induction h as [t u h | | t u v _ ih1 _ ih2].
-  - eapply pred_be_spine_step_pos. all: eassumption.
+  - eapply pred_be_spine_step_nonneg. all: eassumption.
   - auto.
   - auto.
 Qed.
 
-(** ** Injectivity of spines at positive types (Theorem 14.5) *)
+(** ** Injectivity of spines at non-negative types (Theorem 14.5) *)
 
 (** A spine related by [⇛βη*] to a spine [R] is compared with [R]. *)
 Lemma spine_cmp_reduct Γ l T S R :
@@ -321,7 +321,7 @@ Proof.
   intros hT hS hS' h.
   destruct (church_rosser _ _ _ _ _ h) as (w & hSw & hS'w).
   apply red_be_star_pred_be in hSw, hS'w.
-  destruct (spine_reducts_pos _ _ _ _ _ hT hSw hS) as (R & hwR & hR).
+  destruct (spine_reducts_nonneg _ _ _ _ _ hT hSw hS) as (R & hwR & hR).
   assert (hw : Γ ⊢< l > w : T).
   { eapply validity_conv_right. eapply rtc_be_sound.
     2: (eapply rtc_pred_be_red_be ; exact hSw). eapply validity_conv_left. eassumption. }
