@@ -1149,7 +1149,7 @@ End Postponement.
 
 (** ** Consequences for types (Section 10.3)
 
-  Reducts of canonical types and types convertible to canonical types (Lemmas 10.9(1) and 10.10(1)). *)
+  Reducts of canonical types and types convertible to canonical types (Lemmas 10.10(1) and 10.11(1)). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1258,7 +1258,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 10.9(1) *)
+(** Lemma 10.10(1) *)
 Lemma canonical_reducts Γ l C w :
   canonical C →
   rtc pred_be Γ (lsucc l) (Sort l) C w →
@@ -1273,7 +1273,7 @@ Proof.
   apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
 Qed.
 
-(** Lemma 10.10(1) *)
+(** Lemma 10.11(1) *)
 Lemma canonical_pred_beta Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
@@ -1301,7 +1301,7 @@ Proof.
   eapply validity_conv_left. eassumption.
 Qed.
 
-(** ** Reducts of spines and types convertible to spines (Lemmas 10.9(2) and 10.10(2)) *)
+(** ** Reducts of spines and types convertible to spines (Lemmas 10.9, 10.10(2) and 10.11(2)) *)
 
 Lemma pred_beta_star_congr (f : term → term) t t' :
   (∀ u u', u ⇛β u' → f u ⇛β f u') →
@@ -1346,43 +1346,7 @@ Proof.
   inversion hc. eauto.
 Qed.
 
-(** An application of an expansion along Π-types β-reduces to an application of the
-  expanded term, and similarly for projections. *)
-Lemma app_etas H X i j A B a :
-  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
-  ∃ i' j' A' B', app i j A B (etas H X) a ⇛β* app i' j' A' B' X a.
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. apply rt_refl.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
-    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
-    apply rt_step. cbn. eapply pb_beta_app'. 1,2: apply pred_beta_refl.
-    rasimpl. rewrite subst_var0_shift. reflexivity.
-Qed.
-
-Lemma pi1_etas H X i j A B :
-  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
-  ∃ i' j' A' B', pi1 i j A B (etas H X) ⇛β* pi1 i' j' A' B' X.
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. apply rt_refl.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
-    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
-    apply rt_step. cbn. constructor. apply pred_beta_refl.
-Qed.
-
-Lemma pi2_etas H X i j A B :
-  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
-  ∃ i' j' A' B', pi2 i j A B (etas H X) ⇛β* pi2 i' j' A' B' X.
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. apply rt_refl.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
-    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
-    apply rt_step. cbn. constructor. apply pred_beta_refl.
-Qed.
-
-(** η-expansions of spines β-reduce to expansions of spines (proof of Lemma 10.9(2)). *)
+(** Lemma 10.9: η-expansions of spines β-reduce to expansions of spines. *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
@@ -1400,7 +1364,7 @@ Proof.
     destruct (app_etas H1 S1 i j A' B' u' (neg_forms_pi _ _ _ _ _ _ hH1 hPi))
       as (i' & j' & A'' & B'' & happ).
     exists (app i' j' A'' B'' S1 u'). split. 1: assumption. split. 1: constructor ; assumption.
-    apply etas_pred_beta_star. eapply rt_trans. 2: exact happ.
+    apply etas_pred_beta_star. eapply rt_trans. 2: (apply red_beta_star_pred_beta_star ; exact happ).
     apply (pred_beta_star_congr (λ x, app i j A' B' x u')). 2: assumption.
     intros. constructor. all: first [ apply pred_beta_refl | assumption ].
   - inversion hc. subst.
@@ -1410,7 +1374,7 @@ Proof.
     destruct (pi1_etas H1 S1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
       as (i' & j' & A'' & B'' & hp).
     exists (pi1 i' j' A'' B'' S1). split. 1: assumption. split. 1: constructor ; assumption.
-    apply etas_pred_beta_star. eapply rt_trans. 2: exact hp.
+    apply etas_pred_beta_star. eapply rt_trans. 2: (apply red_beta_star_pred_beta_star ; exact hp).
     apply (pred_beta_star_congr (λ x, pi1 i j A' B' x)). 2: assumption.
     intros. constructor. all: first [ apply pred_beta_refl | assumption ].
   - inversion hc. subst.
@@ -1420,7 +1384,7 @@ Proof.
     destruct (pi2_etas H1 S1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
       as (i' & j' & A'' & B'' & hp).
     exists (pi2 i' j' A'' B'' S1). split. 1: assumption. split. 1: constructor ; assumption.
-    apply etas_pred_beta_star. eapply rt_trans. 2: exact hp.
+    apply etas_pred_beta_star. eapply rt_trans. 2: (apply red_beta_star_pred_beta_star ; exact hp).
     apply (pred_beta_star_congr (λ x, pi2 i j A' B' x)). 2: assumption.
     intros. constructor. all: first [ apply pred_beta_refl | assumption ].
   - inversion hc. subst.
@@ -1467,7 +1431,7 @@ Proof.
       apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
 Qed.
 
-(** Lemma 10.9(2) *)
+(** Lemma 10.10(2) *)
 Lemma spine_reducts Γ l S w :
   rtc pred_be Γ (lsucc l) (Sort l) S w →
   spine S →
@@ -1482,7 +1446,7 @@ Proof.
   - auto.
 Qed.
 
-(** Lemma 10.10(2) *)
+(** Lemma 10.11(2) *)
 Lemma spine_pred_beta Γ l T S :
   Γ ⊢< lsucc l > T ≡ S : Sort l →
   spine S →

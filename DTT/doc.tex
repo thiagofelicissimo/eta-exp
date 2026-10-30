@@ -862,6 +862,7 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
     \item $\etaexp{\overline{\nu}}{t}[\sigma] = \etaexp{\overline{\nu}[\sigma]}{t[\sigma]}$.
     \item If $\negh{\Gamma}{T}{\overline{\nu}}$ and $\Delta \vdash \sigma : \Gamma$, then $\negh{\Delta}{T[\sigma]}{\overline{\nu}[\sigma]}$.
     \item If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{\overline{\nu}}$, then $\Gamma \vdash_l \etaexp{\overline{\nu}}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\overline{\nu}}{t} : T$.
+    \item \emph{Eliminations of iterated expansions.} If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \reddb \app{i'}{j'}{x}{A'}{B'}{t}{u}$ for some $i'$, $j'$, $A'$ and $B'$. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \reddb \proj{k}{i'}{j'}{x}{A'}{B'}{t}$ for some $i'$, $j'$, $A'$ and $B'$, where $k \in \{1, 2\}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -869,7 +870,14 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
   (2) By induction on $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$, then $\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}[\sigma] = \etaexp{\nu[\sigma]}{\etaexp{\overline{\nu}_0}{t}[\sigma]} = \etaexp{\nu[\sigma]}{\etaexp{\overline{\nu}_0[\sigma]}{t[\sigma]}}$, by the remark at the beginning of \cref{sec:iterated} and the induction hypothesis.
   (3) Let $\nu$ be an element of $\overline{\nu}$. By definition, $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$, so by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv \nu[\sigma] : \Univ{l_\nu}$, and we conclude since $l_\nu = l_{\nu[\sigma]}$.
   (4) By induction on $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$, the induction hypothesis gives $\Gamma \vdash_l \etaexp{\overline{\nu}_0}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\overline{\nu}_0}{t} : T$, and \cref{lem:eta-typing} applied to $\etaexp{\overline{\nu}_0}{t}$ and $\nu$ gives $\Gamma \vdash_l \etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}} : T$ and $\Gamma \vdash_l \etaexp{\overline{\nu}_0}{t} \equiv \etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}} : T$. We conclude by transitivity.
+  (5) By induction on $\overline{\nu}$, with one $\beta$-step at the root for each element of $\overline{\nu}$. If $\overline{\nu} = \varepsilon$, we take the same levels and annotations. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{x}{A_1}{B_1}$, then
+  \[
+    \app{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}}{u} = \app{i}{j}{x}{A}{B}{(\lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{y})})}{u} \redb \app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{u},
+  \]
+  since $y$ is fresh, and we conclude by the induction hypothesis. Similarly, if $\nu = \Sigt{i_1}{j_1}{x}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \redb \proj{k}{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
 \end{proof}
+
+In (5), the levels and annotations of the resulting elimination are the ones of the last element of $\overline{\nu}$, if any.
 
 \subsection{The $\eta$-expansion relation}\label{sec:eta-rel}
 
@@ -1656,6 +1664,14 @@ As a consequence of $\eta$-postponement, a type convertible to a canonical type 
 
 The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded: for instance, if $f$ has a $\Pi$-type, then $f\,u \Rede (\lambda y.\,f\,y)\,u$. However, such expansions are undone by $\beta$-reduction. Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
+\begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
+  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$ and a list $\overline{\nu}$ with $\negh{\Gamma}{U}{\overline{\nu}}$.
+\end{lemma}
+\begin{proof}
+  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule. By \cref{lem:pbeta-basic}(5), applied to each step, it suffices to show that $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
+  If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is an elimination of a reduct $u_1$ of $S_1$, with the same constructor and levels, and with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination. By the induction hypothesis, $u_1 \mathrel{\Red_\beta^*} \etaexp{\overline{\mu}}{S_1'}$ for a spine $S_1'$ and a list $\overline{\mu}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by the congruence rules of $\Redb$ and \cref{lem:iterated}(5), using \cref{lem:pbeta-basic}(2), $c$ $\beta$-reduces to an elimination of $\etaexp{\overline{\mu}}{S_1'}$, and then to an elimination of $S_1'$, which is a spine.
+\end{proof}
+
 \begin{lemma}[Reducts of canonical types and spines]\label{lem:canonical-reducts}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash V \Redbes w : \Univ{l}$.
   \begin{enumerate}
@@ -1666,9 +1682,7 @@ The reducts of a canonical type are canonical types, since its expansions and $\
 \begin{proof}
   (1) No step of the sequence takes place at the root: a canonical type is not a $\beta$-redex, and since $\Univ{l}$ is canonical, it is not negative by \cref{hyp:injectivity}, so no term of type $\Univ{l}$ is expanded at its root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is a canonical type built with the same type former and levels as $V$. Moreover, $\Gamma \vdash V \equiv w : \Univ{l}$ by \cref{lem:pbeta-sr,lem:peta-basic}, so $\cconv{\Gamma}{V}{w}$ by \cref{hyp:injectivity}.
 
-  (2) We first show that if $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$, where $c$ is obtained from $S$ by a congruence rule. We show that $c \mathrel{\Red_\beta^*} S'$ by induction on $S$. If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $u_1 = \etaexp{\overline{\mu}}{c_1}$ and $c_1 \mathrel{\Red_\beta^*} S_1'$ by the induction hypothesis. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former eliminated by $S$, and there are none for recursors, since $\Nat$ is not negative. An elimination of an expansion along such a type is a $\beta$-redex, which contracts to the elimination of the expanded term, as in $\app{i}{j}{x}{A}{B}{\etaexp{\Pit{i'}{j'}{x}{A'}{B'}}{t}}{a} \Redb \app{i'}{j'}{x}{A'}{B'}{t}{a}$. Hence $c$ $\beta$-reduces to the elimination of $c_1$, and then to the elimination of $S_1'$, which is a spine.
-
-  We now show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $t'$ be the next term of the sequence. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By the claim, $X = \etaexp{\overline{\nu}}{c}$ with $c \mathrel{\Red_\beta^*} S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} S'$. We conclude by \cref{lem:pbeta-basic}(2).
+  (2) We show that every term $t$ of the sequence satisfies $t \mathrel{\Red_\beta^*} S_t$ for some spine $S_t$, by induction on its position. This holds for $V$. Let $t'$ be the next term of the sequence. If $t \Redb t'$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $t' \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine. If $\Gamma \vdash t \Rede t' : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $t' \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-expansions}, $X \mathrel{\Red_\beta^*} \etaexp{\overline{\nu}}{S'}$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative, so $t' \mathrel{\Red_\beta^*} S'$. We conclude by \cref{lem:pbeta-basic}(2).
 \end{proof}
 
 \begin{lemma}[Types convertible to canonical types and spines]\label{lem:canonical-red}

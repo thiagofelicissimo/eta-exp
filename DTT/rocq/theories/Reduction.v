@@ -67,6 +67,53 @@ where "t →β u" := (red_beta t u).
 
 Notation "t →β* u" := (clos_refl_trans term red_beta t u) (at level 70).
 
+(** ** Eliminations of iterated expansions (Lemma 4.8(5))
+
+  An application of an expansion along Π-types β-reduces to an application of the
+  expanded term, with one contraction at the root for each element of the list, and
+  similarly for projections and Σ-types. *)
+
+Lemma beta_app' i j A B i' j' A' B' t u v :
+  v = t <[ u .. ] →
+  app i j A B (lam i' j' A' B' t) u →β v.
+Proof.
+  intros ->. constructor.
+Qed.
+
+Lemma app_etas H X i j A B a :
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
+  ∃ i' j' A' B', app i j A B (etas H X) a →β* app i' j' A' B' X a.
+Proof.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
+  - exists i, j, A, B. apply rt_refl.
+  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
+    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
+    apply rt_step. cbn. eapply beta_app'.
+    rasimpl. rewrite subst_var0_shift. reflexivity.
+Qed.
+
+Lemma pi1_etas H X i j A B :
+  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
+  ∃ i' j' A' B', pi1 i j A B (etas H X) →β* pi1 i' j' A' B' X.
+Proof.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
+  - exists i, j, A, B. apply rt_refl.
+  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
+    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
+    apply rt_step. cbn. constructor.
+Qed.
+
+Lemma pi2_etas H X i j A B :
+  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
+  ∃ i' j' A' B', pi2 i j A B (etas H X) →β* pi2 i' j' A' B' X.
+Proof.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
+  - exists i, j, A, B. apply rt_refl.
+  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h').
+    exists i', j', A', B'. eapply rt_trans. 2: exact h'.
+    apply rt_step. cbn. constructor.
+Qed.
+
 (** ** The η-expansion relation (Definition 4.9)
 
   The expansion rule, a conversion rule, and, for each typing rule and each premise

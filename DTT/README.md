@@ -72,9 +72,9 @@ Line numbers refer to the current version of the files.
 | Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L92) |
 | Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L982), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L997) |
 | Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L144), [`neg_forms`](rocq/theories/NegativeTypes.v#L150) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L155), [`etas_subst`](rocq/theories/NegativeTypes.v#L162), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L184), [`etas_typing`](rocq/theories/NegativeTypes.v#L202) |
-| Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L78) |
-| Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L240), [`red_eta_typing_l`](rocq/theories/Reduction.v#L251), [`red_eta_typing_r`](rocq/theories/Reduction.v#L258) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L155), [`etas_subst`](rocq/theories/NegativeTypes.v#L162), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L184), [`etas_typing`](rocq/theories/NegativeTypes.v#L202), [`app_etas`](rocq/theories/Reduction.v#L83), [`pi1_etas`](rocq/theories/Reduction.v#L95), [`pi2_etas`](rocq/theories/Reduction.v#L106) |
+| Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L125) |
+| Lemma 4.10 | [`red_eta_conv`](rocq/theories/Reduction.v#L287), [`red_eta_typing_l`](rocq/theories/Reduction.v#L298), [`red_eta_typing_r`](rocq/theories/Reduction.v#L305) |
 | Definition 4.11 (βη-reduction) | [`red_be`](rocq/theories/BetaEta.v#L25), [`convr`](rocq/theories/BetaEta.v#L35) |
 | Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L120), [`conv_convr`](rocq/theories/BetaEta.v#L181) |
 | **Section 5: parallel η-expansion** | |
@@ -118,10 +118,11 @@ Line numbers refer to the current version of the files.
 | Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1033), [`postpone_normal`](rocq/theories/Postponement.v#L1068) |
 | Lemma 10.6 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L1098) |
 | Theorem 10.7 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1132) |
-| Lemma 10.9 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`peta_spine_etas`](rocq/theories/Postponement.v#L1386), [`spine_reducts`](rocq/theories/Postponement.v#L1471) |
-| Lemma 10.10 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1486) |
+| Lemma 10.9 (expansions of spines) | [`peta_spine_etas`](rocq/theories/Postponement.v#L1350) |
+| Lemma 10.10 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1262), [`spine_reducts`](rocq/theories/Postponement.v#L1435) |
+| Lemma 10.11 (types convertible to canonical types and spines) | [`canonical_pred_beta`](rocq/theories/Postponement.v#L1277), [`spine_pred_beta`](rocq/theories/Postponement.v#L1450) |
 | **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1508), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
+| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1181), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1472), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
 | Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
 | Theorem 11.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
 | Corollary 11.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |
