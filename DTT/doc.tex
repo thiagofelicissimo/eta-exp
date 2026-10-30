@@ -199,7 +199,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \Cref{sec:long-forms} shows that the reducts of $\eta$-long $\beta$-normal forms $\beta$-reduce back to them up to annotation irrelevance, and deduces that they are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that a term convertible to a long normal form reaches it, up to annotation irrelevance, by $\beta$-reduction followed by $\eta$-expansion.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, shows that types convertible to canonical types reach weak head normal forms of the same shape, and shows that the algorithm is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that reduction-free normalisation implies that the algorithm computes normal forms. Together with the fact, shown in \cref{sec:erasure,sec:long-forms}, that two long normal forms of the same type are convertible exactly when they are equal after erasing their type and level annotations, this shows that conversion can be decided by normalising and comparing erasures.
-Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
+As a bonus, \cref{sec:spine-injectivity} derives from our results an injectivity property of spines at positive types, which is used by Lennon-Bertrand~\cite{lennonbertrand2025certify} to show the negative soundness of type-directed conversion checking. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
 
 \section{The type system}\label{sec:spec}
 
@@ -2268,6 +2268,78 @@ As a consequence of \cref{cor:erasure-conv}, conversion can be decided by normal
   First, apart from the motives of recursors, the algorithm never reads the annotations of its input: the annotations it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts. It could therefore be defined directly on terms whose abstractions, applications, pairs and projections are not annotated, as anticipated in \cref{sec:algorithm}, and it would then compute the erasures of the normal forms.
   Second, instead of normalising $t$ and $t'$ separately and comparing the results, one could define a type-directed algorithm that compares two terms at a type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. Its correctness is expected to follow from the results of this report (\cref{sec:stt}).
 \end{remark}
+
+\section{Bonus: injectivity of spines at positive types}\label{sec:spine-injectivity}
+
+As a bonus, our results give an injectivity property of spines. Lennon-Bertrand~\cite{lennonbertrand2025certify} identifies the properties of a type theory needed to certify conversion checkers. In particular, the \emph{negative soundness} of type-directed conversion checking, which states that two terms are not convertible when the checker answers that they are not, follows from the injectivity and non-confusion of type constructors, from injectivity properties for terms at the positive type formers, such as the injectivity of the successor, and from the \emph{completeness of neutral comparison at positive types}. The latter states that convertible neutral terms whose type is positive, that is, a weak head normal type that is not a $\Pi$-type or a $\Sigma$-type, are related by neutral comparison, which compares their heads and their principal arguments structurally, and their other arguments by conversion. In his work, this property follows from a logical relation. We show an analogue for our theory, as a consequence of \cref{hyp:injectivity} alone. Neutral terms in his sense are our spines, and we call a type \emph{positive} when it is not negative, that is, when it has no negative canonical form. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are positive, and so are spines, since a spine is not convertible to a canonical type: otherwise, it would $\beta$-reduce to a canonical type by \cref{lem:canonical-red}(1), while the $\beta$-reducts of spines are spines.
+
+\begin{definition}[Spine comparison]\label{def:spine-cmp}
+  Spine comparison $\Gamma \vdash S \sim S'$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\Gamma \vdash x \sim x}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_i u \equiv u' : A}
+    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \sim \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t'}
+    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \sim \proj{k}{i}{j}{x}{A'}{B'}{t'}}
+    \and
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
+    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \sim \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
+  \end{mathpar}
+\end{definition}
+
+Spine comparison thus relates the principal arguments by spine comparison, and the other immediate subterms by conversion. Unlike the neutral comparison of Lennon-Bertrand, it carries no type: the types at which the other subterms are converted are given by the annotations.
+
+\begin{lemma}[Basic properties of spine comparison]\label{lem:spine-cmp-basic}~
+  \begin{enumerate}
+    \item If $\Gamma \vdash S \sim S'$, then $S$ and $S'$ are spines.
+    \item Spine comparison is symmetric and transitive.
+    \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \sim S'$, then $\Gamma \vdash_l S \equiv S' : T$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $\Gamma \vdash S \sim S'$. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
+\end{proof}
+
+\begin{lemma}[Spine comparison of reducts]\label{lem:spine-cmp-reducts}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $S$ is a spine, $\Gamma \vdash_l S : T$ and $S \mathrel{\Red_\beta^*} S'$, then $\Gamma \vdash S \sim S'$. In particular, $\Gamma \vdash S \sim S$.
+    \item If $s$ is a spine, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s : T$, then $\Gamma \vdash v \sim s$.
+    \item If $s$ is a spine and $\Gamma \vdash_l s \annirr s' : T$, then $\Gamma \vdash s \sim s'$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of spines are spines, it suffices to consider a single step $S \Redb S'$, including the case $S' = S$ given by reflexivity of $\Redb$. We proceed by induction on $S$. The principal argument of $S$ is a spine, hence not an introduction, so the step is given by a congruence rule. We conclude by the induction hypothesis for the principal argument, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
+  (2) By induction on $s$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
+  (3) By induction on $s$, using the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than the principal argument.
+\end{proof}
+
+The following lemma generalises \cref{lem:canonical-reducts}(2) from universes to positive types.
+
+\begin{lemma}[Reducts of spines at positive types]\label{lem:spine-reducts-pos}
+  Assume \cref{hyp:injectivity}, and let $T$ be a positive type. If $S$ is a spine and $\Gamma \vdash_l S \Redbes w : T$, then $w \reddb S'$ for a spine $S'$.
+\end{lemma}
+\begin{proof}
+  As for \cref{lem:canonical-reducts}(2), whose proof only uses that the universe $\Univ{l}$ is not negative, so that the list of expansions given by \cref{lem:spine-expansions} is empty.
+\end{proof}
+
+\begin{theorem}[Injectivity of spines at positive types]\label{thm:spine-injectivity}
+  Assume \cref{hyp:injectivity}, and let $T$ be a positive type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \sim S'$.
+\end{theorem}
+\begin{proof}
+  We first show that if $S$ and $R$ are spines, $\Gamma \vdash_l S : T$ and $\Gamma \vdash_l S \Redbes R : T$, then $\Gamma \vdash S \sim R$. By \cref{lem:postponement-gen}, $S \mathrel{\Red_\beta^*} V \mathrel{\Red_\eta^*} s'$, $R \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V$, $s'$ and $s''$. The term $s''$ is a spine, since the $\beta$-reducts of spines are spines, and so is $s'$, since annotation irrelevance compares terms structurally. By \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), all these terms have type $T$ in $\Gamma$. Hence, by \cref{lem:spine-cmp-reducts}, $\Gamma \vdash S \sim V$, $\Gamma \vdash V \sim s'$, $\Gamma \vdash s' \sim s''$ and $\Gamma \vdash R \sim s''$, so $\Gamma \vdash S \sim R$ by \cref{lem:spine-cmp-basic}(2).
+
+  Now, by \cref{cor:church-rosser}, $\Gamma \vdash_l S \reddbe w : T$ and $\Gamma \vdash_l S' \reddbe w : T$ for some $w$, and by \cref{lem:spine-reducts-pos}, $w \reddb R$ for a spine $R$. Hence $\Gamma \vdash_l S \Redbes R : T$ and $\Gamma \vdash_l S' \Redbes R : T$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4). By the claim, $\Gamma \vdash S \sim R$ and $\Gamma \vdash S' \sim R$, and we conclude by \cref{lem:spine-cmp-basic}(2).
+\end{proof}
+
+The restriction to positive types is used in \cref{lem:spine-reducts-pos} only. At a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine.
 
 \section{Comparison with the simply typed case}\label{sec:stt}
 

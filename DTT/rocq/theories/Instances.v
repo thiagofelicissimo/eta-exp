@@ -6,7 +6,7 @@
 
 From Stdlib Require Import Utf8 Arith.
 From DTT Require Import Levels.
-From DTT Require Algorithm.
+From DTT Require SpineInjectivity.
 
 (** ** The hierarchy of the report *)
 
@@ -19,7 +19,7 @@ Module NatLevels <: Levels.
   Proof. intros h. injection h. auto. Qed.
 End NatLevels.
 
-Module DTTNat := Algorithm.Make NatLevels.
+Module DTTNat := SpineInjectivity.Make NatLevels.
 
 (** ** Type-in-type *)
 
@@ -32,7 +32,7 @@ Module TypeInType <: Levels.
   Proof. destruct l, l'. reflexivity. Qed.
 End TypeInType.
 
-Module DTTTypeInType := Algorithm.Make TypeInType.
+Module DTTTypeInType := SpineInjectivity.Make TypeInType.
 
 (** In the second instance, the universe has itself as type. Theorem 13.3 for this
   instance is the result of Remark 13.4. *)
@@ -49,8 +49,10 @@ Print Assumptions DTTNat.algo_complete.
 Print Assumptions DTTNat.algo_sound.
 Print Assumptions DTTNat.algo_total.
 Print Assumptions DTTNat.decide_conversion.
+Print Assumptions DTTNat.spine_injectivity.
 
 Print Assumptions DTTTypeInType.algo_complete.
 Print Assumptions DTTTypeInType.algo_sound.
 Print Assumptions DTTTypeInType.algo_total.
 Print Assumptions DTTTypeInType.decide_conversion.
+Print Assumptions DTTTypeInType.spine_injectivity.
