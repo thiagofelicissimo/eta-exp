@@ -1685,12 +1685,13 @@ The reducts of a canonical type are canonical types, since its expansions and $\
   (2) By induction on the length of the sequence, we show that $w \mathrel{\Red_\beta^*} S$ for a spine $S$, and we conclude by \cref{lem:pbeta-basic}(2). If the sequence is empty, then $w = V$. Otherwise, $\Gamma \vdash V \Redbes t : \Univ{l}$ and the last step goes from $t$ to $w$, and the induction hypothesis gives $t \mathrel{\Red_\beta^*} S_t$ for a spine $S_t$.
   \begin{itemize}
     \item If $t \Redb w$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $w \mathrel{\Red_\beta^*} X$ and $S_t \Redb X$ for some $X$, which is a spine.
-    \item If $\Gamma \vdash t \Rede w : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $w \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-expansions}, $X = \etaexp{\overline{\nu}}{c}$ with $c \reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative. Hence $w \mathrel{\Red_\beta^*} X = c \reddb S'$, using \cref{lem:pbeta-basic}(2), as in the following diagram. \qedhere
+    \item If $\Gamma \vdash t \Rede w : \Univ{l}$, then by \cref{lem:strip}, using \cref{thm:commutation}, $w \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash S_t \Rede X : \Univ{l}$ for some $X$. By \cref{lem:spine-expansions}, $X = \etaexp{\overline{\nu}}{c}$ with $c \reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty by \cref{hyp:injectivity}, since $\Univ{l}$ is not negative. Hence $w \mathrel{\Red_\beta^*} X = c \reddb S'$, using \cref{lem:pbeta-basic}(2), as in the following diagram.
     \[
       \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
         V \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & w \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
         & S_t \arrow[r, Rightarrow, dashed, "\eta"'] & X \arrow[r, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
       \end{tikzcd}
+      \qedhere
     \]
   \end{itemize}
 \end{proof}
