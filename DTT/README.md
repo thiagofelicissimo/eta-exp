@@ -65,6 +65,8 @@ Line numbers refer to the current version of the files.
 | Definition 3.8 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
 | Lemma 3.9 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
 | Proposition 3.10 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
+| Definition 3.11 (spine comparison) | [`spine_cmp`](rocq/theories/SpineComparison.v#L24) |
+| Lemma 3.12 (basic properties of spine comparison) | [`spine_cmp_spine`](rocq/theories/SpineComparison.v#L71), [`spine_cmp_sym`](rocq/theories/SpineComparison.v#L79), [`spine_cmp_trans`](rocq/theories/SpineComparison.v#L102), [`spine_cmp_sound`](rocq/theories/SpineComparison.v#L133), [`annirr_spine_cmp`](rocq/theories/SpineComparison.v#L149) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
 | Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
@@ -140,18 +142,16 @@ Line numbers refer to the current version of the files.
 | **Section 13: completeness of type-directed normalisation** | |
 | Definition 13.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
 | Lemma 13.2 (weak head normal forms of types) | [`canonical_whnf`](rocq/theories/Algorithm.v#L264), [`spine_whnf`](rocq/theories/Algorithm.v#L285) |
-| Theorem 13.3 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L450), [`algo_complete`](rocq/theories/Algorithm.v#L909) |
-| Remark 13.4 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 13.5 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L937), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L965), [`algo_sound_gen`](rocq/theories/Algorithm.v#L981), [`algo_sound`](rocq/theories/Algorithm.v#L1234) |
-| Lemma 13.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1262) |
-| Corollary 13.7 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1386) |
-| Corollary 13.8 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1413) |
+| Lemma 13.3 (spine comparison of reducts) | [`pbeta_star_spine_cmp`](rocq/theories/Algorithm.v#L482), [`peta_star_spine_cmp`](rocq/theories/Algorithm.v#L499) |
+| Theorem 13.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L525), [`algo_complete`](rocq/theories/Algorithm.v#L892) |
+| Remark 13.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Lemma 13.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L920), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L948), [`algo_sound_gen`](rocq/theories/Algorithm.v#L964), [`algo_sound`](rocq/theories/Algorithm.v#L1217) |
+| Lemma 13.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1245) |
+| Corollary 13.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1369) |
+| Corollary 13.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1396) |
 | **Section 14.1 (bonus): injectivity of spines at non-negative types** | |
-| Definition 14.1 (spine comparison) | [`spine_cmp`](rocq/theories/SpineInjectivity.v#L25) |
-| Lemma 14.2 (basic properties of spine comparison) | [`spine_cmp_spine`](rocq/theories/SpineInjectivity.v#L70), [`spine_cmp_sym`](rocq/theories/SpineInjectivity.v#L77), [`spine_cmp_trans`](rocq/theories/SpineInjectivity.v#L100), [`spine_cmp_sound`](rocq/theories/SpineInjectivity.v#L131) |
-| Lemma 14.3 (spine comparison of reducts) | [`pbeta_star_spine_cmp`](rocq/theories/SpineInjectivity.v#L182), [`peta_star_spine_cmp`](rocq/theories/SpineInjectivity.v#L199), [`annirr_spine_cmp`](rocq/theories/SpineInjectivity.v#L226) |
-| Lemma 14.4 (reducts of spines at non-negative types) | [`spine_reducts_nonneg`](rocq/theories/SpineInjectivity.v#L272) |
-| Theorem 14.5 (injectivity of spines at non-negative types) | [`spine_cmp_reduct`](rocq/theories/SpineInjectivity.v#L290), [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L314) |
+| Lemma 14.1 (reducts of spines at non-negative types) | [`spine_reducts_nonneg`](rocq/theories/SpineInjectivity.v#L50) |
+| Theorem 14.2 (injectivity of spines at non-negative types) | [`spine_cmp_reduct`](rocq/theories/SpineInjectivity.v#L68), [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L92) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollaries 13.7 and 13.8 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollaries 13.8 and 13.9 (reduction-free normalisation) is taken as an assumption.

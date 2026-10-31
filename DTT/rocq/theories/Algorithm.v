@@ -295,7 +295,7 @@ Proof.
   intros C' hC. eapply spine_red_w. all: eassumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 13.3). *)
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 13.4). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -316,7 +316,7 @@ Proof.
 Qed.
 
 
-(** ** Completeness (Theorem 13.3) *)
+(** ** Completeness (Theorem 13.4) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -447,13 +447,87 @@ Proof.
   apply red_eta_star_peta_star. assumption.
 Qed.
 
+(** ** Spine comparison of reducts (Lemma 13.3) *)
+
+(** Lemma 13.3(1) *)
+Lemma pbeta_spine_cmp Γ l t u T :
+  spine t →
+  Γ ⊢< l > t : T →
+  t ⇛β u →
+  Γ ⊢ t ∼ u.
+Proof.
+  intros hs. induction hs in l, T, u |- *. all: intros ht hu.
+  all: apply type_inv in ht. all: inversion ht. all: subst.
+  all: inversion hu. all: subst.
+  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  - constructor.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 2: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+Qed.
+
+Lemma spine_cmp_refl Γ l t T :
+  spine t →
+  Γ ⊢< l > t : T →
+  Γ ⊢ t ∼ t.
+Proof.
+  intros hs ht. eapply pbeta_spine_cmp. 1,2: eassumption. apply pred_beta_refl.
+Qed.
+
+Lemma pbeta_star_spine_cmp Γ l t u T :
+  spine t →
+  Γ ⊢< l > t : T →
+  t ⇛β* u →
+  Γ ⊢ t ∼ u.
+Proof.
+  intros hs ht h. apply clos_rt_rt1n_iff in h.
+  induction h as [| t t1 u h1 h ih].
+  - eapply spine_cmp_refl. all: eassumption.
+  - eapply spine_cmp_trans.
+    + eapply pbeta_spine_cmp. all: eassumption.
+    + apply ih.
+      * eapply pred_beta_spine. all: eassumption.
+      * eapply pred_beta_typing. all: eassumption.
+Qed.
+
+(** Lemma 13.3(2) *)
+Lemma peta_star_spine_cmp Γ l v s T :
+  spine s →
+  Γ ⊢< l > v : T →
+  Γ ⊢< l > v ⇛η* s : T →
+  Γ ⊢ v ∼ s.
+Proof.
+  intros hs. induction hs in l, v, T |- *. all: intros hv h.
+  - apply peta_star_inv_var in h. subst. constructor.
+  - eapply peta_star_inv_app in h as (A0 & B0 & t0 & u0 & -> & hA & hB & ht & hu).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_pi1 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_pi2 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_rec in h as (P0 & t0 & a0 & b0 & -> & hP & ht & ha & hb).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 2: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+Qed.
+
 Theorem algo_complete_gen :
   (∀ Γ l u T0, Γ ⊢nf< l > u : T0 →
     ∀ Δ T t, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > t ≡ u : T →
     ∃ v, Δ ⊢ t ↘nf v : T ∧ Δ ⊢< l > v ≈ u : T) ∧
   (∀ Γ l n T0, Γ ⊢ne< l > n : T0 →
-    ∀ Δ T m w n', ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T →
-      m ⇛ι* w → Δ ⊢< l > w ⇛η* n' : T → Δ ⊢< l > n' ≈ n : T →
+    ∀ Δ T m, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T → Δ ⊢ m ∼ n →
       ∃ n'' T', Δ ⊢ m ↘ne n'' : T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< lsucc l > T' ≡ T : Sort l).
 Proof.
   apply nf_mutind.
@@ -631,7 +705,20 @@ Proof.
     assert (hs : Δ ⊢< l > s : T).
     { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
-    destruct (ihn Δ T s v n' hΓΔ hT hs hsv hvn' hn'n) as (n'' & T' & hs' & hn'' & hT').
+    assert (c1 : Δ ⊢ n ∼ n').
+    { eapply annirr_spine_cmp. 1: (eapply ne_spine ; exact hn'). apply annirr_sym. exact hn'n. }
+    assert (hv : Δ ⊢< l > v : T).
+    { eapply validity_conv_right. eapply pred_iota_star_conv. all: eassumption. }
+    assert (c2 : Δ ⊢ v ∼ n').
+    { eapply peta_star_spine_cmp. 2,3: eassumption. apply (spine_cmp_spine _ _ _ c1). }
+    assert (c3 : Δ ⊢ s ∼ v).
+    { eapply pbeta_star_spine_cmp. 2: exact hs.
+      - eapply pred_iota_star_spine. 1: exact hsv. apply (spine_cmp_spine _ _ _ c2).
+      - apply pred_iota_star_pred_beta_star. exact hsv. }
+    assert (hsn : Δ ⊢ s ∼ n).
+    { eapply spine_cmp_trans. 1: exact c3. eapply spine_cmp_trans. 1: exact c2.
+      apply spine_cmp_sym. exact c1. }
+    destruct (ihn Δ T s hΓΔ hT hs hsn) as (n'' & T' & hs' & hn'' & hT').
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. 1: assumption. 2: eassumption.
     split. 1: assumption. apply wnf_spine. eapply (proj1 (proj2 (proj2 algo_spine))). eassumption.
@@ -640,55 +727,25 @@ Proof.
     apply (ih Δ T t hΓΔ). 2: assumption.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
   - (* variable *)
-    intros Γ x l A0 hΓ hx Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    pose proof (ai_var_inv _ _ _ _ _ (annirr_sym _ _ _ _ _ hn')). subst.
-    pose proof (peta_star_inv_var _ _ _ _ _ hwn). subst.
-    apply pred_iota_star_inv in hmw. cbn in hmw. subst.
+    intros Γ x l A0 hΓ hx Δ T m hΓΔ hT hm hmn.
+    inversion hmn. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst.
     eexists _, _. split. 1: (eapply algo_var ; eassumption).
     split. 1: (apply annirr_refl ; assumption).
     apply conv_sym. assumption.
   - (* application *)
-    intros Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn1 hv1 ihv1 Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    destruct (ai_app_inv _ _ _ _ _ _ _ _ _ _ (annirr_sym _ _ _ _ _ hn'))
-      as (A0' & B0' & n1' & v1' & -> & cA0 & cB0 & an1 & av1 & _ & _).
-    destruct (peta_star_inv_app _ _ _ _ _ _ _ _ _ _ hwn)
-      as (Aw & Bw & w1 & w2 & -> & eAw & eBw & ew1 & ew2).
-    apply pred_iota_star_inv in hmw. cbn in hmw.
-    destruct hmw as (Am & Bm & m1 & q & -> & rAm & rBm & rm1 & rq).
+    intros Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn1 hv1 ihv1 Δ T m hΓΔ hT hm hmn.
+    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
-    { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
-      - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
-      - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
-    { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
-        eapply peta_star_conv. 2: eassumption.
-        eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
     assert (hPi : Δ ⊢< lsucc (lmax i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (lmax i j))
       by (apply conv_pi' ; assumption).
-    assert (hPiw : Δ ⊢< lsucc (lmax i j) > Pi i j Aw Bw ≡ Pi i j Am Bm : Sort (lmax i j)).
-    { apply conv_sym. apply conv_pi'. 1: assumption. assumption. }
-    destruct (ihn1 Δ (Pi i j Am Bm) m1 w1 n1' hΓΔ hPi t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
-    { eapply peta_star_conv_ty. all: eassumption. }
-    { eapply annirr_conv_ty_sym. 2: exact hPi. apply annirr_sym. assumption. }
+    destruct (ihn1 Δ (Pi i j Am Bm) m1 hΓΔ hPi t_Wt cm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     destruct (whnf_pi _ _ _ _ _ _ _ hT1) as (A & B & hT1w & hAA & hBB).
     assert (cqv : Δ ⊢< i > q ≡ v1 : A).
-    { eapply conv_conv. 2: (apply conv_sym ; exact hAA).
-      assert (cqw : Δ ⊢< i > q ≡ w2 : Am) by (eapply pred_beta_star_conv ; eassumption).
-      eapply conv_trans. 1: exact cqw. eapply conv_trans.
-      - eapply conv_conv. 2: (apply conv_sym ; exact cAmw).
-        eapply peta_star_conv. 2: eassumption.
-        eapply type_conv. 2: exact cAmw. eapply validity_conv_right. exact cqw.
-      - eapply conv_conv. 2: (apply conv_sym ; exact cAm).
-        apply conv_sym. apply annirr_conv. assumption. }
+    { eapply conv_conv. 2: (apply conv_sym ; exact hAA). exact cq. }
     destruct (ihv1 Δ A q hΓΔ) as (v1'' & hqa & av1'').
     { eapply conv_trans. all: eassumption. }
     { assumption. }
@@ -717,36 +774,15 @@ Proof.
            eapply conv_subst1. 2: (apply conv_refl ; eassumption).
            apply conv_refl. assumption.
   - (* first projection *)
-    intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    destruct (ai_pi1_inv _ _ _ _ _ _ _ _ _ (annirr_sym _ _ _ _ _ hn'))
-      as (A0' & B0' & n1' & -> & cA0 & cB0 & an1 & _ & _).
-    destruct (peta_star_inv_pi1 _ _ _ _ _ _ _ _ _ hwn)
-      as (Aw & Bw & w1 & -> & eAw & eBw & ew1).
-    apply pred_iota_star_inv in hmw. cbn in hmw.
-    destruct hmw as (Am & Bm & m1 & -> & rAm & rBm & rm1).
+    intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
-    { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
-      - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
-      - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
-    { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
-        eapply peta_star_conv. 2: eassumption.
-        eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
     assert (hSig : Δ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hSigw : Δ ⊢< lsucc (lmax i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (lmax i j)).
-    { apply conv_sym. apply conv_sigma'. 1: assumption. assumption. }
-    destruct (ihn1 Δ (Sigma i j Am Bm) m1 w1 n1' hΓΔ hSig t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
-    { eapply peta_star_conv_ty. all: eassumption. }
-    { eapply annirr_conv_ty_sym. 2: exact hSig. apply annirr_sym. assumption. }
+    destruct (ihn1 Δ (Sigma i j Am Bm) m1 hΓΔ hSig t_Wt cm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     destruct (whnf_sigma _ _ _ _ _ _ _ hT1) as (A & B & hT1w & hAA & hBB).
     exists (pi1 i j A B n1''), A. split.
     + eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
@@ -765,36 +801,15 @@ Proof.
       * eapply conv_trans. 1: (apply conv_sym ; exact cA).
         apply conv_sym. eapply conv_trans. 1: eassumption. assumption.
   - (* second projection *)
-    intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    destruct (ai_pi2_inv _ _ _ _ _ _ _ _ _ (annirr_sym _ _ _ _ _ hn'))
-      as (A0' & B0' & n1' & -> & cA0 & cB0 & an1 & _ & _).
-    destruct (peta_star_inv_pi2 _ _ _ _ _ _ _ _ _ hwn)
-      as (Aw & Bw & w1 & -> & eAw & eBw & ew1).
-    apply pred_iota_star_inv in hmw. cbn in hmw.
-    destruct hmw as (Am & Bm & m1 & -> & rAm & rBm & rm1).
+    intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
     { eapply conv_in_ctx_ty. 2: eassumption. apply ctx_conv_cons. all: assumption. }
-    assert (cAmw : Δ ⊢< lsucc i > Am ≡ Aw : Sort i) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cAm : Δ ⊢< lsucc i > Am ≡ A0 : Sort i).
-    { eapply conv_trans. 1: exact cAmw. eapply conv_trans.
-      - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cAmw.
-      - apply conv_sym. assumption. }
-    assert (cBmw : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ Bw : Sort j) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cBm : Δ ,, (i , Am) ⊢< lsucc j > Bm ≡ B0 : Sort j).
-    { eapply conv_trans. 1: exact cBmw. eapply conv_trans.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAmw).
-        eapply peta_star_conv. 2: eassumption.
-        eapply ty_conv_ext. 2: exact cAmw. eapply validity_conv_right. exact cBmw.
-      - eapply conv_conv_ext. 2: (apply conv_sym ; exact cAm). apply conv_sym. assumption. }
     assert (hSig : Δ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
       by (apply conv_sigma' ; assumption).
-    assert (hSigw : Δ ⊢< lsucc (lmax i j) > Sigma i j Aw Bw ≡ Sigma i j Am Bm : Sort (lmax i j)).
-    { apply conv_sym. apply conv_sigma'. 1: assumption. assumption. }
-    destruct (ihn1 Δ (Sigma i j Am Bm) m1 w1 n1' hΓΔ hSig t_Wt rm1) as (n1'' & T1 & hm1a & an1'' & hT1).
-    { eapply peta_star_conv_ty. all: eassumption. }
-    { eapply annirr_conv_ty_sym. 2: exact hSig. apply annirr_sym. assumption. }
+    destruct (ihn1 Δ (Sigma i j Am Bm) m1 hΓΔ hSig t_Wt cm1) as (n1'' & T1 & hm1a & an1'' & hT1).
     destruct (whnf_sigma _ _ _ _ _ _ _ hT1) as (A & B & hT1w & hAA & hBB).
     exists (pi2 i j A B n1''), (B <[ (pi1 i j A B m1) .. ]). split.
     + eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
@@ -826,29 +841,17 @@ Proof.
            apply conv_refl. exact hm1.
         -- apply conv_sym. assumption.
   - (* recursor *)
-    intros Γ l P0 n1 v1 v2 hP0 ihP hn1 ihn1 hv1 ihv1 hv2 ihv2 Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    destruct (ai_rec_inv _ _ _ _ _ _ _ _ _ (annirr_sym _ _ _ _ _ hn'))
-      as (P0' & n1' & v1' & v2' & -> & aP & an1 & av1 & av2 & _ & _).
-    destruct (peta_star_inv_rec _ _ _ _ _ _ _ _ _ hwn)
-      as (Pw & w1 & aw & bw & -> & eP & ew1 & ea & eb).
-    apply pred_iota_star_inv in hmw. cbn in hmw.
-    destruct hmw as (Pm & m1 & a & b & -> & rP & rm1 & ra & rb).
+    intros Γ l P0 n1 v1 v2 hP0 ihP hn1 ihn1 hv1 ihv1 hv2 ihv2 Δ T m hΓΔ hT hm hmn.
+    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eapply ne_typing ; eassumption).
     assert (hΔ : ⊢ Δ) by (eapply validity_ctx_conv_right ; eassumption).
     assert (hΓΔN : ⊢ Γ ,, (lzero , Nat) ≡ Δ ,, (lzero , Nat)).
     { apply ctx_conv_cons. 1: assumption. constructor. assumption. }
-    assert (cPmw : Δ ,, (lzero , Nat) ⊢< lsucc l > Pm ≡ Pw : Sort l) by (eapply pred_beta_star_conv ; eassumption).
-    assert (cPm : Δ ,, (lzero , Nat) ⊢< lsucc l > Pm ≡ P0 : Sort l).
-    { eapply conv_trans. 1: exact cPmw. eapply conv_trans.
-      - eapply peta_star_conv. 2: eassumption. eapply validity_conv_right. exact cPmw.
-      - apply conv_sym. apply annirr_conv. assumption. }
-    destruct (ihn1 Δ Nat m1 w1 n1' hΓΔ) as (n1'' & T1 & hm1a & an1'' & hT1).
+    destruct (ihn1 Δ Nat m1 hΓΔ) as (n1'' & T1 & hm1a & an1'' & hT1).
     { apply conv_refl. constructor. assumption. }
     { assumption. }
     { assumption. }
-    { assumption. }
-    { apply annirr_sym. assumption. }
     pose proof (whnf_nat _ _ _ hT1) as hT1w.
     destruct (ihP (Δ ,, (lzero , Nat)) (Sort l) Pm hΓΔN) as (V & hPa & aV).
     { apply conv_refl. constructor. eapply validity_ty_ctx. exact P_Wt. }
@@ -856,29 +859,9 @@ Proof.
     assert (cz : ∀ P P', Δ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
       Δ ⊢< lsucc l > P <[ zero .. ] ≡ P' <[ zero .. ] : Sort l).
     { intros P P' hPP. eapply conv_subst1. 1: exact hPP. apply conv_refl. constructor. assumption. }
-    assert (cav : Δ ⊢< l > a ≡ v1 : Pm <[ zero .. ]).
-    { assert (caw : Δ ⊢< l > a ≡ aw : Pm <[ zero .. ]) by (eapply pred_beta_star_conv ; eassumption).
-      eapply conv_trans. 1: exact caw. eapply conv_trans.
-      - eapply conv_conv. 2: (apply cz ; apply conv_sym ; exact cPmw).
-        eapply peta_star_conv. 2: eassumption.
-        eapply type_conv. 2: (apply cz ; exact cPmw). eapply validity_conv_right. exact caw.
-      - eapply conv_conv. 2: (apply cz ; apply conv_sym ; exact cPm).
-        apply conv_sym. apply annirr_conv. assumption. }
     destruct (ihv1 Δ (Pm <[ zero .. ]) a hΓΔ) as (v1'' & ha & av1'').
     { apply cz. assumption. }
     { assumption. }
-    assert (cbv : Δ ,, (lzero , Nat) ,, (l , Pm) ⊢< l > b ≡ v2 : Pm <[ psucc ]).
-    { assert (cbw : Δ ,, (lzero , Nat) ,, (l , Pm) ⊢< l > b ≡ bw : Pm <[ psucc ])
-        by (eapply pred_beta_star_conv ; eassumption).
-      eapply conv_trans. 1: exact cbw. eapply conv_trans.
-      - eapply peta_star_conv. 1: (eapply validity_conv_right ; exact cbw).
-        eapply peta_star_conv_ty.
-        + eapply peta_star_ext. 1: eassumption. apply conv_sym. assumption.
-        + apply conv_sym. apply conv_psucc. assumption.
-      - eapply conv_conv.
-        + eapply conv_conv_ext. 2: (apply conv_sym ; exact cPm).
-          apply conv_sym. apply annirr_conv. exact av2.
-        + apply conv_sym. apply conv_psucc. assumption. }
     destruct (ihv2 (Δ ,, (lzero , Nat) ,, (l , Pm)) (Pm <[ psucc ]) b) as (v2'' & hb & av2'').
     { constructor. 1: assumption. apply conv_sym. eapply conv_ctx_back. all: eassumption. }
     { apply conv_psucc. assumption. }
@@ -900,12 +883,12 @@ Proof.
            ++ assumption.
       * apply conv_sym. assumption.
   - (* conversion *)
-    intros Γ l n T0 T0' hn ih hT0 Δ T m w n' hΓΔ hT hm hmw hwn hn'.
-    apply (ih Δ T m w n' hΓΔ). 2-5: assumption.
+    intros Γ l n T0 T0' hn ih hT0 Δ T m hΓΔ hT hm hmn.
+    apply (ih Δ T m hΓΔ). 2,3: assumption.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 13.3 *)
+(** Theorem 13.4 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -917,7 +900,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 13.5) *)
+(** ** Soundness (Lemma 13.6) *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -1230,7 +1213,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 13.5 *)
+(** Lemma 13.6 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -1239,7 +1222,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 13.6) *)
+(** ** Determinism of the algorithm (Lemma 13.7) *)
 
 (** Two weak head normal forms of the same term are equal; when they have different
   shapes, or when one of them is a spine and the other is not, this is a
@@ -1258,7 +1241,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 13.6 *)
+(** Lemma 13.7 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -1382,7 +1365,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 13.7 *)
+(** Corollary 13.8 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1409,7 +1392,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 13.8 *)
+(** Corollary 13.9 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

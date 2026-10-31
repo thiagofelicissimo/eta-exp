@@ -752,6 +752,46 @@ The converse holds for long normal forms of the same type. Its proof follows the
   \end{itemize}
 \end{proof}
 
+\subsection{Spine comparison}\label{sec:spine-cmp}
+
+Annotation irrelevance compares long normal forms structurally, up to the conversion of their annotations. We also use a coarser comparison of spines, which compares their heads and principal arguments structurally, and their other immediate subterms by conversion. It is used in the proof of completeness of the normalisation algorithm (\cref{thm:algorithm}), and in \cref{sec:spine-injectivity}.
+
+\begin{definition}[Spine comparison]\label{def:spine-cmp}
+  Spine comparison $\Gamma \vdash S \sim S'$ is defined by the following rules, where $k \in \{1, 2\}$.
+  \begin{mathpar}
+    \inferrule
+    { }
+    {\Gamma \vdash x \sim x}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_i u \equiv u' : A}
+    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \sim \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+    \and
+    \inferrule
+    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t'}
+    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \sim \proj{k}{i}{j}{x}{A'}{B'}{t'}}
+    \and
+    \inferrule
+    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
+    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \sim \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
+  \end{mathpar}
+\end{definition}
+
+Spine comparison thus relates the principal arguments by spine comparison, and the other immediate subterms by conversion. Unlike the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, it carries no type: the types at which the other subterms are converted are given by the annotations.
+
+\begin{lemma}[Basic properties of spine comparison]\label{lem:spine-cmp-basic}~
+  \begin{enumerate}
+    \item If $\Gamma \vdash S \sim S'$, then $S$ and $S'$ are spines.
+    \item Spine comparison is symmetric and transitive.
+    \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \sim S'$, then $\Gamma \vdash_l S \equiv S' : T$.
+    \item If $S$ is a spine and $\Gamma \vdash_l S \annirr S' : T$, then $\Gamma \vdash S \sim S'$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1)--(3) By induction on the derivation of $\Gamma \vdash S \sim S'$. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
+  (4) By induction on $S$, using the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than the principal argument.
+\end{proof}
+
 \section{Reduction}\label{sec:reduction}
 
 The reductions defined in this section are not part of the specification of the type theory, which consists of typing and conversion: they are tools to study conversion and the normalisation algorithm. They suffice to study conversion, since it is the equivalence closure of their union on well-typed terms (\cref{lem:conv-red}).
@@ -2152,6 +2192,20 @@ The algorithm computes the weak head normal form of the type of every term it no
   (2) By \cref{lem:canonical-red}(2), $T \reddb S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments, and thus has no $\red_{\mathsf{w}}$-step.
 \end{proof}
 
+In the proof of completeness, the spines to which the algorithm is applied are related to neutral forms by spine comparison (\cref{def:spine-cmp}), using the following lemma.
+
+\begin{lemma}[Spine comparison of reducts]\label{lem:spine-cmp-reducts}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $S$ is a spine, $\Gamma \vdash_l S : T$ and $S \mathrel{\Red_\beta^*} S'$, then $\Gamma \vdash S \sim S'$. In particular, $\Gamma \vdash S \sim S$.
+    \item If $s$ is a spine, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s : T$, then $\Gamma \vdash v \sim s$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of spines are spines, it suffices to consider a single step $S \Redb S'$, including the case $S' = S$ given by reflexivity of $\Redb$. We proceed by induction on $S$. The principal argument of $S$ is a spine, hence not an introduction, so the step is given by a congruence rule. We conclude by the induction hypothesis for the principal argument, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
+  (2) By induction on $s$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
+\end{proof}
+
 \begin{theorem}[Completeness of the algorithm]\label{thm:algorithm}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $\Gamma \vdash_l v \annirr u : T$ for some $v$.
 \end{theorem}
@@ -2159,20 +2213,20 @@ The algorithm computes the weak head normal form of the type of every term it no
   We simultaneously show the following two statements, by induction on the derivations of $\Gamma \vdashnf_l u : T_0$ and $\Gamma \vdashne_l n : T_0$.
   \begin{enumerate}
     \item[(P)] If $\Gamma \vdashnf_l u : T_0$, then for all $\Delta$, $T$ and $t$ with $\vdash \Gamma \equiv \Delta$, $\Delta \vdash T \equiv T_0 : \Univ{l}$ and $\Delta \vdash_l t \equiv u : T$, we have $\nf{\Delta}{t}{v}{T}$ and $\Delta \vdash_l v \annirr u : T$ for some $v$.
-    \item[(Q)] If $\Gamma \vdashne_l n : T_0$, then for all $\Delta$, $T$, $m$, $w$ and $n'$ with $\vdash \Gamma \equiv \Delta$, $\Delta \vdash T \equiv T_0 : \Univ{l}$, $\Delta \vdash_l m : T$, $m \mathrel{\Red_\iota^*} w$, $\Delta \vdash_l w \mathrel{\Red_\eta^*} n' : T$ and $\Delta \vdash_l n' \annirr n : T$, we have $\nfne{\Delta}{m}{n''}{T'}$, $\Delta \vdash_l n'' \annirr n : T$ and $\Delta \vdash T' \equiv T : \Univ{l}$ for some $n''$ and $T'$.
+    \item[(Q)] If $\Gamma \vdashne_l n : T_0$, then for all $\Delta$, $T$ and $m$ with $\vdash \Gamma \equiv \Delta$, $\Delta \vdash T \equiv T_0 : \Univ{l}$, $\Delta \vdash_l m : T$ and $\Delta \vdash m \sim n$, we have $\nfne{\Delta}{m}{n''}{T'}$, $\Delta \vdash_l n'' \annirr n : T$ and $\Delta \vdash T' \equiv T : \Univ{l}$ for some $n''$ and $T'$.
   \end{enumerate}
   The theorem is the case $\Delta := \Gamma$ and $T := T_0$ of (P).
   Quantifying over all $T$ convertible to $T_0$ makes the cases of the conversion rules immediate, and quantifying over all contexts $\Delta$ convertible to $\Gamma$ allows us to apply the induction hypotheses in contexts convertible to the ones of the premises. To simplify the notations, we write the cases below for $\Delta = \Gamma$, the general case being obtained by context conversion of the premises. We use without mention that conversion is compatible, that $\annirr$ preserves typing and conversion (\cref{lem:annirr-basic}(4)), that $\Redb$, $\mathrel{\Red_\iota}$ and $\red_{\mathsf{w}}$ preserve typing and conversion (\cref{lem:pbeta-sr,lem:iota-basic}), and that terms related by $\annirr$ have the same constructors and levels.
 
   (Q) By cases on the last rule of the derivation of $\Gamma \vdashne_l n : T_0$.
   \begin{itemize}
-    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $n' = x$, so $w = x$ by \cref{lem:eta-inv-elim}, and $m = x$ by \cref{lem:iota-basic}. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
-    \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Then $n' = \app{i}{j}{x}{A_0'}{B_0'}{n_1'}{v_1'}$ with $n_1' \annirr n_1$, $v_1' \annirr v_1$ and annotations convertible to $A_0$ and $B_0$. By \cref{lem:eta-inv-elim}, $w = \app{i}{j}{x}{A_w}{B_w}{w_1}{w_2}$ with $w_1 \mathrel{\Red_\eta^*} n_1'$ and $w_2 \mathrel{\Red_\eta^*} v_1'$, at the premises of $w$, and by \cref{lem:iota-basic}, $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $m_1 \mathrel{\Red_\iota^*} w_1$, $q \mathrel{\Red_\beta^*} w_2$, and annotations reducing to the ones of $w$. All these annotations are convertible, so by the conversion rule, the reductions of $w_1$ and $w_2$ hold at $\Pit{i}{j}{x}{A_m}{B_m}$ and $A_m$, which are the types of $m_1$ and $q$ by inversion.
+    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $m = x$, by definition of spine comparison. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
+    \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash m \sim n$, we have $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $A_m$ and $B_m$ convertible to $A_0$ and $B_0$, $\Gamma \vdash m_1 \sim n_1$ and $\Gamma \vdash_i q \equiv v_1 : A_m$. By inversion of the typing of $m$, $\Gamma \vdash_{i \vee j} m_1 : \Pit{i}{j}{x}{A_m}{B_m}$.
     By (Q) for $n_1$, $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $n_1'' \annirr n_1$ and $\Gamma \vdash T_1 \equiv \Pit{i}{j}{x}{A_m}{B_m} : \Univ{i \vee j}$. By \cref{lem:canonical-whnf}, $T_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_m$ and $B_m$, so $\nfnew{\Gamma}{m_1}{n_1''}{\Pit{i}{j}{x}{A}{B}}$.
-    Moreover, $q \reddb w_2 \mathrel{\Red_\eta^*} v_1' \annirr v_1$, so $\Gamma \vdash_i q \equiv v_1 : A$, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $v_1'' \annirr v_1$.
+    Moreover, $\Gamma \vdash_i q \equiv v_1 : A$ by the conversion rule, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $v_1'' \annirr v_1$.
     By the application rule, $\nfne{\Gamma}{m}{\app{i}{j}{x}{A}{B}{n_1''}{v_1''}}{B[q/x]}$, and the result is related to $n$ by $\annirr$, since $A$ and $B$ are convertible to $A_0$ and $B_0$. Finally, $B[q/x]$ is convertible to $B_m[q/x]$, and thus to $T$, by inversion of the typing of $m$.
     \item Case of projections. Similar, with the type $\Sigt{i}{j}{x}{A}{B}$ given by \cref{lem:canonical-whnf}; for the second projection, the synthesised type $B[\proj{1}{i}{j}{x}{A}{B}{m_1}/x]$ is convertible to $B_m[\proj{1}{i}{j}{x}{A_m}{B_m}{m_1}/x]$, and thus to $T$.
-    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \wnf \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for the motive $P_0$, in the context $\Gamma, z :_0 \Nat$, we get $\nf{\Gamma, z :_0 \Nat}{P_m}{V}{\Univ{l}}$ with $V \annirr P_0$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $V$, related to $P_0$ by $\annirr$, and the type $P_m[m/z]$, convertible to $T$.
+    \item Case $n = \rec{l}{z}{P_0}{n_1}{v_1}{x}{y}{v_2}$. Similarly, $m = \rec{l}{z}{P_m}{m_1}{a}{x}{y}{b}$ with $P_m$ convertible to $P_0$, $\Gamma \vdash m_1 \sim n_1$, and $a$ and $b$ convertible to $v_1$ and $v_2$, and (Q) for $n_1$ gives $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $T_1$ convertible to $\Nat$, so $T_1 \wnf \Nat$ by \cref{lem:canonical-whnf}, and $\nfnew{\Gamma}{m_1}{n_1''}{\Nat}$. By (P) for the motive $P_0$, in the context $\Gamma, z :_0 \Nat$, we get $\nf{\Gamma, z :_0 \Nat}{P_m}{V}{\Univ{l}}$ with $V \annirr P_0$. By (P) for $v_1$ and $v_2$, the latter in the context $\Gamma, x :_0 \Nat, y :_l P_m[x/z]$, which is convertible to the one of its premise, $\nf{\Gamma}{a}{v_1''}{P_m[\zero/z]}$ and $\nf{\Gamma, x :_0 \Nat, y :_l P_m[x/z]}{b}{v_2''}{P_m[\suc\,x/z]}$, and we conclude with the recursor rule, whose result has the motive $V$, related to $P_0$ by $\annirr$, and the type $P_m[m/z]$, convertible to $T$.
   \end{itemize}
 
   (P) By cases on the last rule of the derivation of $\Gamma \vdashnf_l u : T_0$.
@@ -2183,7 +2237,7 @@ The algorithm computes the weak head normal form of the type of every term it no
     \item Case $u = \zero$. By \cref{lem:canonical-whnf}, $T \wnf \Nat$. By \cref{thm:long-factorisation}, $t \reddb v$, $\Gamma \vdash_l v \redde u' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} u' : T$, and $u' \annirr \zero$, so $u' = \zero$, and by \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$. Then $v = \zero$ by \cref{lem:eta-inv-elim}, and $s = \zero$ by \cref{lem:iota-basic}, so $t \wnf \zero$. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u_1$. As in the previous case, $T \wnf \Nat$, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $v \mathrel{\Red_\eta^*} u' \annirr u$. By \cref{lem:eta-inv-elim,lem:iota-basic}, $u' = \suc\,u_1'$, $v = \suc\,v_1$ and $s = \suc\,s_1$, so that $t \wnf \suc\,s_1$, with $s_1 \mathrel{\Red_\beta^*} v_1 \mathrel{\Red_\eta^*} u_1' \annirr u_1$, so $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:canonical-whnf}, applied to $T$ and to $t$, $T \wnf \Univ{k}$ and $t \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $v_A \annirr A_0$ and $v_B \annirr B_0$, and we conclude with the corresponding rule, since $\Pit{i}{j}{x}{v_A}{v_B} \annirr u$, using context conversion. The other type formers are similar.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:canonical-whnf}, $T \wnf C$, where $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise; in both cases, $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$. In particular, $s$ is a spine, so $t \wnf s$, and we conclude with the rule for neutral terms. \qedhere
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:canonical-whnf}, $T \wnf C$, where $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise; in both cases, $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. By \cref{thm:long-factorisation,thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ and $\Gamma \vdash_l v \redde n' : T$, and thus $\Gamma \vdash_l v \mathrel{\Red_\eta^*} n' : T$, with $n' \annirr n$, and $\Gamma \vdash_l s : T$. Since $n$ is a spine, $\Gamma \vdash n' \sim n$ by \cref{lem:spine-cmp-basic}(2,4), so $n'$ is a spine, and $\Gamma \vdash v \sim n'$ by \cref{lem:spine-cmp-reducts}(2). Hence $v$ is a spine, and so is $s$ by \cref{lem:iota-basic}, applied along the principal arguments, so $\Gamma \vdash s \sim v$ by \cref{lem:spine-cmp-reducts}(1), since $\mathrel{\Red_\iota} \subseteq \Redb$. Therefore $\Gamma \vdash s \sim n$, and by (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$. Since $s$ is a spine, $t \wnf s$, and we conclude with the rule for neutral terms. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2283,54 +2337,6 @@ The injectivity of spines needed for negative soundness states that convertible 
 
 Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type: otherwise, it would $\beta$-reduce to a canonical type by \cref{lem:canonical-red}(1), while the $\beta$-reducts of spines are spines.
 
-\begin{definition}[Spine comparison]\label{def:spine-cmp}
-  Spine comparison $\Gamma \vdash S \sim S'$ is defined by the following rules, where $k \in \{1, 2\}$.
-  \begin{mathpar}
-    \inferrule
-    { }
-    {\Gamma \vdash x \sim x}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_i u \equiv u' : A}
-    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \sim \app{i}{j}{x}{A'}{B'}{t'}{u'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t'}
-    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \sim \proj{k}{i}{j}{x}{A'}{B'}{t'}}
-    \and
-    \inferrule
-    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
-    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \sim \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
-  \end{mathpar}
-\end{definition}
-
-Spine comparison thus relates the principal arguments by spine comparison, and the other immediate subterms by conversion. Unlike the comparison relation of Lennon-Bertrand, it carries no type: the types at which the other subterms are converted are given by the annotations.
-
-\begin{lemma}[Basic properties of spine comparison]\label{lem:spine-cmp-basic}~
-  \begin{enumerate}
-    \item If $\Gamma \vdash S \sim S'$, then $S$ and $S'$ are spines.
-    \item Spine comparison is symmetric and transitive.
-    \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \sim S'$, then $\Gamma \vdash_l S \equiv S' : T$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdash S \sim S'$. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
-\end{proof}
-
-\begin{lemma}[Spine comparison of reducts]\label{lem:spine-cmp-reducts}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $S$ is a spine, $\Gamma \vdash_l S : T$ and $S \mathrel{\Red_\beta^*} S'$, then $\Gamma \vdash S \sim S'$. In particular, $\Gamma \vdash S \sim S$.
-    \item If $s$ is a spine, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s : T$, then $\Gamma \vdash v \sim s$.
-    \item If $s$ is a spine and $\Gamma \vdash_l s \annirr s' : T$, then $\Gamma \vdash s \sim s'$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of spines are spines, it suffices to consider a single step $S \Redb S'$, including the case $S' = S$ given by reflexivity of $\Redb$. We proceed by induction on $S$. The principal argument of $S$ is a spine, hence not an introduction, so the step is given by a congruence rule. We conclude by the induction hypothesis for the principal argument, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
-  (2) By induction on $s$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
-  (3) By induction on $s$, using the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than the principal argument.
-\end{proof}
-
 The following lemma generalises \cref{lem:canonical-reducts}(2) from universes to non-negative types.
 
 \begin{lemma}[Reducts of spines at non-negative types]\label{lem:spine-reducts-nonneg}
@@ -2344,7 +2350,7 @@ The following lemma generalises \cref{lem:canonical-reducts}(2) from universes t
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \sim S'$.
 \end{theorem}
 \begin{proof}
-  We first show that if $S$ and $R$ are spines, $\Gamma \vdash_l S : T$ and $\Gamma \vdash_l S \Redbes R : T$, then $\Gamma \vdash S \sim R$. By \cref{lem:postponement-gen}, $S \mathrel{\Red_\beta^*} V \mathrel{\Red_\eta^*} s'$, $R \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V$, $s'$ and $s''$. The term $s''$ is a spine, since the $\beta$-reducts of spines are spines, and so is $s'$, since annotation irrelevance compares terms structurally. By \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), all these terms have type $T$ in $\Gamma$. Hence, by \cref{lem:spine-cmp-reducts}, $\Gamma \vdash S \sim V$, $\Gamma \vdash V \sim s'$, $\Gamma \vdash s' \sim s''$ and $\Gamma \vdash R \sim s''$, so $\Gamma \vdash S \sim R$ by \cref{lem:spine-cmp-basic}(2).
+  We first show that if $S$ and $R$ are spines, $\Gamma \vdash_l S : T$ and $\Gamma \vdash_l S \Redbes R : T$, then $\Gamma \vdash S \sim R$. By \cref{lem:postponement-gen}, $S \mathrel{\Red_\beta^*} V \mathrel{\Red_\eta^*} s'$, $R \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V$, $s'$ and $s''$. The term $s''$ is a spine, since the $\beta$-reducts of spines are spines, and so is $s'$, since annotation irrelevance compares terms structurally. By \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), all these terms have type $T$ in $\Gamma$. Hence, by \cref{lem:spine-cmp-reducts} and \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash S \sim V$, $\Gamma \vdash V \sim s'$, $\Gamma \vdash s' \sim s''$ and $\Gamma \vdash R \sim s''$, so $\Gamma \vdash S \sim R$ by \cref{lem:spine-cmp-basic}(2).
 
   Now, by \cref{cor:church-rosser}, $\Gamma \vdash_l S \reddbe w : T$ and $\Gamma \vdash_l S' \reddbe w : T$ for some $w$, and by \cref{lem:spine-reducts-nonneg}, $w \reddb R$ for a spine $R$. Hence $\Gamma \vdash_l S \Redbes R : T$ and $\Gamma \vdash_l S' \Redbes R : T$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4). By the claim, $\Gamma \vdash S \sim R$ and $\Gamma \vdash S' \sim R$, and we conclude by \cref{lem:spine-cmp-basic}(2).
 \end{proof}
