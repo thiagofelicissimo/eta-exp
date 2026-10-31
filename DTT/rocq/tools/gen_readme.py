@@ -112,7 +112,7 @@ TABLE = [
   ('Lemma 13.6 (determinism of the algorithm)', [('Algorithm.v', 'algo_det')]),
   ('Corollary 13.7 (reduction-free normalisation implies algorithmic normalisation)', [('Algorithm.v', 'algo_total')]),
   ('Corollary 13.8 (deciding conversion)', [('Algorithm.v', 'decide_conversion')]),
-  ('Section 14: bonus: injectivity of spines at non-negative types', None),
+  ('Section 14.1 (bonus): injectivity of spines at non-negative types', None),
   ('Definition 14.1 (spine comparison)', [('SpineInjectivity.v', 'spine_cmp')]),
   ('Lemma 14.2 (basic properties of spine comparison)', [('SpineInjectivity.v', 'spine_cmp_spine'), ('SpineInjectivity.v', 'spine_cmp_sym'), ('SpineInjectivity.v', 'spine_cmp_trans'), ('SpineInjectivity.v', 'spine_cmp_sound')]),
   ('Lemma 14.3 (spine comparison of reducts)', [('SpineInjectivity.v', 'pbeta_star_spine_cmp'), ('SpineInjectivity.v', 'peta_star_spine_cmp'), ('SpineInjectivity.v', 'annirr_spine_cmp')]),

@@ -146,7 +146,7 @@ Line numbers refer to the current version of the files.
 | Lemma 13.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1262) |
 | Corollary 13.7 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1386) |
 | Corollary 13.8 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1413) |
-| **Section 14: bonus: injectivity of spines at non-negative types** | |
+| **Section 14.1 (bonus): injectivity of spines at non-negative types** | |
 | Definition 14.1 (spine comparison) | [`spine_cmp`](rocq/theories/SpineInjectivity.v#L25) |
 | Lemma 14.2 (basic properties of spine comparison) | [`spine_cmp_spine`](rocq/theories/SpineInjectivity.v#L70), [`spine_cmp_sym`](rocq/theories/SpineInjectivity.v#L77), [`spine_cmp_trans`](rocq/theories/SpineInjectivity.v#L100), [`spine_cmp_sound`](rocq/theories/SpineInjectivity.v#L131) |
 | Lemma 14.3 (spine comparison of reducts) | [`pbeta_star_spine_cmp`](rocq/theories/SpineInjectivity.v#L182), [`peta_star_spine_cmp`](rocq/theories/SpineInjectivity.v#L199), [`annirr_spine_cmp`](rocq/theories/SpineInjectivity.v#L226) |

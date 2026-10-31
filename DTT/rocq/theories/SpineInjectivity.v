@@ -1,4 +1,4 @@
-(** * Injectivity of spines at non-negative types (Section 14) *)
+(** * Injectivity of spines at non-negative types (Section 14.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
