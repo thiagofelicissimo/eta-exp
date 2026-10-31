@@ -2183,9 +2183,18 @@ The algorithm computes the weak head normal form of the type of every term it no
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
-  In case (1), $s''$ is a canonical type, since the $\beta$-reducts of canonical types are canonical types by \cref{lem:pbeta-basic}(3); in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3).
-  Now $T \reddb V''$ by \cref{lem:pbeta-basic}(2), so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} V''$ for some $C$, which is a canonical type, respectively a spine, by \cref{lem:iota-basic}, applied along the principal arguments in case (2). Hence $C$ has no $\red_{\mathsf{w}}$-step, and $T \wnf C$. Finally, in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
+  In case (1), we say that a term is \emph{of the right kind} if it is a canonical type, and in case (2), if it is a spine. Being of the right kind is preserved by $\beta$-reduction, by \cref{lem:pbeta-basic}(3) and since the $\beta$-reducts of spines are spines, and by annotation irrelevance, which compares terms structurally. It is reflected by $\mathrel{\Red_\eta^*}$ (\cref{lem:eta-inv-elim}(1) and (3)) and by $\mathrel{\Red_\iota^*}$ (\cref{lem:iota-basic}, applied along the principal arguments for spines). Moreover, terms of the right kind have no $\red_{\mathsf{w}}$-step.
+
+  We first show that $T \mathrel{\Red_\beta^*} V''$ for some $V''$ of the right kind. By \cref{cor:church-rosser}, $T$ and $V$ have a common $\beta\eta$-reduct $w$, and by \cref{lem:canonical-reducts}, $w \reddb W$ for some $W$ of the right kind ($W := w$ in case (1)). Hence $\Gamma \vdash T \Redbes W : \Univ{l}$, using \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), and \cref{lem:postponement-gen} gives the following diagram.
+  \[
+    \begin{tikzcd}[column sep=3em]
+      T \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & W \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      V'' \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \end{tikzcd}
+  \]
+  Since $W$ is of the right kind, so are $s''$, which is a $\beta$-reduct of $W$, then $s'$, which is related to $s''$ by annotation irrelevance, and finally $V''$, since $V'' \mathrel{\Red_\eta^*} s'$.
+
+  Now $T \reddb V''$ by \cref{lem:pbeta-basic}(2), so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} V''$ for some $C$, which is of the right kind, and thus has no $\red_{\mathsf{w}}$-step, so $T \wnf C$. Finally, in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 In the proof of completeness, the spines to which the algorithm is applied are related to neutral forms by spine comparison (\cref{def:spine-cmp}), using the following lemma.
