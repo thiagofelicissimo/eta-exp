@@ -1149,7 +1149,8 @@ End Postponement.
 
 (** ** Consequences for types (Section 10.3)
 
-  Reducts of canonical types and types convertible to canonical types (Lemmas 10.9(1) and 10.10(1)). *)
+  Reducts of canonical types (Lemma 10.9(1)), reducts of spines (Lemma 10.9(2)), and the
+  non-confusion of spines and canonical types (Corollary 10.10). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1273,32 +1274,7 @@ Proof.
   apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
 Qed.
 
-(** Lemma 10.10(1) *)
-Lemma canonical_pred_beta Γ l T C :
-  Γ ⊢< lsucc l > T ≡ C : Sort l →
-  canonical C →
-  ∃ C'', T ⇛β* C'' ∧ canonical C'' ∧ canonical_conv Γ C'' C.
-Proof.
-  intros h hC.
-  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
-  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
-  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
-  destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ hTw))
-    as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
-  destruct (canonical_shape _ hwc) as (s & hws).
-  pose proof (pred_beta_star_shape _ _ _ hws2 hws) as hs2.
-  assert (hC'' : shape C'' = Some s).
-  { eapply peta_star_inv_shape. 1: eassumption.
-    rewrite (annirr_shape _ _ _ _ _ hs12). assumption. }
-  pose proof (shape_canonical _ _ hC'') as hcan.
-  exists C''. split. 1: assumption. split. 1: assumption.
-  eapply injectivity. 1,2: assumption.
-  eapply conv_trans. 2: exact h.
-  apply conv_sym. eapply pred_beta_star_conv. 2: eassumption.
-  eapply validity_conv_left. eassumption.
-Qed.
-
-(** ** Reducts of spines and types convertible to spines (Lemmas 10.9(2) and 10.10(2)) *)
+(** ** Reducts of spines (Lemma 10.9(2)) *)
 
 (** The parallel β- and η-reducts of a spine whose type is a universe parallel
   β-reduce to spines. *)
@@ -1349,29 +1325,8 @@ Proof.
   - auto.
 Qed.
 
-(** Lemma 10.10(2) *)
-Lemma spine_pred_beta Γ l T S :
-  Γ ⊢< lsucc l > T ≡ S : Sort l →
-  spine S →
-  ∃ S', T ⇛β* S' ∧ spine S'.
-Proof.
-  intros h hS.
-  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hSw).
-  destruct (spine_reducts _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hSw) hS) as (Sw & hwSw & hSw').
-  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
-  assert (hw : Γ ⊢< lsucc l > w : Sort l) by (eapply rtc_be_typing ; [ exact hT | exact hTw ]).
-  assert (hTSw : rtc pred_be Γ (lsucc l) (Sort l) T Sw).
-  { eapply rt_trans. 1: (apply red_be_star_pred_be ; eassumption).
-    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
-  destruct (postponement_gen _ _ _ _ _ hT hTSw)
-    as (v & s1 & s2 & hTv & hvs1 & hSws2 & hs12).
-  exists v. split. 1: assumption.
-  eapply peta_star_spine. 1: eassumption.
-  eapply erase_spine. 2: (symmetry ; eapply annirr_erase ; eassumption).
-  eapply pred_beta_star_spine. all: eassumption.
-Qed.
+(** ** Non-confusion of spines and canonical types (Corollary 10.10) *)
 
-(** Spines are not convertible to canonical types (proof of Lemma 11.2). *)
 Lemma spine_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
   spine S →
@@ -1379,9 +1334,13 @@ Lemma spine_canonical_conv Γ l S C :
   False.
 Proof.
   intros h hS hC.
-  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hSC'' & hC'' & _).
-  pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
-  destruct hs. all: inversion hC''.
+  destruct (church_rosser _ _ _ _ _ h) as (w & hSw & hCw).
+  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
+  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
+  destruct (spine_reducts _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hSw) hS) as (S' & hwS' & hS').
+  destruct (canonical_shape _ hwc) as (s & hws).
+  pose proof (shape_canonical _ _ (pred_beta_star_shape _ _ _ hwS' hws)) as hc.
+  destruct hS'. all: inversion hc.
 Qed.
 
 End Canonical.

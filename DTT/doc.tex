@@ -1710,7 +1710,7 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 \subsection{Consequences for types}
 
-As a consequence of $\eta$-postponement, a type convertible to a canonical type $\beta$-reduces to a canonical type, and a type convertible to a spine $\beta$-reduces to a spine. We use this in \cref{sec:long-forms}, to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, to show that the types at which the algorithm normalises terms have weak head normal forms. Note that it does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
+We now study the reducts of canonical types and spines. We use them in \cref{sec:long-forms}, through the non-confusion of spines and canonical types (\cref{cor:spine-canonical}), to show that the types of neutral long normal forms are not negative, and in \cref{sec:algorithm}, together with $\eta$-postponement, to show that the types at which the algorithm normalises terms have weak head normal forms (\cref{lem:canonical-whnf}).
 
 The reducts of a canonical type are canonical types, since its expansions and $\beta$-steps only act on its arguments. The reducts of a spine need not be spines, since the principal arguments of eliminations can be expanded, but the $\beta$-redexes created in this way contract to spines (\cref{lem:spine-expansions}). Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
@@ -1738,16 +1738,11 @@ The reducts of a canonical type are canonical types, since its expansions and $\
   \end{itemize}
 \end{proof}
 
-\begin{lemma}[Types convertible to canonical types and spines]\label{lem:canonical-red}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash T \equiv V : \Univ{l}$.
-  \begin{enumerate}
-    \item If $V$ is a canonical type, then $T \reddb C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$.
-    \item If $V$ is a spine, then $T \reddb S$ for a spine $S$.
-  \end{enumerate}
-\end{lemma}
+\begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash S \equiv V : \Univ{l}$, then $S$ is not a spine or $V$ is not a canonical type.
+\end{corollary}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
-  In case (1), $s''$ is a canonical type, since the $\beta$-reducts of canonical types are canonical types by \cref{lem:pbeta-basic}(3); in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3). We conclude by \cref{lem:pbeta-basic}(2), with $C := V''$ or $S := V''$; in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
+  Assume that $S$ is a spine and $V$ is a canonical type. By \cref{cor:church-rosser}, $\Gamma \vdash S \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$, and thus $\Gamma \vdash S \Redbes w : \Univ{l}$ and $\Gamma \vdash V \Redbes w : \Univ{l}$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). By \cref{lem:canonical-reducts}, $w$ is a canonical type, and $w \reddb S'$ for a spine $S'$. This is impossible, since the $\beta$-reducts of canonical types are canonical types, by \cref{lem:pbeta-basic}(3).
 \end{proof}
 
 \section{Reducts of $\eta$-long $\beta$-normal forms}\label{sec:long-forms}
@@ -1795,7 +1790,7 @@ We now show that every $\beta\eta$-reduct of a long normal form (\cref{sec:nf}) 
     \item Case of a pair. Similar to the previous case.
     \item Case $v = \tunitl{l}$. Then $c = \tunitl{l}$, and $\Gamma \vdash \cd{u} \annirr \tunitl{l}$ by \cref{lem:cd-eta}(3).
     \item Case of a type former, of $\zero$ or of a successor. The type $T$ is convertible to a universe or to $\Nat$, so by \cref{hyp:injectivity}, it is not negative, and $\overline{\nu} = \varepsilon$, so that $u = c$. We conclude by the induction hypothesis for the arguments of the type former or of the successor.
-    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. Then $T$ is not negative. Indeed, let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash T \equiv \nu : \Univ{l}$. If $T$ is a positive canonical type, this contradicts \cref{hyp:injectivity}. If $T$ is a spine, then by \cref{lem:canonical-red}(1), $T \reddb C''$ for a canonical type $C''$, which is impossible, since the $\beta$-reducts of spines are spines. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
+    \item Case $v = n$ with $\Gamma \vdashne_l n : T$, where $T$ is a positive canonical type or a spine. Then $T$ is not negative. Indeed, let $\nu$ be a negative canonical type with $\negh{\Gamma}{T}{\nu}$. By uniqueness of types, $l_\nu = l$, so $\Gamma \vdash T \equiv \nu : \Univ{l}$. If $T$ is a positive canonical type, this contradicts \cref{hyp:injectivity}. If $T$ is a spine, this contradicts \cref{cor:spine-canonical}. By (2), $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, so $\overline{\nu} = \varepsilon$ and $u = c$, and $\Gamma \vdash \cd{c} \annirr n$. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2178,7 +2173,7 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 \subsection{Completeness}\label{sec:whnf-types}
 
-The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We first show that types convertible to canonical types or to spines, such as the types of long normal forms, reach weak head normal forms, using \cref{lem:canonical-red} and weak head factorisation.
+The algorithm computes the weak head normal form of the type of every term it normalises. In a simply typed setting, types are normal, but here they are arbitrary terms. We first show that types convertible to canonical types or to spines, such as the types of long normal forms, reach weak head normal forms, using the Church--Rosser property, the reducts of canonical types and spines (\cref{lem:canonical-reducts}), $\eta$-postponement and weak head factorisation. Note that this does not follow from the factorisation of conversion to long normal forms (\cref{thm:long-factorisation}), since the arguments of the canonical type or of the spine need not have normal forms.
 
 \begin{lemma}[Weak head normal forms of types]\label{lem:canonical-whnf}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash T \equiv V : \Univ{l}$.
@@ -2188,8 +2183,9 @@ The algorithm computes the weak head normal form of the type of every term it no
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By \cref{lem:canonical-red}(1), $T \reddb C''$ for a canonical type $C''$, so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} C''$ for some $C$, which is a canonical type by \cref{lem:iota-basic}, and thus has no $\red_{\mathsf{w}}$-step. Finally, $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
-  (2) By \cref{lem:canonical-red}(2), $T \reddb S''$ for a spine $S''$, and by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} S''$ for some $C$, which is a spine by \cref{lem:iota-basic}, applied along the principal arguments, and thus has no $\red_{\mathsf{w}}$-step.
+  By \cref{cor:church-rosser}, $\Gamma \vdash T \reddbe w : \Univ{l}$ and $\Gamma \vdash V \reddbe w : \Univ{l}$ for some $w$. By \cref{lem:canonical-reducts}, $w \reddb w'$, where $w'$ is a canonical type in case (1), and a spine in case (2); in case (1), $w' := w$. Hence $\Gamma \vdash T \Redbes w' : \Univ{l}$, by \cref{lem:pbeta-basic}(2), \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(4), so by \cref{lem:postponement-gen}, $T \mathrel{\Red_\beta^*} V'' \mathrel{\Red_\eta^*} s'$, $w' \mathrel{\Red_\beta^*} s''$ and $\Gamma \vdash s' \annirr s''$ for some $V''$, $s'$ and $s''$.
+  In case (1), $s''$ is a canonical type, since the $\beta$-reducts of canonical types are canonical types by \cref{lem:pbeta-basic}(3); in case (2), $s''$ is a spine, since the $\beta$-reducts of spines are spines. Since annotation irrelevance compares terms structurally, $s'$ is also a canonical type, respectively a spine, and so is $V''$ by \cref{lem:eta-inv-elim}(1) and (3).
+  Now $T \reddb V''$ by \cref{lem:pbeta-basic}(2), so by \cref{thm:w-factorisation}, $T \red_{\mathsf{w}}^* C \mathrel{\Red_\iota^*} V''$ for some $C$, which is a canonical type, respectively a spine, by \cref{lem:iota-basic}, applied along the principal arguments in case (2). Hence $C$ has no $\red_{\mathsf{w}}$-step, and $T \wnf C$. Finally, in case (1), $\Gamma \vdash C \equiv T \equiv V : \Univ{l}$, so $\cconv{\Gamma}{C}{V}$ by \cref{hyp:injectivity}.
 \end{proof}
 
 In the proof of completeness, the spines to which the algorithm is applied are related to neutral forms by spine comparison (\cref{def:spine-cmp}), using the following lemma.
@@ -2335,7 +2331,7 @@ In this section, we argue that our results provide all these properties, at leas
 
 The injectivity of spines needed for negative soundness states that convertible spines are related by \emph{spine comparison} (\cref{def:spine-cmp}), which compares their heads and principal arguments structurally, and their other arguments by conversion. It comes in two versions. Untyped conversion checkers need it at all types. Type-directed ones $\eta$-expand terms at negative types before comparing them, so they only compare spines at \emph{non-negative} types, that is, types with no negative canonical form, and they only need it there. The first version does not hold in our setting, because of the unit types: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. We show the second version (\cref{thm:spine-injectivity}), assuming only \cref{hyp:injectivity}.
 
-Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type: otherwise, it would $\beta$-reduce to a canonical type by \cref{lem:canonical-red}(1), while the $\beta$-reducts of spines are spines.
+Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
 The following lemma generalises \cref{lem:canonical-reducts}(2) from universes to non-negative types.
 
@@ -2384,7 +2380,7 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:long-cd}), which we show with $\eta$-postponement (\cref{lem:canonical-red}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition excludes the expansions of the neutral form requires the fact that spines are not convertible to canonical types (\cref{lem:long-cd}), which we show with the Church--Rosser property (\cref{cor:spine-canonical}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different canonical forms of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).

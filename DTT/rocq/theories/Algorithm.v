@@ -260,6 +260,55 @@ Context `{HI : Injectivity}.
 
 (** ** Weak head normal forms of types (Lemma 13.2) *)
 
+(** First step of the proof of Lemma 13.2(1): a type convertible to a canonical type
+  β-reduces to a canonical type. *)
+Lemma canonical_pred_beta Γ l T C :
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
+  canonical C →
+  ∃ C'', T ⇛β* C'' ∧ canonical C'' ∧ canonical_conv Γ C'' C.
+Proof.
+  intros h hC.
+  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
+  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
+  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
+  destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ hTw))
+    as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
+  destruct (canonical_shape _ hwc) as (s & hws).
+  pose proof (pred_beta_star_shape _ _ _ hws2 hws) as hs2.
+  assert (hC'' : shape C'' = Some s).
+  { eapply peta_star_inv_shape. 1: eassumption.
+    rewrite (annirr_shape _ _ _ _ _ hs12). assumption. }
+  pose proof (shape_canonical _ _ hC'') as hcan.
+  exists C''. split. 1: assumption. split. 1: assumption.
+  eapply injectivity. 1,2: assumption.
+  eapply conv_trans. 2: exact h.
+  apply conv_sym. eapply pred_beta_star_conv. 2: eassumption.
+  eapply validity_conv_left. eassumption.
+Qed.
+
+(** First step of the proof of Lemma 13.2(2): a type convertible to a spine β-reduces
+  to a spine. *)
+Lemma spine_pred_beta Γ l T S :
+  Γ ⊢< lsucc l > T ≡ S : Sort l →
+  spine S →
+  ∃ S', T ⇛β* S' ∧ spine S'.
+Proof.
+  intros h hS.
+  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hSw).
+  destruct (spine_reducts _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hSw) hS) as (Sw & hwSw & hSw').
+  assert (hT : Γ ⊢< lsucc l > T : Sort l) by (eapply validity_conv_left ; eassumption).
+  assert (hw : Γ ⊢< lsucc l > w : Sort l) by (eapply rtc_be_typing ; [ exact hT | exact hTw ]).
+  assert (hTSw : rtc pred_be Γ (lsucc l) (Sort l) T Sw).
+  { eapply rt_trans. 1: (apply red_be_star_pred_be ; eassumption).
+    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
+  destruct (postponement_gen _ _ _ _ _ hT hTSw)
+    as (v & s1 & s2 & hTv & hvs1 & hSws2 & hs12).
+  exists v. split. 1: assumption.
+  eapply peta_star_spine. 1: eassumption.
+  eapply erase_spine. 2: (symmetry ; eapply annirr_erase ; eassumption).
+  eapply pred_beta_star_spine. all: eassumption.
+Qed.
+
 (** Lemma 13.2(1) *)
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
