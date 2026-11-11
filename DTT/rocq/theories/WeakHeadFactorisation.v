@@ -8,11 +8,11 @@
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require LongForms.
+From DTT Require Postponement.
 
 Module Make (Import L : Levels).
 
-Include LongForms.Make L.
+Include Postponement.Make L.
 
 
 Import ListNotations.

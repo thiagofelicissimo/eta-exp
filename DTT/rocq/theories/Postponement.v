@@ -769,195 +769,7 @@ Qed.
 
 End ParallelPostponement.
 
-(** ** Reductions to long normal forms (Section 10.2) *)
-
-Lemma pred_beta_app_inv i j A B t u w :
-  app i j A B t u ⇛β w →
-  is_lam t = false →
-  ∃ A' B' t' u', w = app i j A' B' t' u' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t' ∧ u ⇛β u'.
-Proof.
-  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
-Qed.
-
-Lemma pred_beta_pi1_inv i j A B t w :
-  pi1 i j A B t ⇛β w →
-  is_pair t = false →
-  ∃ A' B' t', w = pi1 i j A' B' t' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t'.
-Proof.
-  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
-Qed.
-
-Lemma pred_beta_pi2_inv i j A B t w :
-  pi2 i j A B t ⇛β w →
-  is_pair t = false →
-  ∃ A' B' t', w = pi2 i j A' B' t' ∧ A ⇛β A' ∧ B ⇛β B' ∧ t ⇛β t'.
-Proof.
-  intros h e. inversion h. all: subst. 2: discriminate. eauto 10.
-Qed.
-
-Lemma pred_beta_rec_inv l P t a b w :
-  rec l P t a b ⇛β w →
-  is_nat_intro t = false →
-  ∃ P' t' a' b', w = rec l P' t' a' b' ∧ P ⇛β P' ∧ t ⇛β t' ∧ a ⇛β a' ∧ b ⇛β b'.
-Proof.
-  intros h e. inversion h. all: subst. 2,3: discriminate. eauto 10.
-Qed.
-
-Lemma spine_shape n :
-  spine n →
-  is_lam n = false ∧ is_pair n = false ∧ is_nat_intro n = false.
-Proof.
-  intros h. destruct h. all: auto.
-Qed.
-
-Section NormalAnnirr.
-
-Context `{HI : Injectivity}.
-
-Lemma pbeta_conv_at Γ l t t' T :
-  Γ ⊢< l > t : T →
-  t ⇛β t' →
-  Γ ⊢< l > t ≡ t' : T.
-Proof.
-  intros. eapply pred_beta_conv. all: eassumption.
-Qed.
-
-(** Lemma 10.4(1) *)
-Lemma normal_annirr_gen :
-  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ w, v ⇛β w → Γ ⊢< l > w ≈ v : T) ∧
-  (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ w, n ⇛β w → Γ ⊢< l > w ≈ n : T).
-Proof.
-  apply nf_mutind.
-  all: try solve [ intros ; match goal with h : _ ⇛β _ |- _ =>
-    pose proof (pred_beta_atom_inv _ _ h) as e ; cbn in e ; subst end ;
-    apply annirr_refl ; constructor ; assumption ].
-  - (* Π *)
-    intros Γ i j A B hA ihA hB ihB w hw.
-    destruct (pred_beta_pi_inv _ _ _ _ _ hw) as (A' & B' & -> & hAA & hBB).
-    pose proof (ihA _ hAA) as h1. pose proof (ihB _ hBB) as h2.
-    eapply ai_pi_at. 2,3: eassumption.
-    apply conv_sym. apply annirr_conv. assumption.
-  - (* Σ *)
-    intros Γ i j A B hA ihA hB ihB w hw.
-    destruct (pred_beta_sigma_inv _ _ _ _ _ hw) as (A' & B' & -> & hAA & hBB).
-    pose proof (ihA _ hAA) as h1. pose proof (ihB _ hBB) as h2.
-    eapply ai_sigma_at. 2,3: eassumption.
-    apply conv_sym. apply annirr_conv. assumption.
-  - (* successor *)
-    intros Γ v hv ih w hw.
-    destruct (pred_beta_succ_inv _ _ hw) as (v' & -> & hvv).
-    constructor. auto.
-  - (* λ *)
-    intros Γ i j A B v hA hB hv ih w hw.
-    destruct (pred_beta_lam_inv _ _ _ _ _ _ hw) as (A' & B' & v' & -> & hAA & hBB & hvv).
-    eapply ai_lam_at.
-    + apply pbeta_conv_at. all: assumption.
-    + apply pbeta_conv_at. all: assumption.
-    + apply conv_refl. assumption.
-    + apply conv_refl. assumption.
-    + auto.
-  - (* pair *)
-    intros Γ i j A B a b hA hB ha iha hb ihb w hw.
-    destruct (pred_beta_pair_inv _ _ _ _ _ _ _ hw) as (A' & B' & a' & b' & -> & hAA & hBB & haa & hbb).
-    eapply ai_pair_at.
-    + apply pbeta_conv_at. all: assumption.
-    + apply pbeta_conv_at. all: assumption.
-    + apply conv_refl. assumption.
-    + apply conv_refl. assumption.
-    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ ha) haa).
-    + auto.
-    + auto.
-  - (* neutral *)
-    intros. auto.
-  - (* conversion *)
-    intros Γ l v T T' hv ih hT w hw.
-    eapply annirr_conv_ty. 2: eassumption. auto.
-  - (* application *)
-    intros Γ i j A B n v hA hB hn ihn hv ihv w hw.
-    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (sl & _ & _).
-    destruct (pred_beta_app_inv _ _ _ _ _ _ _ hw sl) as (A' & B' & n' & v' & -> & hAA & hBB & hnn & hvv).
-    eapply (ai_app_at _ _ _ A B v).
-    + apply pbeta_conv_at. all: assumption.
-    + apply pbeta_conv_at. all: assumption.
-    + apply conv_refl. assumption.
-    + apply conv_refl. assumption.
-    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ hv) hvv).
-    + auto.
-    + auto.
-  - (* first projection *)
-    intros Γ i j A B n hA hB hn ihn w hw.
-    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & sp & _).
-    destruct (pred_beta_pi1_inv _ _ _ _ _ _ hw sp) as (A' & B' & n' & -> & hAA & hBB & hnn).
-    eapply (ai_pi1_at _ _ _ A B).
-    + apply pbeta_conv_at. all: assumption.
-    + apply pbeta_conv_at. all: assumption.
-    + apply conv_refl. assumption.
-    + apply conv_refl. assumption.
-    + auto.
-  - (* second projection *)
-    intros Γ i j A B n hA hB hn ihn w hw.
-    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & sp & _).
-    destruct (pred_beta_pi2_inv _ _ _ _ _ _ hw sp) as (A' & B' & n' & -> & hAA & hBB & hnn).
-    eapply (ai_pi2_at _ _ _ A B n).
-    + apply pbeta_conv_at. all: eassumption.
-    + apply pbeta_conv_at. all: eassumption.
-    + apply conv_refl. eassumption.
-    + apply conv_refl. eassumption.
-    + exact (pbeta_conv_at _ _ _ _ _ (ne_typing _ _ _ _ hn) hnn).
-    + auto.
-  - (* recursor *)
-    intros Γ l P n v1 v2 hP ihP hn ihn hv1 ihv1 hv2 ihv2 w hw.
-    destruct (spine_shape _ (ne_spine _ _ _ _ hn)) as (_ & _ & sn).
-    destruct (pred_beta_rec_inv _ _ _ _ _ _ hw sn) as (P' & n' & a' & b' & -> & hPP & hnn & haa & hbb).
-    eapply (ai_rec_at _ _ P n).
-    + exact (pbeta_conv_at _ _ _ _ _ (nf_typing _ _ _ _ hP) hPP).
-    + exact (pbeta_conv_at _ _ _ _ _ (ne_typing _ _ _ _ hn) hnn).
-    + auto.
-    + auto.
-    + auto.
-    + auto.
-  - (* conversion *)
-    intros Γ l n T T' hn ih hT w hw.
-    eapply annirr_conv_ty. 2: eassumption. auto.
-Qed.
-
-Lemma normal_annirr Γ l v w T :
-  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
-  v ⇛β w →
-  Γ ⊢< l > w ≈ v : T.
-Proof.
-  intros [h | h] hw.
-  - eapply (proj1 normal_annirr_gen). all: eassumption.
-  - eapply (proj2 normal_annirr_gen). all: eassumption.
-Qed.
-
-Lemma nf_ne_typing' Γ l v T :
-  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
-  Γ ⊢< l > v : T.
-Proof.
-  intros [h | h]. 1: apply nf_typing ; assumption. apply ne_typing. assumption.
-Qed.
-
-(** Lemma 10.4(2) *)
-Lemma normal_annirr_star Γ l u v w T :
-  Γ ⊢nf< l > v : T ∨ Γ ⊢ne< l > v : T →
-  Γ ⊢< l > u ≈ v : T →
-  clos_refl_trans term pred_beta u w →
-  Γ ⊢< l > w ≈ v : T.
-Proof.
-  intros hv huv h. apply clos_rt_rt1n_iff in h.
-  induction h as [| u u1 w hu1 h ih].
-  - assumption.
-  - apply ih.
-    destruct (annirr_pbeta _ _ _ _ _ _ hu1 huv) as (v1 & hv1 & hu1v1).
-    eapply annirr_trans.
-    + exact hu1v1.
-    + eapply normal_annirr. all: eassumption.
-Qed.
-
-End NormalAnnirr.
-
-(** ** η-postponement (Lemmas 10.5 and 10.6, Theorem 10.7) *)
+(** ** η-postponement in reduction sequences (Lemmas 10.4 and 10.5, Section 10.2) *)
 
 Section Postponement.
 
@@ -1029,7 +841,7 @@ Proof.
   eapply peta_typing_r. eassumption.
 Qed.
 
-(** Lemma 10.5 *)
+(** Lemma 10.4 *)
 Lemma postpone_normal_n n :
   ∀ Γ l t u v s T,
     Γ ⊢< l > t ⇛η u : T →
@@ -1094,7 +906,7 @@ Proof.
   destruct hxy as [[hx _] | hxy]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
-(** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 10.6). *)
+(** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 10.5). *)
 Lemma postponement_gen Γ l T t s :
   Γ ⊢< l > t : T →
   rtc pred_be Γ l T t s →
@@ -1118,39 +930,12 @@ Proof.
       * eapply annirr_trans. 1: eassumption. apply annirr_sym. assumption.
 Qed.
 
-Lemma peta_star_red_eta_star Γ l T t u :
-  Γ ⊢< l > t ⇛η* u : T →
-  Γ ⊢< l > t →η* u : T.
-Proof.
-  intros h. induction h.
-  - apply peta_red_eta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-(** Theorem 10.7 *)
-Theorem normal_postponement Γ l T t s :
-  Γ ⊢nf< l > s : T →
-  Γ ⊢< l > t →βη* s : T →
-  ∃ v s', t →β* v ∧ Γ ⊢< l > v →η* s' : T ∧ Γ ⊢< l > s' ≈ s : T.
-Proof.
-  intros hs h.
-  destruct (postponement_gen _ _ _ _ _ (rtc_pred_be_typing_l _ _ _ _ _ (red_be_star_pred_be _ _ _ _ _ h) (nf_typing _ _ _ _ hs)) (red_be_star_pred_be _ _ _ _ _ h))
-    as (v & s' & s'' & htv & hvs' & hss'' & hs's'').
-  exists v, s'. split. 2: split.
-  - apply pred_beta_star_red_beta_star. assumption.
-  - apply peta_star_red_eta_star. assumption.
-  - eapply annirr_trans. 1: eassumption.
-    eapply normal_annirr_star. 1: left ; eassumption. 2: eassumption.
-    apply annirr_refl. apply nf_typing. assumption.
-Qed.
-
 End Postponement.
 
-(** ** Consequences for types (Section 10.3)
+(** ** Terms convertible to a term with a known head (Section 10.3)
 
-  Reducts of canonical types (Lemma 10.9(1)), reducts of spines (Lemma 10.9(2)), and the
-  non-confusion of spines and canonical types (Corollary 10.10). *)
+  Spine comparison of reducts (Lemma 10.7), terms convertible to a term with a known head
+  (Lemma 10.8), and the non-confusion of spines and canonical types (Corollary 10.9). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1259,7 +1044,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 10.9(1) *)
+(** Reducts of canonical types (first step of the proof of Lemma 10.8(1)). *)
 Lemma canonical_reducts Γ l C w :
   canonical C →
   rtc pred_be Γ (lsucc l) (Sort l) C w →
@@ -1274,10 +1059,66 @@ Proof.
   apply (rtc_be_sound _ _ _ _ _ hCt). eapply rtc_pred_be_red_be. eassumption.
 Qed.
 
-(** ** Reducts of spines (Lemma 10.9(2)) *)
+(** Reducts of [zero] and of successors (first step of the proof of Lemma 10.8(2)). *)
+Lemma zero_reducts Γ a w :
+  rtc pred_be Γ lzero Nat a w →
+  a = zero →
+  w = zero.
+Proof.
+  intros h. induction h as [a b h | | a b c _ ih1 _ ih2]. all: intros ->.
+  - destruct h as [[_ h] | h].
+    + inversion h. reflexivity.
+    + eapply peta_zero_inv. eassumption.
+  - reflexivity.
+  - apply ih2. apply ih1. reflexivity.
+Qed.
 
-(** The parallel β- and η-reducts of a spine whose type is a universe parallel
-  β-reduce to spines. *)
+Lemma succ_reducts Γ a w :
+  rtc pred_be Γ lzero Nat a w →
+  ∀ u, a = succ u →
+  Γ ⊢< lzero > a : Nat →
+  ∃ w', w = succ w' ∧ Γ ⊢< lzero > u ≡ w' : Nat.
+Proof.
+  intros h. induction h as [a b h | | a b c hab ih1 _ ih2]. all: intros u -> ha.
+  - assert (hu : Γ ⊢< lzero > u : Nat).
+    { apply type_inv in ha. inversion ha. assumption. }
+    destruct h as [[_ h] | h].
+    + inversion h. subst. eexists. split. 1: reflexivity.
+      eapply pred_beta_conv. all: eassumption.
+    + destruct (peta_succ_inv _ _ _ _ _ h) as (u' & -> & hu').
+      eexists. split. 1: reflexivity. apply peta_conv_sound. assumption.
+  - eexists. split. 1: reflexivity. apply conv_refl.
+    apply type_inv in ha. inversion ha. assumption.
+  - destruct (ih1 u eq_refl ha) as (b' & -> & hub').
+    destruct (ih2 b' eq_refl) as (c' & -> & hbc').
+    { eapply rtc_be_typing. 1: exact ha. eapply rtc_pred_be_red_be. exact hab. }
+    eexists. split. 1: reflexivity. eapply conv_trans. all: eassumption.
+Qed.
+
+Lemma pred_beta_star_zero a b :
+  a ⇛β* b →
+  a = zero →
+  b = zero.
+Proof.
+  intros h. induction h as [a b h | | ]. all: intros ->. 2: reflexivity. 2: auto.
+  inversion h. reflexivity.
+Qed.
+
+Lemma pred_beta_star_succ a b :
+  a ⇛β* b →
+  ∀ u, a = succ u →
+  ∃ u', b = succ u' ∧ u ⇛β* u'.
+Proof.
+  intros h. induction h as [a b h | | a b c _ ih1 _ ih2]. all: intros u ->.
+  - inversion h. subst. eexists. split. 1: reflexivity. apply rt_step. assumption.
+  - eexists. split. 1: reflexivity. apply rt_refl.
+  - destruct (ih1 u eq_refl) as (b' & -> & h1).
+    destruct (ih2 b' eq_refl) as (c' & -> & h2).
+    eexists. split. 1: reflexivity. eapply rt_trans. all: eassumption.
+Qed.
+
+(** Reducts of spines at non-negative types (first step of the proof of Lemma 10.8(3)).
+  A type is non-negative when it has no negative canonical form. *)
 
 Lemma typed_pbeta_star Γ l T a b :
   clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b →
@@ -1289,43 +1130,237 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-Lemma pred_be_spine_step Γ l t u :
-  pred_be Γ (lsucc l) t u (Sort l) →
+Lemma pred_be_spine_step Γ l T t u :
+  (∀ h, ¬ neg Γ T h) →
+  pred_be Γ l t u T →
   (∃ S, t ⇛β* S ∧ spine S) →
   ∃ S, u ⇛β* S ∧ spine S.
 Proof.
-  intros h (S0 & hS0 & hs0). destruct h as [[_ h] | h].
+  intros hT h (S0 & hS0 & hs0). destruct h as [[_ h] | h].
   - destruct (strip _ _ (proj1 (diamond_commute _) ltac:(intros ? ? ? ? ? ; eapply pred_beta_diamond ; eassumption))
       _ _ _ h hS0) as (t3 & hu3 & hS3).
     exists t3. split. 1: assumption. eapply pred_beta_spine. all: eassumption.
   - pose proof (peta_typing_l _ _ _ _ _ h) as ht.
-    destruct (strip _ _ (commute_sym _ _ (pbeta_peta_commute Γ (lsucc l) (Sort l))) _ _ _ h
+    destruct (strip _ _ (commute_sym _ _ (pbeta_peta_commute Γ l T)) _ _ _ h
       (pbeta_star_typed _ _ _ _ _ ht hS0)) as (X & huX & hX).
     apply typed_pbeta_star in huX.
     destruct (peta_spine_etas _ _ _ _ _ hs0 hX) as (H & c & S' & -> & hH & hS' & hcS').
     destruct hH as [| h0 H hh _].
     + exists S'. split. 2: assumption. eapply rt_trans. 1: exact huX.
       apply red_beta_star_pred_beta_star. exact hcS'.
-    + exfalso. eapply neg_sort. 1: exact hh.
-      apply conv_refl. constructor. eapply validity_ty_ctx. eassumption.
+    + exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemma 10.9(2) *)
-Lemma spine_reducts Γ l S w :
-  rtc pred_be Γ (lsucc l) (Sort l) S w →
+Lemma spine_reducts Γ l T S w :
+  (∀ h, ¬ neg Γ T h) →
+  rtc pred_be Γ l T S w →
   spine S →
   ∃ S', w ⇛β* S' ∧ spine S'.
 Proof.
-  intros h hS.
+  intros hT h hS.
   assert (gen : (∃ S', S ⇛β* S' ∧ spine S') → ∃ S', w ⇛β* S' ∧ spine S').
   2:{ apply gen. exists S. split. 1: apply rt_refl. assumption. }
   clear hS. induction h as [t u h | | t u v _ ih1 _ ih2].
-  - eapply pred_be_spine_step. eassumption.
+  - eapply pred_be_spine_step. all: eassumption.
   - auto.
   - auto.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 10.10) *)
+(** ** Spine comparison of reducts (Lemma 10.7) *)
+
+(** Lemma 10.7(1) *)
+Lemma pbeta_spine_cmp Γ l t u T :
+  spine t →
+  Γ ⊢< l > t : T →
+  t ⇛β u →
+  Γ ⊢ t ∼ u.
+Proof.
+  intros hs. induction hs in l, T, u |- *. all: intros ht hu.
+  all: apply type_inv in ht. all: inversion ht. all: subst.
+  all: inversion hu. all: subst.
+  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  - constructor.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 3: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+  - constructor. 2: eauto.
+    all: eapply pred_beta_conv. all: eassumption.
+Qed.
+
+Lemma spine_cmp_refl Γ l t T :
+  spine t →
+  Γ ⊢< l > t : T →
+  Γ ⊢ t ∼ t.
+Proof.
+  intros hs ht. eapply pbeta_spine_cmp. 1,2: eassumption. apply pred_beta_refl.
+Qed.
+
+Lemma pbeta_star_spine_cmp Γ l t u T :
+  spine t →
+  Γ ⊢< l > t : T →
+  t ⇛β* u →
+  Γ ⊢ t ∼ u.
+Proof.
+  intros hs ht h. apply clos_rt_rt1n_iff in h.
+  induction h as [| t t1 u h1 h ih].
+  - eapply spine_cmp_refl. all: eassumption.
+  - eapply spine_cmp_trans.
+    + eapply pbeta_spine_cmp. all: eassumption.
+    + apply ih.
+      * eapply pred_beta_spine. all: eassumption.
+      * eapply pred_beta_typing. all: eassumption.
+Qed.
+
+(** Lemma 10.7(2) *)
+Lemma peta_star_spine_cmp Γ l v s T :
+  spine s →
+  Γ ⊢< l > v : T →
+  Γ ⊢< l > v ⇛η* s : T →
+  Γ ⊢ v ∼ s.
+Proof.
+  intros hs. induction hs in l, v, T |- *. all: intros hv h.
+  - apply peta_star_inv_var in h. subst. constructor.
+  - eapply peta_star_inv_app in h as (A0 & B0 & t0 & u0 & -> & hA & hB & ht & hu).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_pi1 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_pi2 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 3: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+  - eapply peta_star_inv_rec in h as (P0 & t0 & a0 & b0 & -> & hP & ht & ha & hb).
+    apply type_inv in hv. inversion hv. subst.
+    constructor. 2: eauto.
+    all: eapply peta_star_conv. all: eassumption.
+Qed.
+
+(** ** Terms convertible to a term with a known head (Lemma 10.8) *)
+
+(** Lemma 10.8(1) *)
+Lemma canonical_pred_beta Γ l T C :
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
+  canonical C →
+  ∃ C'', T ⇛β* C'' ∧ canonical C'' ∧ canonical_conv Γ C'' C.
+Proof.
+  intros h hC.
+  destruct (church_rosser _ _ _ _ _ h) as (w & hTw & hCw).
+  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
+  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
+  destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ hTw))
+    as (C'' & s1 & s2 & hTC'' & hC''s1 & hws2 & hs12).
+  destruct (canonical_shape _ hwc) as (s & hws).
+  pose proof (pred_beta_star_shape _ _ _ hws2 hws) as hs2.
+  assert (hC'' : shape C'' = Some s).
+  { eapply peta_star_inv_shape. 1: eassumption.
+    rewrite (annirr_shape _ _ _ _ _ hs12). assumption. }
+  pose proof (shape_canonical _ _ hC'') as hcan.
+  exists C''. split. 1: assumption. split. 1: assumption.
+  eapply injectivity. 1,2: assumption.
+  eapply conv_trans. 2: exact h.
+  apply conv_sym. eapply pred_beta_star_conv. 2: eassumption.
+  eapply validity_conv_left. eassumption.
+Qed.
+
+(** Lemma 10.8(2), for [zero] *)
+Lemma zero_pred_beta Γ t :
+  Γ ⊢< lzero > t ≡ zero : Nat →
+  t ⇛β* zero.
+Proof.
+  intros h.
+  destruct (church_rosser _ _ _ _ _ h) as (w & htw & hzw).
+  pose proof (zero_reducts _ _ _ (red_be_star_pred_be _ _ _ _ _ hzw) eq_refl). subst.
+  destruct (postponement_gen _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) (red_be_star_pred_be _ _ _ _ _ htw))
+    as (v & s1 & s2 & htv & hvs1 & hs2 & hs12).
+  pose proof (pred_beta_star_zero _ _ hs2 eq_refl). subst.
+  pose proof (ai_atom_inv _ _ _ _ _ (annirr_sym _ _ _ _ _ hs12)) as e. cbn in e. subst.
+  pose proof (peta_star_inv_zero _ _ _ _ hvs1). subst.
+  assumption.
+Qed.
+
+(** Lemma 10.8(2), for successors *)
+Lemma succ_pred_beta Γ t u :
+  Γ ⊢< lzero > t ≡ succ u : Nat →
+  ∃ v, t ⇛β* succ v ∧ Γ ⊢< lzero > v ≡ u : Nat.
+Proof.
+  intros h.
+  assert (ht : Γ ⊢< lzero > t : Nat) by (eapply validity_conv_left ; eassumption).
+  assert (hsu : Γ ⊢< lzero > succ u : Nat) by (eapply validity_conv_right ; eassumption).
+  destruct (church_rosser _ _ _ _ _ h) as (w & htw & huw).
+  destruct (succ_reducts _ _ _ (red_be_star_pred_be _ _ _ _ _ huw) u eq_refl hsu) as (w1 & -> & huw1).
+  destruct (postponement_gen _ _ _ _ _ ht (red_be_star_pred_be _ _ _ _ _ htw))
+    as (v & s1 & s2 & htv & hvs1 & hs2 & hs12).
+  destruct (pred_beta_star_succ _ _ hs2 w1 eq_refl) as (s2' & -> & hw1s2').
+  destruct (ai_succ_inv _ _ _ _ _ (annirr_sym _ _ _ _ _ hs12)) as (s1' & -> & hs1' & _ & _).
+  destruct (peta_star_inv_succ _ _ _ _ _ hvs1) as (v1 & -> & hv1).
+  assert (hv : Γ ⊢< lzero > succ v1 : Nat).
+  { eapply validity_conv_right. eapply pred_beta_star_conv. 1: exact ht. exact htv. }
+  assert (hv1t : Γ ⊢< lzero > v1 : Nat) by (apply type_inv in hv ; inversion hv ; assumption).
+  assert (hw1 : Γ ⊢< lzero > w1 : Nat) by (eapply validity_conv_right ; eassumption).
+  exists v1. split. 1: assumption.
+  eapply conv_trans. 1: (eapply peta_star_conv ; eassumption).
+  eapply conv_trans. 1: (apply annirr_conv ; apply annirr_sym ; eassumption).
+  eapply conv_trans. 2: (apply conv_sym ; eassumption).
+  apply conv_sym. eapply pred_beta_star_conv. all: eassumption.
+Qed.
+
+(** A term that reduces to a spine [R] β-reduces to a spine compared with [R] (used
+  twice in the proof of Lemma 10.8(3)). *)
+Lemma reduct_spine_cmp Γ l T t R :
+  Γ ⊢< l > t : T →
+  spine R →
+  rtc pred_be Γ l T t R →
+  ∃ V, t ⇛β* V ∧ Γ ⊢ V ∼ R.
+Proof.
+  intros ht hR h.
+  destruct (postponement_gen _ _ _ _ _ ht h) as (V & s' & s'' & htV & hVs' & hRs'' & hs's'').
+  assert (hRt : Γ ⊢< l > R : T).
+  { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
+    eapply rtc_pred_be_red_be. exact h. }
+  assert (hs'' : spine s'') by (eapply pred_beta_star_spine ; eassumption).
+  assert (hs' : spine s').
+  { eapply erase_spine. 1: exact hs''. symmetry. eapply annirr_erase. eassumption. }
+  assert (hV : Γ ⊢< l > V : T).
+  { eapply validity_conv_right. eapply pred_beta_star_conv. 1: exact ht. exact htV. }
+  exists V. split. 1: assumption.
+  eapply spine_cmp_trans. 1: (eapply peta_star_spine_cmp ; eassumption).
+  eapply spine_cmp_trans. 1: (eapply annirr_spine_cmp ; eassumption).
+  apply spine_cmp_sym. eapply pbeta_star_spine_cmp. all: eassumption.
+Qed.
+
+(** Lemma 10.8(3) *)
+Lemma spine_pred_beta Γ l T t S :
+  (∀ h, ¬ neg Γ T h) →
+  Γ ⊢< l > t ≡ S : T →
+  spine S →
+  ∃ S', t ⇛β* S' ∧ Γ ⊢ S' ∼ S.
+Proof.
+  intros hT h hS.
+  assert (ht : Γ ⊢< l > t : T) by (eapply validity_conv_left ; eassumption).
+  assert (hSt : Γ ⊢< l > S : T) by (eapply validity_conv_right ; eassumption).
+  destruct (church_rosser _ _ _ _ _ h) as (w & htw & hSw).
+  apply red_be_star_pred_be in htw, hSw.
+  destruct (spine_reducts _ _ _ _ _ hT hSw hS) as (R & hwR & hR).
+  assert (hw : Γ ⊢< l > w : T).
+  { eapply validity_conv_right. eapply rtc_be_sound. 1: exact hSt.
+    eapply rtc_pred_be_red_be. exact hSw. }
+  assert (hwR' : rtc pred_be Γ l T w R).
+  { apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
+  destruct (reduct_spine_cmp Γ l T t R ht hR (rt_trans _ _ _ _ _ htw hwR')) as (V & htV & hVR).
+  destruct (reduct_spine_cmp Γ l T S R hSt hR (rt_trans _ _ _ _ _ hSw hwR')) as (V' & hSV' & hV'R).
+  exists V. split. 1: assumption.
+  eapply spine_cmp_trans. 1: exact hVR. apply spine_cmp_sym.
+  eapply spine_cmp_trans. 2: exact hV'R.
+  eapply pbeta_star_spine_cmp. all: eassumption.
+Qed.
+
+(** ** Non-confusion of spines and canonical types (Corollary 10.9) *)
 
 Lemma spine_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
@@ -1334,13 +1369,28 @@ Lemma spine_canonical_conv Γ l S C :
   False.
 Proof.
   intros h hS hC.
-  destruct (church_rosser _ _ _ _ _ h) as (w & hSw & hCw).
-  assert (hCt : Γ ⊢< lsucc l > C : Sort l) by (eapply validity_conv_right ; eassumption).
-  destruct (canonical_reducts _ _ _ _ hC (red_be_star_pred_be _ _ _ _ _ hCw) hCt) as (hwc & _).
-  destruct (spine_reducts _ _ _ _ (red_be_star_pred_be _ _ _ _ _ hSw) hS) as (S' & hwS' & hS').
-  destruct (canonical_shape _ hwc) as (s & hws).
-  pose proof (shape_canonical _ _ (pred_beta_star_shape _ _ _ hwS' hws)) as hc.
-  destruct hS'. all: inversion hc.
+  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hSC'' & hcan & _).
+  pose proof (pred_beta_star_spine _ _ hS hSC'') as hs.
+  destruct hs. all: inversion hcan.
+Qed.
+
+(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
+  are non-negative. *)
+Lemma pos_or_spine_nonneg Γ l T V :
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  pos_or_spine V →
+  ∀ h, ¬ neg Γ T h.
+Proof.
+  intros hTV hV h hh.
+  pose proof (neg_conv _ _ _ _ _ hh hTV) as hV'.
+  destruct hV as [| k | V hs].
+  - eapply neg_nat. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - destruct hV' as [hh' hV'].
+    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
+    destruct hh'. all: constructor.
 Qed.
 
 End Canonical.
