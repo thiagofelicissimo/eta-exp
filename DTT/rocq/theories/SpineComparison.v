@@ -16,7 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Spine comparison (Definition 3.11)
+(** ** Spine comparison (Definition 3.10)
 
   Two spines are compared by comparing their principal arguments, and by converting
   their other immediate subterms, at the types given by the annotations. *)
@@ -54,9 +54,9 @@ Inductive spine_cmp (Γ : ctx) : term → term → Prop :=
 
 Notation "Γ ⊢ t ∼ u" := (spine_cmp Γ t u) (at level 50, t, u at next level).
 
-(** ** Basic properties (Lemma 3.12) *)
+(** ** Basic properties (Lemma 3.11) *)
 
-(** Lemma 3.12(1) *)
+(** Lemma 3.11(1) *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -75,7 +75,7 @@ Proof.
   intros h. induction h. all: split. all: constructor. all: apply IHh.
 Qed.
 
-(** Lemma 3.12(2) *)
+(** Lemma 3.11(2) *)
 Lemma spine_cmp_sym Γ t u :
   Γ ⊢ t ∼ u →
   Γ ⊢ u ∼ t.
@@ -129,7 +129,7 @@ Proof.
       eapply conv_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
-(** Lemma 3.12(3): spine comparison implies conversion. *)
+(** Lemma 3.11(3): spine comparison implies conversion. *)
 Lemma spine_cmp_sound Γ l t u T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ∼ u →
@@ -145,7 +145,7 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
-(** Lemma 3.12(4): annotation irrelevance implies spine comparison. *)
+(** Lemma 3.11(4): annotation irrelevance implies spine comparison. *)
 Lemma annirr_spine_cmp Γ l s s' T :
   spine s →
   Γ ⊢< l > s ≈ s' : T →

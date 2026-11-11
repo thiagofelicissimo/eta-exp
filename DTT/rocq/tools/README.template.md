@@ -34,8 +34,8 @@ The formalisation follows the paper closely, with the following differences in p
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
 - **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
-- **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
-- **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+- **Parallel reductions with sizes.** In Section 11, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
+- **The algorithm.** The four judgements of Definition 12.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
 The following table links the definitions and results of the paper to the formalisation.
 Line numbers refer to the current version of the files.
@@ -45,4 +45,4 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollaries 13.8 and 13.9 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollaries 12.9 and 12.10 (reduction-free normalisation) is taken as an assumption.

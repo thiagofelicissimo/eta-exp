@@ -34,8 +34,8 @@ The formalisation follows the paper closely, with the following differences in p
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
 - **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
-- **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
-- **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+- **Parallel reductions with sizes.** In Section 11, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
+- **The algorithm.** The four judgements of Definition 12.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
 The following table links the definitions and results of the paper to the formalisation.
 Line numbers refer to the current version of the files.
@@ -61,18 +61,17 @@ Line numbers refer to the current version of the files.
 | Lemma 3.4 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
 | Lemma 3.5 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
 | Lemma 3.6 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L341) |
-| Lemma 3.7 | [`annirr_nf`](rocq/theories/AnnotIrr.v#L914), [`annirr_ne`](rocq/theories/AnnotIrr.v#L922) |
-| Definition 3.8 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
-| Lemma 3.9 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
-| Proposition 3.10 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
-| Definition 3.11 (spine comparison) | [`spine_cmp`](rocq/theories/SpineComparison.v#L24) |
-| Lemma 3.12 (basic properties of spine comparison) | [`spine_cmp_spine`](rocq/theories/SpineComparison.v#L71), [`spine_cmp_sym`](rocq/theories/SpineComparison.v#L79), [`spine_cmp_trans`](rocq/theories/SpineComparison.v#L102), [`spine_cmp_sound`](rocq/theories/SpineComparison.v#L133), [`annirr_spine_cmp`](rocq/theories/SpineComparison.v#L149) |
+| Definition 3.7 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
+| Lemma 3.8 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
+| Proposition 3.9 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
+| Definition 3.10 (spine comparison) | [`spine_cmp`](rocq/theories/SpineComparison.v#L24) |
+| Lemma 3.11 (basic properties of spine comparison) | [`spine_cmp_spine`](rocq/theories/SpineComparison.v#L71), [`spine_cmp_sym`](rocq/theories/SpineComparison.v#L79), [`spine_cmp_trans`](rocq/theories/SpineComparison.v#L102), [`spine_cmp_sound`](rocq/theories/SpineComparison.v#L133), [`annirr_spine_cmp`](rocq/theories/SpineComparison.v#L149) |
 | **Section 4: reduction** | |
 | Definition 4.1 (β-reduction) | [`red_beta`](rocq/theories/Reduction.v#L26) |
 | Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
 | Definition 4.3 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
 | Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L90) |
-| Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L982), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L997) |
+| Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L877), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L892) |
 | Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L142), [`neg_forms`](rocq/theories/NegativeTypes.v#L148) |
 | Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L153), [`etas_subst`](rocq/theories/NegativeTypes.v#L160), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L182), [`etas_typing`](rocq/theories/NegativeTypes.v#L200), [`app_etas`](rocq/theories/Reduction.v#L83), [`pi1_etas`](rocq/theories/Reduction.v#L95), [`pi2_etas`](rocq/theories/Reduction.v#L106) |
 | Definition 4.9 (η-expansion) | [`red_eta`](rocq/theories/Reduction.v#L125) |
@@ -117,41 +116,33 @@ Line numbers refer to the current version of the files.
 | **Section 10: η-postponement** | |
 | Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_forms`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
 | Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |
-| Lemma 10.4 | [`normal_annirr_gen`](rocq/theories/Postponement.v#L826), [`normal_annirr_star`](rocq/theories/Postponement.v#L942) |
-| Lemma 10.5 | [`postpone_normal_n`](rocq/theories/Postponement.v#L1033), [`postpone_normal`](rocq/theories/Postponement.v#L1068) |
-| Lemma 10.6 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L1098) |
-| Theorem 10.7 (η-postponement) | [`normal_postponement`](rocq/theories/Postponement.v#L1132) |
-| Lemma 10.9 (reducts of canonical types and spines) | [`canonical_reducts`](rocq/theories/Postponement.v#L1263), [`spine_reducts`](rocq/theories/Postponement.v#L1314) |
-| Corollary 10.10 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/Postponement.v#L1330) |
-| **Section 11: reducts of η-long β-normal forms** | |
-| Lemma 11.2 (complete developments undo expansions of long normal forms) | [`pred_beta_star_spine`](rocq/theories/Postponement.v#L1182), [`spine_canonical_conv`](rocq/theories/Postponement.v#L1330), [`long_cd_gen`](rocq/theories/LongForms.v#L56), [`long_cd`](rocq/theories/LongForms.v#L293) |
-| Lemma 11.3 | [`long_back`](rocq/theories/LongForms.v#L309) |
-| Theorem 11.4 | [`long_back_red`](rocq/theories/LongForms.v#L345) |
-| Corollary 11.5 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/LongForms.v#L355) |
-| Corollary 11.6 | [`erasure_conv`](rocq/theories/LongForms.v#L373) |
-| Theorem 11.7 | [`long_factorisation`](rocq/theories/LongForms.v#L384) |
-| **Section 12: weak head factorisation** | |
-| Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
-| Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
-| Lemma 12.3 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L542), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L560), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L577) |
-| Lemma 12.4 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L368), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L414) |
-| Lemma 12.5 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L602), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L674) |
-| Lemma 12.6 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L684) |
-| Lemma 12.7 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L699) |
-| Theorem 12.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L715) |
-| **Section 13: completeness of type-directed normalisation** | |
-| Definition 13.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
-| Lemma 13.2 (weak head normal forms of types) | [`canonical_pred_beta`](rocq/theories/Algorithm.v#L265), [`spine_pred_beta`](rocq/theories/Algorithm.v#L291), [`canonical_whnf`](rocq/theories/Algorithm.v#L313), [`spine_whnf`](rocq/theories/Algorithm.v#L334) |
-| Lemma 13.3 (spine comparison of reducts) | [`pbeta_star_spine_cmp`](rocq/theories/Algorithm.v#L531), [`peta_star_spine_cmp`](rocq/theories/Algorithm.v#L548) |
-| Theorem 13.4 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L574), [`algo_complete`](rocq/theories/Algorithm.v#L941) |
-| Remark 13.5 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 13.6 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L969), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L997), [`algo_sound_gen`](rocq/theories/Algorithm.v#L1013), [`algo_sound`](rocq/theories/Algorithm.v#L1266) |
-| Lemma 13.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1294) |
-| Corollary 13.8 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1418) |
-| Corollary 13.9 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1445) |
-| **Section 14.1 (bonus): injectivity of spines at non-negative types** | |
-| Lemma 14.1 (reducts of spines at non-negative types) | [`spine_reducts_nonneg`](rocq/theories/SpineInjectivity.v#L50) |
-| Theorem 14.2 (injectivity of spines at non-negative types) | [`spine_cmp_reduct`](rocq/theories/SpineInjectivity.v#L68), [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L92) |
+| Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L845), [`postpone_normal`](rocq/theories/Postponement.v#L880) |
+| Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L910) |
+| Lemma 10.7 (spine comparison of reducts) | [`pbeta_star_spine_cmp`](rocq/theories/Postponement.v#L1201), [`peta_star_spine_cmp`](rocq/theories/Postponement.v#L1218) |
+| Lemma 10.8 (terms convertible to a term with a known head) | [`canonical_reducts`](rocq/theories/Postponement.v#L1048), [`zero_reducts`](rocq/theories/Postponement.v#L1063), [`succ_reducts`](rocq/theories/Postponement.v#L1076), [`spine_reducts`](rocq/theories/Postponement.v#L1154), [`canonical_pred_beta`](rocq/theories/Postponement.v#L1247), [`zero_pred_beta`](rocq/theories/Postponement.v#L1272), [`succ_pred_beta`](rocq/theories/Postponement.v#L1288), [`reduct_spine_cmp`](rocq/theories/Postponement.v#L1315), [`spine_pred_beta`](rocq/theories/Postponement.v#L1338) |
+| Corollary 10.9 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/Postponement.v#L1365), [`pos_or_spine_nonneg`](rocq/theories/Postponement.v#L1379) |
+| **Section 11: weak head factorisation** | |
+| Definition 11.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
+| Definition 11.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
+| Lemma 11.3 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L542), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L560), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L577) |
+| Lemma 11.4 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L368), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L414) |
+| Lemma 11.5 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L602), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L674) |
+| Lemma 11.6 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L684) |
+| Lemma 11.7 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L699) |
+| Theorem 11.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L715) |
+| **Section 12: completeness of type-directed normalisation** | |
+| Definition 12.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
+| Lemma 12.2 (weak head normal forms of terms with a known head) | [`canonical_whnf`](rocq/theories/Algorithm.v#L306), [`zero_whnf`](rocq/theories/Algorithm.v#L327), [`succ_whnf`](rocq/theories/Algorithm.v#L338), [`spine_whnf`](rocq/theories/Algorithm.v#L356) |
+| Theorem 12.3 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L477), [`algo_complete`](rocq/theories/Algorithm.v#L808) |
+| Remark 12.4 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Lemma 12.5 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L836), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L864), [`algo_sound_gen`](rocq/theories/Algorithm.v#L880), [`algo_sound`](rocq/theories/Algorithm.v#L1133) |
+| Lemma 12.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1161) |
+| Corollary 12.7 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1285) |
+| Corollary 12.8 | [`erasure_conv`](rocq/theories/Algorithm.v#L1300) |
+| Corollary 12.9 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1313) |
+| Corollary 12.10 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1340) |
+| **Section 13.1 (bonus): injectivity of spines at non-negative types** | |
+| Theorem 13.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollaries 13.8 and 13.9 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollaries 12.9 and 12.10 (reduction-free normalisation) is taken as an assumption.

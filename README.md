@@ -2,7 +2,7 @@
 
 Proof assistants rely on type-directed normalisation algorithms, which compute weak head normal forms and η-expand at negative types. This project shows, by purely syntactic means and without assuming normalisation, that such an algorithm is correct as soon as the type theory enjoys *reduction-free* normalisation: if a term is convertible to an η-long β-normal form, then the algorithm terminates on it and returns this normal form. Reduction-free normalisation is the kind of property obtained by semantic methods, such as the algebraic approach to normalisation proofs, so the result connects these methods with the algorithms used in proof assistants.
 
-The proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion: confluence, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and a weak head factorisation of β-reduction.
+The proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion: confluence, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them (in the simply typed development; the dependent one only needs that a term convertible to a term with a known head β-reduces to a term with the same head), and a weak head factorisation of β-reduction.
 
 The repository has two parts.
 

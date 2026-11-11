@@ -116,19 +116,19 @@ This note gives an overview of a companion technical report on the type-directed
 
 We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
-The heart of the proof of completeness of the algorithm is the factorisation of conversion to long normal forms: assuming injectivity and non-confusion, if $t \equiv u$ and $u$ is a long normal form, then $t$ reaches $u$, up to annotation irrelevance, by first $\beta$-reducing and then $\eta$-expanding.
+The heart of the proof of completeness of the algorithm is a result on terms convertible to a term with a known head. Say that $V$ has a \emph{known head} if it is a type former applied to arguments (a canonical type), $\zero$, a successor, or a spine, that is, a variable applied to eliminations. Assuming injectivity and non-confusion, if $t \equiv V$ at a type $T$, where $V$ has a known head and, when $V$ is a spine, $T$ is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, then $t$ $\beta$-reduces to a term $v$ with the same head as $V$, whose arguments are convertible to the ones of $V$ (for spines: the heads and principal arguments are compared structurally, and the other arguments by conversion).
 \[
-  \begin{tikzcd}[row sep=2.5em, column sep=6em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize factorisation}"] & u \arrow[d, dashed, no head, "\annirr"] \\
-    v \arrow[r, dashed, "\eta^*"'] & u'
+  \begin{tikzcd}[row sep=3.5em, column sep=8em]
+    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize known head}"{yshift=-15pt, xshift=-25pt}] & V \\
+    v \arrow[ur, dashed, no head, "\text{\scriptsize same head}"', sloped] &
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of long normal forms $\beta$-reduce back to them (up to annotation irrelevance), and $\eta$-postponement. We now describe them, before explaining how the completeness of the algorithm follows.
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of $V$ $\beta$-reduce to terms with the same head (up to the conversion of arguments), and $\eta$-postponement, which holds up to annotation irrelevance $\annirr$ and up to a $\beta$-reduct of the target. The terms $s''$, $s'$ and $v$ then have the head of $W$, and thus of $V$, since $\beta$-reduction preserves the heads of these terms, annotation irrelevance compares terms structurally, and an $\eta$-expansion only produces abstractions, pairs and $\tunit$. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
 \[
-  \begin{tikzcd}[row sep=3.3em, column sep=8em]
-    t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & u \arrow[dl, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\annirr"] \arrow[dd, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=-46pt}] \\
-    & w \arrow[dr, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=6pt, yshift=10pt}] & u' \arrow[r, dashed, no head, "\annirr"'] & u_1
+  \begin{tikzcd}[row sep=3.3em, column sep=5.5em]
+    t \arrow[rrr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & V \arrow[dll, dashed, "\beta\eta^*"] \\
+    & w \arrow[r, dashed, "\beta^*", "\text{\scriptsize reducts of $V$}"'] & W \arrow[d, dashed, "\beta^*"] & \\
+    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=8pt, yshift=6pt}] & s' \arrow[r, dashed, no head, "\annirr"'] & s'' &
   \end{tikzcd}
 \]
 
@@ -165,30 +165,19 @@ The subtle point is the commutation, since expansions create redexes, as in $(\l
   \end{tikzcd}
 \]
 
-\paragraph{Reducts of long normal forms.}
-A long normal form is $\eta$-long, and its only $\beta$-redexes are in its annotations, so its reducts $\beta$-reduce back to it, up to annotation irrelevance. The key case is a single parallel expansion, which is undone by complete development:
+\paragraph{Reducts of terms with a known head.}
+A canonical type, $\zero$ or a successor is not a $\beta$-redex, and its type, a universe or $\Nat$, is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, by non-confusion, so it is never expanded at its root: its reducts keep its head, and their arguments are reducts, hence convertible, ones. A spine at a type which is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type is not expanded at its root either, but its principal arguments can be, which creates $\beta$-redexes, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$; contracting them gives a spine again, so the reducts of a spine $\beta$-reduce to spines ($W$ in the diagram above). The restriction on the type is needed: a variable of unit type expands to $\tunit$.
+
+\paragraph{$\eta$-postponement.}
+In a reduction from $t$ to $s$, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance and up to a $\beta$-reduct $s''$ of the target:
 \[
-  \begin{tikzcd}[row sep=4.8em, column sep=8.5em]
-    u \arrow[r, "\beta\eta^*"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{reducts of long\\normal forms}}"{xshift=16pt, yshift=14pt}] & w \arrow[d, dashed, "\beta^*"] \\
-    & u_1
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=4.8em, column sep=8.5em]
-    v \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{undoing\\expansions}}"{xshift=16pt, yshift=14pt}] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-    & \cd{u}
+  \begin{tikzcd}[row sep=2.5em, column sep=4em]
+    t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize $\eta$-postponement}"] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+    v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
   \end{tikzcd}
 \]
 Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
-
-\paragraph{$\eta$-postponement.}
-In a reduction to a long normal form, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance:
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=4em]
-    t \arrow[rr, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize $\eta$-postponement}"] & & s \arrow[d, dashed, no head, "\annirr"] \\
-    v \arrow[rr, dashed, "\eta^*"'] & & s'
-  \end{tikzcd}
-\]
-We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. This is done by postponing an expansion, a result in which the target $s$ may need to $\beta$-reduce (left diagram below). Since $s$ is a long normal form, this is enough to conclude: the $\beta$-reducts of the terms related to $s$ by annotation irrelevance are themselves related to $s$ by annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
+We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. This is done by postponing an expansion (left diagram below), whose additional $\beta$-steps on the target are transported along annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize\shortstack{postponing\\an expansion}}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
@@ -200,15 +189,15 @@ We proceed by induction on the number of steps of the reduction from $t$ to $s$:
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
   \end{tikzcd}
 \]
-In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce when postponing an expansion.
+In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce.
 
 Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$, the commutation of $\Redb$ and $\Rede$ (comm.), and the transport of reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $e'$ are transported to $e$, giving $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr s''$ with $s \Redb e \mathrel{\Red_\beta^*} s''$.
 \[
   \postponementtiling{\shortstack{single-step\\postponement}}{diamond}{comm.}{sim.}{sim.}{i.h.}
 \]
 
-\paragraph{From the factorisation to the algorithm.}
-The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the factorisation of conversion, it gives the second diagram below.
+\paragraph{From terms with a known head to the algorithm.}
+The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the result on terms with a known head, it gives the second diagram below: the weak head normal form $s$ of $t$ has the same head as $V$, with convertible arguments.
 \[
   \begin{tikzcd}[row sep=4em, column sep=6.5em]
     t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
@@ -216,10 +205,10 @@ The algorithm only computes weak head normal forms. We therefore use the weak he
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
-    t \arrow[rrr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & & u \arrow[d, dashed, no head, "\annirr"] \\
-    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[rr, dashed, "\eta^*"'] & & u'
+    t \arrow[rr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & V \\
+    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[ur, dashed, no head, "\text{same head}"'] &
   \end{tikzcd}
 \]
-This shows that, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$, the weak head normal form $s$ of $t$ has the same constructor as $u$, with convertible immediate subterms. Completeness follows by induction on $u$.
+This applies to the types at which the algorithm normalises terms, which are convertible to canonical types or to spines, and whose types are universes. It also applies to a term $t$ convertible to a long normal form $u$ at type $T$, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$: then $u$ is a type former, $\zero$, a successor or a neutral form, whose type is $\Nat$, a universe or a spine, and is therefore not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type (by non-confusion, and since a spine is not convertible to a canonical type, by the result on terms with a known head). Completeness follows by induction on $u$. Since the algorithm is deterministic, it also shows that long normal forms are unique, up to annotation irrelevance.
 
 \end{document}
