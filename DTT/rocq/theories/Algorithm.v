@@ -254,6 +254,36 @@ Proof.
   - destruct h as (? & ? & ? & ? & -> & _ & h & _). constructor. auto.
 Qed.
 
+Lemma pred_iota_star_whnf s u :
+  s ⇛ι* u →
+  whnf u →
+  whnf s.
+Proof.
+  intros h hu. destruct hu as [C hC | | | | | | t hs].
+  - apply whnf_can. destruct (canonical_shape _ hC) as (sh & e).
+    eapply shape_canonical. rewrite (pred_iota_star_shape _ _ h). exact e.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & -> & _). apply whnf_lam.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & ? & -> & _). apply whnf_pair.
+  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_star.
+  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_zero.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & -> & _). apply whnf_succ.
+  - apply whnf_ne. eapply pred_iota_star_spine. all: eassumption.
+Qed.
+
+Lemma wnf_whnf t :
+  whnf t →
+  wnf t.
+Proof.
+  intros h. destruct h as [C hC | | | | | | t hs].
+  - destruct (canonical_shape _ hC) as (sh & e). eapply wnf_shape. eassumption.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - apply wnf_zero.
+  - apply wnf_succ.
+  - apply wnf_spine. assumption.
+Qed.
+
 Section Algorithm.
 
 Context `{HI : Injectivity}.
@@ -302,76 +332,75 @@ Proof.
   apply pred_iota_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 12.2(1) *)
+(** Lemma 12.2 *)
+Lemma head_whnf Γ l T t V :
+  (∀ h, ¬ neg Γ T h) →
+  whnf V →
+  Γ ⊢< l > t ≡ V : T →
+  ∃ s, t ↘w s ∧ Γ ⊢ s ∼ V.
+Proof.
+  intros hT hV h.
+  destruct (conv_head _ _ _ _ _ hT hV h) as (v & htv & hvV).
+  destruct (w_factorisation _ _ htv) as (s & hts & hsv).
+  assert (hs : whnf s).
+  { eapply pred_iota_star_whnf. 1: exact hsv. exact (proj1 (head_cmp_whnf _ _ _ hvV)). }
+  assert (hst : Γ ⊢< l > s : T).
+  { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
+    eapply validity_conv_left. eassumption. }
+  exists s. split.
+  - split. 1: assumption. apply wnf_whnf. assumption.
+  - eapply head_cmp_trans. 2: exact hvV.
+    eapply pbeta_star_head_cmp. 1,2: eassumption.
+    apply pred_iota_star_pred_beta_star. exact hsv.
+Qed.
+
+(** Instances of Lemma 12.2 used in the proof of completeness. *)
+
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
   canonical C →
   ∃ C', T ↘w C' ∧ canonical C' ∧ canonical_conv Γ C' C.
 Proof.
   intros h hC.
-  destruct (canonical_pred_beta _ _ _ _ h hC) as (C'' & hTC'' & hcan'' & _).
-  destruct (canonical_shape _ hcan'') as (s & hC'').
-  destruct (w_factorisation _ _ hTC'') as (C' & hTC' & hC'C'').
-  assert (hC' : shape C' = Some s) by (rewrite (pred_iota_star_shape _ _ hC'C'') ; assumption).
-  exists C'. split. 1: (split ; [ assumption | intros c ; eapply shape_red_w ; eassumption ]).
-  pose proof (shape_canonical _ _ hC') as hcan.
-  split. 1: assumption.
-  eapply injectivity. 1,2: assumption.
-  eapply conv_trans. 2: exact h.
-  apply conv_sym. eapply pred_beta_star_conv.
-  - eapply validity_conv_left. eassumption.
-  - apply red_w_star_pred_beta_star. assumption.
+  destruct (head_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_can _ hC) h)
+    as (C' & hTC' & hC').
+  exists C'. split. 1: assumption. apply head_cmp_canonical_conv. all: assumption.
 Qed.
 
-(** Lemma 12.2(2), for [zero] *)
+Lemma nonneg_nat Γ :
+  ⊢ Γ →
+  ∀ h, ¬ neg Γ Nat h.
+Proof.
+  intros hΓ h hh. eapply neg_nat. 1: exact hh. apply conv_refl. constructor. assumption.
+Qed.
+
 Lemma zero_whnf Γ t :
   Γ ⊢< lzero > t ≡ zero : Nat →
   t ↘w zero.
 Proof.
   intros h.
-  destruct (w_factorisation _ _ (zero_pred_beta _ _ h)) as (s & hts & hs).
-  apply pred_iota_star_inv in hs. cbn in hs. subst.
-  split. 1: assumption. apply wnf_zero.
+  destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) whnf_zero h)
+    as (s & hts & hs).
+  inversion hs. subst. assumption.
 Qed.
 
-(** Lemma 12.2(2), for successors *)
 Lemma succ_whnf Γ t u :
   Γ ⊢< lzero > t ≡ succ u : Nat →
   ∃ s, t ↘w succ s ∧ Γ ⊢< lzero > s ≡ u : Nat.
 Proof.
   intros h.
-  destruct (succ_pred_beta _ _ _ h) as (v & htv & hvu).
-  destruct (w_factorisation _ _ htv) as (s & hts & hs).
-  apply pred_iota_star_inv in hs. cbn in hs. destruct hs as (s1 & -> & hs1).
-  assert (hs : Γ ⊢< lzero > succ s1 : Nat).
-  { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
-    eapply validity_conv_left. eassumption. }
-  assert (hs1t : Γ ⊢< lzero > s1 : Nat) by (apply type_inv in hs ; inversion hs ; assumption).
-  exists s1. split.
-  - split. 1: assumption. apply wnf_succ.
-  - eapply conv_trans. 2: exact hvu. eapply pred_beta_star_conv. 1: exact hs1t. exact hs1.
+  destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_succ _) h)
+    as (s & hts & hs).
+  inversion hs. subst. eauto.
 Qed.
 
-(** Lemma 12.2(3) *)
 Lemma spine_whnf Γ l T t S :
   (∀ h, ¬ neg Γ T h) →
   Γ ⊢< l > t ≡ S : T →
   spine S →
   ∃ s, t ↘w s ∧ Γ ⊢ s ∼ S.
 Proof.
-  intros hT h hS.
-  destruct (spine_pred_beta _ _ _ _ _ hT h hS) as (S' & htS' & hS'S).
-  destruct (w_factorisation _ _ htS') as (s & hts & hsS').
-  assert (hs : spine s).
-  { eapply pred_iota_star_spine. 1: exact hsS'. exact (proj1 (spine_cmp_spine _ _ _ hS'S)). }
-  assert (hst : Γ ⊢< l > s : T).
-  { eapply validity_conv_right. eapply red_w_star_conv. 2: eassumption.
-    eapply validity_conv_left. eassumption. }
-  exists s. split.
-  - split. 1: assumption. intros C' hC. eapply spine_red_w. all: eassumption.
-  - eapply spine_cmp_trans. 2: exact hS'S.
-    eapply pbeta_star_spine_cmp. 1: exact hs. 1: exact hst.
-    apply pred_iota_star_pred_beta_star. exact hsS'.
+  intros hT h hS. eapply head_whnf. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
 (** The types of neutral long normal forms (neutral case of the proof of Theorem 12.3). *)
@@ -389,12 +418,10 @@ Proof.
     inversion hCV. subst. exists (Sort k). split. 1: assumption.
     split. 2: (intros hh ; inversion hh).
     intros C' hC'. inversion hC'.
-  - assert (hnn : ∀ h, ¬ neg Γ (Sort l) h).
-    { intros hh hneg. eapply neg_sort. 1: exact hneg. apply conv_refl. constructor.
-      eapply validity_ty_ctx. eapply validity_conv_left. eassumption. }
-    destruct (spine_whnf _ _ _ _ _ hnn h hs) as (C & hTC & hCs).
+  - destruct (spine_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) h hs)
+      as (C & hTC & hCs).
     exists C. split. 1: assumption. split. 1: apply hTC.
-    pose proof (proj1 (spine_cmp_spine _ _ _ hCs)) as hC.
+    pose proof (proj2 (head_cmp_spine _ _ _ hCs) hs) as hC.
     intros hh. destruct hh. all: inversion hC.
 Qed.
 
@@ -651,7 +678,7 @@ Proof.
     apply conv_sym. assumption.
   - (* application *)
     intros Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn1 hv1 ihv1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
+    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? sm1 cAm cBm cm1 cq | | | | | | | | | | | | |]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -691,7 +718,7 @@ Proof.
            apply conv_refl. assumption.
   - (* first projection *)
     intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | | | | | | | | | | |]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -718,7 +745,7 @@ Proof.
         apply conv_sym. eapply conv_trans. 1: eassumption. assumption.
   - (* second projection *)
     intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | | | | | | | | | | |]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -758,7 +785,7 @@ Proof.
         -- apply conv_sym. assumption.
   - (* recursor *)
     intros Γ l P0 n1 v1 v2 hP0 ihP hn1 ihn1 hv1 ihv1 hv2 ihv2 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
+    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? sm1 cPm cm1 cav cbv | | | | | | | | | |]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eapply ne_typing ; eassumption).
     assert (hΔ : ⊢ Δ) by (eapply validity_ctx_conv_right ; eassumption).

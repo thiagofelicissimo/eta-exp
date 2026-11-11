@@ -34,9 +34,9 @@ Theorem spine_injectivity Γ l T S S' :
   Γ ⊢ S ∼ S'.
 Proof.
   intros hT hS hS' h.
-  destruct (spine_pred_beta _ _ _ _ _ hT h hS') as (V & hSV & hVS').
-  eapply spine_cmp_trans. 2: exact hVS'.
-  eapply pbeta_star_spine_cmp. 1: exact hS. 2: exact hSV.
+  destruct (conv_head _ _ _ _ _ hT (whnf_ne _ hS') h) as (V & hSV & hVS').
+  eapply head_cmp_trans. 2: exact hVS'.
+  eapply pbeta_star_head_cmp. 1: (apply whnf_ne ; exact hS). 2: exact hSV.
   eapply validity_conv_left. eassumption.
 Qed.
 

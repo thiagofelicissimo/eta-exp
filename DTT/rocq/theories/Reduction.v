@@ -2,11 +2,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require SpineComparison.
+From DTT Require HeadComparison.
 
 Module Make (Import L : Levels).
 
-Include SpineComparison.Make L.
+Include HeadComparison.Make L.
 
 
 Import ListNotations.
