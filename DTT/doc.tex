@@ -154,8 +154,8 @@ The main difficulty is completeness. Knowing only that $t$ is convertible to a l
 Our proof proceeds as follows.
 \begin{enumerate}
   \item We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes.
-  \item We show that this rewriting system is confluent on well-typed terms (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}), using parallel versions of $\beta$-reduction and $\eta$-expansion, which have the diamond property and commute. Hence, convertible terms have a common reduct, and conversion is the equivalence closure of the rewriting system on well-typed terms.
-  \item We show that $\eta$-expansions can be postponed after $\beta$-reductions, up to annotation irrelevance and up to a $\beta$-reduct of the target (\cref{sec:postponement}). Together with confluence, this shows (\cref{sec:known-head}) that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments, which we compare with a relation of \emph{head comparison} (\cref{sec:spine-cmp}).
+  \item We show that this rewriting system is confluent on well-typed terms (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}), using parallel versions of $\beta$-reduction and $\eta$-expansion, which have the diamond property and commute. Hence, convertible terms have a common reduct. Conversion is the equivalence closure of the rewriting system on well-typed terms, and the proof of completeness only uses the diamond property of parallel $\beta$-reduction and the commutation, not confluence itself.
+  \item We show that $\eta$-expansions can be postponed after $\beta$-reductions, up to annotation irrelevance and up to a $\beta$-reduct of the target (\cref{sec:postponement}). By induction on conversion, seen as a sequence of $\beta$-steps and $\eta$-steps, this shows (\cref{sec:known-head}) that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments, which we compare with a relation of \emph{head comparison} (\cref{sec:spine-cmp}).
   \item We show that every $\beta$-reduction $t \Reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}). In particular, weak head reduction of $t$ terminates.
   \item We put these results together (\cref{sec:algorithm}): by weak head factorisation, the term $t$ and its type reach weak head normal forms with the same heads as the corresponding long normal forms, with convertible arguments, and completeness follows by induction on the long normal form $u$. Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the conversion of their annotations.
 \end{enumerate}
@@ -191,7 +191,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. It also defines weak head normal forms, and head comparison, which compares their heads structurally and their other arguments by conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute, contracting the redexes created by expansions together with the redexes whose principal argument was expanded.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there. \Cref{sec:known-head} deduces that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
+\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there. \Cref{sec:known-head} deduces, without using confluence, that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that long normal forms are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that reduction-free normalisation implies that the algorithm computes normal forms. Together with the comparison of long normal forms up to erasure of \cref{sec:erasure}, this shows that conversion can be decided by normalising and comparing erasures.
 As a bonus, \cref{sec:lazy} argues that our results provide the properties identified by Lennon-Bertrand~\cite{lennonbertrand2025certify} to certify the lazy conversion checkers of proof assistants: we prove an injectivity property of spines at non-negative types, needed for the negative soundness of type-directed conversion checking, and we discuss how the termination of the normalisation algorithm relates to the deep normalisation needed for the termination of such checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
@@ -1248,6 +1248,7 @@ By contrast, contracting the redexes created by the expansions in the congruence
 \section{Confluence}\label{sec:confluence}
 
 We now show that $\beta\eta$-reduction (\cref{def:betaeta}) is confluent on well-typed terms. Since it generates conversion (\cref{lem:conv-red}), convertible terms thus have a common reduct.
+The proof of completeness does not use confluence, but only the diamond property of $\Redb$ and the commutation, through the strip lemma (\cref{lem:strip}), in \cref{sec:known-head}.
 
 \subsection{Abstract rewriting}\label{sec:abstract-rewriting}
 
@@ -1374,7 +1375,7 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
 
 \section{$\eta$-postponement}\label{sec:postponement}
 
-We now show that $\eta$-expansions can be postponed after $\beta$-reductions, first for parallel reductions, and then in reductions to long normal forms. Together with confluence, this shows that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head (\cref{sec:known-head}), which reflects the behaviour of the algorithm: it computes weak head normal forms by $\beta$-reduction, and $\eta$-expands.
+We now show that $\eta$-expansions can be postponed after $\beta$-reductions, first for parallel reductions, and then in reductions to long normal forms. The postponement of a single expansion (\cref{lem:postpone-normal}) shows that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head (\cref{sec:known-head}), which reflects the behaviour of the algorithm: it computes weak head normal forms by $\beta$-reduction, and $\eta$-expands.
 The diamond properties, the commutation and confluence relate terms by syntactic equality. This is no longer the case for $\eta$-postponement. The reason is that an expansion along a negative canonical type can replace the annotations of an introduction by the components of the negative canonical type, which are only convertible to them, and this change cannot be reproduced by reducing the source, as the following example shows. In the dependent setting, $\eta$-postponement thus only holds up to annotation irrelevance.
 
 \begin{remark}\label{rem:postponement-annirr}
@@ -1508,7 +1509,7 @@ In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to t
   We conclude since $t \Redb \cd{t} \Reddb v'$, $v \Redb d \Reddb s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
 \end{proof}
 
-The final $\beta$-reduction of $v$ comes from the final $\beta$-step of \cref{thm:parallel-postponement}. Iterating the lemma, we can postpone all the expansions of a sequence, up to a $\beta$-reduct of its target.
+The final $\beta$-reduction of $v$ comes from the final $\beta$-step of \cref{thm:parallel-postponement}. Iterating the lemma, we can postpone all the expansions of a sequence, up to a $\beta$-reduct of its target. The proof of completeness only needs the postponement of a single expansion (\cref{sec:known-head}), but this general form shows that $\eta$-postponement holds for arbitrary reduction sequences.
 
 \begin{lemma}[$\eta$-postponement up to $\beta$-reducts of the target]\label{lem:postponement-gen}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t : T$. If $\Gamma \vdash_l t \Redbes s : T$, then $t \Reddb v$, $\Gamma \vdash_l v \Redde s' : T$, $s \Reddb s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
@@ -1558,7 +1559,8 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
 
 \section{Weak head normal forms at non-negative types}\label{sec:known-head}
 
-We now deduce from confluence and $\eta$-postponement that a term convertible to a weak head normal form $w$, at a non-negative type, $\beta$-reduces to a term related to $w$ by head comparison (\cref{def:spine-cmp}). With weak head factorisation, this gives the weak head normal forms needed by the algorithm (\cref{lem:known-head-whnf}), both for the terms it normalises and for the types at which it normalises them.
+We now deduce from $\eta$-postponement (\cref{lem:postpone-normal}) that a term convertible to a weak head normal form $w$, at a non-negative type, $\beta$-reduces to a term related to $w$ by head comparison (\cref{def:spine-cmp}). With weak head factorisation, this gives the weak head normal forms needed by the algorithm (\cref{lem:known-head-whnf}), both for the terms it normalises and for the types at which it normalises them.
+The proof does not use confluence. By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of $\beta$-reducing to a term related to $w$ by head comparison. Only the backward $\eta$-steps, which expand a term into one that $\beta$-reduces to a weak head normal form, require a separate lemma (\cref{lem:whnf-expansions}).
 Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
 The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
@@ -1578,60 +1580,31 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
 
 Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
 
-\begin{lemma}[Postponement to weak head normal forms]\label{lem:postponement-whnf}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \Redbes w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
-  \[
-    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & & w \\
-      & v \arrow[ur, dashed, no head, "\sim"'] &
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  By \cref{lem:postponement-gen}, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
-  \[
-    \begin{tikzcd}[column sep=3em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & w \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-    \end{tikzcd}
-  \]
-  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash w \sim s''$, so $s''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s'' \sim s'$, so $s'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v \sim s'$. Hence $t \Reddb v$ with $\Gamma \vdash v \sim w$, by \cref{lem:spine-cmp-basic}(2).
-\end{proof}
-
-\begin{lemma}[Reducts of spines at non-negative types]\label{lem:spine-reducts}
-  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ is a spine and $\Gamma \vdash_l S \Redbes u : T$, then $u \Reddb S'$ for a spine $S'$.
-\end{lemma}
-\begin{proof}
-  We show, by induction on the length of the sequence, that $u \Reddb S'$ for a spine $S'$. If the sequence is empty, then $u = S$. Otherwise, $\Gamma \vdash_l S \Redbes t : T$ and the last step goes from $t$ to $u$, and the induction hypothesis gives $t \Reddb S_1$ for a spine $S_1$.
-  \begin{itemize}
-    \item If $t \Redb u$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $u \Reddb s$ and $S_1 \Redb s$ for some $s$, which is a spine.
-    \item If $\Gamma \vdash_l t \Rede u : T$, then by \cref{lem:strip}, using \cref{thm:commutation}, $u \Reddb s$ and $\Gamma \vdash_l S_1 \Rede s : T$ for some $s$. By \cref{lem:spine-expansions}, $s = \etaexp{\overline{\nu}}{c}$ with $c \Reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty since $T$ is not negative. Hence $u \Reddb s = c \Reddb S'$, as in the following diagram.
-    \[
-      \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-        S \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & u \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
-        & S_1 \arrow[r, Rightarrow, dashed, "\eta"'] & s \arrow[r, Rightarrow, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
-      \end{tikzcd}
-    \]
-  \end{itemize}
-  Note that this fails at negative types: a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine.
-\end{proof}
-
-\begin{lemma}[Reducts of weak head normal forms]\label{lem:whnf-reducts}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l w \Redbes u : T$, then $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$:
+\begin{lemma}[Expansions of weak head normal forms]\label{lem:whnf-expansions}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l w \Rede s : T$, then $s \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$:
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      w \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, no head, "\sim"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      w \arrow[r, Rightarrow, "\eta"] \arrow[dr, dashed, no head, "\sim"'] & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
       & w'
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
-  The term $w$ has type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), so it is a canonical type, $\zero$, a successor or a spine.
-  We first show that $u \Reddb w'$ for a weak head normal form $w'$.
-  If $w$ is a canonical type, $\zero$ or a successor, then no step of the sequence takes place at the root, since $w$ is not a $\beta$-redex and $T$ is not negative. Hence, by \cref{lem:pbeta-basic}(1) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $u$ is built with the same constructor and levels as $w$, and we take $w' := u$.
-  If $w$ is a spine, this is \cref{lem:spine-reducts}.
-  Then $\Gamma \vdash_l w \Redbes w' : T$, by \cref{lem:pbeta-sr}, so by \cref{lem:postponement-whnf}, $w \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w'$. Moreover, $\Gamma \vdash w \sim v$ by \cref{lem:spine-cmp-reducts}(1), and we conclude by \cref{lem:spine-cmp-basic}(2).
+  The term $w$ has type $T$ in $\Gamma$, by \cref{lem:peta-basic}(2), so it is a canonical type, $\zero$, a successor or a spine.
+  We first show that $s \Reddb w'$ for a weak head normal form $w'$. By \cref{lem:peta-inversion}, $s = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, where $c$ has the same constructor and levels as $w$, and $\overline{\nu}$ is empty since $T$ is not negative, so that $s = c$.
+  If $w$ is a canonical type, $\zero$ or a successor, then so is $s$, and we take $w' := s$.
+  If $w$ is a spine, then by \cref{lem:spine-expansions}, $s = \etaexp{\overline{\mu}}{c'}$ with $\negh{\Gamma}{T}{\overline{\mu}}$ and $c' \Reddb S'$ for a spine $S'$, where $\overline{\mu}$ is empty since $T$ is not negative, and we take $w' := S'$.
+  Then, by \cref{lem:postpone-normal} applied to $\Gamma \vdash_l w \Rede s : T$ and $s \Reddb w'$, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
+  \[
+    \begin{tikzcd}[column sep=3.4em, row sep=2.6em]
+      w \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize\labelcref{lem:postpone-normal}}"] & s \arrow[r, Rightarrow, dashed, "\beta^*"] & w' \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v' \arrow[r, Rightarrow, dashed, "\eta"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \end{tikzcd}
+  \]
+  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash w \sim v'$ and $\Gamma \vdash w' \sim s''$, so that $s''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:annirr-equiv} and \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s'' \sim s'$, so that $s'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v' \sim s'$. We conclude by \cref{lem:spine-cmp-basic}(2), since $w \sim v' \sim s' \sim s'' \sim w'$.
 \end{proof}
+
+This fails at negative types, since a weak head normal form can be expanded at its root: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$, which is $\beta$-normal, and not related to $f$ by head comparison.
 
 \begin{lemma}[Terms convertible to a weak head normal form]\label{lem:known-head}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
@@ -1643,15 +1616,41 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
   \]
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \Redbes u : T$ and $\Gamma \vdash_l w \Redbes u : T$ for some $u$. By \cref{lem:whnf-reducts}, $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$, so that $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and $\Gamma \vdash_l t \Redbes w' : T$ by \cref{lem:pbeta-sr}. By \cref{lem:postponement-whnf}, $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w'$, as in the following diagram, and we conclude by \cref{lem:spine-cmp-basic}(2).
+  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We show, by induction on the length of this sequence, generalising over $t$, that $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$.
+  If the sequence is empty, then $t = w$, and we take $v := w$, by \cref{lem:spine-cmp-reducts}(1).
+  Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \Reddb v$ with $\Gamma \vdash v \sim w$, so that $v$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. There are four cases, depicted below, where the induction hypothesis is on the right of each diagram.
   \[
-    \begin{tikzcd}[row sep=2.8em, column sep=5em]
-      t \arrow[rr, no head, "\equiv"] \arrow[rr, phantom, "\text{\scriptsize\labelcref{cor:church-rosser}}"{yshift=-14pt}] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & & w \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[ddl, dashed, no head, bend left=40, "\sim"] \\
-      & u \arrow[d, Rightarrow, dashed, "\beta^*"] \arrow[r, phantom, "\text{\scriptsize\labelcref{lem:whnf-reducts}}"{yshift=-6pt}] & {} \\
-      v \arrow[r, dashed, no head, "\sim"'] & w' &
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & a \arrow[d, Rightarrow, "\beta^*"] \\
+      & v
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:strip}}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, Rightarrow, "\beta^*"] \\
+      d & v \arrow[l, Rightarrow, dashed, "\beta"]
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:strip}}"] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, Rightarrow, "\beta^*"] \\
+      d \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[d, phantom, "\text{\scriptsize\labelcref{lem:whnf-expansions}}"{xshift=16pt, yshift=6pt}] & v \arrow[l, Rightarrow, dashed, "\eta"] \arrow[dl, dashed, no head, "\sim"] \\
+      w' &
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize\labelcref{lem:postpone-normal}}"] & a \arrow[r, Rightarrow, "\beta^*"] & v \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v' \arrow[r, Rightarrow, dashed, "\eta"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
     \end{tikzcd}
   \]
+  \begin{itemize}
+    \item If $t \Redb a$, then $t \Reddb v$.
+    \item If $a \Redb t$, then by \cref{lem:strip} applied to $a \Redb t$ and $a \Reddb v$, using \cref{thm:pbeta-diamond}, we have $t \Reddb d$ and $v \Redb d$ for some $d$. By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash v \sim d$, so that $\Gamma \vdash d \sim w$ by \cref{lem:spine-cmp-basic}(2).
+    \item If $\Gamma \vdash_l a \Rede t : T$, then by \cref{lem:strip} applied to $a \Rede t$ and $a \Reddb v$, using \cref{thm:commutation}, we have $t \Reddb d$ and $\Gamma \vdash_l v \Rede d : T$ for some $d$. By \cref{lem:whnf-expansions}, $d \Reddb w'$ for some $w'$ with $\Gamma \vdash v \sim w'$. Hence $t \Reddb w'$, and $\Gamma \vdash w' \sim w$ by \cref{lem:spine-cmp-basic}(2).
+    \item If $\Gamma \vdash_l t \Rede a : T$, then by \cref{lem:postpone-normal} applied to $t \Rede a \Reddb v$, we have $t \Reddb v'$, $\Gamma \vdash_l v' \Rede s' : T$, $v \Reddb s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v'$, $s'$ and $s''$. As in the proof of \cref{lem:whnf-expansions}, $\Gamma \vdash v \sim s''$, $\Gamma \vdash s'' \sim s'$ and $\Gamma \vdash v' \sim s'$, by \cref{lem:spine-cmp-reducts}(1), \cref{lem:spine-cmp-basic}(4) and \cref{lem:spine-cmp-reducts}(2), so that $\Gamma \vdash v' \sim w$ by \cref{lem:spine-cmp-basic}(2). \qedhere
+  \end{itemize}
 \end{proof}
+
+The two $\eta$-cases are where the restriction to non-negative types is needed: in the first one, through \cref{lem:whnf-expansions}, and in the second one, through \cref{lem:spine-cmp-reducts}(2).
+In particular, the proof uses neither the diamond property of $\Rede$ nor confluence: only the diamond property of $\Redb$, the commutation of $\Redb$ and $\Rede$, and the postponement of a single expansion (\cref{lem:postpone-normal}).
 
 \begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash S \equiv V : \Univ{l}$, then $S$ is not a spine or $V$ is not a canonical type.
@@ -2165,7 +2164,7 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition makes the type non-negative requires the fact that spines are not convertible to canonical types, which we show with the Church--Rosser property and $\eta$-postponement (\cref{cor:spine-canonical}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition makes the type non-negative requires the fact that spines are not convertible to canonical types, which we show with $\eta$-postponement (\cref{cor:spine-canonical}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different canonical forms of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).
