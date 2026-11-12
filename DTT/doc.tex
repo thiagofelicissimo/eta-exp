@@ -1641,7 +1641,7 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \Redbes w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
   \[
     \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, "\beta^*"'] & & w \\
+      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & & w \\
       & v \arrow[ur, dashed, no head, "\sim"'] &
     \end{tikzcd}
   \]
@@ -1668,7 +1668,7 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
     \[
       \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
         S \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & u \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
-        & S_1 \arrow[r, Rightarrow, dashed, "\eta"'] & s \arrow[r, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
+        & S_1 \arrow[r, Rightarrow, dashed, "\eta"'] & s \arrow[r, Rightarrow, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
       \end{tikzcd}
     \]
   \end{itemize}
@@ -1678,9 +1678,9 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
 \begin{lemma}[Reducts of weak head normal forms]\label{lem:whnf-reducts}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l w \Redbes u : T$, then $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$:
   \[
-    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      w \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, no head, "\sim"'] & & u \arrow[dl, dashed, "\beta^*"] \\
-      & w' &
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      w \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, no head, "\sim"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      & w'
     \end{tikzcd}
   \]
 \end{lemma}
@@ -1696,7 +1696,7 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
   \[
     \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta^*"'] & & w \\
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & & w \\
       & v \arrow[ur, dashed, no head, "\sim"'] &
     \end{tikzcd}
   \]
@@ -1705,9 +1705,9 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \Redbes u : T$ and $\Gamma \vdash_l w \Redbes u : T$ for some $u$. By \cref{lem:whnf-reducts}, $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$, so that $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and $\Gamma \vdash_l t \Redbes w' : T$ by \cref{lem:pbeta-sr}. By \cref{lem:postponement-whnf}, $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w'$, as in the following diagram, and we conclude by \cref{lem:spine-cmp-basic}(2).
   \[
     \begin{tikzcd}[row sep=2.8em, column sep=5em]
-      t \arrow[rr, no head, "\equiv"] \arrow[rr, phantom, "\text{\scriptsize\labelcref{cor:church-rosser}}"{yshift=-14pt}] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[ddr, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & & w \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[ddl, dashed, no head, "\sim"] \\
-      & u \arrow[d, dashed, "\beta^*"] \arrow[ur, phantom, pos=0.22, "\text{\scriptsize\labelcref{lem:whnf-reducts}}"{yshift=-14pt, xshift=2pt}] & \\
-      v \arrow[r, dashed, no head, "\sim"] & w' &
+      t \arrow[rr, no head, "\equiv"] \arrow[rr, phantom, "\text{\scriptsize\labelcref{cor:church-rosser}}"{yshift=-14pt}] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & & w \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[ddl, dashed, no head, bend left=40, "\sim"] \\
+      & u \arrow[d, Rightarrow, dashed, "\beta^*"] \arrow[r, phantom, "\text{\scriptsize\labelcref{lem:whnf-reducts}}"{yshift=-6pt}] & {} \\
+      v \arrow[r, dashed, no head, "\sim"'] & w' &
     \end{tikzcd}
   \]
 \end{proof}

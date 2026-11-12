@@ -113,16 +113,16 @@ We explain the structure of its proof top-down and illustrate each step with dia
 The heart of the proof of completeness of the algorithm is a result on terms convertible to a weak head normal form, that is, a type former applied to arguments (a canonical type), an introduction, or a spine, which is a variable applied to eliminations. We compare weak head normal forms with \emph{head comparison} $\sim$, which relates canonical types and introductions with the same constructor and levels and convertible arguments, and spines by \emph{spine comparison}: same head variable and eliminations, principal arguments related by spine comparison, and other arguments convertible. Assuming injectivity and non-confusion, if $t \equiv w$ at a \emph{non-negative} type $T$, that is, a type not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, and $w$ is a weak head normal form, then $t$ $\beta$-reduces to a term $v$ with $v \sim w$. At such a type, $w$ is a canonical type, $\zero$, a successor or a spine, since the other introductions have negative types.
 \[
   \begin{tikzcd}[row sep=3.5em, column sep=8em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & w \\
+    t \arrow[r, no head, "\equiv"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & w \\
     v \arrow[ur, dashed, no head, "\sim"', sloped] &
   \end{tikzcd}
 \]
 Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of $w$ $\beta$-reduce to weak head normal forms $w'$ with $w \sim w'$, and $\eta$-postponement, which holds up to annotation irrelevance $\annirr$ and up to a $\beta$-reduct of the target. Then $v \sim s' \sim s'' \sim w' \sim w$, since $\beta$-reduction keeps the heads of weak head normal forms and reduces their arguments, annotation irrelevance compares terms structurally, and, at a non-negative type, an $\eta$-expansion does not change the head of a term whose target is a weak head normal form. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=3.3em, column sep=5.5em]
-    t \arrow[rrr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & w \arrow[dll, dashed, "\beta\eta^*"] \\
-    & u \arrow[r, dashed, "\beta^*", "\text{\scriptsize reducts of $w$}"'] & w' \arrow[d, dashed, "\beta^*"] & \\
-    v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=8pt, yshift=6pt}] & s' \arrow[r, dashed, no head, "\annirr"'] & s'' &
+    t \arrow[rrr, no head, "\equiv"] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, Rightarrow, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & w \arrow[dll, Rightarrow, dashed, "\beta\eta^*"] \\
+    & u \arrow[r, Rightarrow, dashed, "\beta^*", "\text{\scriptsize reducts of $w$}"'] & w' \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
+    v \arrow[r, Rightarrow, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=8pt, yshift=6pt}] & s' \arrow[r, dashed, no head, "\annirr"'] & s'' &
   \end{tikzcd}
 \]
 
@@ -194,7 +194,7 @@ Postponing an expansion follows from single-step postponement by induction on th
 The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the result on terms convertible to a weak head normal form, it gives the second diagram below: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim w$.
 \[
   \begin{tikzcd}[row sep=4em, column sep=6.5em]
-    t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
+    t \arrow[rr, Rightarrow, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
     & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
   \end{tikzcd}
   \qquad\qquad
