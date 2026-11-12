@@ -1504,7 +1504,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   By \cref{lem:triangle}, $t \Redb \cd{t}$, and since $t_1 \Redb u$, the triangle property gives $u \Redb \cd{t_1}$:
   \[
     \begin{tikzcd}[row sep=large, column sep=large]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, densely dotted, "\beta" description] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta" description] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
       \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
     \end{tikzcd}
   \]
@@ -1585,8 +1585,8 @@ The final $\beta$-reduction of $v$ comes from the final $\beta$-step of \cref{th
   If $\Gamma \vdash_l t \Rede a : T$, we build the following diagram, where all the terms of the top three rows have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
   \[
     \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[ddd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, "\text{\scriptsize\labelcref{lem:postpone-normal}}"{xshift=-6pt}] & a \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize i.h.}"] & & s \arrow[d, Rightarrow, "\beta^*"] \\
-      & b \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & b_1 \arrow[r, no head, "\annirr"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:annirr-pbeta}}"] & b_2 \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      t \arrow[r, Rightarrow, "\eta"] \arrow[ddd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, "\text{\scriptsize\labelcref{lem:postpone-normal}}"{xshift=-6pt}] & a \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize i.h.}"] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      & b \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & b_1 \arrow[r, dashed, no head, "\annirr"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:annirr-pbeta}}"] & b_2 \arrow[d, Rightarrow, dashed, "\beta^*"] \\
       & c' \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{prop:peta-simulation}}"] & d \arrow[r, dashed, no head, "\annirr"] \arrow[d, dashed, no head, "\annirr"] & s'' \\
       v \arrow[r, Rightarrow, dashed, "\eta"'] & c \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' &
     \end{tikzcd}
@@ -1667,7 +1667,7 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
     \item If $\Gamma \vdash_l t \Rede u : T$, then by \cref{lem:strip}, using \cref{thm:commutation}, $u \Reddb s$ and $\Gamma \vdash_l S_1 \Rede s : T$ for some $s$. By \cref{lem:spine-expansions}, $s = \etaexp{\overline{\nu}}{c}$ with $c \Reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty since $T$ is not negative. Hence $u \Reddb s = c \Reddb S'$, as in the following diagram.
     \[
       \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-        S \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & u \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
+        S \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & u \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
         & S_1 \arrow[r, Rightarrow, dashed, "\eta"'] & s \arrow[r, Rightarrow, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
       \end{tikzcd}
     \]
