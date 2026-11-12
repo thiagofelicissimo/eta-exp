@@ -214,14 +214,6 @@ Proof.
   intros. eapply nf_ne_conv_ctx. all: eassumption.
 Qed.
 
-Lemma ne_conv_ctx Γ Δ l n T :
-  Γ ⊢ne< l > n : T →
-  ⊢ Γ ≡ Δ →
-  Δ ⊢ne< l > n : T.
-Proof.
-  intros. eapply nf_ne_conv_ctx. all: eassumption.
-Qed.
-
 Lemma ne_spine Γ l n T :
   Γ ⊢ne< l > n : T →
   spine n.

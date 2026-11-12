@@ -41,13 +41,6 @@ Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
 
-Lemma pred_beta_sigma_inv i j A B v :
-  Sigma i j A B ⇛β v →
-  ∃ A' B', v = Sigma i j A' B' ∧ A ⇛β A' ∧ B ⇛β B'.
-Proof.
-  intros h. inversion h. subst. eauto 10.
-Qed.
-
 Lemma pred_beta_succ_inv t v :
   succ t ⇛β v →
   ∃ t', v = succ t' ∧ t ⇛β t'.
@@ -436,14 +429,6 @@ Theorem pred_beta_diamond t t1 t2 :
 Proof.
   intros h1 h2.
   exists (cd t). split. all: apply triangle. all: assumption.
-Qed.
-
-(** Complete developments of negative canonical types are negative canonical types. *)
-Lemma is_neg_canonical_cd h :
-  is_neg_canonical h →
-  is_neg_canonical (cd h) ∧ nlvl (cd h) = nlvl h.
-Proof.
-  intros []. all: cbn. all: auto.
 Qed.
 
 End Make.

@@ -56,9 +56,6 @@ Proof. destruct t. all: reflexivity. Qed.
 Lemma is_nat_intro_ren ρ t : is_nat_intro (ρ ⋅ t) = is_nat_intro t.
 Proof. destruct t. all: reflexivity. Qed.
 
-Lemma is_intro_ren ρ t : is_intro (ρ ⋅ t) = is_intro t.
-Proof. destruct t. all: reflexivity. Qed.
-
 Lemma cd_ren ρ t :
   cd (ρ ⋅ t) = ρ ⋅ cd t.
 Proof.
@@ -885,15 +882,6 @@ Lemma postpone_normal Γ l t u v s T :
 Proof.
   intros htu huv hvs. apply star_nsteps in huv as (n & huv).
   eapply postpone_normal_n. all: eassumption.
-Qed.
-
-Lemma rtc_pred_be_typing_l Γ l T t s :
-  rtc pred_be Γ l T t s →
-  Γ ⊢< l > s : T →
-  Γ ⊢< l > t : T.
-Proof.
-  intros h hs. apply clos_rt_rt1n_iff in h. destruct h as [| y z hxy _]. 1: assumption.
-  destruct hxy as [[hx _] | hxy]. 1: (eapply validity_conv_left ; eassumption). eapply peta_typing_l. eassumption.
 Qed.
 
 (** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 10.5). *)

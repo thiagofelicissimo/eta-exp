@@ -63,13 +63,6 @@ Proof.
     + assumption.
 Qed.
 
-Lemma commute_star_l R S :
-  commute R S →
-  commute R (clos_refl_trans X S).
-Proof.
-  intros h a b c hb hc. eapply strip. all: eassumption.
-Qed.
-
 Lemma commute_star R S :
   commute R S →
   commute (clos_refl_trans X R) (clos_refl_trans X S).
@@ -99,51 +92,7 @@ Proof.
   apply diamond_commute. assumption.
 Qed.
 
-Lemma star_incl (R S : relation X) :
-  inclusion X R S →
-  inclusion X (clos_refl_trans X R) (clos_refl_trans X S).
-Proof.
-  intros h a b hab. induction hab.
-  - apply rt_step. eauto.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma star_idem (R : relation X) :
-  inclusion X (clos_refl_trans X (clos_refl_trans X R)) (clos_refl_trans X R).
-Proof.
-  intros a b hab. induction hab.
-  - assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma diamond_ext (R S : relation X) :
-  (∀ a b, R a b ↔ S a b) →
-  diamond R →
-  diamond S.
-Proof.
-  intros e h a b c hb hc.
-  apply e in hb, hc.
-  destruct (h _ _ _ hb hc) as (d & h1 & h2).
-  exists d. split. all: apply e. all: assumption.
-Qed.
-
 (** Diamond property implies confluence *)
-
-Corollary diamond_confluent (Red R : relation X) :
-  inclusion X Red R →
-  inclusion X R (clos_refl_trans X Red) →
-  diamond R →
-  confluent Red.
-Proof.
-  intros h1 h2 h. unfold confluent.
-  eapply diamond_ext. 2: apply tiling. 2: eassumption.
-  intros a b. split.
-  - intros hab. apply star_idem. eapply star_incl. 2: eassumption.
-    assumption.
-  - apply star_incl. assumption.
-Qed.
 
 (** A union of commuting relations with the diamond property has the diamond
   property, which gives the Hindley–Rosen lemma (Lemma 8.3) by tiling. *)

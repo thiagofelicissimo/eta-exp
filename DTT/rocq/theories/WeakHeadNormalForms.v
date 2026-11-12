@@ -30,14 +30,6 @@ Proof.
   intros h. destruct h. all: cbn. all: congruence.
 Qed.
 
-Lemma pred_beta_star_shape t u s :
-  t ⇛β* u →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros h. induction h. all: eauto using pred_beta_shape.
-Qed.
-
 (** The parallel β-reducts of a spine are spines. *)
 Lemma pred_beta_spine t u :
   spine t →
@@ -120,15 +112,6 @@ Proof.
   - auto.
 Qed.
 
-Lemma canonical_type_inv Γ l C T :
-  canonical C →
-  Γ ⊢< l > C : T →
-  ∃ k, l = lsucc k ∧ Γ ⊢< lsucc l > T ≡ Sort k : Sort l.
-Proof.
-  intros hC h. destruct hC. all: apply type_inv in h. all: inversion h. all: subst.
-  all: eexists ; split ; [ reflexivity | eassumption ].
-Qed.
-
 (** ** Head comparison of reducts (Lemma 11.1) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
@@ -190,30 +173,36 @@ Proof.
     + eapply pred_beta_typing. all: eassumption.
 Qed.
 
-Lemma peta_star_spine_cmp Γ l v s T :
-  spine s →
-  Γ ⊢< l > v : T →
-  Γ ⊢< l > v ⇛η* s : T →
-  Γ ⊢ v ∼ne s.
+(** A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
+Lemma peta_spine_cmp Γ l v S T :
+  spine S →
+  Γ ⊢< l > v ⇛η S : T →
+  Γ ⊢ v ∼ne S.
 Proof.
-  intros hs. induction hs in l, v, T |- *. all: intros hv h.
-  - apply peta_star_inv_var in h. subst. constructor.
-  - eapply peta_star_inv_app in h as (A0 & B0 & t0 & u0 & -> & hA & hB & ht & hu).
-    apply type_inv in hv. inversion hv. subst.
-    constructor. 3: eauto.
-    all: eapply peta_star_conv. all: eassumption.
-  - eapply peta_star_inv_pi1 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
-    apply type_inv in hv. inversion hv. subst.
-    constructor. 3: eauto.
-    all: eapply peta_star_conv. all: eassumption.
-  - eapply peta_star_inv_pi2 in h as (A0 & B0 & t0 & -> & hA & hB & ht).
-    apply type_inv in hv. inversion hv. subst.
-    constructor. 3: eauto.
-    all: eapply peta_star_conv. all: eassumption.
-  - eapply peta_star_inv_rec in h as (P0 & t0 & a0 & b0 & -> & hP & ht & ha & hb).
-    apply type_inv in hv. inversion hv. subst.
-    constructor. 2: eauto.
-    all: eapply peta_star_conv. all: eassumption.
+  intros hS. induction hS in l, v, T |- *. all: intros h.
+  all: apply peta_nointro in h ; [ | reflexivity ].
+  all: inversion h ; subst.
+  all: econstructor.
+  all: first [ eapply IHhS ; eassumption | eapply peta_conv_sound ; eassumption ].
+Qed.
+
+(** A step of [⇛η] towards a weak head normal form, at a non-negative type, is
+  related by head comparison. *)
+Lemma peta_head_cmp Γ l v w T :
+  (∀ h, ¬ neg Γ T h) →
+  whnf w →
+  Γ ⊢< l > v ⇛η w : T →
+  Γ ⊢ v ∼ w.
+Proof.
+  intros hT hw h.
+  assert (hwt : Γ ⊢< l > w : T) by (eapply peta_typing_r ; eassumption).
+  destruct (whnf_nonneg _ _ _ _ hT hwt hw) as [hC | [-> | [(u & ->) | hsp]]].
+  4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
+  1: destruct hC.
+  all: apply peta_nointro in h ; [ | reflexivity ].
+  all: inversion h ; subst.
+  all: econstructor.
+  all: eapply peta_conv_sound. all: eassumption.
 Qed.
 
 (** Lemma 11.1(2) *)
@@ -224,20 +213,12 @@ Lemma peta_star_head_cmp Γ l v s T :
   Γ ⊢< l > v ⇛η* s : T →
   Γ ⊢ v ∼ s.
 Proof.
-  intros hT hw hv h.
-  pose proof (peta_star_conv _ _ _ _ _ hv h) as hvs.
-  assert (hs : Γ ⊢< l > s : T) by (eapply validity_conv_right ; eassumption).
-  destruct (whnf_nonneg _ _ _ _ hT hs hw) as [hC | [-> | [(u & ->) | hsp]]].
-  - destruct (canonical_shape _ hC) as (sh & e).
-    pose proof (shape_canonical _ _ (peta_star_inv_shape _ _ _ _ _ _ h e)) as hvC.
-    destruct (canonical_type_inv _ _ _ _ hC hs) as (k & -> & hTk).
-    apply canonical_conv_head_cmp. eapply injectivity. 1,2: assumption.
-    eapply conv_conv. 1: exact hvs. exact hTk.
-  - apply peta_star_inv_zero in h. subst. constructor.
-  - destruct (peta_star_inv_succ _ _ _ _ _ h) as (v' & -> & hv').
-    constructor. eapply peta_star_conv. 2: exact hv'.
-    apply type_inv in hv. inversion hv. assumption.
-  - apply hc_ne. eapply peta_star_spine_cmp. all: eassumption.
+  intros hT hw hv h. apply clos_rt_rt1n_iff in h.
+  induction h as [v | v y s hvy hys ih] in hv, hw |- *.
+  - apply (peta_head_cmp _ l _ _ _ hT hw). apply peta_refl. assumption.
+  - pose proof (ih hw (peta_typing_r _ _ _ _ _ hvy)) as hy.
+    eapply head_cmp_trans. 2: exact hy.
+    exact (peta_head_cmp _ _ _ _ _ hT (proj1 (head_cmp_whnf _ _ _ hy)) hvy).
 Qed.
 
 (** ** Postponement to weak head normal forms (Lemma 11.2) *)

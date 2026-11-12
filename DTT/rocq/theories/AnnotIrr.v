@@ -314,15 +314,6 @@ Proof.
   cbn. eauto using typing.
 Qed.
 
-Lemma subst_ty_nat Γ Δ σ A :
-  ⊢ Δ →
-  Δ ⊢s σ : Γ →
-  Γ ⊢< lsucc lzero > A : Sort lzero →
-  Δ ⊢< lsucc lzero > A <[ σ ] : Sort lzero.
-Proof.
-  intros. eapply subst_ty. all: eauto.
-Qed.
-
 #[export] Hint Resolve AISubst_up AISubst_up_nat : binders.
 
 Ltac ai_subst_ih :=

@@ -293,14 +293,6 @@ Section SimulationBeta.
 
 Context `{HI : Injectivity}.
 
-Lemma pred_beta_conv_at Γ l t t' T :
-  Γ ⊢< l > t ≈ t : T →
-  t ⇛β t' →
-  Γ ⊢< l > t ≡ t' : T.
-Proof.
-  intros h ht. eapply pred_beta_conv. 2: eassumption. eapply annirr_typing_l. eassumption.
-Qed.
-
 (** Lemma 9.2, with the roles of t and u swapped *)
 Lemma annirr_pbeta_r Γ l t u u' T :
   Γ ⊢< l > t ≈ u : T →

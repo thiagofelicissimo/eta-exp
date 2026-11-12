@@ -43,14 +43,6 @@ Definition eta_exp (h t : term) : term :=
   | _ => t
   end.
 
-Lemma head_typing Γ h :
-  is_neg_canonical h →
-  ⊢ Γ →
-  (∀ T, Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h) → Γ ⊢< lsucc (nlvl h) > h : Sort (nlvl h)).
-Proof.
-  intros _ _ T hT. eapply validity_conv_right. eassumption.
-Qed.
-
 Lemma neg_conv Γ T T' h l :
   neg Γ T h →
   Γ ⊢< lsucc l > T ≡ T' : Sort l →
@@ -190,13 +182,6 @@ Proof.
   all: eauto using neg_subst.
 Qed.
 
-Lemma neg_forms_canonical Γ T H :
-  neg_forms Γ T H →
-  Forall is_neg_canonical H.
-Proof.
-  intros h. induction h as [| h H [hh _] _ ih]. all: constructor. all: assumption.
-Qed.
-
 Lemma etas_typing Γ l t T H :
   Γ ⊢< l > t : T →
   neg_forms Γ T H →
@@ -218,23 +203,6 @@ Lemma neg_forms_conv Γ T T' H l :
 Proof.
   intros hH hT. induction hH. all: constructor. 2: assumption.
   eapply neg_conv. all: eassumption.
-Qed.
-
-Lemma neg_forms_conv_ctx Γ Δ T H :
-  neg_forms Γ T H →
-  ⊢ Γ ≡ Δ →
-  neg_forms Δ T H.
-Proof.
-  intros hH hc. induction hH. all: constructor. 2: assumption.
-  eapply neg_conv_ctx. all: eassumption.
-Qed.
-
-Lemma neg_forms_app Γ T H H' :
-  neg_forms Γ T H →
-  neg_forms Γ T H' →
-  neg_forms Γ T (H ++ H').
-Proof.
-  intros. apply Forall_app. split. all: assumption.
 Qed.
 
 (** Assuming Hypothesis 2.8, two canonical forms of the same type have the same type

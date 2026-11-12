@@ -178,15 +178,6 @@ with algo_new_mut := Induction for algo_new Sort Prop.
 
 Combined Scheme algo_mutind from algo_mut, algow_mut, algo_ne_mut, algo_new_mut.
 
-Lemma algo_spine :
-  (∀ Γ t v T, Γ ⊢ t ↘nf v : T → True) ∧
-  (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → True) ∧
-  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → spine m) ∧
-  (∀ Γ m n C, Γ ⊢ m ↘new n : C → spine m).
-Proof.
-  apply algo_mutind. all: intros. all: auto. all: constructor. all: assumption.
-Qed.
-
 
 
 (** ** Weak head reduction of shapes and spines *)
@@ -290,14 +281,6 @@ Context `{HI : Injectivity}.
 
 (** ** Weak head normalisation at non-negative types (Lemma 13.2) *)
 
-Lemma pred_beta_star_typing Γ l t u T :
-  Γ ⊢< l > t : T →
-  t ⇛β* u →
-  Γ ⊢< l > u : T.
-Proof.
-  intros. eapply validity_conv_right. eapply pred_beta_star_conv. all: eassumption.
-Qed.
-
 Lemma conv_ctx_back Γ Δ l t u T :
   ⊢ Γ ≡ Δ →
   Δ ⊢< l > t ≡ u : T →
@@ -321,15 +304,6 @@ Lemma red_w_nf_conv Γ l t u T :
   Γ ⊢< l > t ≡ u : T.
 Proof.
   intros ht [h _]. eapply red_w_star_conv. all: eassumption.
-Qed.
-
-Lemma pred_iota_star_conv Γ l s u T :
-  Γ ⊢< l > s : T →
-  s ⇛ι* u →
-  Γ ⊢< l > s ≡ u : T.
-Proof.
-  intros hs h. eapply pred_beta_star_conv. 1: eassumption.
-  apply pred_iota_star_pred_beta_star. assumption.
 Qed.
 
 (** Lemma 13.2 *)

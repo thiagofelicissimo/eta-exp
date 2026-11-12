@@ -33,7 +33,6 @@ The formalisation follows the paper closely, with the following differences in p
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.2, with one inversion lemma for each constructor.
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
-- **Shapes.** Lemma 5.6(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 5.6(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
 - **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
@@ -47,20 +46,20 @@ Line numbers refer to the current version of the files.
 | Definition 2.1 (terms and contexts) | [`autosubst/Ast.sig`](rocq/theories/autosubst/Ast.sig), [`ctx`](rocq/theories/Typing.v#L35) |
 | Remark 2.2 (level structures: natural numbers and type-in-type) | [`NatLevels`](rocq/theories/Instances.v#L13), [`DTTNat`](rocq/theories/Instances.v#L22), [`TypeInType`](rocq/theories/Instances.v#L26), [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
 | Definition 2.3 (typing and conversion) | [`varty`](rocq/theories/Typing.v#L47), [`typing`](rocq/theories/Typing.v#L56), [`ConvCtx`](rocq/theories/Typing.v#L371) |
-| Proposition 2.5(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L314), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L324) |
-| Proposition 2.5(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L471), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L1012) |
-| Proposition 2.5(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L1051), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L1060) |
-| Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L198), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L972), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L958), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L965) |
-| Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1089), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1177) |
-| Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1192), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1207) |
+| Proposition 2.5(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L305), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L315) |
+| Proposition 2.5(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L453), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L959) |
+| Proposition 2.5(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L998), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L1007) |
+| Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L189), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L943), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L929), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L936) |
+| Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1018), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1106) |
+| Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1121), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1136) |
 | Definition 2.7 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.8 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: η-long β-normal forms and annotation irrelevance** | |
 | Definition 3.1 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
 | Definition 3.3 (annotation irrelevance) | [`annirr`](rocq/theories/AnnotIrr.v#L24) |
-| Lemma 3.4 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L389), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
-| Lemma 3.5 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L554), [`annirr_trans`](rocq/theories/AnnotIrr.v#L748) |
-| Lemma 3.6 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L341) |
+| Lemma 3.4 (basic properties of annotation irrelevance) | [`annirr_refl`](rocq/theories/AnnotIrr.v#L114), [`annirr_ren`](rocq/theories/AnnotIrr.v#L182), [`annirr_conv_ctx`](rocq/theories/AnnotIrr.v#L380), [`annirr_conv`](rocq/theories/AnnotIrr.v#L123) |
+| Lemma 3.5 (symmetry and transitivity) | [`annirr_sym`](rocq/theories/AnnotIrr.v#L545), [`annirr_trans`](rocq/theories/AnnotIrr.v#L739) |
+| Lemma 3.6 (substitution for annotation irrelevance) | [`annirr_subst`](rocq/theories/AnnotIrr.v#L332) |
 | Definition 3.7 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
 | Lemma 3.8 | [`annirr_erase`](rocq/theories/Erasure.v#L62) |
 | Proposition 3.9 | [`erase_nf`](rocq/theories/Erasure.v#L264), [`erase_ne`](rocq/theories/Erasure.v#L274) |
@@ -71,30 +70,27 @@ Line numbers refer to the current version of the files.
 | Definition 4.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Definition 4.2 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
 | Definition 4.3 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
-| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L90) |
-| Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L877), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L892) |
-| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L142), [`neg_forms`](rocq/theories/NegativeTypes.v#L148) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L153), [`etas_subst`](rocq/theories/NegativeTypes.v#L160), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L182), [`etas_typing`](rocq/theories/NegativeTypes.v#L200), [`app_etas`](rocq/theories/Reduction.v#L99), [`pi1_etas`](rocq/theories/Reduction.v#L111), [`pi2_etas`](rocq/theories/Reduction.v#L122) |
+| Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L82) |
+| Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L868), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L883) |
+| Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L134), [`neg_forms`](rocq/theories/NegativeTypes.v#L140) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L145), [`etas_subst`](rocq/theories/NegativeTypes.v#L152), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L174), [`etas_typing`](rocq/theories/NegativeTypes.v#L185), [`app_etas`](rocq/theories/Reduction.v#L99), [`pi1_etas`](rocq/theories/Reduction.v#L111), [`pi2_etas`](rocq/theories/Reduction.v#L122) |
 | Definition 4.9 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L140) |
-| Lemma 4.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L235), [`peta_conv_sound`](rocq/theories/Reduction.v#L244), [`peta_ren`](rocq/theories/Reduction.v#L330), [`peta_conv_ctx`](rocq/theories/Reduction.v#L360) |
-| Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L25), [`pred_be`](rocq/theories/BetaEta.v#L31), [`convr`](rocq/theories/BetaEta.v#L41) |
-| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L126), [`conv_convr`](rocq/theories/BetaEta.v#L187) |
+| Lemma 4.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L235), [`peta_conv_sound`](rocq/theories/Reduction.v#L244), [`peta_ren`](rocq/theories/Reduction.v#L322), [`peta_conv_ctx`](rocq/theories/Reduction.v#L352) |
+| Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`convr`](rocq/theories/BetaEta.v#L53) |
+| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L463), [`conv_convr`](rocq/theories/BetaEta.v#L524) |
 | **Section 5: parallel η-expansion** | |
 | Lemma 5.1 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L231), [`peta_stack`](rocq/theories/ParallelEta.v#L273) |
 | Lemma 5.2 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L289), [`peta_inv`](rocq/theories/ParallelEta.v#L401) |
 | Theorem 5.3 (diamond property for ⇛η) | [`peta_diamond`](rocq/theories/ParallelEta.v#L679) |
 | Lemma 5.4 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L149) |
 | Remark 5.5 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L782), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L794), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L806) |
-| Lemma 5.6(1) (inversion of ⇛η*) | [`shape`](rocq/theories/ParallelEta.v#L863), [`peta_star_inv_shape`](rocq/theories/ParallelEta.v#L944) |
-| Lemma 5.6(2) | [`peta_star_inv_var`](rocq/theories/ParallelEta.v#L1015), [`peta_star_inv_zero`](rocq/theories/ParallelEta.v#L1026), [`peta_star_inv_succ`](rocq/theories/ParallelEta.v#L1037), [`peta_star_inv_app`](rocq/theories/ParallelEta.v#L1051), [`peta_star_inv_pi1`](rocq/theories/ParallelEta.v#L1084), [`peta_star_inv_pi2`](rocq/theories/ParallelEta.v#L1113), [`peta_star_inv_rec`](rocq/theories/ParallelEta.v#L1142) |
-| Lemma 5.6(3) | [`peta_star_spine`](rocq/theories/ParallelEta.v#L1188) |
-| Lemma 5.7 (expansions of spines) | [`peta_spine_etas`](rocq/theories/ParallelEta.v#L1235) |
+| Lemma 5.6 (expansions of spines) | [`peta_spine_etas`](rocq/theories/ParallelEta.v#L979) |
 | **Section 6: parallel β-reduction** | |
-| Lemma 6.1 (basic properties of ⇛β) | [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L37), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L94), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L147) |
-| Lemma 6.2 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L284), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L326) |
-| Definition 6.3 (complete development) | [`cd`](rocq/theories/ParallelBeta.v#L353) |
-| Lemma 6.4 (triangle property) | [`triangle`](rocq/theories/ParallelBeta.v#L381) |
-| Theorem 6.5 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L432) |
+| Lemma 6.1 (basic properties of ⇛β) | [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L37), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L87), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L140) |
+| Lemma 6.2 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L277), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L319) |
+| Definition 6.3 (complete development) | [`cd`](rocq/theories/ParallelBeta.v#L346) |
+| Lemma 6.4 (triangle property) | [`triangle`](rocq/theories/ParallelBeta.v#L374) |
+| Theorem 6.5 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L425) |
 | **Section 7: commutation** | |
 | Definition 7.1 (head reduction) | [`red_head`](rocq/theories/Commutation.v#L24) |
 | Lemma 7.2 (inversion for ⇛η on introductions) | [`peta_lam_inv`](rocq/theories/Commutation.v#L70), [`peta_pair_inv`](rocq/theories/Commutation.v#L110) |
@@ -102,27 +98,27 @@ Line numbers refer to the current version of the files.
 | Lemma 7.4 (⇛β absorbs head reduction) | [`absorption`](rocq/theories/Commutation.v#L197) |
 | Theorem 7.6 (commutation) | [`commutation`](rocq/theories/Commutation.v#L241) |
 | **Section 8: confluence** | |
-| Lemma 8.1 (strip) | [`strip`](rocq/theories/AbstractRewriting.v#L44), [`strip_nsteps`](rocq/theories/AbstractRewriting.v#L200) |
-| Lemma 8.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L94) |
-| Lemma 8.3 (Hindley–Rosen) | [`hindley_rosen`](rocq/theories/AbstractRewriting.v#L220) |
+| Lemma 8.1 (strip) | [`strip`](rocq/theories/AbstractRewriting.v#L44), [`strip_nsteps`](rocq/theories/AbstractRewriting.v#L149) |
+| Lemma 8.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L87) |
+| Lemma 8.3 (Hindley–Rosen) | [`hindley_rosen`](rocq/theories/AbstractRewriting.v#L169) |
 | Theorem 8.4 (confluence) | [`confluence`](rocq/theories/Confluence.v#L27) |
 | Corollary 8.5 (Church–Rosser) | [`church_rosser`](rocq/theories/Confluence.v#L67) |
 | **Section 9: transporting reductions along annotation irrelevance** | |
 | Proposition 9.1 (simulation) | [`peta_simulation`](rocq/theories/Simulation.v#L163) |
-| Lemma 9.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L464) |
+| Lemma 9.2 (simulation of ⇛β) | [`annirr_pbeta`](rocq/theories/Simulation.v#L456) |
 | **Section 10: η-postponement** | |
-| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L175), [`cd_eta_nointro`](rocq/theories/Postponement.v#L242), [`last_forms`](rocq/theories/Postponement.v#L100), [`cd_etas`](rocq/theories/Postponement.v#L259), [`cd_app_etas`](rocq/theories/Postponement.v#L289), [`cd_pi1_etas`](rocq/theories/Postponement.v#L343), [`cd_pi2_etas`](rocq/theories/Postponement.v#L377) |
-| Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |
-| Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L845), [`postpone_normal`](rocq/theories/Postponement.v#L880) |
-| Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L900) |
+| Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L172), [`cd_eta_nointro`](rocq/theories/Postponement.v#L239), [`last_forms`](rocq/theories/Postponement.v#L97), [`cd_etas`](rocq/theories/Postponement.v#L256), [`cd_app_etas`](rocq/theories/Postponement.v#L286), [`cd_pi1_etas`](rocq/theories/Postponement.v#L340), [`cd_pi2_etas`](rocq/theories/Postponement.v#L374) |
+| Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L455), [`parallel_postponement`](rocq/theories/Postponement.v#L757) |
+| Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L842), [`postpone_normal`](rocq/theories/Postponement.v#L877) |
+| Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L888) |
 | **Section 11: weak head normal forms at non-negative types** | |
-| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L104) |
-| Lemma 11.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L134), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L156), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L177), [`peta_star_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L193), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L220) |
-| Lemma 11.2 (postponement to weak head normal forms) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L247) |
-| Lemma 11.3 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L335), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L357) |
-| Lemma 11.4 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L286), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L299), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L312), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L373) |
-| Lemma 11.5 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L393) |
-| Corollary 11.6 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L426), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L441) |
+| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L96) |
+| Lemma 11.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L117), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L139), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L160), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L177), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L191), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L209) |
+| Lemma 11.2 (postponement to weak head normal forms) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L228) |
+| Lemma 11.3 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L316), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L338) |
+| Lemma 11.4 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L267), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L280), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L293), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L354) |
+| Lemma 11.5 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L374) |
+| Corollary 11.6 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L407), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L422) |
 | **Section 12: weak head factorisation** | |
 | Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L499) |
@@ -134,15 +130,15 @@ Line numbers refer to the current version of the files.
 | Theorem 12.8 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L702) |
 | **Section 13: completeness of type-directed normalisation** | |
 | Definition 13.1 (normalisation algorithm) | [`wnf`](rocq/theories/Algorithm.v#L22), [`red_w_nf`](rocq/theories/Algorithm.v#L25), [`red_w_det`](rocq/theories/Algorithm.v#L32), [`red_w_nf_det`](rocq/theories/Algorithm.v#L69), [`whnf_ntype`](rocq/theories/Algorithm.v#L86), [`algo`](rocq/theories/Algorithm.v#L94) |
-| Lemma 13.2 (weak head normalisation at non-negative types) | [`pred_iota_star_whnf`](rocq/theories/Algorithm.v#L257), [`wnf_whnf`](rocq/theories/Algorithm.v#L273), [`head_whnf`](rocq/theories/Algorithm.v#L336), [`canonical_whnf`](rocq/theories/Algorithm.v#L359), [`zero_whnf`](rocq/theories/Algorithm.v#L377), [`succ_whnf`](rocq/theories/Algorithm.v#L387), [`spine_whnf`](rocq/theories/Algorithm.v#L397) |
-| Theorem 13.3 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L504), [`algo_complete`](rocq/theories/Algorithm.v#L838) |
+| Lemma 13.2 (weak head normalisation at non-negative types) | [`pred_iota_star_whnf`](rocq/theories/Algorithm.v#L248), [`wnf_whnf`](rocq/theories/Algorithm.v#L264), [`head_whnf`](rocq/theories/Algorithm.v#L310), [`canonical_whnf`](rocq/theories/Algorithm.v#L333), [`zero_whnf`](rocq/theories/Algorithm.v#L351), [`succ_whnf`](rocq/theories/Algorithm.v#L361), [`spine_whnf`](rocq/theories/Algorithm.v#L371) |
+| Theorem 13.3 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L478), [`algo_complete`](rocq/theories/Algorithm.v#L812) |
 | Remark 13.4 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Lemma 13.5 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L866), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L894), [`algo_sound_gen`](rocq/theories/Algorithm.v#L910), [`algo_sound`](rocq/theories/Algorithm.v#L1163) |
-| Lemma 13.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1191) |
-| Corollary 13.7 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1315) |
-| Corollary 13.8 | [`erasure_conv`](rocq/theories/Algorithm.v#L1330) |
-| Corollary 13.9 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1343) |
-| Corollary 13.10 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1370) |
+| Lemma 13.5 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L840), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L868), [`algo_sound_gen`](rocq/theories/Algorithm.v#L884), [`algo_sound`](rocq/theories/Algorithm.v#L1137) |
+| Lemma 13.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L1165) |
+| Corollary 13.7 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1289) |
+| Corollary 13.8 | [`erasure_conv`](rocq/theories/Algorithm.v#L1304) |
+| Corollary 13.9 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1317) |
+| Corollary 13.10 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1344) |
 | **Section 14.1 (bonus): injectivity of spines at non-negative types** | |
 | Theorem 14.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 

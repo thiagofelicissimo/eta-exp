@@ -282,14 +282,6 @@ Proof.
   intros ? ->. assumption.
 Qed.
 
-Lemma meta_rhs_peta Γ l t u u' A :
-  Γ ⊢< l > t ⇛η u : A →
-  u = u' →
-  Γ ⊢< l > t ⇛η u' : A.
-Proof.
-  intros ? ->. assumption.
-Qed.
-
 Ltac peta_typing :=
   repeat match goal with
   | h : ?G ⊢< ?l > ?t ⇛η ?u : ?T |- _ =>

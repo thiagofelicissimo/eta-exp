@@ -47,16 +47,6 @@ Proof.
   - apply subst_one. assumption.
 Qed.
 
-Lemma tm_subst1 Γ i j A B t u :
-  Γ ,, (i , A) ⊢< j > t : B →
-  Γ ⊢< i > u : A →
-  Γ ⊢< j > t <[ u .. ] : B <[ u .. ].
-Proof.
-  intros ht hu. eapply subst_ty. 4: reflexivity. 3: eassumption.
-  - eauto using validity_ty_ctx.
-  - apply subst_one. assumption.
-Qed.
-
 (** [B[u/x]] and [B'[u'/x]] are convertible when [B] and [B'] are, and [u] and [u']
   are. *)
 Lemma conv_subst1 Γ i j A B B' u u' :
@@ -88,16 +78,6 @@ Proof.
   apply conv_refl. assumption.
 Qed.
 
-(** The type of the step case of a recursor. *)
-Lemma ty_psucc Γ l P :
-  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
-  Γ ,, (lzero , Nat) ,, (l, P) ⊢< lsucc l > P <[ psucc ] : Sort l.
-Proof.
-  intros h. eapply subst_ty_sort. 3: eassumption.
-  - econstructor. all: eauto using validity_ty_ctx.
-  - apply subst_psucc. assumption.
-Qed.
-
 Lemma conv_psucc Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
   Γ ,, (lzero , Nat) ,, (l, P) ⊢< lsucc l > P <[ psucc ] ≡ P' <[ psucc ] : Sort l.
@@ -105,21 +85,6 @@ Proof.
   intros h. eapply subst_conv_sort. 3: eassumption.
   - econstructor. all: eauto using validity_conv_ctx, validity_conv_left.
   - apply subst_psucc. eauto using validity_conv_left.
-Qed.
-
-Lemma ty_zero_subst Γ l P :
-  Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →
-  Γ ⊢< lsucc l > P <[ zero .. ] : Sort l.
-Proof.
-  intros h. eapply ty_subst1. 1: eassumption.
-  constructor. eapply validity_ty_ctx in h. inversion h. assumption.
-Qed.
-
-Lemma ctx_nat Γ :
-  ⊢ Γ →
-  ⊢ Γ ,, (lzero , Nat).
-Proof.
-  intros. econstructor. 1: assumption. constructor. assumption.
 Qed.
 
 Lemma ctx_nat_inv Γ :

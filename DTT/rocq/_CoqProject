@@ -18,7 +18,6 @@ theories/AnnotIrr.v
 theories/Erasure.v
 theories/HeadComparison.v
 theories/Reduction.v
-theories/Congruence.v
 theories/BetaEta.v
 theories/ParallelEta.v
 theories/ParallelBeta.v

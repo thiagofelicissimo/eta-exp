@@ -41,15 +41,6 @@ Proof.
   intros h ->. exact h.
 Qed.
 
-Lemma WellRen_meta Γ Γ' Δ Δ' ρ :
-  Γ ⊢r ρ : Δ →
-  Γ = Γ' →
-  Δ = Δ' →
-  Γ' ⊢r ρ : Δ'.
-Proof.
-  intros ? -> ->. auto.
-Qed.
-
 #[export] Instance WellRen_morphism :
   Proper (eq ==> (`=1`) ==> eq ==> iff) WellRen.
 Proof.
@@ -412,15 +403,6 @@ Proof.
   inversion hx. all: subst.
   - rasimpl. assumption.
   - rasimpl. apply ih. assumption.
-Qed.
-
-Lemma WellSubst_meta Γ Γ' Δ Δ' σ :
-  Γ ⊢s σ : Δ →
-  Γ = Γ' →
-  Δ = Δ' →
-  Γ' ⊢s σ : Δ'.
-Proof.
-  intros ? -> ->. auto.
 Qed.
 
 #[export] Hint Resolve
@@ -789,17 +771,6 @@ Proof.
   apply conv_ccons; eauto using ctx_conv_refl, validity_ty_ctx, conv_sym.
 Qed.
 
-Lemma pre_conv_ty_in_ctx_conv Γ l A A' l' t t' B :
-  Γ ,, (l , A) ⊢< l' > t ≡ t' : B →
-  Γ ⊢< lsucc l > A' : Sort l →
-  Γ ⊢< lsucc l > A ≡ A' : Sort l →
-  Γ ,, (l , A') ⊢< l' > t ≡ t' : B.
-Proof.
-  intros ht hA' hAA'.
-  eapply pre_conv_in_ctx_conv; eauto using ctx_typing, validity_ty_ctx.
-  apply conv_ccons; eauto using ctx_conv_refl, validity_ty_ctx, conv_sym.
-Qed.
-
 #[export] Hint Resolve validity_ty_ctx : sidecond.
 
 Lemma subst_var0_shift B :
@@ -984,30 +955,6 @@ Proof.
   intros h. induction h; eauto using validity_conv_left, WellSubst.
 Qed.
 
-Lemma subst_sym Δ Γ σ τ :
-  ⊢ Δ →
-  ⊢ Γ →
-  Δ ⊢s σ ≡ τ : Γ →
-  Δ ⊢s τ ≡ σ : Γ.
-Proof.
-  intros hΔ hΓ h. induction h; eauto using ConvSubst.
-  inversion hΓ. subst.
-  econstructor. 1: eauto.
-  eapply conv_sym. eapply conv_conv. 1: eauto.
-  eapply meta_conv_conv.
-  - eapply conv_substs with (A := Sort l). all: eauto using validity_subst_conv_left.
-  - reflexivity.
-Qed.
-
-Lemma validity_subst_conv_right Δ Γ σ τ :
-  ⊢ Δ →
-  ⊢ Γ →
-  Δ ⊢s σ ≡ τ : Γ →
-  Δ ⊢s τ : Γ.
-Proof.
-  intros. eapply subst_sym in H1; eauto. eapply validity_subst_conv_left; eauto.
-Qed.
-
 (** Stability of conversion under convertible substitutions (Proposition 2.5(2)). *)
 Theorem subst_conv Γ l t u A Δ σ τ A' :
   ⊢ Δ →
@@ -1064,24 +1011,6 @@ Theorem conv_in_ctx_conv Γ Δ l t u A :
 Proof.
   intros.
   eapply pre_conv_in_ctx_conv; eauto using validity_ctx_conv_right, ctx_conv_sym.
-Qed.
-
-Lemma conv_ty_in_ctx_conv Γ l A A' l' t u B :
-  Γ ,, (l , A) ⊢< l' > t ≡ u : B →
-  Γ ⊢< lsucc l > A ≡ A' : Sort l →
-  Γ ,, (l , A') ⊢< l' > t ≡ u : B.
-Proof.
-  intros h hA.
-  eapply conv_in_ctx_conv; eauto.
-  apply conv_ccons; eauto using ctx_conv_refl, validity_ty_ctx, validity_conv_left.
-Qed.
-
-Lemma conv_ty_in_ctx_ty Γ l A A' l' t B :
-  Γ ,, (l , A) ⊢< l' > t : B →
-  Γ ⊢< lsucc l > A ≡ A' : Sort l →
-  Γ ,, (l , A') ⊢< l' > t : B.
-Proof.
-  intros. eauto using pre_conv_ty_in_ctx_ty, validity_conv_right.
 Qed.
 
 (** ** Inversion (Proposition 2.5(5)) *)
@@ -1219,14 +1148,6 @@ Proof.
     end.
     eauto using conv_sym.
   - eapply IHh in h' as [hA ->]. eauto using conv_sym, conv_trans.
-Qed.
-
-Corollary type_unique Γ l l' t A B :
-  Γ ⊢< l > t : A →
-  Γ ⊢< l' > t : B →
-  Γ ⊢< lsucc l > A ≡ B : Sort l.
-Proof.
-  intros h h'. destruct (type_sort_unique _ _ _ _ _ _ h h') as [hA _]. assumption.
 Qed.
 
 Corollary sort_unique Γ l l' t A B :
