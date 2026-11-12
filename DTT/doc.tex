@@ -1101,23 +1101,7 @@ We now show further properties of parallel $\eta$-expansion, which are not neede
   Assuming \cref{hyp:injectivity}, no type convertible to $\Nat$ is negative (\cref{sec:heads}). Hence, if $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions. In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{remark}
 
-Finally, we show the following inversion property for sequences of parallel $\eta$-expansions, which plays the role of \cref{lem:peta-inversion} when the target is not an abstraction, a pair or $\tunitl{k}$.
-
-\begin{lemma}[Inversion of $\Redde$]\label{lem:eta-inv-elim}
-  Let $\Gamma \vdash_l v \Redde w : T$, where $w$ is not an abstraction, a pair or $\tunitl{k}$.
-  \begin{enumerate}
-    \item The term $v$ has the same constructor and levels as $w$.
-    \item If $w$ is a variable, $\zero$, a successor or an elimination, then for each premise $\Delta \vdash_k s : S$ of $v$ in $\Gamma$, the corresponding immediate subterm $s_w$ of $w$ satisfies $\Delta \vdash_k s \Redde s_w : S$.
-    \item If $w$ is a spine, then so is $v$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  An expansion produces an abstraction, a pair or $\tunitl{k}$, so by \cref{lem:peta-inversion}, a step $\Gamma \vdash_l v \Rede v' : T$ such that $v'$ is not of this form is given by a congruence rule followed by conversions. In particular, $v$ has the same constructor and levels as $v'$, which gives (1) by induction on the length of the sequence.
-  (2) By induction on the length of the sequence. For a sequence $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \Redde w : T$, we compose the steps given by the congruence rule for the immediate subterms of $v$ with the sequences given by the induction hypothesis for $v'$, whose premises are the ones of $v$ up to conversion, using context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}).
-  (3) By induction on $w$, using (1) and (2) for the principal argument.
-\end{proof}
-
-Conversely, the parallel $\eta$-expansions of a spine need not be spines: the spine can be expanded at its root, and so can the principal arguments of its eliminations, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$ if $f$ has a $\Pi$-type. The expansions of principal arguments create $\beta$-redexes, whose contraction gives a spine again, possibly with other annotations and expanded non-principal arguments. Hence a parallel $\eta$-expansion of a spine is an iterated expansion of a term that $\beta$-reduces to a spine.
+The parallel $\eta$-expansions of a spine need not be spines: the spine can be expanded at its root, and so can the principal arguments of its eliminations, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$ if $f$ has a $\Pi$-type. The expansions of principal arguments create $\beta$-redexes, whose contraction gives a spine again, possibly with other annotations and expanded non-principal arguments. Hence a parallel $\eta$-expansion of a spine is an iterated expansion of a term that $\beta$-reduces to a spine.
 
 \begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
   Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \Reddb S'$ for a spine $S'$.
@@ -1133,7 +1117,7 @@ We now study parallel $\beta$-reduction (\cref{def:pbeta}): its preservation of 
 
 \begin{lemma}[Basic properties of $\Redb$]\label{lem:pbeta-basic}~
   \begin{enumerate}
-    \item If $t \Redb v$ and $t$ is an introduction or a type former, then $v$ is built with the same constructor and the same levels, and its immediate subterms are $\Redb$-reducts of the ones of $t$.
+    \item \emph{Inversion.} If $t \Redb v$ and $t$ is an introduction or a type former, then $v$ is built with the same constructor and the same levels, and its immediate subterms are $\Redb$-reducts of the ones of $t$.
     \item \emph{Substitution.} If $t \Redb t'$ and $\sigma(x) \Redb \sigma'(x)$ for every variable $x$, then $t[\sigma] \Redb t'[\sigma']$.
     \item \emph{Stacking.} If $t \Redb t'$, then $\etaexp{\overline{\nu}}{t} \Redb \etaexp{\overline{\nu}}{t'}$ for every list of negative canonical types $\overline{\nu}$.
   \end{enumerate}
@@ -1631,7 +1615,9 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
 \end{lemma}
 \begin{proof}
   (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of weak head normal forms are weak head normal forms, it suffices to consider a single step $w \Redb w'$, including the case $w' = w$ given by reflexivity of $\Redb$. The step is given by a congruence rule. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
-  (2) Since $w$ has type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2), it is a canonical type, $\zero$, a successor or a spine. If $w$ is a canonical type, then so is $v$, with the same type former and levels, by \cref{lem:eta-inv-elim}(1), and $v$ and $w$ are convertible at a universe, by inversion of typing, so $\cconv{\Gamma}{v}{w}$ by \cref{hyp:injectivity}, that is, $\Gamma \vdash v \sim w$. In the other cases, we proceed by induction on $w$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $w$, and its immediate subterms are related to the ones of $w$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
+  (2) By induction on the length of the sequence. If it is empty, $\Gamma \vdash v \sim v$ by (1). Otherwise, $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \Redde w : T$, and the induction hypothesis gives $\Gamma \vdash v' \sim w$, so that $v'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), of type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2). By \cref{lem:spine-cmp-basic}(2), it suffices to show $\Gamma \vdash v \sim v'$.
+  By \cref{lem:peta-inversion}, $v' = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Rede c : T$ is given by a congruence rule followed by conversions. Since $T$ is not negative, $v'$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = v'$. Hence $v$ is built with the same constructor and levels as $v'$, and its immediate subterms are related to the ones of $v'$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $v'$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim v'$.
+  If $v'$ is a spine, we show $\Gamma \vdash v \simne v'$ by induction on $v'$, for every type at which $\Gamma \vdash_l v \Rede v' : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $v'$, its principal argument is related to the one of $v'$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $v'$.
 \end{proof}
 
 Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
