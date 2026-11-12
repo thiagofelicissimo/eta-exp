@@ -46,9 +46,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 % REWRITING
 
 \newcommand{\red}{\longrightarrow}
-\newcommand{\redb}{\mathrel{\red_\beta}}
-\newcommand{\rede}{\mathrel{\red_\eta}}
-\newcommand{\reddb}{\mathrel{\red_\beta^*}}
 \newcommand{\Red}{\Longrightarrow}
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
@@ -56,9 +53,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
 \newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
-\newcommand{\redbe}{\mathrel{\red_{\beta\eta}}}
-\newcommand{\redde}{\mathrel{\red_\eta^*}}
-\newcommand{\reddbe}{\mathrel{\red_{\beta\eta}^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
 \newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
 
@@ -133,7 +127,7 @@ Its proof, in the diagram below, rests on three building blocks: the Church--Ros
 \]
 
 \paragraph{Church--Rosser.}
-Convertible terms have a common reduct for $\beta$-reduction together with $\eta$-expansion. Since conversion is the equivalence closure of this reduction on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, with parallel versions $\Redb$ and $\Rede$ of the two reductions, which have the diamond property and commute:
+We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once. Convertible terms have a common reduct for these two reductions together. Since conversion is the equivalence closure of their union on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, since $\Redb$ and $\Rede$ have the diamond property and commute:
 \[
   \begin{tikzcd}[row sep=3em, column sep=4.5em]
     t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
@@ -176,7 +170,7 @@ In a reduction from $t$ to $s$, the expansions can be postponed after the $\beta
     v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
   \end{tikzcd}
 \]
-Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
+Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \Rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \Redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
 We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. This is done by postponing an expansion (left diagram below), whose additional $\beta$-steps on the target are transported along annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
@@ -189,7 +183,7 @@ We proceed by induction on the number of steps of the reduction from $t$ to $s$:
     \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
   \end{tikzcd}
 \]
-In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce.
+In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \Rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \Redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce.
 
 Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$, the commutation of $\Redb$ and $\Rede$ (comm.), and the transport of reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $e'$ are transported to $e$, giving $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr s''$ with $s \Redb e \mathrel{\Red_\beta^*} s''$.
 \[
