@@ -50,7 +50,8 @@ Notation "Γ ⊢< l > t ⇛βη* u : T" := (rtc pred_be Γ l T t u)
   (at level 50, l, t, u, T at next level).
 
 (** The reflexive-symmetric-transitive closure, at fixed context, level and type. *)
-Definition convr Γ l T : relation term := rstc pred_be Γ l T.
+Notation "Γ ⊢< l > t =βη u : T" := (rstc pred_be Γ l T t u)
+  (at level 50, l, t, u, T at next level).
 
 (** Basic properties of [⇛βη] *)
 
@@ -103,7 +104,7 @@ Qed.
 
 Lemma rstc_sound_gen Γ l T t0 t u :
   Γ ⊢< l > t0 ≡ t : T →
-  rstc pred_be Γ l T t u →
+  Γ ⊢< l > t =βη u : T →
   Γ ⊢< l > t0 ≡ u : T.
 Proof.
   intros h0 h. apply clos_rst_rst1n_iff in h.
@@ -115,7 +116,7 @@ Qed.
 
 Lemma rstc_sound Γ l T t u :
   Γ ⊢< l > t : T →
-  rstc pred_be Γ l T t u →
+  Γ ⊢< l > t =βη u : T →
   Γ ⊢< l > t ≡ u : T.
 Proof.
   intros ht h. eapply rstc_sound_gen. 2: eassumption. apply conv_refl. assumption.
@@ -123,16 +124,16 @@ Qed.
 
 Lemma rstc_typing Γ l T t u :
   Γ ⊢< l > t : T →
-  rstc pred_be Γ l T t u →
+  Γ ⊢< l > t =βη u : T →
   Γ ⊢< l > u : T.
 Proof.
   intros. eapply validity_conv_right. eapply rstc_sound. all: eassumption.
 Qed.
 
 Lemma rstc_conv Γ l A B t u :
-  rstc pred_be Γ l A t u →
+  Γ ⊢< l > t =βη u : A →
   Γ ⊢< lsucc l > A ≡ B : Sort l →
-  rstc pred_be Γ l B t u.
+  Γ ⊢< l > t =βη u : B.
 Proof.
   intros h hAB. induction h.
   - apply rst_step. eapply pred_be_conv. all: eassumption.
@@ -157,9 +158,9 @@ Qed.
 Lemma rstc_red_ind (P f : term → term) Γ' l' S Γ l s0 s1 :
   (∀ s s', Γ' ⊢< l' > s ≡ s' : S → Γ ⊢< l > f s : P s → Γ ⊢< l > f s' : P s') →
   (∀ s s', Γ' ⊢< l' > s ⇛βη s' : S → Γ ⊢< l > f s : P s → Γ ⊢< l > f s ⇛βη f s' : P s) →
-  rstc pred_be Γ' l' S s0 s1 →
+  Γ' ⊢< l' > s0 =βη s1 : S →
   Γ ⊢< l > f s0 : P s0 →
-  rstc pred_be Γ l (P s0) (f s0) (f s1).
+  Γ ⊢< l > f s0 =βη f s1 : P s0.
 Proof.
   intros hc hs h. apply clos_rst_rst1n_iff in h.
   induction h as [| a b c [hab | hba] h ih]. all: intros ha.
@@ -222,8 +223,8 @@ Ltac lift P f h :=
   | ].
 
 Lemma rstc_succ Γ t t' :
-  rstc pred_be Γ lzero Nat t t' →
-  rstc pred_be Γ lzero Nat (succ t) (succ t').
+  Γ ⊢< lzero > t =βη t' : Nat →
+  Γ ⊢< lzero > succ t =βη succ t' : Nat.
 Proof.
   intros h. induction h.
   - apply rst_step. pb_cong.
@@ -235,9 +236,9 @@ Qed.
 Lemma rstc_Pi Γ i j A B A' B' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Pi i j A B) (Pi i j A' B').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Pi i j A B =βη Pi i j A' B' : Sort (lmax i j).
 Proof.
   intros hA hB hAA hBB.
   lift (λ _ : term, Sort (lmax i j)) (λ x, Pi i j A x) hBB.
@@ -248,9 +249,9 @@ Qed.
 Lemma rstc_Sigma Γ i j A B A' B' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Sigma i j A B) (Sigma i j A' B').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< lsucc (lmax i j) > Sigma i j A B =βη Sigma i j A' B' : Sort (lmax i j).
 Proof.
   intros hA hB hAA hBB.
   lift (λ _ : term, Sort (lmax i j)) (λ x, Sigma i j A x) hBB.
@@ -262,10 +263,10 @@ Lemma rstc_lam Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ,, (i , A) ⊢< j > t : B →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be (Γ ,, (i , A)) j B t t' →
-  rstc pred_be Γ (lmax i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ,, (i , A) ⊢< j > t =βη t' : B →
+  Γ ⊢< lmax i j > lam i j A B t =βη lam i j A' B' t' : Pi i j A B.
 Proof.
   intros hA hB ht hAA hBB htt.
   lift (λ _ : term, Pi i j A B) (λ x, lam i j A B x) htt.
@@ -279,11 +280,11 @@ Lemma rstc_app Γ i j A B t u A' B' t' u' :
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Pi i j A B →
   Γ ⊢< i > u : A →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ (lmax i j) (Pi i j A B) t t' →
-  rstc pred_be Γ i A u u' →
-  rstc pred_be Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< lmax i j > t =βη t' : Pi i j A B →
+  Γ ⊢< i > u =βη u' : A →
+  Γ ⊢< j > app i j A B t u =βη app i j A' B' t' u' : B <[ u .. ].
 Proof.
   intros hA hB ht hu hAA hBB htt huu.
   lift (λ _ : term, B <[ u .. ]) (λ x, app i j A B x u) htt.
@@ -298,11 +299,11 @@ Lemma rstc_pair Γ i j A B a b A' B' a' b' :
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< i > a : A →
   Γ ⊢< j > b : B <[ a .. ] →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ i A a a' →
-  rstc pred_be Γ j (B <[ a .. ]) b b' →
-  rstc pred_be Γ (lmax i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< i > a =βη a' : A →
+  Γ ⊢< j > b =βη b' : B <[ a .. ] →
+  Γ ⊢< lmax i j > pair i j A B a b =βη pair i j A' B' a' b' : Sigma i j A B.
 Proof.
   intros hA hB ha hb hAA hBB haa hbb.
   lift (λ _ : term, Sigma i j A B) (λ x, pair i j A B a x) hbb.
@@ -316,10 +317,10 @@ Lemma rstc_pi1 Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Sigma i j A B →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ (lmax i j) (Sigma i j A B) t t' →
-  rstc pred_be Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< lmax i j > t =βη t' : Sigma i j A B →
+  Γ ⊢< i > pi1 i j A B t =βη pi1 i j A' B' t' : A.
 Proof.
   intros hA hB ht hAA hBB htt.
   lift (λ _ : term, A) (λ x, pi1 i j A B x) htt.
@@ -332,10 +333,10 @@ Lemma rstc_pi2 Γ i j A B t A' B' t' :
   Γ ⊢< lsucc i > A : Sort i →
   Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
   Γ ⊢< lmax i j > t : Sigma i j A B →
-  rstc pred_be Γ (lsucc i) (Sort i) A A' →
-  rstc pred_be (Γ ,, (i , A)) (lsucc j) (Sort j) B B' →
-  rstc pred_be Γ (lmax i j) (Sigma i j A B) t t' →
-  rstc pred_be Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
+  Γ ⊢< lsucc i > A =βη A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B =βη B' : Sort j →
+  Γ ⊢< lmax i j > t =βη t' : Sigma i j A B →
+  Γ ⊢< j > pi2 i j A B t =βη pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ].
 Proof.
   intros hA hB ht hAA hBB htt.
   lift (λ x, B <[ (pi1 i j A B x) .. ]) (λ x, pi2 i j A B x) htt.
@@ -349,11 +350,11 @@ Lemma rstc_rec Γ l P t a b P' t' a' b' :
   Γ ⊢< lzero > t : Nat →
   Γ ⊢< l > a : P <[ zero .. ] →
   Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
-  rstc pred_be (Γ ,, (lzero , Nat)) (lsucc l) (Sort l) P P' →
-  rstc pred_be Γ lzero Nat t t' →
-  rstc pred_be Γ l (P <[ zero .. ]) a a' →
-  rstc pred_be (Γ ,, (lzero , Nat) ,, (l , P)) l (P <[ psucc ]) b b' →
-  rstc pred_be Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
+  Γ ,, (lzero , Nat) ⊢< lsucc l > P =βη P' : Sort l →
+  Γ ⊢< lzero > t =βη t' : Nat →
+  Γ ⊢< l > a =βη a' : P <[ zero .. ] →
+  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b =βη b' : P <[ psucc ] →
+  Γ ⊢< l > rec l P t a b =βη rec l P' t' a' b' : P <[ t .. ].
 Proof.
   intros hP ht ha hb hPP htt haa hbb.
   lift (λ x, P <[ x .. ]) (λ x, rec l P x a b) htt.
@@ -370,7 +371,7 @@ Qed.
 
 Lemma conv_convr_gen :
   (∀ Γ l t A, Γ ⊢< l > t : A → True) ∧
-  (∀ Γ l t u A, Γ ⊢< l > t ≡ u : A → convr Γ l A t u).
+  (∀ Γ l t u A, Γ ⊢< l > t ≡ u : A → Γ ⊢< l > t =βη u : A).
 Proof.
   apply typing_mutind. all: try solve [ intros ; exact I ].
   - (* Π *)
@@ -430,7 +431,7 @@ Qed.
 
 (** Lemma 4.12 *)
 Lemma conv_convr Γ l t u T :
-  Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t : T ∧ convr Γ l T t u.
+  Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t : T ∧ Γ ⊢< l > t =βη u : T.
 Proof.
   split.
   - intros h. split. 1: eauto using validity_conv_left.

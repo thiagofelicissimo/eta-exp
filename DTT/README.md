@@ -76,8 +76,8 @@ Line numbers refer to the current version of the files.
 | Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L145), [`etas_subst`](rocq/theories/NegativeTypes.v#L152), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L174), [`etas_typing`](rocq/theories/NegativeTypes.v#L185), [`app_etas`](rocq/theories/Reduction.v#L99), [`pi1_etas`](rocq/theories/Reduction.v#L111), [`pi2_etas`](rocq/theories/Reduction.v#L122) |
 | Definition 4.9 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L140) |
 | Lemma 4.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L235), [`peta_conv_sound`](rocq/theories/Reduction.v#L244), [`peta_ren`](rocq/theories/Reduction.v#L322), [`peta_conv_ctx`](rocq/theories/Reduction.v#L352) |
-| Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`convr`](rocq/theories/BetaEta.v#L53) |
-| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L371), [`conv_convr`](rocq/theories/BetaEta.v#L432) |
+| Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
+| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L372), [`conv_convr`](rocq/theories/BetaEta.v#L433) |
 | **Section 5: parallel η-expansion** | |
 | Lemma 5.1 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L231), [`peta_stack`](rocq/theories/ParallelEta.v#L273) |
 | Lemma 5.2 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L289), [`peta_inv`](rocq/theories/ParallelEta.v#L401) |

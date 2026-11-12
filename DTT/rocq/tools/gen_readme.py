@@ -43,7 +43,7 @@ TABLE = [
   ('Lemma 4.8 (properties of iterated expansions)', [('NegativeTypes.v', 'etas_app'), ('NegativeTypes.v', 'etas_subst'), ('NegativeTypes.v', 'neg_forms_subst'), ('NegativeTypes.v', 'etas_typing'), ('Reduction.v', 'app_etas'), ('Reduction.v', 'pi1_etas'), ('Reduction.v', 'pi2_etas')]),
   ('Definition 4.9 (parallel η-expansion)', [('Reduction.v', 'peta')]),
   ('Lemma 4.10 (basic properties of ⇛η)', [('Reduction.v', 'peta_refl'), ('Reduction.v', 'peta_conv_sound'), ('Reduction.v', 'peta_ren'), ('Reduction.v', 'peta_conv_ctx')]),
-  ('Definition 4.11 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'convr')]),
+  ('Definition 4.11 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'rstc')]),
   ('Lemma 4.12 (conversion and βη-reduction)', [('BetaEta.v', 'conv_convr_gen'), ('BetaEta.v', 'conv_convr')]),
   ('Section 5: parallel η-expansion', None),
   ('Lemma 5.1 (stacking expansions)', [('ParallelEta.v', 'peta_stack_r'), ('ParallelEta.v', 'peta_stack')]),
