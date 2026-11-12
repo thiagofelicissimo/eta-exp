@@ -52,7 +52,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
-\newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
 
 % SYNTAX
 % Levels are written as superscripts, type annotations as subscripts.
@@ -88,13 +87,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
 
-\newcommand{\postponementtiling}[4]{%
-  \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddrr, phantom, "\text{\scriptsize #1}"] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[d, Rightarrow, dashed, "\beta"] \& \\
-    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& d \arrow[d, dashed, no head, "\annirr"'] \arrow[ddr, Rightarrow, dashed, "\beta^*"] \& \\
-    \cd{t} \arrow[rr, Rightarrow, dashed, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize #4}"] \& \& w \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \& d' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #3}"{xshift=-6pt, yshift=4pt}] \& \\
-    v' \arrow[rr, Rightarrow, dashed, "\eta"'] \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
-  \end{tikzcd}}
 
 \begin{document}
 
@@ -108,99 +100,66 @@ This note gives an overview of a companion technical report on the type-directed
 
 We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
-The heart of the proof of completeness of the algorithm is a result on terms convertible to a weak head normal form, that is, a type former applied to arguments (a canonical type), an introduction, or a spine, which is a variable applied to eliminations. We compare weak head normal forms with \emph{head comparison} $\sim$, which relates canonical types and introductions with the same constructor and levels and convertible arguments, and spines by \emph{spine comparison}: same head variable and eliminations, principal arguments related by spine comparison, and other arguments convertible. Assuming injectivity and non-confusion, if $t \equiv w$ at a \emph{non-negative} type $T$, that is, a type not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, and $w$ is a weak head normal form, then $t$ $\beta$-reduces to a term $v$ with $v \sim w$. At such a type, $w$ is a canonical type, $\zero$, a successor or a spine, since the other introductions have negative types.
+The heart of the proof of completeness of the algorithm is a result on terms convertible to a weak head normal form, that is, a type former applied to arguments (a canonical type), an introduction, or a spine, which is a variable applied to eliminations. We compare weak head normal forms with \emph{head comparison} $\sim$, which relates canonical types and introductions with the same constructor and levels and convertible arguments, and spines by \emph{spine comparison}: same head variable and eliminations, principal arguments related by spine comparison, and other arguments convertible. Assuming injectivity and non-confusion, if $t \equiv w$ at a \emph{non-negative} type $T$, that is, a type not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, and $w$ is a weak head normal form, then weak head reduction of $t$ terminates with a weak head normal form $s$ with $s \sim w$. At such a type, $w$ is a canonical type, $\zero$, a successor or a spine, since the other introductions have negative types.
 \[
   \begin{tikzcd}[row sep=3.5em, column sep=8em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & w \\
-    v \arrow[ur, dashed, no head, "\sim"', sloped] &
+    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & w \\
+    s \arrow[ur, dashed, no head, "\sim"', sloped] &
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of $w$ $\beta$-reduce to weak head normal forms $w'$ with $w \sim w'$, and $\eta$-postponement, which holds up to annotation irrelevance $\annirr$ and up to a $\beta$-reduct of the target. Then $v \sim s' \sim s'' \sim w' \sim w$, since $\beta$-reduction keeps the heads of weak head normal forms and reduces their arguments, annotation irrelevance compares terms structurally, and, at a non-negative type, an $\eta$-expansion does not change the head of a term whose target is a weak head normal form. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
+Its proof uses neither confluence nor $\eta$-postponement. We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once, and with weak head reduction $\red_{\mathsf{w}}$, which contracts the redex in head position. Conversion is the equivalence closure of $\Redb$ and $\Rede$ on well-typed terms, so $t$ and $w$ are related by a finite zigzag of such steps, and we show, by induction on its length, that each step preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. If the first step relates $t$ to a term $a$, the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ with $s_a \sim w$, and there are four cases:
 \[
-  \begin{tikzcd}[row sep=3.3em, column sep=5.5em]
-    t \arrow[rrr, no head, "\equiv"] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, Rightarrow, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & w \arrow[dll, Rightarrow, dashed, "\beta\eta^*"] \\
-    & u \arrow[r, Rightarrow, dashed, "\beta^*", "\text{\scriptsize reducts of $w$}"'] & w' \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
-    v \arrow[r, Rightarrow, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=8pt, yshift=6pt}] & s' \arrow[r, dashed, no head, "\annirr"'] & s'' &
+  \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
+    t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{weak head\\factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & s_a
+  \end{tikzcd}
+  \qquad
+  \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
+    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize commutation}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
+    s & s_a \arrow[l, Rightarrow, dashed, "\beta"]
   \end{tikzcd}
 \]
+\[
+  \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
+    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{forward\\simulation}}"] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, "\mathsf{w}^*"] \\
+    s & s_a \arrow[l, dashed, no head, "\sim"]
+  \end{tikzcd}
+  \qquad
+  \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{backward\\simulation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+    s \arrow[r, dashed, no head, "\sim"'] & s_a
+  \end{tikzcd}
+\]
+In each case, $s$ is a weak head normal form with $s \sim s_a$, hence $s \sim w$: $\beta$-reduction and internal steps keep the heads of weak head normal forms and reduce their arguments, and, at a non-negative type, an $\eta$-expansion does not change the head of a weak head normal form. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
 
-\paragraph{Church--Rosser.}
-We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once. Convertible terms have a common reduct for these two reductions together. Since conversion is the equivalence closure of their union on well-typed terms, this follows from confluence, which we show by the Hindley--Rosen method, since $\Redb$ and $\Rede$ have the diamond property and commute:
+\paragraph{Weak head reduction and $\beta$-reduction.}
+A forward $\beta$-step is handled by weak head factorisation, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps $\iota$, which preserve the top-level constructor. A backward $\beta$-step is handled by the classical commutation of weak head reduction and parallel $\beta$-reduction: if $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t$ reduces to $t'$ in at most one weak head step.
+
+\paragraph{Weak head reduction and $\eta$-expansion.}
+The $\eta$-steps are handled by two simulations of weak head reduction, which hold up to annotation irrelevance $\annirr$:
 \[
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\eta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\eta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
+  \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
+    a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] \arrow[dr, phantom, "\text{\scriptsize forward}"] & c \arrow[d, dashed, "\mathsf{w}^*"] & \\
+    a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'' \arrow[r, dashed, no head, "\annirr"'] & c'
   \end{tikzcd}
-  \qquad
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\beta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize diamond}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\beta"'] & t_3
-  \end{tikzcd}
-  \qquad
-  \begin{tikzcd}[row sep=3em, column sep=4.5em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize commutation}"] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    t_2 \arrow[r, Rightarrow, dashed, "\eta"'] & t_3
+  \qquad\qquad
+  \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] \arrow[dr, phantom, "\text{\scriptsize backward}"] & a \arrow[d, "\mathsf{w}"] & \\
+    t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'' \arrow[r, dashed, no head, "\annirr"'] & a'
   \end{tikzcd}
 \]
-The diamond property of $\Redb$ follows, as usual, from the triangle property of the complete development $\cd{t}$ of $t$, which contracts all the redexes of $t$ at once:
-\[
-  \begin{tikzcd}[row sep=4em, column sep=7.5em]
-    t \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize triangle property}"{xshift=14pt, yshift=12pt}] & t_1 \arrow[d, Rightarrow, dashed, "\beta"] \\
-    & \cd{t}
-  \end{tikzcd}
-\]
-The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; a single parallel $\beta$-step contracts them together with the outer redex, giving $s'[u'/x]$ when $s \Redb s'$ and $u \Redb u'$, and similarly for any number of nested expansions. The commutation also relies on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
+They apply to expansions that do not take place at the root, which is always the case at a non-negative type. Expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$, and weak head reduction contracts them, here in two steps to $s[u/x]$. Annotation irrelevance cannot be avoided: if $f$ has a $\Pi$-type with canonical form $\Pi(x : A').\,B'$, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the reduct is annotated with $A'$ and $B'$, which are only convertible to the original annotations. We therefore also transport weak head reduction along annotation irrelevance, step by step, and iterate the simulations along weak head reductions. When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, $\zero$ or a successor keep its head, and the expansions of a spine, whose principal arguments can be expanded as in $f\,u \Rede (\lambda y.\,f\,y)\,u$, reduce by weak head reduction to spines. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
+
+The simulations also rely on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term:
 \[
   \begin{tikzcd}[row sep=2em, column sep=3em]
-    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & \tunit\,u \\
+    (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] & \tunit\,u \\
     s[u/x] &
   \end{tikzcd}
 \]
 
-\paragraph{Reducts of weak head normal forms.}
-A canonical type, $\zero$ or a successor is not a $\beta$-redex, and its type, a universe or $\Nat$, is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, by non-confusion, so it is never expanded at its root: its reducts keep its head, and their arguments are reducts, hence convertible, ones. A spine at a type which is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type is not expanded at its root either, but its principal arguments can be, which creates $\beta$-redexes, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$; contracting them gives a spine again, so the reducts of a spine $\beta$-reduce to spines. In both cases, we obtain a weak head normal form $w'$ with the same head as $w$, and $w \sim w'$ follows from $\eta$-postponement, as in the diagram above. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
-
-\paragraph{$\eta$-postponement.}
-In a reduction from $t$ to $s$, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance and up to a $\beta$-reduct $s''$ of the target:
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=4em]
-    t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize $\eta$-postponement}"] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-    v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-  \end{tikzcd}
-\]
-Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \Rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \Redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
-We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. We first postpone this expansion after the $\beta$-steps that follow it (left diagram below). The $\beta$-steps this adds then commute with the expansions of the reduction, by the commutation of $\Redb$ and $\Rede$, and the results are transported along annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
-\[
-  \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize\shortstack{postponing\\an expansion}}"] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-    v' \arrow[r, Rightarrow, dashed, "\eta"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=2.5em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[drr, phantom, "\text{\scriptsize\shortstack{single-step\\postponement}}"] & u \arrow[r, Rightarrow, "\beta"] & c \arrow[d, Rightarrow, dashed, "\beta"] \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{u}
-  \end{tikzcd}
-\]
-In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \Rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \Redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce.
-
-Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$ and the transport of $\beta$-reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $d'$ are transported to $d$, giving $t \mathrel{\Red_\beta^*} v' \Rede s' \annirr s''$ with $v \Redb d \mathrel{\Red_\beta^*} s''$.
-\[
-  \postponementtiling{\shortstack{single-step\\postponement}}{diamond}{sim.}{i.h.}
-\]
-
 \paragraph{From weak head normal forms to the algorithm.}
-The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the result on terms convertible to a weak head normal form, it gives the second diagram below: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim w$.
-\[
-  \begin{tikzcd}[row sep=4em, column sep=6.5em]
-    t \arrow[rr, Rightarrow, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
-    & s \arrow[ur, Rightarrow, dashed, "\iota^*"'] &
-  \end{tikzcd}
-  \qquad\qquad
-  \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
-    t \arrow[rr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & w \\
-    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[ur, dashed, no head, "\sim"'] &
-  \end{tikzcd}
-\]
+The algorithm only computes weak head normal forms, and the result above gives them directly: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim w$.
 This applies to the types at which the algorithm normalises terms, which are convertible to canonical types or to spines, and whose types are universes. It also applies to a term $t$ convertible to a long normal form $u$ at type $T$, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$: then $u$ is a type former, $\zero$, a successor or a neutral form, whose type is $\Nat$, a universe or a spine, and is therefore not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type (by non-confusion, and since a spine is not convertible to a canonical type, by the result on terms convertible to a weak head normal form). Completeness follows by induction on $u$. Since the algorithm is deterministic, it also shows that long normal forms are unique, up to annotation irrelevance.
 
 \end{document}

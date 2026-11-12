@@ -56,7 +56,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
-\newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
 
 % SYNTAX
 % Levels are written as superscripts, type annotations as subscripts.
@@ -95,16 +94,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{w}} #3 : #4}
 \newcommand{\wnf}{\mathrel{\searrow_{\mathsf{w}}}} % weak head normalisation
 
-% Tiling diagram of the proof of eta-postponement (Lemma 10.4); the arguments are the labels of the faces:
-% parallel postponement, diamond, commutation, simulation of beta, simulation of eta, induction hypothesis.
-\newcommand{\postponementtiling}[4]{%
-  \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddrr, phantom, "\text{\scriptsize #1}"] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[d, Rightarrow, dashed, "\beta"] \& \\
-    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& d \arrow[d, dashed, no head, "\annirr"'] \arrow[ddr, Rightarrow, dashed, "\beta^*"] \& \\
-    \cd{t} \arrow[rr, Rightarrow, dashed, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize #4}"] \& \& w \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \& d' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #3}"{xshift=-6pt, yshift=4pt}] \& \\
-    v' \arrow[rr, Rightarrow, dashed, "\eta"'] \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
-  \end{tikzcd}}
-
 % Meta comment
 \newcommand{\comm}[3]{\noindent\textcolor{#1}{[#2: #3]}}
 \newcommand{\tf}[1]{\comm{orange}{TF}{#1}}
@@ -124,9 +113,9 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
   Assuming only injectivity and non-confusion of type formers, that is, that convertible canonical types have the same type former and convertible arguments, we show by purely syntactic means that if a term is convertible to an $\eta$-long $\beta$-normal form, then the type-directed normalisation algorithm terminates on it and returns this normal form, up to the conversion of type annotations. Hence reduction-free normalisation implies that the algorithm computes normal forms, and that conversion can be decided by comparing them after erasing their annotations.
   The completeness of the algorithm does not assume normalisation, which is only used, in its reduction-free form, to deduce these consequences. Injectivity and non-confusion are usually established together with reduction-free normalisation, for instance by algebraic methods, but they can also hold without it. Indeed, our results hold for an abstract structure of universe levels, including type-in-type, for which they show that the algorithm terminates on every term that has an $\eta$-long $\beta$-normal form, although normalisation fails.
 
-  The proof rests on a rewriting theory of $\beta$-reduction and unrestricted type-directed $\eta$-expansion: confluence, $\eta$-postponement, from which we deduce that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head, and weak head factorisation.
-  The main difficulty specific to dependent types is that the type of a term is only known up to conversion, so its $\eta$-expansion is not determined by it. We therefore expand terms along \emph{negative canonical types} convertible to their type, and show that, by injectivity and non-confusion, two such expansions of a term only differ by the conversion of their type annotations. Confluence holds on the nose, but $\eta$-postponement, the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and the completeness of the algorithm only hold up to the conversion of annotations.
-  All the results are formalised in the Rocq proof assistant.
+  The proof rests on a rewriting theory of $\beta$-reduction and unrestricted type-directed $\eta$-expansion, without confluence nor $\eta$-postponement: weak head factorisation, and the simulation of weak head reduction along $\beta$-reduction and $\eta$-expansion, from which we deduce that weak head reduction of a term convertible to a weak head normal form, at a type which is not negative, terminates with a weak head normal form with the same head.
+  The main difficulty specific to dependent types is that the type of a term is only known up to conversion, so its $\eta$-expansion is not determined by it. We therefore expand terms along \emph{negative canonical types} convertible to their type, and show that, by injectivity and non-confusion, two such expansions of a term only differ by the conversion of their type annotations. The simulation of weak head reduction by $\eta$-expansion, the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and the completeness of the algorithm only hold up to the conversion of annotations.
+  All the results are formalised in the Rocq proof assistant, except for the new proof of the weak head normalisation result, which is not formalised yet in this draft.
 \end{abstract}
 
 \tableofcontents
@@ -142,7 +131,7 @@ The goal of this report is to bridge this gap, by purely syntactic means, for a 
 
 \paragraph{The assumption.}
 Our only assumption is \emph{injectivity and non-confusion of type formers} (\cref{hyp:injectivity}): convertible canonical types are built with the same type former and the same levels, and their arguments are convertible. For simple types, it holds trivially. In dependent type theory, conversion relates types that are syntactically different, and the property is not obvious: it is usually derived from the confluence of an untyped reduction, which is not available with type-directed $\eta$-rules (\cref{rem:confluence-hyp}), or from a normalisation proof. It can usually be shown together with reduction-free normalisation, with the algebraic approach to normalisation proofs~\cite{Sterling2022}, so that our result bridges the gap between the properties that can be shown in an algebraic setting and the properties one wants to show of type theory implementations. It can also hold without normalisation: Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} show it for type theories with type-in-type.
-We use it throughout, to relate the annotations of the terms that interact, such as an introduction and the elimination or the negative canonical type it meets, and we always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''. Some results hold without it, such as the diamond property of parallel $\eta$-expansion.
+We use it throughout, to relate the annotations of the terms that interact, such as an introduction and the elimination or the negative canonical type it meets, and we always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''. Some results hold without it, such as weak head factorisation.
 
 \paragraph{Main result.}
 We define a type-directed normalisation algorithm as a judgement $\nf{\Gamma}{t}{v}{T}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $T$ returning $v$ (\cref{sec:algorithm}). Assuming injectivity and non-confusion of type formers, we show that it is \emph{complete} (\cref{thm:algorithm}): if $t$ is convertible to an $\eta$-long $\beta$-normal form $u$ at type $T$, then the algorithm terminates on $t$ and returns $u$, up to the conversion of the type annotations of $u$. It is also sound and deterministic, so that reduction-free normalisation implies that the algorithm computes the normal form of every term (\cref{cor:algorithm-total}), and that conversion can be decided by normalising and comparing the results after erasing their annotations (\cref{cor:decide-conversion}).
@@ -154,10 +143,9 @@ The main difficulty is completeness. Knowing only that $t$ is convertible to a l
 Our proof proceeds as follows.
 \begin{enumerate}
   \item We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes.
-  \item We show that this rewriting system is confluent on well-typed terms (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}), using parallel versions of $\beta$-reduction and $\eta$-expansion, which have the diamond property and commute. Hence, convertible terms have a common reduct, and conversion is the equivalence closure of the rewriting system on well-typed terms.
-  \item We show that $\eta$-expansions can be postponed after $\beta$-reductions, up to annotation irrelevance and up to a $\beta$-reduct of the target (\cref{sec:postponement}). Together with confluence, this shows (\cref{sec:known-head}) that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments, which we compare with a relation of \emph{head comparison} (\cref{sec:spine-cmp}).
   \item We show that every $\beta$-reduction $t \Reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}). In particular, weak head reduction of $t$ terminates.
-  \item We put these results together (\cref{sec:algorithm}): by weak head factorisation, the term $t$ and its type reach weak head normal forms with the same heads as the corresponding long normal forms, with convertible arguments, and completeness follows by induction on the long normal form $u$. Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the conversion of their annotations.
+  \item We follow weak head reduction along parallel $\beta$-reduction, along parallel $\eta$-expansion, which creates $\beta$-redexes, and along annotation irrelevance (\cref{sec:w-eta}). Since conversion is the equivalence closure of the rewriting system on well-typed terms, this shows (\cref{sec:known-head}), by induction on a sequence of $\beta$-steps and $\eta$-steps, that weak head reduction of a term convertible to a weak head normal form, at a type which is not negative, terminates with a weak head normal form with the same head and convertible arguments, which we compare with a relation of \emph{head comparison} (\cref{sec:spine-cmp}). Neither confluence nor $\eta$-postponement is needed.
+  \item We put these results together (\cref{sec:algorithm}): the term $t$ and its type reach weak head normal forms with the same heads as the corresponding long normal forms, with convertible arguments, and completeness follows by induction on the long normal form $u$. Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the conversion of their annotations.
 \end{enumerate}
 
 \paragraph{The type system.}
@@ -171,28 +159,25 @@ First, a term does not have a unique type, but only a unique type up to conversi
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
 We therefore parametrise $\eta$-expansion by a \emph{negative canonical type} $\nu$, that is, a canonical type built with a negative type former, such as $\Pit{i}{j}{x}{A}{B}$, and we only allow expanding a term of type $T$ along $\nu$ if $T$ is convertible to $\nu$, in which case we say that $T$ is \emph{negative}, with \emph{canonical form} $\nu$ (\cref{sec:heads}).
 Assuming injectivity and non-confusion of type formers, any two canonical forms $\nu, \nu'$ of the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they are related by an \emph{annotation irrelevance} relation (\cref{sec:annirr-def}, \cref{rem:eta-irrelevance}).
-Confluence holds on the nose, but the other properties of the rewriting system only hold up to annotation irrelevance, and this cannot be avoided (\cref{rem:postponement-annirr}).
+Weak head reduction can only be followed along $\eta$-expansion up to annotation irrelevance, since the contraction of the redexes created by expansions replaces the annotations of eliminations by the components of negative canonical types (\cref{sec:w-eta}).
 
 \paragraph{Sources and related work.}
 Our proofs build on several classical techniques.
-Parallel reductions go back to Tait and Martin-Löf, and we use complete developments to show their diamond property, following Takahashi~\cite{takahashi1995parallel}.
-The overall structure of the confluence proof is the Hindley--Rosen method of abstract rewriting~\cite{bezem2003term}: both relations have the diamond property, and they commute.
+Parallel reductions go back to Tait and Martin-Löf.
 $\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}, mostly for simple types. Most of these works consider restricted expansions, which cannot be applied to introductions or to the principal arguments of eliminations, so that the system is terminating, and obtain confluence and normal forms using normalisation.
-Jay and Ghani~\cite{jay1995virtues} study unrestricted expansions, for a simply typed calculus with products, unit and an iterator, and introduce the parallel $\eta$-expansion with nested expansions that we use in \cref{sec:parallel-eta}; their proof of confluence relies on the strong normalisation of $\beta$-reduction. We instead contract the redexes created by the expansions in a single parallel $\beta$-step, together with the redex whose principal argument was expanded (\cref{lem:iterated}(6)), which gives a genuine commutation between parallel $\beta$-reduction and parallel $\eta$-expansion, without any termination argument.
+Jay and Ghani~\cite{jay1995virtues} study unrestricted expansions, for a simply typed calculus with products, unit and an iterator, and introduce the parallel $\eta$-expansion with nested expansions that we use in \cref{sec:parallel-eta}; their proof of confluence relies on the strong normalisation of $\beta$-reduction. We do not need confluence: we only follow weak head reduction along $\eta$-expansions, without any termination argument.
 Our weak head factorisation is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, see also the presentation of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
 Typed conversion and its relationship with an untyped reduction have been studied for pure type systems by Adams~\cite{adams2006pure} and Siles and Herbelin~\cite{siles2012pure}, and for dependent type theories with typed conversion by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, who develop confluence techniques for this setting; in these works, $\beta$-reduction checks the conversion of the annotations it ignores (\cref{rem:confluence-hyp}).
 Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations, which require normalisation, rather than through a rewriting theory.
 
 \paragraph{Formalisation.}
 All the results of this report are formalised in the Rocq proof assistant, using de Bruijn indices and the Autosubst framework, following the design of the formalisation of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}. The formalisation contains no axioms; \cref{hyp:injectivity} is an explicit assumption of the results that use it.
-The formalisation follows the paper closely; the correspondence between the two is described in the accompanying \texttt{README}.
+The formalisation follows the paper closely; the correspondence between the two is described in the accompanying \texttt{README}. \emph{In this draft, \cref{sec:w-eta,sec:known-head} are not formalised yet: the formalisation still derives \cref{lem:known-head-whnf} from confluence and $\eta$-postponement, as in the previous version of this report.}
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. It also defines weak head normal forms, and head comparison, which compares their heads structurally and their other arguments by conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute, contracting the redexes created by expansions together with the redexes whose principal argument was expanded.
-\Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there. \Cref{sec:known-head} deduces that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
-\Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
+\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. It also defines weak head normal forms, and head comparison, which compares their heads structurally and their other arguments by conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and shows its basic properties, and \cref{sec:parallel-beta} does the same for parallel $\beta$-reduction.
+\Cref{sec:w} shows the weak head factorisation of $\beta$-reduction, and \cref{sec:w-eta} follows weak head reduction along parallel $\beta$-reduction, along annotation irrelevance and, up to annotation irrelevance, along parallel $\eta$-expansion. \Cref{sec:known-head} deduces that weak head reduction of a term convertible to a weak head normal form, at a type which is not negative, terminates with a weak head normal form with the same head and convertible arguments. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
 \Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that long normal forms are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that reduction-free normalisation implies that the algorithm computes normal forms. Together with the comparison of long normal forms up to erasure of \cref{sec:erasure}, this shows that conversion can be decided by normalising and comparing erasures.
 As a bonus, \cref{sec:lazy} argues that our results provide the properties identified by Lennon-Bertrand~\cite{lennonbertrand2025certify} to certify the lazy conversion checkers of proof assistants: we prove an injectivity property of spines at non-negative types, needed for the negative soundness of type-directed conversion checking, and we discuss how the termination of the normalisation algorithm relates to the deep normalisation needed for the termination of such checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
 
@@ -598,7 +583,7 @@ In the rule from neutral to long normal forms, the type $T$ of the neutral form 
 The condition does not require the arguments of a spine type to be normal: the normalisation algorithm of \cref{sec:algorithm} only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:known-head-whnf}.
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
 Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:w}).
-For instance, in \cref{rem:postponement-annirr}, $t$ and $u$ are two long normal forms of the same type, which are convertible and related by annotation irrelevance, but distinct.
+For instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}A'.\,x$, where $A' := (\lambda y.\,y)\,\Nat$, are two long normal forms of type $\Pi(x : \Nat).\,\Nat$, which are convertible and related by annotation irrelevance, but distinct.
 
 \begin{remark}[Choice of the definition]\label{rem:nf-choices}
   Many non-equivalent definitions of long normal forms are possible, for which the hypothesis of normalisation, that every well-typed term is convertible to a long normal form, would nevertheless be equivalent. For instance, we do not require the annotations of abstractions, applications, pairs and projections to be normal. Similarly, in the rule from neutral to long normal forms, we only require the type of the neutral form to be a positive canonical type or a spine, whose arguments need not be normal. Many works on reduction-free normalisation use a neutral form in this rule instead, but this would be stronger than what some reduction-based approaches give, such as the certification of conversion checkers of Lennon-Bertrand~\cite{lennonbertrand2025certify}. Moreover, with this stronger condition, the soundness of the algorithm (\cref{lem:algorithm-soundness}) would not hold without a normalisation hypothesis. For instance, with type-in-type (\cref{rem:type-in-type}), let $\Omega : \Nat$ be a closed term without normal form, which exists by Girard's paradox, and let $\Gamma := X : \Nat \to \Univ{0}, y : X\,\Omega$. The algorithm normalises $y$ to itself at type $X\,\Omega$, whose weak head normal form is the spine $X\,\Omega$, so that $y$ is a long normal form in our sense. However, $X\,\Omega$ is not convertible to a neutral form, since $\Omega$ has no normal form, so $y$ would not be a long normal form with the stronger condition.
@@ -802,7 +787,7 @@ Spine comparison thus relates spines with the same head variable and the same el
 The reductions defined in this section are not part of the specification of the type theory, which consists of typing and conversion: they are tools to study conversion and the normalisation algorithm. They suffice to study conversion, since it is the equivalence closure of their union on well-typed terms (\cref{lem:conv-red}).
 We orient the $\beta$-rules of conversion as usual, and the $\eta$-rules as expansions, as the algorithm does. The other orientation of the $\eta$-rules, as contractions, interacts badly with $\beta$-reduction: in the untyped $\lambda$-calculus with pairs, Klop showed that $\beta$-reduction together with surjective pairing $\pair{\pi_1\,t}{\pi_2\,t} \red t$ is not confluent.
 Since $\eta$-expansion depends on types, it is a typed relation, while $\beta$-reduction is defined on raw terms.
-We directly define parallel versions of both relations, which reduce or expand several positions at once, since they have the diamond property (\cref{sec:parallel-eta,sec:parallel-beta}). Their reflexive-transitive closures coincide with the ones of the usual relations contracting a single redex or performing a single expansion, which we do not use.
+We directly define parallel versions of both relations, which reduce or expand several positions at once (\cref{sec:parallel-eta,sec:parallel-beta}). Their reflexive-transitive closures coincide with the ones of the usual relations contracting a single redex or performing a single expansion, which we do not use.
 
 \subsection{Parallel $\beta$-reduction}
 
@@ -843,7 +828,7 @@ We directly define parallel versions of both relations, which reduce or expand s
 
 The congruence rules allow reductions in every position, including in type annotations and in the arguments of type formers. By induction on terms, $\Redb$ is reflexive.
 Unlike the $\beta$-rules of conversion, the $\beta$-rules of $\Redb$ ignore the annotations of the introduction and of the elimination, which need not coincide. On well-typed terms, these annotations are convertible by injectivity of type formers (\cref{hyp:injectivity}), so that $\Redb$ is expected to be sound with respect to conversion: if $\Gamma \vdash_l t : A$ and $t \Redb u$, then $\Gamma \vdash_l t \equiv u : A$ (\cref{lem:pbeta-sr}).
-Ignoring annotations keeps $\Redb$ untyped, which simplifies its study: its diamond property and its weak head factorisation (\cref{sec:parallel-beta,sec:w}) are shown on raw terms, without typing assumptions.
+Ignoring annotations keeps $\Redb$ untyped, which simplifies its study: its weak head factorisation and its commutation with weak head reduction (\cref{sec:w,sec:w-eta}) are shown on raw terms, without typing assumptions.
 A term is \emph{$\beta$-normal} if it contains no $\beta$-redex.
 
 \subsection{Negative canonical types and $\eta$-expansion}\label{sec:heads}
@@ -931,8 +916,6 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
     \item $\etaexp{\overline{\nu}}{t}[\sigma] = \etaexp{\overline{\nu}[\sigma]}{t[\sigma]}$.
     \item If $\negh{\Gamma}{T}{\overline{\nu}}$ and $\Delta \vdash \sigma : \Gamma$, then $\negh{\Delta}{T[\sigma]}{\overline{\nu}[\sigma]}$.
     \item If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{\overline{\nu}}$, then $\Gamma \vdash_l \etaexp{\overline{\nu}}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\overline{\nu}}{t} : T$.
-    \item \emph{Eliminations of iterated expansions.} If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \Reddb \app{i'}{j'}{x}{A'}{B'}{t}{u}$ for some $i'$, $j'$, $A'$ and $B'$. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \Reddb \proj{k}{i'}{j'}{x}{A'}{B'}{t}$ for some $i'$, $j'$, $A'$ and $B'$, where $k \in \{1, 2\}$.
-    \item \emph{Contraction of expanded redexes.} If all the elements of $\overline{\nu}$ are $\Pi$-types, $s \Redb s'$ and $r \Redb r'$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{r} \Redb s'[r'/x]$. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types and $a_k \Redb a_k'$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}} \Redb a_k'$, where $k \in \{1, 2\}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -940,20 +923,7 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
   (2) By induction on $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$, then $\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}[\sigma] = \etaexp{\nu[\sigma]}{\etaexp{\overline{\nu}_0}{t}[\sigma]} = \etaexp{\nu[\sigma]}{\etaexp{\overline{\nu}_0[\sigma]}{t[\sigma]}}$, by the remark at the beginning of \cref{sec:iterated} and the induction hypothesis.
   (3) Let $\nu$ be an element of $\overline{\nu}$. By definition, $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$, so by stability of conversion under substitution (\cref{prop:metatheory}), $\Delta \vdash T[\sigma] \equiv \nu[\sigma] : \Univ{l_\nu}$, and we conclude since $l_\nu = l_{\nu[\sigma]}$.
   (4) By induction on $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$, the induction hypothesis gives $\Gamma \vdash_l \etaexp{\overline{\nu}_0}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\overline{\nu}_0}{t} : T$, and \cref{lem:eta-typing} applied to $\etaexp{\overline{\nu}_0}{t}$ and $\nu$ gives $\Gamma \vdash_l \etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}} : T$ and $\Gamma \vdash_l \etaexp{\overline{\nu}_0}{t} \equiv \etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}} : T$. We conclude by transitivity.
-  (5) By induction on $\overline{\nu}$, with one $\beta$-step at the root for each element of $\overline{\nu}$. If $\overline{\nu} = \varepsilon$, we take the same levels and annotations. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{x}{A_1}{B_1}$, then
-  \[
-    \app{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}}{u} = \app{i}{j}{x}{A}{B}{(\lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{y})})}{u} \Redb \app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{u},
-  \]
-  since $y$ is fresh, and we conclude by the induction hypothesis. Similarly, if $\nu = \Sigt{i_1}{j_1}{x}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \Redb \proj{k}{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
-  (6) By induction on $\overline{\nu}$, generalising over $i$, $j$, $A$, $B$, $r$ and $r'$. If $\overline{\nu} = \varepsilon$, this is the functional $\beta$-rule of $\Redb$. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{y}{A_1}{B_1}$, where $y$ is fresh, then $\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}} = \lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{y})}$, and the induction hypothesis, applied to $y \Redb y$, gives $\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{y} \Redb s'[y/x]$. Hence, by the functional $\beta$-rule,
-  \[
-    \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{r} \Redb s'[y/x][r'/y] = s'[r'/x],
-  \]
-  since $y$ is not free in $s$, and thus not in $s'$. Similarly, if $\nu = \Sigt{i_1}{j_1}{y}{A_1}{B_1}$, then $\etaexp{\overline{\nu}}{p} = \pairt{i_1}{j_1}{y}{A_1}{B_1}{\proj{1}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{p}}}{\proj{2}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{p}}}$, where $p := \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}$, and we conclude by the induction hypothesis and the product $\beta$-rule.
 \end{proof}
-
-In (5), the levels and annotations of the resulting elimination are the ones of the last element of $\overline{\nu}$, if any.
-Item (6) contracts, in a single parallel step, a $\beta$-redex whose principal argument has been expanded, together with the redexes created by the expansions, whose arguments are fresh variables. It handles these created redexes in the proof of commutation (\cref{thm:commutation}).
 
 \subsection{Parallel $\eta$-expansion}\label{sec:eta-rel}
 
@@ -980,7 +950,7 @@ In other words, the congruence rule for a term $c$ has as premises the premises 
   {\Gamma \vdash A \Rede A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \Rede B' : \Univ{j} \\ \Gamma \vdash_{i \vee j} t \Rede t' : \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash_i u \Rede u' : A}
   {\Gamma \vdash_j \app{i}{j}{x}{A}{B}{t}{u} \Rede \app{i}{j}{x}{A'}{B'}{t'}{u'} : B[u/x]}
 \end{mathpar}
-The expansion rule can be applied several times in a row, so $\Rede$ allows nested expansions at the same position, possibly along different negative canonical types. This notion of parallel $\eta$-expansion is due to Jay and Ghani~\cite{jay1995virtues}. Nested expansions are needed for the diamond property: two parallel expansions of a term can expand the same position along different negative canonical types, and they are joined by performing the expansions of each one on top of the ones of the other (\cref{thm:peta-diamond}).
+The expansion rule can be applied several times in a row, so $\Rede$ allows nested expansions at the same position, possibly along different negative canonical types. This notion of parallel $\eta$-expansion is due to Jay and Ghani~\cite{jay1995virtues}, for whom nested expansions are needed for its diamond property, which we do not need here.
 Expansions can thus take place everywhere, including inside type annotations and inside the arguments of type formers.
 Note that $\eta$-expansion is unrestricted: the expansion rule applies to introductions and to the principal arguments of eliminations, in which case it creates $\beta$-redexes. For instance, leaving annotations, levels and types implicit,
 \begin{align*}
@@ -1035,7 +1005,7 @@ The $\beta$-steps are thus restricted to convertible terms of type $T$, as are t
 
 \section{Parallel $\eta$-expansion}\label{sec:parallel-eta}
 
-We now study parallel $\eta$-expansion (\cref{def:peta}): we show its diamond property, and further properties used in the following sections.
+We now show the properties of parallel $\eta$-expansion (\cref{def:peta}) used in the following sections: stacking and inversion, stability under substitution, and the absence of expansions at $\Nat$.
 
 \subsection{Stacking and inversion}
 
@@ -1066,31 +1036,7 @@ We now study parallel $\eta$-expansion (\cref{def:peta}): we show its diamond pr
 
 Note the role of the annotations in the last part of the lemma: the premises of $t$ are determined by $t$, so they are the same for all the expansions of $t$.
 
-\subsection{The diamond property}
-
-\begin{theorem}[Diamond property for $\Rede$]\label{thm:peta-diamond}
-  If $\Gamma \vdash_l t \Rede t_1 : T$ and $\Gamma \vdash_l t \Rede t_2 : T$, then $\Gamma \vdash_l t_1 \Rede t_3 : T$ and $\Gamma \vdash_l t_2 \Rede t_3 : T$ for some $t_3$.
-\end{theorem}
-\begin{proof}
-  By induction on $t$, generalising over $\Gamma$, $l$, $T$, $t_1$ and $t_2$.
-  By \cref{lem:peta-inversion}, $t_1 = \etaexp{\overline{\nu}_1}{c_1}$ and $t_2 = \etaexp{\overline{\nu}_2}{c_2}$ with $\negh{\Gamma}{T}{\overline{\nu}_1}$ and $\negh{\Gamma}{T}{\overline{\nu}_2}$, where $c_1$ and $c_2$ have the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$, the corresponding subterms $s_1$ of $c_1$ and $s_2$ of $c_2$ satisfy $\Delta \vdash_k s \Rede s_1 : S$ and $\Delta \vdash_k s \Rede s_2 : S$.
-
-  We first show that $\Gamma \vdash_l c_1 \Rede c_3 : T$ and $\Gamma \vdash_l c_2 \Rede c_3 : T$ for some $c_3$.
-  If $t$ has no immediate subterms, then $c_1 = c_2 = t$, and we take $c_3 := t$, using \cref{lem:peta-basic}(1).
-  Otherwise, for each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis gives $s_3$ with $\Delta \vdash_k s_1 \Rede s_3 : S$ and $\Delta \vdash_k s_2 \Rede s_3 : S$, and we let $c_3$ be obtained from $t$ by replacing each $s$ by $s_3$.
-  By \cref{lem:peta-basic}(2), the subterms of $c_1$ are convertible to the ones of $t$, so the premises of $c_1$ are obtained from the ones of $t$ by converting their contexts and types. By \cref{lem:peta-basic}(3) and the conversion rule, the reductions $s_1 \Rede s_3$ hold at the premises of $c_1$, so the congruence rule gives $\Gamma \vdash_l c_1 \Rede c_3 : T_{c_1}$, and thus $\Gamma \vdash_l c_1 \Rede c_3 : T$, since $T_{c_1}$ is convertible to $T_t$, which is convertible to $T$. Similarly, $\Gamma \vdash_l c_2 \Rede c_3 : T$.
-
-  We now take $t_3 := \etaexp{\overline{\nu}_2 \overline{\nu}_1}{c_3}$.
-  From $\Gamma \vdash_l c_1 \Rede c_3 : T$, \cref{lem:stacking}(2) gives $\Gamma \vdash_l \etaexp{\overline{\nu}_1}{c_1} \Rede \etaexp{\overline{\nu}_1}{c_3} : T$, and then \cref{lem:stacking}(1) gives $\Gamma \vdash_l t_1 \Rede \etaexp{\overline{\nu}_2}{\etaexp{\overline{\nu}_1}{c_3}} : T$.
-  From $\Gamma \vdash_l c_2 \Rede c_3 : T$, \cref{lem:stacking}(1) gives $\Gamma \vdash_l c_2 \Rede \etaexp{\overline{\nu}_1}{c_3} : T$, and then \cref{lem:stacking}(2) gives $\Gamma \vdash_l t_2 \Rede \etaexp{\overline{\nu}_2}{\etaexp{\overline{\nu}_1}{c_3}} : T$.
-  We conclude since $\etaexp{\overline{\nu}_2}{\etaexp{\overline{\nu}_1}{c_3}} = \etaexp{\overline{\nu}_2 \overline{\nu}_1}{c_3}$ by \cref{lem:iterated}(1).
-\end{proof}
-
-The proof does not use injectivity: the elements of $\overline{\nu}_1$ and $\overline{\nu}_2$ are unrelated, and the expansions performed on one side are simply performed on the other side as well, which is possible because they are heads of the common type $T$.
-
-\subsection{Further properties}
-
-We now show further properties of parallel $\eta$-expansion, which are not needed for its diamond property, but are used in the following sections: stability under substitution, the absence of expansions at $\Nat$, an inversion property for sequences of parallel $\eta$-expansions, and the shape of the parallel $\eta$-expansions of spines.
+\subsection{Substitution}
 
 \begin{lemma}[Substitution for $\Rede$]\label{lem:peta-subst}
   If $\Gamma \vdash_l t \Rede t' : T$ and $\Delta \vdash \sigma \Rede \sigma' : \Gamma$, then $\Delta \vdash_l t[\sigma] \Rede t'[\sigma'] : T[\sigma]$.
@@ -1108,19 +1054,9 @@ We now show further properties of parallel $\eta$-expansion, which are not neede
   Assuming \cref{hyp:injectivity}, no type convertible to $\Nat$ is negative (\cref{sec:heads}). Hence, if $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions. In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{remark}
 
-The parallel $\eta$-expansions of a spine need not be spines: the spine can be expanded at its root, and so can the principal arguments of its eliminations, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$ if $f$ has a $\Pi$-type. The expansions of principal arguments create $\beta$-redexes, whose contraction gives a spine again, possibly with other annotations and expanded non-principal arguments. Hence a parallel $\eta$-expansion of a spine is an iterated expansion of a term that $\beta$-reduces to a spine.
-
-\begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
-  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \Reddb S'$ for a spine $S'$.
-\end{lemma}
-\begin{proof}
-  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule.
-  If $S$ is a variable, then $c = S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is an elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination. By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \Reddb S_1'$ for a spine $S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:iterated}(5), $c$ $\beta$-reduces to an elimination of $c_1$, and then, by the compatible closure of $\Redb$, to an elimination of $S_1'$, which is a spine.
-\end{proof}
-
 \section{Parallel $\beta$-reduction}\label{sec:parallel-beta}
 
-We now study parallel $\beta$-reduction (\cref{def:pbeta}): its preservation of typing, and its diamond property.
+We now show the basic properties of parallel $\beta$-reduction (\cref{def:pbeta}), and its preservation of typing.
 
 \begin{lemma}[Basic properties of $\Redb$]\label{lem:pbeta-basic}~
   \begin{enumerate}
@@ -1133,7 +1069,7 @@ We now study parallel $\beta$-reduction (\cref{def:pbeta}): its preservation of 
   The proofs are standard: (1) only one rule applies to introductions and type formers; (2) by induction on the derivation of $t \Redb t'$, using that $t'[u'/x][\sigma'] = t'[\sigma'][u'[\sigma']/x]$ for the functional $\beta$-rule, and similarly for the second recursor $\beta$-rule; (3) by induction on $\overline{\nu}$, using the congruence rules and reflexivity for the annotations given by the negative canonical types, as in \cref{lem:stacking}(2); on the $\beta$ side, the redexes created by the expansions are not contracted.
 \end{proof}
 
-Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity. This use of \cref{hyp:injectivity} is not essential, as explained in \cref{rem:confluence-hyp}.
+Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity. This use of \cref{hyp:injectivity} is not essential, as explained in \cref{rem:confluence-hyp} below.
 
 \begin{lemma}[Subject reduction]\label{lem:pbeta-sr}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \Redb t'$, then $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
@@ -1146,521 +1082,10 @@ Since the $\beta$-rules ignore annotations, preservation of typing relies on inj
   The other $\beta$-rules are similar, using injectivity of $\Sigma$ for projections. For the second recursor $\beta$-rule, no injectivity is needed, since the motive of the recursor in the reduct is a reduct of the motive of the source.
 \end{proof}
 
-Parallel $\beta$-reduction has the diamond property, which follows from the triangle property of complete developments, following Takahashi~\cite{takahashi1995parallel}: the complete development $\cd{t}$ of $t$ contracts all the redexes of $t$ at once, and every parallel reduct of $t$ reduces to $\cd{t}$ in one parallel step. Annotations play no special role: like the $\beta$-rules, complete developments ignore the annotations of the redexes they contract, and they develop all the other annotations.
-
-\begin{definition}[Complete development]\label{def:cd}
-  The complete development $\cd{t}$ of $t$ is defined by
-  \begin{align*}
-    \cd{(\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u})} &:= \cd{t}[\cd{u}/x] \\
-    \cd{(\app{i}{j}{x}{A}{B}{t}{u})} &:= \app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}}{\cd{u}} \quad \text{if $t$ is not an abstraction} \\
-    \cd{(\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}})} &:= \cd{t_k} \\
-    \cd{(\proj{k}{i}{j}{x}{A}{B}{t})} &:= \proj{k}{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}} \quad \text{if $t$ is not a pair} \\
-    \cd{\rec{l}{z}{P}{\zero}{a}{x}{y}{b}} &:= \cd{a} \\
-    \cd{\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}} &:= \cd{b}[\cd{n}/x, \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}}/y] \\
-    \cd{\rec{l}{z}{P}{n}{a}{x}{y}{b}} &:= \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}} \quad \text{if $n$ is neither $\zero$ nor of the form $\suc\,m$}
-  \end{align*}
-  and, for variables, type formers and introductions, by applying $\cd{(-)}$ to all immediate subterms, including annotations; for instance, $\cd{x} := x$ and $\cd{(\lam{i}{j}{x}{A}{B}{t})} := \lam{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{t}}$. In particular, the complete development of a negative canonical type $\nu$ is a negative canonical type $\cd{\nu}$, with $l_{\cd{\nu}} = l_\nu$.
-\end{definition}
-
-\begin{lemma}[Triangle property]\label{lem:triangle}
-  If $t \Redb t'$, then $t' \Redb \cd{t}$. In particular, $t \Redb \cd{t}$.
-\end{lemma}
-\begin{proof}
-  The second part follows from the first, by reflexivity of $\Redb$.
-  We show the first part by induction on the derivation of $t \Redb t'$.
-  \begin{itemize}
-    \item Cases of the congruence rules for variables, type formers and introductions. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and we conclude by the induction hypotheses and the same congruence rule.
-    \item Case $\app{i}{j}{x}{A}{B}{s}{u} \Redb \app{i}{j}{x}{A'}{B'}{s'}{u'}$ by the congruence rule. If $s$ is not an abstraction, we conclude by the induction hypotheses and the congruence rule. If $s = \lam{i'}{j'}{x}{A_0}{B_0}{p}$, then the derivation of $s \Redb s'$ ends with the congruence rule for abstractions, so $s' = \lam{i'}{j'}{x}{A_0'}{B_0'}{p'}$ with $p \Redb p'$. The induction hypothesis gives $p' \Redb \cd{p}$ and $u' \Redb \cd{u}$, so $\app{i}{j}{x}{A'}{B'}{s'}{u'} \Redb \cd{p}[\cd{u}/x] = \cd{t}$ by the functional $\beta$-rule, which ignores the annotations.
-    \item Case of the congruence rule for projections. Similarly, distinguishing whether the principal argument is a pair.
-    \item Case $\rec{l}{z}{P}{n}{a}{x}{y}{b} \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$ by the congruence rule. The induction hypothesis gives $P' \Redb \cd{P}$, $n' \Redb \cd{n}$, $a' \Redb \cd{a}$ and $b' \Redb \cd{b}$. If $n$ is neither $\zero$ nor a successor, we conclude by the congruence rule. If $n = \zero$, then $n' = \zero$, and $\rec{l}{z}{P'}{\zero}{a'}{x}{y}{b'} \Redb \cd{a} = \cd{t}$. If $n = \suc\,m$, then $n' = \suc\,m'$ with $m \Redb m'$, and the induction hypothesis gives $m' \Redb \cd{m}$, so by the second recursor $\beta$-rule, using $P' \Redb \cd{P}$ for the motive of the reduct, $\rec{l}{z}{P'}{\suc\,m'}{a'}{x}{y}{b'} \Redb \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y] = \cd{t}$.
-    \item Case of the functional $\beta$-rule, $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{u} \Redb s'[u'/x]$ with $s \Redb s'$ and $u \Redb u'$. The induction hypothesis gives $s' \Redb \cd{s}$ and $u' \Redb \cd{u}$, so $s'[u'/x] \Redb \cd{s}[\cd{u}/x] = \cd{t}$ by \cref{lem:pbeta-basic}(2).
-    \item Cases of the product $\beta$-rule and of the first recursor $\beta$-rule. Immediate by the induction hypothesis.
-    \item Case of the second recursor $\beta$-rule, $\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \Redb b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y]$. The induction hypothesis and the congruence rule for recursors give $b' \Redb \cd{b}$, $n' \Redb \cd{n}$ and $\rec{l}{z}{P'}{n'}{a'}{x}{y}{b'} \Redb \rec{l}{z}{\cd{P}}{\cd{n}}{\cd{a}}{x}{y}{\cd{b}}$, and we conclude by \cref{lem:pbeta-basic}(2). \qedhere
-  \end{itemize}
-\end{proof}
-
-Since $\Redb$ does not create free variables, the triangle property implies that $\FV(\cd{t}) \subseteq \FV(t)$, and, assuming \cref{hyp:injectivity}, that $\Gamma \vdash_l \cd{t} : T$ and $\Gamma \vdash_l t \equiv \cd{t} : T$ whenever $\Gamma \vdash_l t : T$, by \cref{lem:pbeta-sr}.
-
-\begin{theorem}[Diamond property for $\Redb$]\label{thm:pbeta-diamond}
-  If $t \Redb t_1$ and $t \Redb t_2$, then $t_1 \Redb t_3$ and $t_2 \Redb t_3$ for some $t_3$.
-\end{theorem}
-\begin{proof}
-  Take $t_3 := \cd{t}$ and apply \cref{lem:triangle}.
-\end{proof}
-
-\section{Commutation}\label{sec:commutation}
-
-We now show that parallel $\beta$-reduction and parallel $\eta$-expansion commute. This is the key ingredient of the proof of confluence, and the place where the redexes created by the expansions are handled.
-
-The non-trivial cases are the ones of functional and product $\beta$-redexes. Their difficulty is that, by \cref{lem:peta-inversion}, a parallel $\eta$-expansion of an abstraction or pair has the form $\etaexp{\overline{\nu}}{c}$, which, for $\overline{\nu} \neq \varepsilon$, contains $\beta$-redexes that were created by the expansions. For instance, leaving annotations implicit, if $(\lambda x.s)\,u \Redb s'[u'/x]$ by the functional $\beta$-rule, and $\lambda x.s \Rede \lambda z.(\lambda x.s)\,z$, then the expanded term $(\lambda z.(\lambda x.s)\,z)\,u$ must reduce in one parallel step to an expansion of a reduct of $s'[u'/x]$, which requires contracting both the outer redex and the redex $(\lambda x.s)\,z$ created by the expansion. This is what \cref{lem:iterated}(6) does.
-Moreover, the expansions of an abstraction of type $T$ are along canonical forms of $T$, which are dependent function types by \cref{hyp:injectivity}, but whose components are only convertible to the annotations of the abstraction. These annotations disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
-
-\begin{theorem}[Commutation]\label{thm:commutation}
-  Assume \cref{hyp:injectivity}. If $t \Redb t'$ and $\Gamma \vdash_l t \Rede t'' : T$, then $\Gamma \vdash_l t' \Rede t''' : T$ and $t'' \Redb t'''$ for some $t'''$.
-\end{theorem}
-\begin{proof}
-  By induction on the derivation of $t \Redb t'$, generalising over $\Gamma$, $l$, $T$ and $t''$.
-  By \cref{lem:peta-inversion}, $t'' = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, where $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$, the corresponding subterm $s''$ of $c$ satisfies $\Delta \vdash_k s \Rede s'' : S$.
-  By \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, $t'$ and $t''$ are well typed and convertible to $t$, and so are their subterms.
-  In each case, we construct $c'''$ with $\Gamma \vdash_l t' \Rede c''' : T$ and $c \Redb c'''$, and we take $t''' := \etaexp{\overline{\nu}}{c'''}$. Then $\Gamma \vdash_l t' \Rede t''' : T$ by \cref{lem:stacking}(1), and $t'' = \etaexp{\overline{\nu}}{c} \Redb \etaexp{\overline{\nu}}{c'''} = t'''$ by \cref{lem:pbeta-basic}(3).
-  In other words, on the $\beta$ side we do not contract the redexes created by the expansions of $\overline{\nu}$, and on the $\eta$ side we perform the same expansions, along the same negative canonical types.
-  \begin{itemize}
-    \item Case of a variable or of a constructor without arguments. Then $t' = t = c$, and we take $c''' := c$. We have $\Gamma \vdash_l t \Rede c : T$ by inversion, and $c \Redb c$ by reflexivity.
-
-    \item Case of a congruence rule of $\Redb$, for any constructor, including abstractions and pairs. Then $t'$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $s \Redb s'$.
-    For each premise $\Delta \vdash_k s : S$ of $t$, the induction hypothesis applied to $s \Redb s'$ and $\Delta \vdash_k s \Rede s'' : S$ gives $s'''$ with $\Delta \vdash_k s' \Rede s''' : S$ and $s'' \Redb s'''$.
-    Let $c'''$ be obtained from $t$ by replacing each $s$ by $s'''$. Then $c \Redb c'''$ by the congruence rule of $\Redb$.
-    Since the subterms of $t'$ are convertible to the ones of $t$, context conversion and the conversion rule of $\Rede$ turn the reductions $s' \Rede s'''$ into reductions at the premises of $t'$, so the congruence rule of $\Rede$ gives $\Gamma \vdash_l t' \Rede c''' : T_{t'}$, and $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule.
-
-    \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{r}$ and $t' = s'[r'/x]$ with $s \Redb s'$ and $r \Redb r'$.
-    By typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
-    Moreover, $c = \app{i}{j}{x}{A_1}{B_1}{v}{r_1}$ with $\Gamma \vdash_{i \vee j} \lam{i}{j}{x}{A'}{B'}{s} \Rede v : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i r \Rede r_1 : A$.
-    By \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{\lam{i}{j}{x}{A''}{B''}{s_1}}$ with $\negh{\Gamma}{\Pit{i}{j}{x}{A}{B}}{\overline{\mu}}$ and $\Gamma, x :_i A' \vdash_j s \Rede s_1 : B'$, and by \cref{hyp:injectivity}, all the elements of $\overline{\mu}$ are $\Pi$-types.
-    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s'''$ with $\Gamma, x :_i A' \vdash_j s' \Rede s''' : B'$ and $s_1 \Redb s'''$.
-    By the induction hypothesis applied to $r \Redb r'$ and $r \Rede r_1$, we get $r'''$ with $\Gamma \vdash_i r' \Rede r''' : A$ and $r_1 \Redb r'''$.
-    We take $c''' := s'''[r'''/x]$.
-    By \cref{lem:iterated}(6), $c = \app{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}}{\lam{i}{j}{x}{A''}{B''}{s_1}}}{r_1} \Redb s'''[r'''/x]$.
-    By \cref{lem:peta-subst}, using the conversion rule to move $r' \Rede r'''$ to type $A'$, we get $\Gamma \vdash_j s'[r'/x] \Rede s'''[r'''/x] : B'[r'/x]$, and thus $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule, since $T$ is convertible to $B[r/x]$, hence to $B'[r'/x]$.
-
-    \item Case of a product $\beta$-rule. Then $t = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $t' = a_k'$ with $a_k \Redb a_k'$.
-    Moreover, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{v}$ with $\Gamma \vdash_{i \vee j} \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} \Rede v : \Sigt{i}{j}{x}{A}{B}$, and by \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{\pairt{i}{j}{x}{A''}{B''}{a_1^1}{a_2^1}}$, with $\negh{\Gamma}{\Sigt{i}{j}{x}{A}{B}}{\overline{\mu}}$ and $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair. By \cref{hyp:injectivity}, all the elements of $\overline{\mu}$ are $\Sigma$-types.
-    By the induction hypothesis, we get $a_k'''$ with $a_k' \Rede a_k'''$ at this type and $a_k^1 \Redb a_k'''$.
-    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by \cref{lem:iterated}(6), and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}, and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
-
-    \item Case of the first recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\zero}{a}{x}{y}{b}$ and $t' = a'$ with $a \Redb a'$.
-    By \cref{rem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
-    By the induction hypothesis, we get $a'''$ with $\Gamma \vdash_l a' \Rede a''' : P[\zero/z]$ and $a_1 \Redb a'''$.
-    We take $c''' := a'''$, so that $c \Redb a'''$ by the first recursor $\beta$-rule, and $\Gamma \vdash_l t' \Rede a''' : T$ by the conversion rule.
-
-    \item Case of the second recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}$ and $t' = b'[n'/x, r'/y]$, where $r' := \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, with $P \Redb P'$, $n \Redb n'$, $a \Redb a'$ and $b \Redb b'$.
-    By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{a_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $a_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $a$ and $b$ at the corresponding premises.
-    By the induction hypothesis, we get $P''', n''', a'''$ and $b'''$ joining these reductions.
-    Let $r''' := \rec{l}{z}{P'''}{n'''}{a'''}{x}{y}{b'''}$ and $c''' := b'''[n'''/x, r'''/y]$.
-    By the second recursor $\beta$-rule, $c \Redb c'''$.
-    As in the case of congruence rules, $\Gamma \vdash_l r' \Rede r''' : P[n/z]$, so $\Gamma \vdash_l t' \Rede c''' : T$ by \cref{lem:peta-subst} and the conversion rule. \qedhere
-  \end{itemize}
-\end{proof}
-
-The two sides are thus joined syntactically, and not only up to the conversion of annotations.
-This relies on two features of the proof. First, in the congruence cases, including the ones of abstractions and pairs, the expansions $\overline{\nu}$ of $t$ are performed on both sides, along the same negative canonical types, so the annotations they introduce are syntactically the same. Second, in the functional and product $\beta$-redex cases, the annotations of the expanded introduction, which come from negative canonical types and are only convertible to the original annotations, disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
-By contrast, contracting the redexes created by the expansions in the congruence cases of abstractions and pairs, as in the $\beta$-redex cases, would join the two sides only up to annotation irrelevance, since the annotations of an expanded abstraction come from a negative canonical type on one side, and from the reducts of the original annotations on the other side.
-
-\section{Confluence}\label{sec:confluence}
-
-We now show that $\beta\eta$-reduction (\cref{def:betaeta}) is confluent on well-typed terms. Since it generates conversion (\cref{lem:conv-red}), convertible terms thus have a common reduct.
-
-\subsection{Abstract rewriting}\label{sec:abstract-rewriting}
-
-We recall some standard notions and results of abstract rewriting~\cite{bezem2003term}. For a relation $R$, we write $R^n$ for its $n$-fold composition and $R^*$ for its reflexive-transitive closure.
-A relation $R$ has the \emph{diamond property} if $a \mathrel{R} b$ and $a \mathrel{R} c$ imply $b \mathrel{R} d$ and $c \mathrel{R} d$ for some $d$, and it is \emph{confluent} if $R^*$ has the diamond property.
-Two relations $R$ and $S$ \emph{commute} if $a \mathrel{R} b$ and $a \mathrel{S} c$ imply $b \mathrel{S} d$ and $c \mathrel{R} d$ for some $d$. This notion is symmetric in $R$ and $S$, and $R$ has the diamond property if and only if it commutes with itself.
-
-\begin{lemma}[Strip]\label{lem:strip}
-  If $R$ and $S$ commute, then $a \mathrel{R} b$ and $a \mathrel{S^n} c$ imply $b \mathrel{S^n} d$ and $c \mathrel{R} d$ for some $d$.
-\end{lemma}
-\begin{proof}
-  By induction on $n$.
-  If $n = 0$, then $c = a$, and we take $d := b$.
-  Otherwise, $a \mathrel{S} c_1 \mathrel{S^{n-1}} c$. Because $R$ and $S$ commute, $b \mathrel{S} d_1$ and $c_1 \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $c_1 \mathrel{R} d_1$ and $c_1 \mathrel{S^{n-1}} c$, we get $d_1 \mathrel{S^{n-1}} d$ and $c \mathrel{R} d$ for some $d$, and we conclude since $b \mathrel{S} d_1 \mathrel{S^{n-1}} d$.
-\end{proof}
-
-\begin{lemma}[Tiling]\label{lem:tiling}
-  If $R$ has the diamond property, then so does $R^*$.
-\end{lemma}
-\begin{proof}
-  We show that $a \mathrel{R^m} b$ and $a \mathrel{R^*} c$ imply $b \mathrel{R^*} d$ and $c \mathrel{R^*} d$ for some $d$, by induction on $m$.
-  If $m = 0$, we take $d := c$.
-  Otherwise, $a \mathrel{R} b_1 \mathrel{R^{m-1}} b$. By \cref{lem:strip} with $S := R$, we have $b_1 \mathrel{R^*} d_1$ and $c \mathrel{R} d_1$ for some $d_1$. By the induction hypothesis applied to $b_1 \mathrel{R^{m-1}} b$ and $b_1 \mathrel{R^*} d_1$, we get $b \mathrel{R^*} d$ and $d_1 \mathrel{R^*} d$ for some $d$, and we conclude since $c \mathrel{R} d_1 \mathrel{R^*} d$.
-\end{proof}
-
-The following is the Hindley--Rosen lemma~\cite{bezem2003term}, in the form in which we use it: the original statement asks $R$ and $S$ to be confluent, and $R^*$ and $S^*$ to commute, which follows from the assumptions below by \cref{lem:strip,lem:tiling}.
-
-\begin{lemma}[Hindley--Rosen]\label{lem:hindley-rosen}
-  If $R$ and $S$ have the diamond property and commute, then $R \cup S$ is confluent.
-\end{lemma}
-\begin{proof}
-  The relation $R \cup S$ has the diamond property: if $a \mathrel{(R \cup S)} b$ and $a \mathrel{(R \cup S)} c$, the four cases are given by the diamond property of $R$, the one of $S$, and the commutation of $R$ and $S$, in one direction or the other. We conclude by \cref{lem:tiling}.
-\end{proof}
-
-\subsection{Confluence of $\beta$-reduction and $\eta$-expansion}
-
-We show confluence by applying the results of \cref{sec:abstract-rewriting} to the two parallel reductions.
-
-\begin{theorem}[Confluence]\label{thm:confluence}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Redbes t_1 : T$ and $\Gamma \vdash_l t \Redbes t_2 : T$, then $\Gamma \vdash_l t_1 \Redbes t_3 : T$ and $\Gamma \vdash_l t_2 \Redbes t_3 : T$ for some $t_3$.
-\end{theorem}
-\begin{proof}
-  For fixed $\Gamma$, $l$ and $T$, let $R$ and $S$ be the relations $\Gamma \vdash_l {-} \Redb {-} : T$ and $\Gamma \vdash_l {-} \Rede {-} : T$, so that $\Gamma \vdash_l {-} \Redbes {-} : T$ is $(R \cup S)^*$.
-  By \cref{thm:pbeta-diamond}, $R$ has the diamond property, the results being convertible by \cref{lem:pbeta-sr}, and by \cref{thm:peta-diamond}, so does $S$.
-  By \cref{thm:commutation} and \cref{lem:pbeta-sr}, $R$ and $S$ commute, since the targets of $S$ are well typed by \cref{lem:peta-basic}(2).
-  We conclude by \cref{lem:hindley-rosen}.
-\end{proof}
-
-\begin{corollary}[Church--Rosser]\label{cor:church-rosser}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$, then $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l u \Redbes w : T$ for some $w$.
-\end{corollary}
-\begin{proof}
-  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr u : T$. We proceed by induction on the number of steps of this sequence. If it is empty, we take $w := t$. Otherwise, its first step goes from $t$ to some $v$, forward or backward, and the induction hypothesis gives $\Gamma \vdash_l v \Redbes w' : T$ and $\Gamma \vdash_l u \Redbes w' : T$ for some $w'$. If $\Gamma \vdash_l t \Redbe v : T$, we take $w := w'$. If $\Gamma \vdash_l v \Redbe t : T$, then \cref{thm:confluence}, applied to this step and to $\Gamma \vdash_l v \Redbes w' : T$, gives $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l w' \Redbes w : T$ for some $w$, and we conclude since $\Gamma \vdash_l u \Redbes w' \Redbes w : T$.
-\end{proof}
-
 \begin{remark}\label{rem:confluence-hyp}
-  The proof does not rely on normalisation: unlike the proof of Jay and Ghani~\cite{jay1995virtues}, it uses no induction on the length of reduction sequences. It relies, however, on \cref{hyp:injectivity}, through the subject reduction of $\Redb$, which is needed to keep the terms of the relation $R$ well typed, and through the inversion lemmas used in the proof of \cref{thm:commutation}.
-  The first use is not essential: we could instead define a typed parallel $\beta$-reduction, which checks the conversion of the annotations of the introduction and of the elimination in its $\beta$-rules, as in the work of Adams~\cite{adams2006pure}, Siles and Herbelin~\cite{siles2012pure} and Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, so that subject reduction holds without \cref{hyp:injectivity}. However, this hypothesis is anyway needed for the commutation of $\beta$-reduction and $\eta$-expansion, so there is no reason to pay the price of further complicating the proofs here.
+  This use of \cref{hyp:injectivity} is not essential: we could instead define a typed parallel $\beta$-reduction, which checks the conversion of the annotations of the introduction and of the elimination in its $\beta$-rules, as in the work of Adams~\cite{adams2006pure}, Siles and Herbelin~\cite{siles2012pure} and Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, so that subject reduction holds without \cref{hyp:injectivity}. However, this hypothesis is anyway needed to follow weak head reduction along $\eta$-expansions (\cref{sec:w-eta}), so there is no reason to pay the price of further complicating the proofs here.
   In dependent type theories without $\eta$-rules, injectivity of type formers is usually derived from the confluence of an untyped $\beta$-reduction. This route is not available here: $\eta$-expansion is type-directed, so confluence is a property of well-typed terms, and the $\beta$-rules, which ignore annotations, only preserve typing given injectivity.
 \end{remark}
-
-\section{Transporting reductions along annotation irrelevance}\label{sec:annotation-irrelevance}
-
-In this section, we show that reductions can be transported along annotation irrelevance (\cref{sec:annirr-def}). This is used in \cref{sec:postponement}, where annotation irrelevance is needed to state $\eta$-postponement.
-
-For parallel $\eta$-expansion, the annotations introduced by the expansions are the same on both sides.
-
-
-\begin{proposition}[Simulation]\label{prop:peta-simulation}
-  If $\Gamma \vdash_l t \Rede t' : T$ and $\Gamma \vdash_l t \annirr u : T$, then $\Gamma \vdash_l u \Rede u' : T$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $u'$.
-  \[
-    \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
-      u \arrow[r, Rightarrow, dashed, "\eta"'] & u'
-    \end{tikzcd}
-  \]
-\end{proposition}
-\begin{proof}
-  By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
-  \begin{itemize}
-    \item Expansion rule: $t' = \etaexp{\nu}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{\nu}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash_l t_0 \annirr u_0 : T$ for some $u_0$. We take $u' := \etaexp{\nu}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash_l t' \annirr u' : T$ by \cref{lem:annirr-eta}, with $\nu' := \nu$.
-    \item Conversion rule: we apply the induction hypothesis and the conversion rule.
-    \item Congruence rules: $t' = c$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $\Delta \vdash_k s \Rede s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$, and $T$ is the canonical type of $t$.
-    The derivation of $\Gamma \vdash_l t \annirr u : T$ ends with the congruence rule of the constructor of $t$, followed by conversion rules, so $u$ has the same constructor and levels as $t$. For each immediate subterm $s$ of $t$ which is not an annotation, the corresponding subterm $p$ of $u$ satisfies $\Delta \vdash_k s \annirr p : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$. By the induction hypothesis, $\Delta \vdash_k p \Rede p' : S$ and $\Delta \vdash_k s' \annirr p' : S$ for some $p'$.
-    For each annotation $a$ of $t$, the corresponding annotation $b$ of $u$ satisfies $\Delta \vdash a \equiv b : \Univ{k}$, and we take $b' := b$, so that $\Delta \vdash b \Rede b' : \Univ{k}$ by \cref{lem:peta-basic}(1).
-    Let $u'$ be obtained from $u$ by replacing each $p$ by $p'$, so that its annotations are the ones of $u$.
-
-    By \cref{lem:annirr-basic}(4), the subterms of $u$ are convertible to the corresponding ones of $t$, so the premises of $u$ are obtained from the ones of $t$ by converting their contexts and types. By context conversion and the conversion rule of $\Rede$ (\cref{lem:peta-basic}(3)), the reductions of the subterms of $u$ hold at the premises of $u$, so the congruence rule gives $\Gamma \vdash_l u \Rede u' : T_u$, and $\Gamma \vdash_l u \Rede u' : T$ by the conversion rule, since $\Gamma \vdash T_u \equiv T : \Univ{l}$.
-
-    It remains to show $\Gamma \vdash_l t' \annirr u' : T$. By \cref{lem:peta-basic}(2), the premises of $t'$ are obtained from the ones of $t$ by converting their contexts and types, and its canonical type is convertible to $T$. Hence, by \cref{lem:annirr-basic}(3) and the conversion rule, $\Delta' \vdash_k s' \annirr p' : S'$ for the corresponding premises $\Delta' \vdash_k s' : S'$ of $t'$, and, for the annotations, $\Delta' \vdash a' \equiv a \equiv b : \Univ{k}$, using context conversion for conversion. We conclude by the congruence rule for $t'$ and the conversion rule. \qedhere
-  \end{itemize}
-\end{proof}
-
-For instance, if $t = \app{i}{j}{x}{A}{B}{s}{r}$ and $u = \app{i}{j}{x}{A_1}{B_1}{q}{p}$ with $\Gamma \vdash_j t \annirr u : T$, and $t$ is reduced by the congruence rule to $\app{i}{j}{x}{A'}{B'}{s'}{r'}$, then $u$ is reduced to $\app{i}{j}{x}{A_1}{B_1}{q'}{p'}$, where $q'$ and $p'$ are given by the induction hypothesis, and the annotations $A_1$ and $B_1$ are kept, since they are convertible to $A'$ and $B'$.
-
-For parallel $\beta$-reduction, the annotations of the redexes are ignored, so we can keep the annotations of the related term.
-
-\begin{lemma}[Simulation of $\Redb$]\label{lem:annirr-pbeta}
-  Assume \cref{hyp:injectivity}. If $t \Redb t'$ and $\Gamma \vdash_l t \annirr u : T$, then $u \Redb u'$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $u'$.
-  \[
-    \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\beta"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
-      u \arrow[r, Rightarrow, dashed, "\beta"'] & u'
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  By induction on the derivation of $t \Redb t'$, generalising over $\Gamma$, $l$, $T$ and $u$. By \cref{lem:annirr-basic}(4), $t$ is well typed, and so is $t'$ by \cref{lem:pbeta-sr}.
-  \begin{itemize}
-    \item Case of a congruence rule. By definition of $\annirr$, $u$ has the same constructor and levels as $t$. For each immediate subterm $p$ of $u$ which is not an annotation, the induction hypothesis, applied in the context of the corresponding premise of $t$, gives $p'$ with $p \Redb p'$ and $s' \annirr p'$, where $s'$ is the corresponding subterm of $t'$. Let $u'$ be obtained from $u$ by replacing each such $p$ by $p'$, and keeping the annotations of $u$. Then $u \Redb u'$, by the congruence rule and reflexivity of $\Redb$. Moreover, each annotation $b$ of $u$ is convertible to the corresponding annotation $a$ of $t$, which is convertible to its reduct $a'$ in $t'$ by \cref{lem:pbeta-sr}, so that $\Gamma \vdash t' \annirr u'$.
-    \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q}$ and $t' = p'[q'/x]$ with $p \Redb p'$ and $q \Redb q'$. By definition of $\annirr$, $u = \app{i}{j}{x}{A_0}{B_0}{(\lam{i'}{j'}{x}{A_0'}{B_0'}{p_0})}{q_0}$ with $\Gamma, x :_{i'} A' \vdash p \annirr p_0$ and $\Gamma \vdash q \annirr q_0$.
-    By inversion and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $\Gamma \vdash A \equiv A' : \Univ{i}$, $\Gamma, x :_i A' \vdash_j p : B'$ and $\Gamma \vdash_i q : A$.
-    By the induction hypothesis, $p_0 \Redb p_0'$ with $\Gamma, x :_i A' \vdash p' \annirr p_0'$, and $q_0 \Redb q_0'$ with $\Gamma \vdash q' \annirr q_0'$.
-    We take $u' := p_0'[q_0'/x]$, so that $u \Redb u'$ by the functional $\beta$-rule. Since $\Gamma \vdash_i q' : A'$ by \cref{lem:pbeta-sr} and the conversion rule, and $p'$ is well typed by \cref{lem:pbeta-sr}, \cref{lem:annirr-subst} gives $\Gamma \vdash t' = p'[q'/x] \annirr u'$.
-    \item Case of a product $\beta$-rule. Then $t = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{p_1}{p_2}}$ and $t' = p_k'$ with $p_k \Redb p_k'$, and $u = \proj{k}{i}{j}{x}{A_0}{B_0}{\pairt{i'}{j'}{x}{A_0'}{B_0'}{q_1}{q_2}}$ with $\Gamma \vdash p_k \annirr q_k$. By the induction hypothesis, $q_k \Redb q_k'$ with $\Gamma \vdash p_k' \annirr q_k'$, and we take $u' := q_k'$.
-    \item Case of the first recursor $\beta$-rule. Similar to the previous one.
-    \item Case of the second recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b}$ and
-    \[
-      t' = b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y],
-    \]
-    and $u = \rec{l}{z}{P_0}{\suc\,n_0}{a_0}{x}{y}{b_0}$ with $\Gamma, z :_0 \Nat \vdash P \annirr P_0$, $\Gamma \vdash n \annirr n_0$, $\Gamma \vdash a \annirr a_0$ and $\Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \annirr b_0$. The induction hypothesis gives $P_0'$, $n_0'$, $a_0'$ and $b_0'$, and we take $u' := b_0'[n_0'/x, \rec{l}{z}{P_0'}{n_0'}{a_0'}{x}{y}{b_0'}/y]$, so that $u \Redb u'$ by the second recursor $\beta$-rule. The two recursors are related by $\annirr$, using \cref{lem:annirr-basic}(3) and the convertibility of $P$ and $P'$ for the context of $b'$, and we conclude by \cref{lem:annirr-subst}. \qedhere
-  \end{itemize}
-\end{proof}
-
-\section{$\eta$-postponement}\label{sec:postponement}
-
-We now show that $\eta$-expansions can be postponed after $\beta$-reductions, first for parallel reductions, and then in reductions to long normal forms. Together with confluence, this shows that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head (\cref{sec:known-head}), which reflects the behaviour of the algorithm: it computes weak head normal forms by $\beta$-reduction, and $\eta$-expands.
-The diamond properties, the commutation and confluence relate terms by syntactic equality. This is no longer the case for $\eta$-postponement. The reason is that an expansion along a negative canonical type can replace the annotations of an introduction by the components of the negative canonical type, which are only convertible to them, and this change cannot be reproduced by reducing the source, as the following example shows. In the dependent setting, $\eta$-postponement thus only holds up to annotation irrelevance.
-
-\begin{remark}\label{rem:postponement-annirr}
-  In this example, we only write the annotations $A$ and $A'$, and leave the other annotations and the levels implicit.
-  Let $A := \Nat$ and $A' := (\lambda y.\,y)\,\Nat$, so that $A' \Redb A$ and $\vdash A \equiv A' : \Univ{0}$, and let $t := \lambda x{:}A.\,x$, of type $\Pi(x : A).\,\Nat$. Since $\Pi(x : A').\,\Nat$ is a negative canonical type convertible to this type,
-  \[
-    \lambda x{:}A.\,x
-    \;\Rede\;
-    \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x
-    \;\Redb\;
-    \lambda x{:}A'.\,x =: u.
-  \]
-  However, there is no $v$ such that $t \Reddb v \Redde u$.
-  Indeed, $t$ is $\beta$-normal, so $v = t$, and assuming \cref{hyp:injectivity}, the subterms of $t$, of types $\Univ{0}$ and $\Nat$, are never expanded, so the $\eta$-reducts of $t$ are $t$ itself and abstractions whose body is an application.
-  On the other hand, $\vdash_0 t \annirr u : \Pi(x : A).\,\Nat$, since $A$ and $A'$ are convertible.
-\end{remark}
-
-\subsection{Complete developments and expansions}
-
-The witnesses of postponement are complete developments: to postpone the expansions of $\Gamma \vdash_l t \Rede t_1 : T$ after a step $t_1 \Redb u$, we first take the complete development of $t$, and then perform the expansions of $t_1$ that survive in $\cd{t_1}$. This relies on the fact that complete developments absorb the expansions of introductions: for instance, leaving annotations implicit, $\cd{(\lambda z.(\lambda x.s)\,z)} = \lambda z.\cd{s}[z/x]$, which is $\cd{(\lambda x.s)}$ up to $\alpha$-equivalence. In the dependent setting, this only holds up to annotation irrelevance, because the annotations of $\cd{\etaexp{\nu}{m}}$ come from $\nu$, and not from $m$.
-In the rest of this section, we use without mention that, assuming \cref{hyp:injectivity}, well-typed terms are convertible to their complete developments (\cref{lem:triangle}). In particular, if $\negh{\Gamma}{T}{\nu}$, then $\Gamma \vdash \nu \equiv \cd{\nu} : \Univ{l_\nu}$ and $\negh{\Gamma}{T}{\cd{\nu}}$, since the components of $\nu$ are well typed by validity and inversion.
-
-\begin{lemma}[Complete developments absorb expansions]\label{lem:cd-eta}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l m : T$.
-  \begin{enumerate}
-    \item If $\negh{\Gamma}{T}{\nu}$ and $m$ is an introduction, then $\Gamma \vdash_l \cd{\etaexp{\nu}{m}} \annirr \cd{m} : T$.
-    \item If $\negh{\Gamma}{T}{\nu}$ and $m$ is not an introduction, then $\cd{\etaexp{\nu}{m}} = \etaexp{\cd{\nu}}{\cd{m}}$, and thus $\Gamma \vdash_l \cd{\etaexp{\nu}{m}} \annirr \etaexp{\nu}{\cd{m}} : T$.
-    \item If $\negh{\Gamma}{T}{\overline{\nu}}$, then $\Gamma \vdash_l \cd{\etaexp{\overline{\nu}}{m}} \annirr \etaexp{\overline{\nu}'}{\cd{m}} : T$, where $\overline{\nu}' := \varepsilon$ if $\overline{\nu} = \varepsilon$ or $m$ is an introduction, and $\overline{\nu}' := \nu_n$ if $\overline{\nu} = \nu_1 \ldots \nu_n$ with $n \geq 1$ and $m$ is not an introduction.
-    \item If $T = \Pit{i}{j}{x}{A}{B}$, $\negh{\Gamma}{T}{\overline{\nu}}$ and $\Gamma \vdash_i q : A$, then $\Gamma \vdash_j \cd{(\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{m}}{q})} \annirr \cd{(\app{i}{j}{x}{A}{B}{m}{q})} : B[q/x]$, and these two terms are equal if $m$ is an abstraction. Similarly, if $T = \Sigt{i}{j}{x}{A}{B}$ and $\negh{\Gamma}{T}{\overline{\nu}}$, then $\Gamma \vdash_{l_k} \cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{m}})} \annirr \cd{(\proj{k}{i}{j}{x}{A}{B}{m})} : S_k$, where $l_1 := i$, $S_1 := A$, $l_2 := j$ and $S_2 := B[\proj{1}{i}{j}{x}{A}{B}{m}/x]$, and these two terms are equal if $m$ is a pair.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By inversion and \cref{hyp:injectivity}, $m$ is an introduction of the type former of $\nu$, with the same levels, and with annotations convertible to the components of $\nu$.
-  If $\nu = \Pit{i}{j}{x}{C}{D}$, then $m = \lam{i}{j}{y}{A}{B}{r}$ with $\Gamma \vdash A \equiv C : \Univ{i}$ and $\Gamma, y :_i A \vdash B \equiv D[y/x] : \Univ{j}$. As $x \notin \FV(m)$, we have $\cd{(\app{i}{j}{x}{C}{D}{m}{x})} = \cd{r}[x/y]$, and thus, by $\alpha$-equivalence,
-  \[
-    \cd{\etaexp{\nu}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{r}[x/y]} = \lam{i}{j}{y}{\cd{C}}{\cd{D}[y/x]}{\cd{r}}
-    \qquad
-    \cd{m} = \lam{i}{j}{y}{\cd{A}}{\cd{B}}{\cd{r}}
-  \]
-  whose annotations are convertible. Moreover, $\cd{r}$ is well typed in $\Gamma, y :_i A$, and thus in $\Gamma, y :_i \cd{C}$ by context conversion, so $\Gamma, y :_i \cd{C} \vdash \cd{r} \annirr \cd{r}$ by \cref{lem:annirr-basic}(1), and $\Gamma \vdash \cd{\etaexp{\nu}{m}} \annirr \cd{m}$.
-  If $\nu = \Sigt{i}{j}{x}{C}{D}$, then $m = \pairt{i}{j}{x}{A}{B}{a}{b}$, and $\cd{\etaexp{\nu}{m}} = \pairt{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{a}}{\cd{b}}$, while $\cd{m} = \pairt{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{a}}{\cd{b}}$.
-  If $\nu = \Unitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
-
-  (2) If $\nu = \Pit{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{\nu}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{\nu}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\Sigma$ is similar, and if $\nu = \Unitl{l}$, both sides are $\tunitl{l}$.
-  The second part follows by \cref{lem:annirr-eta}, since $\negh{\Gamma}{T}{\cd{\nu}}$, $\cconv{\Gamma}{\cd{\nu}}{\nu}$ by \cref{hyp:injectivity}, and $\Gamma \vdash_l \cd{m} \annirr \cd{m} : T$ by \cref{lem:annirr-basic}(1).
-
-  (3) If $\overline{\nu} = \varepsilon$, this is \cref{lem:annirr-basic}(1). Otherwise, let $\overline{\nu} = \nu_1 \ldots \nu_n$. For $1 \leq k < n$, the term $\etaexp{\nu_{k+1} \ldots \nu_n}{m}$ is an introduction of type $T$ in $\Gamma$, by \cref{lem:iterated}(4), so by (1), $\Gamma \vdash \cd{\etaexp{\nu_k \ldots \nu_n}{m}} \annirr \cd{\etaexp{\nu_{k+1} \ldots \nu_n}{m}}$. By transitivity (\cref{lem:annirr-equiv}), $\Gamma \vdash \cd{\etaexp{\overline{\nu}}{m}} \annirr \cd{\etaexp{\nu_n}{m}}$, and we conclude by (1) if $m$ is an introduction, and by (2) otherwise.
-
-  (4) By induction on $\overline{\nu}$. If $\overline{\nu} = \varepsilon$, this is reflexivity. Otherwise, let $\overline{\nu} = \nu\,\overline{\nu}_0$. Since $\negh{\Gamma}{T}{\nu}$, by \cref{hyp:injectivity}, $\nu = \Pit{i}{j}{x}{C}{D}$ with $C$ and $D$ convertible to $A$ and $B$, so $\etaexp{\nu}{\etaexp{\overline{\nu}_0}{m}}$ is an abstraction, and
-  \[
-    \cd{(\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{m}}{q})} = \cd{(\app{i}{j}{x}{C}{D}{\etaexp{\overline{\nu}_0}{m}}{x})}[\cd{q}/x].
-  \]
-  If $\etaexp{\overline{\nu}_0}{m}$ is an abstraction $\lam{i}{j}{y}{C'}{D'}{r}$, which is the case if $\overline{\nu}_0 \neq \varepsilon$ by the same argument, this is $\cd{r}[x/y][\cd{q}/x] = \cd{r}[\cd{q}/y] = \cd{(\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}_0}{m}}{q})}$, and we conclude by the induction hypothesis.
-  Otherwise, $\overline{\nu}_0 = \varepsilon$ and $m$ is not an abstraction, and this is $\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{\cd{q}}$, which is related by $\annirr$ to $\app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{m}}{\cd{q}} = \cd{(\app{i}{j}{x}{A}{B}{m}{q})}$, since their annotations are convertible.
-  Projections are treated in the same way, using that $\cd{(\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{p}})} = \cd{(\proj{k}{i}{j}{x}{C}{D}{p})}$ for $\nu = \Sigt{i}{j}{x}{C}{D}$.
-\end{proof}
-
-\begin{theorem}[Parallel $\eta$-postponement]\label{thm:parallel-postponement}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede t_1 : T$ and $t_1 \Redb u$, then $t \Redb \cd{t}$, $\Gamma \vdash_l \cd{t} \Rede w : T$, $\Gamma \vdash_l w \annirr \cd{t_1} : T$ and $u \Redb \cd{t_1}$ for some $w$.
-  \[
-    \begin{tikzcd}[row sep=large, column sep=large]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
-    \end{tikzcd}
-  \]
-\end{theorem}
-\begin{proof}
-  By \cref{lem:triangle}, $t \Redb \cd{t}$, and since $t_1 \Redb u$, the triangle property gives $u \Redb \cd{t_1}$:
-  \[
-    \begin{tikzcd}[row sep=large, column sep=large]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta"'] & t_1 \arrow[r, Rightarrow, "\beta"] \arrow[dr, Rightarrow, dashed, "\beta" description] & u \arrow[d, Rightarrow, dashed, "\beta"] \\
-      \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] & w \arrow[r, dashed, no head, "\annirr"] & \cd{t_1}
-    \end{tikzcd}
-  \]
-  Therefore, it suffices to prove the left part of the diagram: if $\Gamma \vdash_l t \Rede t_1 : T$, then $\Gamma \vdash_l \cd{t} \Rede w : T$ and $\Gamma \vdash_l w \annirr \cd{t_1} : T$ for some $w$.
-  We show it by induction on the size of $t$, generalising over $\Gamma$, $l$, $T$ and $t_1$.
-  By \cref{lem:peta-inversion}, $t_1 = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, where $\Gamma \vdash_l t \Rede c : T$ by a congruence rule followed by conversions.
-  We first show that $\Gamma \vdash_l \cd{t} \Rede w_c : T$ and $\Gamma \vdash w_c \annirr \cd{c}$ for some $w_c$.
-  Then, by \cref{lem:cd-eta}(3), $\Gamma \vdash \cd{t_1} \annirr \etaexp{\overline{\nu}'}{\cd{c}}$, where $\overline{\nu}'$ is either empty or the last element of $\overline{\nu}$, so that $\negh{\Gamma}{T}{\overline{\nu}'}$. We take $w := \etaexp{\overline{\nu}'}{w_c}$. Then $\Gamma \vdash_l \cd{t} \Rede w : T$ by \cref{lem:stacking}(1), and $\Gamma \vdash_l w \annirr \etaexp{\overline{\nu}'}{\cd{c}} : T$ by \cref{lem:annirr-eta}, along the same negative canonical type, if $\overline{\nu}'$ is not empty, so $\Gamma \vdash w \annirr \cd{t_1}$ by \cref{lem:annirr-equiv}.
-
-  To construct $w_c$, we keep in $w_c$ the annotations of $\cd{t}$. They are convertible to the corresponding annotations of $\cd{c}$, since both are convertible to the ones of $t$, by \cref{lem:peta-basic}(2) for $c$. Moreover, the premises needed to apply the congruence rules of $\Rede$ to $\cd{t}$ are obtained from the ones of $t$ by context conversion and the conversion rule, as in the proof of \cref{thm:commutation}, and the results of the induction hypothesis are moved from the contexts of the premises of $t$ to the ones of the rules of $\annirr$ by \cref{lem:annirr-basic}(3).
-  We proceed by cases on $t$.
-  \begin{itemize}
-    \item Case of a variable or of a constructor without arguments. Then $c = t = \cd{t}$, and we take $w_c := t$.
-    \item Case of a type former, of an introduction, or of a recursor whose principal argument is neither $\zero$ nor of the form $\suc\,m$. Then $\cd{t}$ is obtained by applying $\cd{(-)}$ to the immediate subterms of $t$, and similarly for $c$, whose principal argument is then neither $\zero$ nor a successor by \cref{rem:peta-nat}. For each immediate subterm $s$ of $t$ which is not an annotation, the induction hypothesis applied to $s \Rede s_1$, where $s_1$ is the corresponding subterm of $c$, gives $w_s$ with $\cd{s} \Rede w_s$ and $w_s \annirr \cd{s_1}$. We let $w_c$ be obtained from $\cd{t}$ by replacing each $\cd{s}$ by $w_s$, and conclude by the congruence rules of $\Rede$ and $\annirr$.
-    \item Case $t = \app{i}{j}{x}{A}{B}{s}{q}$. Then $c = \app{i}{j}{x}{A_1}{B_1}{s_1}{q_1}$ with $\Gamma \vdash_{i \vee j} s \Rede s_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $s_1 = \etaexp{\overline{\mu}}{d}$ for some $\overline{\mu}$ and some $d$ such that $\Gamma \vdash_{i \vee j} s \Rede d : \Pit{i}{j}{x}{A}{B}$ by a congruence rule followed by conversions, so $d$ has the same constructor as $s$. The annotations $A_1$ and $B_1$ are convertible to $A$ and $B$, so $\Gamma \vdash_{i \vee j} d : \Pit{i}{j}{x}{A_1}{B_1}$, $\negh{\Gamma}{\Pit{i}{j}{x}{A_1}{B_1}}{\overline{\mu}}$ and $\Gamma \vdash_i q_1 : A_1$ by the conversion rules, and by \cref{lem:cd-eta}(4), $\Gamma \vdash \cd{c} \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})}$, and these terms are equal if $d$ is an abstraction.
-    \begin{itemize}
-      \item If $s = \lam{i'}{j'}{x}{A'}{B'}{p}$, then $d = \lam{i'}{j'}{x}{A''}{B''}{p_1}$ with $\Gamma, x :_{i'} A' \vdash_{j'} p \Rede p_1 : B'$, and by \cref{hyp:injectivity}, $i = i'$, $j = j'$ and $A'$ is convertible to $A$. Thus $\cd{t} = \cd{p}[\cd{q}/x]$ and $\cd{c} = \cd{p_1}[\cd{q_1}/x]$.
-      By the induction hypothesis, $\Gamma, x :_i A' \vdash_j \cd{p} \Rede w_p : B'$ with $w_p \annirr \cd{p_1}$, and $\Gamma \vdash_i \cd{q} \Rede w_q : A$ with $w_q \annirr \cd{q_1}$. We take $w_c := w_p[w_q/x]$. Then $\Gamma \vdash_l \cd{t} \Rede w_c : T$ by \cref{lem:peta-subst} and the conversion rule, and $\Gamma \vdash w_c \annirr \cd{c}$ by \cref{lem:annirr-subst}.
-      \item Otherwise, $s$ and $d$ are not abstractions, so $\cd{t} = \app{i}{j}{x}{\cd{A}}{\cd{B}}{\cd{s}}{\cd{q}}$ and $\cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} = \app{i}{j}{x}{\cd{A_1}}{\cd{B_1}}{\cd{d}}{\cd{q_1}}$. The induction hypothesis, applied to $s \Rede d$ and $q \Rede q_1$, gives $w_s$ and $w_q$, and we take $w_c := \app{i}{j}{x}{\cd{A}}{\cd{B}}{w_s}{w_q}$. Then $\cd{t} \Rede w_c$ by the congruence rule, and $w_c \annirr \cd{(\app{i}{j}{x}{A_1}{B_1}{d}{q_1})} \annirr \cd{c}$.
-    \end{itemize}
-    \item Case $t = \proj{k}{i}{j}{x}{A}{B}{s}$. Similarly, by \cref{lem:peta-inversion} and \cref{lem:cd-eta}(4), distinguishing whether $s$ is a pair or not.
-    \item Case $t = \rec{l}{z}{P}{n}{a}{x}{y}{b}$ with $n = \zero$ or $n = \suc\,m$. Then $c = \rec{l}{z}{P_1}{n_1}{a_1}{x}{y}{b_1}$, and by \cref{rem:peta-nat}, $n_1 = \zero$ if $n = \zero$, and $n_1 = \suc\,m_1$ with $\Gamma \vdash_0 m \Rede m_1 : \Nat$ if $n = \suc\,m$.
-    In the first case, $\cd{t} = \cd{a}$ and $\cd{c} = \cd{a_1}$, and we conclude by the induction hypothesis and the conversion rule.
-    In the second case, $\cd{t} = \cd{b}[\cd{m}/x, \rec{l}{z}{\cd{P}}{\cd{m}}{\cd{a}}{x}{y}{\cd{b}}/y]$ and $\cd{c} = \cd{b_1}[\cd{m_1}/x, \rec{l}{z}{\cd{P_1}}{\cd{m_1}}{\cd{a_1}}{x}{y}{\cd{b_1}}/y]$. The induction hypothesis gives $w_P$, $w_m$, $w_a$ and $w_b$, and we take $w_c := w_b[w_m/x, \rec{l}{z}{w_P}{w_m}{w_a}{x}{y}{w_b}/y]$. We conclude by the congruence rule for recursors and \cref{lem:peta-subst} for $\Rede$, and by the rule for recursors and \cref{lem:annirr-subst} for $\annirr$. \qedhere
-  \end{itemize}
-\end{proof}
-
-
-In the example of \cref{rem:postponement-annirr}, with $t_1 := \lambda x{:}A'.\,(\lambda x{:}A.\,x)\,x$, we have $\cd{t} = t = \cd{t_1}$, so the diagram closes on the nose with $w := t$, because the annotation $A'$ of the negative canonical type $\beta$-reduces to the annotation $A$ of $t$. The final annotation irrelevance step is needed when the components of the negative canonical type are only convertible to the annotations of the expanded introduction.
-
-\subsection{Postponement in reduction sequences}\label{sec:normal-outside}
-
-We now postpone the expansions in sequences of parallel reductions.
-
-In the following lemma, we consider the restrictions of $\Redb$ and $\Rede$ to terms of type $T$ in $\Gamma$, at level $l$, and we write $\Red_\beta^n$ for the $n$-fold composition of the first one. By \cref{lem:pbeta-sr}, a sequence of $\Redb$-steps from a term of type $T$ in $\Gamma$ only goes through terms of this type.
-
-\begin{lemma}\label{lem:postpone-normal}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \Rede u : T$ and $u \Reddb v$, then $t \Reddb v'$, $\Gamma \vdash_l v' \Rede s' : T$, $v \Reddb s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v'$, $s'$ and $s''$.
-  \[
-    \begin{tikzcd}
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v' \arrow[r, Rightarrow, dashed, "\eta"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  Let $n$ be the number of steps of $u \Reddb v$. We proceed by induction on $n$, generalising over $t$, $u$ and $v$.
-  If $n = 0$, we take $v' := t$ and $s' := s'' := u$, since $u = v$ and $\Gamma \vdash u \annirr u$ by \cref{lem:annirr-basic}(1) and \cref{lem:peta-basic}(2).
-  Otherwise, $u \Redb c \mathrel{\Red_\beta^{n-1}} v$ for some $c$. We build the following diagram, where each face is labelled with the result that closes it.
-  \[
-    \postponementtiling{\labelcref{thm:parallel-postponement}}{\labelcref{thm:pbeta-diamond}}{\labelcref{lem:annirr-pbeta}}{i.h.}
-  \]
-  \begin{itemize}
-    \item By \cref{thm:parallel-postponement} applied to $t \Rede u \Redb c$, we have $t \Redb \cd{t} \Rede w$, $\Gamma \vdash w \annirr \cd{u}$ and $c \Redb \cd{u}$.
-    \item By \cref{lem:strip} applied to $c \Redb \cd{u}$ and $c \mathrel{\Red_\beta^{n-1}} v$, using \cref{thm:pbeta-diamond}, we have $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $v \Redb d$ for some $d$.
-    \item By \cref{lem:annirr-pbeta} applied $n - 1$ times to $\cd{u} \mathrel{\Red_\beta^{n-1}} d$ and $\Gamma \vdash \cd{u} \annirr w$, which holds by \cref{lem:annirr-equiv}, we have $w \mathrel{\Red_\beta^{n-1}} d'$ and $\Gamma \vdash d \annirr d'$ for some $d'$.
-    \item By the induction hypothesis applied to $\cd{t} \Rede w \mathrel{\Red_\beta^{n-1}} d'$, we have $\cd{t} \Reddb v' \Rede s'$, $d' \Reddb f$ and $\Gamma \vdash s' \annirr f$ for some $v'$, $s'$ and $f$.
-    \item By \cref{lem:annirr-pbeta} applied to each step of $d' \Reddb f$ and to $\Gamma \vdash d' \annirr d$, we have $d \Reddb s''$ and $\Gamma \vdash f \annirr s''$ for some $s''$.
-  \end{itemize}
-  We conclude since $t \Redb \cd{t} \Reddb v'$, $v \Redb d \Reddb s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
-\end{proof}
-
-The final $\beta$-reduction of $v$ comes from the final $\beta$-step of \cref{thm:parallel-postponement}. Iterating the lemma, we can postpone all the expansions of a sequence, up to a $\beta$-reduct of its target.
-
-\begin{lemma}[$\eta$-postponement up to $\beta$-reducts of the target]\label{lem:postponement-gen}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t : T$. If $\Gamma \vdash_l t \Redbes s : T$, then $t \Reddb v$, $\Gamma \vdash_l v \Redde s' : T$, $s \Reddb s''$ and $\Gamma \vdash_l s' \annirr s'' : T$ for some $v$, $s'$ and $s''$.
-  \[
-    \begin{tikzcd}[column sep=3em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  By induction on the length of the sequence. If it is empty, then $t = s$, and we take $v := s' := s'' := s$, using \cref{lem:annirr-basic}(1).
-  Otherwise, its first step goes from $t$ to some $a$, and $\Gamma \vdash_l a \Redbes s : T$, where $\Gamma \vdash_l a : T$ by validity, since both kinds of steps imply conversion (\cref{lem:peta-basic}(2)), and by the induction hypothesis, $a \Reddb b \Redde b_1$, $s \Reddb b_2$ and $\Gamma \vdash b_1 \annirr b_2$ for some $b$, $b_1$ and $b_2$.
-  If $t \Redb a$, we conclude with $v := b$, $s' := b_1$ and $s'' := b_2$.
-  If $\Gamma \vdash_l t \Rede a : T$, we build the following diagram, where all the terms of the top three rows have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
-  \[
-    \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[ddd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, "\text{\scriptsize\labelcref{lem:postpone-normal}}"{xshift=-6pt}] & a \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize i.h.}"] & & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      & b \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & b_1 \arrow[r, dashed, no head, "\annirr"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:annirr-pbeta}}"] & b_2 \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      & c' \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{prop:peta-simulation}}"] & d \arrow[r, dashed, no head, "\annirr"] \arrow[d, dashed, no head, "\annirr"] & s'' \\
-      v \arrow[r, Rightarrow, dashed, "\eta"'] & c \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' &
-    \end{tikzcd}
-  \]
-  \begin{itemize}
-    \item By \cref{lem:postpone-normal} applied to $t \Rede a \Reddb b$, we have $t \Reddb v \Rede c$, $b \Reddb c'$ and $\Gamma \vdash c \annirr c'$ for some $v$, $c$ and $c'$.
-    \item By \cref{lem:strip} applied to each step of $b \Reddb c'$ and to $b \Redde b_1$, using \cref{thm:commutation}, we have $c' \Redde d$ and $b_1 \Reddb d$ for some $d$.
-    \item By \cref{prop:peta-simulation} applied to each step of $c' \Redde d$ and to $\Gamma \vdash c' \annirr c$, which holds by \cref{lem:annirr-equiv}, we have $c \Redde s'$ and $\Gamma \vdash d \annirr s'$ for some $s'$.
-    \item By \cref{lem:annirr-pbeta} applied to each step of $b_1 \Reddb d$ and to $\Gamma \vdash b_1 \annirr b_2$, we have $b_2 \Reddb s''$ and $\Gamma \vdash d \annirr s''$ for some $s''$.
-  \end{itemize}
-  We conclude since $v \Rede c \Redde s'$, $s \Reddb b_2 \Reddb s''$ and $\Gamma \vdash s' \annirr s''$ by \cref{lem:annirr-equiv}.
-\end{proof}
-
-By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot be avoided. The final $\beta$-reduction of the target cannot be avoided either, as the following example shows.
-
-\begin{remark}\label{rem:postponement-products}
-  In this example, we leave the annotations and the levels implicit; they are $\Nat$, $x.\Nat$ and $0$.
-  Let $\Gamma := y_1 :_0 \Nat, y_2 :_0 \Nat$ and $t := \pair{y_1}{y_2}$, of type $\Nat \times \Nat$. Then
-  \[
-    \Gamma \vdash_0 t \Rede \pair{\pi_1\,t}{\pi_2\,t} : \Nat \times \Nat
-    \qquad\text{and}\qquad
-    \pair{\pi_1\,t}{\pi_2\,t} \Redb \pair{y_1}{\pi_2\,t} =: s.
-  \]
-  However, there are no $v$ and $s'$ such that $t \Reddb v$, $\Gamma \vdash_0 v \Redde s' : \Nat \times \Nat$ and $\Gamma \vdash_0 s' \annirr s : \Nat \times \Nat$.
-  Indeed, $t$ is $\beta$-normal, so $v = t$. Assuming \cref{hyp:injectivity}, the type $\Nat$ is not negative, so the only position of $t$ that can be expanded is the root. As long as the root is not expanded, the term remains $t$, whose second component $y_2$ differs from the one of $s$. Once it is expanded, the first component of the root pair is a projection, which never becomes a variable again through further expansions, while the first component of $s$ is $y_1$. Since annotation irrelevance only relates terms with the same constructors, no $\eta$-expansion of $t$ is related to $s$.
-  The problem is that the expansion $t \Rede \pair{\pi_1\,t}{\pi_2\,t}$ duplicates $t$, and the $\beta$-step then acts on only one of the copies. This is also why \cref{thm:parallel-postponement} needs a final $\beta$-step on the right: here, $s \Redb t$, by contracting the redex left in the second copy.
-\end{remark}
-
-\section{Weak head normal forms at non-negative types}\label{sec:known-head}
-
-We now deduce from confluence and $\eta$-postponement that a term convertible to a weak head normal form $w$, at a non-negative type, $\beta$-reduces to a term related to $w$ by head comparison (\cref{def:spine-cmp}). With weak head factorisation, this gives the weak head normal forms needed by the algorithm (\cref{lem:known-head-whnf}), both for the terms it normalises and for the types at which it normalises them.
-Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
-The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
-
-\begin{lemma}[Head comparison of reducts]\label{lem:spine-cmp-reducts}
-  Assume \cref{hyp:injectivity}, and let $w$ be a weak head normal form.
-  \begin{enumerate}
-    \item If $\Gamma \vdash_l w : T$ and $w \Reddb w'$, then $\Gamma \vdash w \sim w'$. In particular, $\Gamma \vdash w \sim w$.
-    \item If $T$ is non-negative, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \Redde w : T$, then $\Gamma \vdash v \sim w$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of weak head normal forms are weak head normal forms, it suffices to consider a single step $w \Redb w'$, including the case $w' = w$ given by reflexivity of $\Redb$. The step is given by a congruence rule. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
-  (2) By induction on the length of the sequence. If it is empty, $\Gamma \vdash v \sim v$ by (1). Otherwise, $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \Redde w : T$, and the induction hypothesis gives $\Gamma \vdash v' \sim w$, so that $v'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), of type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2). By \cref{lem:spine-cmp-basic}(2), it suffices to show $\Gamma \vdash v \sim v'$.
-  By \cref{lem:peta-inversion}, $v' = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Rede c : T$ is given by a congruence rule followed by conversions. Since $T$ is not negative, $v'$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = v'$. Hence $v$ is built with the same constructor and levels as $v'$, and its immediate subterms are related to the ones of $v'$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $v'$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim v'$.
-  If $v'$ is a spine, we show $\Gamma \vdash v \simne v'$ by induction on $v'$, for every type at which $\Gamma \vdash_l v \Rede v' : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $v'$, its principal argument is related to the one of $v'$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $v'$.
-\end{proof}
-
-Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
-
-\begin{lemma}[Postponement to weak head normal forms]\label{lem:postponement-whnf}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \Redbes w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
-  \[
-    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & & w \\
-      & v \arrow[ur, dashed, no head, "\sim"'] &
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  By \cref{lem:postponement-gen}, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
-  \[
-    \begin{tikzcd}[column sep=3em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & w \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
-    \end{tikzcd}
-  \]
-  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash w \sim s''$, so $s''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s'' \sim s'$, so $s'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v \sim s'$. Hence $t \Reddb v$ with $\Gamma \vdash v \sim w$, by \cref{lem:spine-cmp-basic}(2).
-\end{proof}
-
-\begin{lemma}[Reducts of spines at non-negative types]\label{lem:spine-reducts}
-  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ is a spine and $\Gamma \vdash_l S \Redbes u : T$, then $u \Reddb S'$ for a spine $S'$.
-\end{lemma}
-\begin{proof}
-  We show, by induction on the length of the sequence, that $u \Reddb S'$ for a spine $S'$. If the sequence is empty, then $u = S$. Otherwise, $\Gamma \vdash_l S \Redbes t : T$ and the last step goes from $t$ to $u$, and the induction hypothesis gives $t \Reddb S_1$ for a spine $S_1$.
-  \begin{itemize}
-    \item If $t \Redb u$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $u \Reddb s$ and $S_1 \Redb s$ for some $s$, which is a spine.
-    \item If $\Gamma \vdash_l t \Rede u : T$, then by \cref{lem:strip}, using \cref{thm:commutation}, $u \Reddb s$ and $\Gamma \vdash_l S_1 \Rede s : T$ for some $s$. By \cref{lem:spine-expansions}, $s = \etaexp{\overline{\nu}}{c}$ with $c \Reddb S'$ for a spine $S'$, where $\overline{\nu}$ is empty since $T$ is not negative. Hence $u \Reddb s = c \Reddb S'$, as in the following diagram.
-    \[
-      \begin{tikzcd}[row sep=2.6em, column sep=3.4em]
-        S \arrow[r, Rightarrow, "\beta\eta^*"] & t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:commutation}}"] & u \arrow[d, Rightarrow, dashed, "\beta^*"] & \\
-        & S_1 \arrow[r, Rightarrow, dashed, "\eta"'] & s \arrow[r, Rightarrow, dashed, "\beta^*"', "\text{\scriptsize\labelcref{lem:spine-expansions}}"] & S'
-      \end{tikzcd}
-    \]
-  \end{itemize}
-  Note that this fails at negative types: a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine.
-\end{proof}
-
-\begin{lemma}[Reducts of weak head normal forms]\label{lem:whnf-reducts}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l w \Redbes u : T$, then $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$:
-  \[
-    \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      w \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, no head, "\sim"'] & u \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      & w'
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  The term $w$ has type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), so it is a canonical type, $\zero$, a successor or a spine.
-  We first show that $u \Reddb w'$ for a weak head normal form $w'$.
-  If $w$ is a canonical type, $\zero$ or a successor, then no step of the sequence takes place at the root, since $w$ is not a $\beta$-redex and $T$ is not negative. Hence, by \cref{lem:pbeta-basic}(1) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $u$ is built with the same constructor and levels as $w$, and we take $w' := u$.
-  If $w$ is a spine, this is \cref{lem:spine-reducts}.
-  Then $\Gamma \vdash_l w \Redbes w' : T$, by \cref{lem:pbeta-sr}, so by \cref{lem:postponement-whnf}, $w \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w'$. Moreover, $\Gamma \vdash w \sim v$ by \cref{lem:spine-cmp-reducts}(1), and we conclude by \cref{lem:spine-cmp-basic}(2).
-\end{proof}
-
-\begin{lemma}[Terms convertible to a weak head normal form]\label{lem:known-head}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
-  \[
-    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
-      t \arrow[rr, no head, "\equiv"] \arrow[dr, Rightarrow, dashed, "\beta^*"'] & & w \\
-      & v \arrow[ur, dashed, no head, "\sim"'] &
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \Redbes u : T$ and $\Gamma \vdash_l w \Redbes u : T$ for some $u$. By \cref{lem:whnf-reducts}, $u \Reddb w'$ for some $w'$ with $\Gamma \vdash w \sim w'$, so that $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and $\Gamma \vdash_l t \Redbes w' : T$ by \cref{lem:pbeta-sr}. By \cref{lem:postponement-whnf}, $t \Reddb v$ for some $v$ with $\Gamma \vdash v \sim w'$, as in the following diagram, and we conclude by \cref{lem:spine-cmp-basic}(2).
-  \[
-    \begin{tikzcd}[row sep=2.8em, column sep=5em]
-      t \arrow[rr, no head, "\equiv"] \arrow[rr, phantom, "\text{\scriptsize\labelcref{cor:church-rosser}}"{yshift=-14pt}] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, Rightarrow, dashed, "\beta^*"'] \arrow[ddr, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & & w \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[ddl, dashed, no head, bend left=40, "\sim"] \\
-      & u \arrow[d, Rightarrow, dashed, "\beta^*"] \arrow[r, phantom, "\text{\scriptsize\labelcref{lem:whnf-reducts}}"{yshift=-6pt}] & {} \\
-      v \arrow[r, dashed, no head, "\sim"'] & w' &
-    \end{tikzcd}
-  \]
-\end{proof}
-
-\begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash S \equiv V : \Univ{l}$, then $S$ is not a spine or $V$ is not a canonical type.
-\end{corollary}
-\begin{proof}
-  If $V$ is a canonical type, then, since $\Univ{l}$ is non-negative, $S \Reddb v$ with $\Gamma \vdash v \sim V$, by \cref{lem:known-head}. If $S$ were a spine, then so would be $v$, since the $\beta$-reducts of spines are spines, and thus $V$, by \cref{lem:spine-cmp-basic}(1), which is impossible.
-\end{proof}
-
-In particular, assuming \cref{hyp:injectivity}, a type $T$ convertible to a positive canonical type or to a spine $V$ is non-negative: if $\negh{\Gamma}{T}{\nu}$, then $V$ is convertible to the negative canonical type $\nu$, which contradicts \cref{hyp:injectivity} if $V$ is a positive canonical type, and \cref{cor:spine-canonical} if $V$ is a spine. This applies to the types of the neutral long normal forms (\cref{def:long-nf}), which are thus not negative.
 
 \section{Weak head factorisation}\label{sec:w}
 
@@ -1856,6 +1281,243 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   The size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
 \end{remark}
 
+\section{Weak head reduction and $\eta$-expansion}\label{sec:w-eta}
+
+We now follow weak head reduction along parallel $\beta$-reduction, along annotation irrelevance, and along parallel $\eta$-expansion. These are the only interactions between the reductions needed in \cref{sec:known-head}: there, a term convertible to a weak head normal form is related to it by a finite sequence of $\beta$-steps and $\eta$-steps (\cref{lem:conv-red}), and we follow weak head reduction along each of them.
+None of these results relies on confluence, on complete developments or on $\eta$-postponement.
+
+\subsection{Weak head reduction and parallel $\beta$-reduction}
+
+The following lemma is the classical commutation of weak head reduction and parallel reduction.
+
+\begin{lemma}\label{lem:w-pbeta}
+  If $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t \red_{\mathsf{w}}^{=} t'$ for some $t'$, where $\red_{\mathsf{w}}^{=}$ is the reflexive closure of $\red_{\mathsf{w}}$. Hence, if $a \red_{\mathsf{w}}^* s$ and $a \Redb t$, then $s \Redb t'$ and $t \red_{\mathsf{w}}^* t'$ for some $t'$.
+  \[
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      a \arrow[r, Rightarrow, "\beta"] \arrow[d, "\mathsf{w}"'] & t \arrow[d, dashed, "\mathsf{w}^{=}"] \\
+      a' \arrow[r, Rightarrow, dashed, "\beta"'] & t'
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  The second part follows from the first by induction on the length of $a \red_{\mathsf{w}}^* s$. We show the first part by induction on the derivation of $a \red_{\mathsf{w}} a'$.
+  \begin{itemize}
+    \item Case $a = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{m})}{q}$ and $a' = m[q/x]$. If the derivation of $a \Redb t$ ends with the functional $\beta$-rule, then $t = m'[q'/x]$ with $m \Redb m'$ and $q \Redb q'$, and we take $t' := t$, so that $a' \Redb t'$ by \cref{lem:pbeta-basic}(2). Otherwise, it ends with the congruence rule for applications, and by \cref{lem:pbeta-basic}(1), $t = \app{i}{j}{x}{A_1}{B_1}{(\lam{i'}{j'}{x}{A_1'}{B_1'}{m'})}{q'}$ with $m \Redb m'$ and $q \Redb q'$. We take $t' := m'[q'/x]$, so that $t \red_{\mathsf{w}} t'$, and $a' \Redb t'$ by \cref{lem:pbeta-basic}(2).
+    \item Cases of the product $\beta$-redexes and of the first recursor $\beta$-redex. Similar, without substitution.
+    \item Case $a = \rec{l}{z}{P}{\suc\,n}{p}{x}{y}{b}$ and $a' = b[n/x, r/y]$, with $r := \rec{l}{z}{P}{n}{p}{x}{y}{b}$. In both cases, the immediate subterms $P$, $n$, $p$ and $b$ reduce to some $P'$, $n'$, $p'$ and $b'$, and we take $t' := b'[n'/x, r'/y]$ with $r' := \rec{l}{z}{P'}{n'}{p'}{x}{y}{b'}$. Then $t = t'$ or $t \red_{\mathsf{w}} t'$, and $a' \Redb t'$ by \cref{lem:pbeta-basic}(2), using $r \Redb r'$.
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A}{B}{a_1}{q}$ and $a' = \app{i}{j}{x}{A}{B}{a_1'}{q}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $a_1$ is not an abstraction, which has no $\red_{\mathsf{w}}$-step, so $a \Redb t$ is given by the congruence rule: $t = \app{i}{j}{x}{A_1}{B_1}{t_1}{q_1}$ with $a_1 \Redb t_1$, and the annotations and $q$ reduce to the ones of $t$. By the induction hypothesis, $a_1' \Redb t_1'$ and $t_1 \red_{\mathsf{w}}^{=} t_1'$ for some $t_1'$, and we take $t' := \app{i}{j}{x}{A_1}{B_1}{t_1'}{q_1}$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\subsection{Weak head reduction and annotation irrelevance}
+
+\begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas}
+  If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i'}{j'}{x}{A'}{B'}{t}{u}$, where $i'$, $j'$, $A'$ and $B'$ are $i$, $j$, $A$ and $B$ if $\overline{\nu}$ is empty, and the components of the last element of $\overline{\nu}$ otherwise. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i'}{j'}{x}{A'}{B'}{t}$, where $k \in \{1, 2\}$.
+\end{lemma}
+\begin{proof}
+  By induction on $\overline{\nu}$, with one $\red_{\mathsf{w}}$-step at the root for each element of $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{y}{A_1}{B_1}$, where $y$ is fresh, then
+  \[
+    \app{i}{j}{x}{A}{B}{(\lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{y})})}{u} \red_{\mathsf{w}} \app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{u},
+  \]
+  and we conclude by the induction hypothesis. Similarly, if $\nu = \Sigt{i_1}{j_1}{y}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \red_{\mathsf{w}} \proj{k}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
+\end{proof}
+
+\begin{lemma}[Simulation of $\red_{\mathsf{w}}$]\label{lem:annirr-w}
+  Assume \cref{hyp:injectivity}. If $t \red_{\mathsf{w}} t'$ and $\Gamma \vdash_l t \annirr u : T$, then $u \red_{\mathsf{w}} u'$ and $\Gamma \vdash_l t' \annirr u' : T$ for some $u'$.
+  \[
+    \begin{tikzcd}
+      t \arrow[r, "\mathsf{w}"] \arrow[d, no head, "\annirr"'] & t' \arrow[d, dashed, no head, "\annirr"] \\
+      u \arrow[r, dashed, "\mathsf{w}"'] & u'
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $t \red_{\mathsf{w}} t'$, generalising over $\Gamma$, $l$, $T$ and $u$. By \cref{lem:annirr-basic}(4), $t$ is well typed, and so is $t'$ by \cref{lem:pbeta-sr}, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. By definition of $\annirr$, $u$ has the same constructors and levels as $t$ along its weak head position.
+  \begin{itemize}
+    \item Case of the functional $\beta$-redex: $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{p})}{q}$ and $t' = p[q/x]$. Then $u = \app{i}{j}{x}{A_0}{B_0}{(\lam{i'}{j'}{x}{A_0'}{B_0'}{p_0})}{q_0}$ with $\Gamma, x :_{i'} A' \vdash p \annirr p_0$ and $\Gamma \vdash q \annirr q_0$. We take $u' := p_0[q_0/x]$. By inversion and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$ and $\Gamma \vdash A \equiv A' : \Univ{i}$, so that $\Gamma \vdash_i q \annirr q_0 : A'$ by the conversion rule, and \cref{lem:annirr-subst} gives $\Gamma \vdash t' \annirr u'$.
+    \item Cases of the other $\beta$-redexes. Similar: the reduct of $u$ is obtained from the corresponding immediate subterms of $u$, which are related to the ones of $t$, and we conclude by \cref{lem:annirr-subst} for the second recursor $\beta$-redex, as in the proof of the corresponding case of \cref{lem:pbeta-sr}.
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ and $t' = \app{i}{j}{x}{A}{B}{t_1'}{q}$ with $t_1 \red_{\mathsf{w}} t_1'$. Then $u = \app{i}{j}{x}{A_0}{B_0}{u_1}{q_0}$ with $\Gamma \vdash t_1 \annirr u_1$, and the induction hypothesis gives $u_1 \red_{\mathsf{w}} u_1'$ with $\Gamma \vdash t_1' \annirr u_1'$. We take $u' := \app{i}{j}{x}{A_0}{B_0}{u_1'}{q_0}$, related to $t'$ by the congruence rule of $\annirr$, since the type of $t_1'$ is the one of $t_1$. \qedhere
+  \end{itemize}
+\end{proof}
+
+By \cref{lem:annirr-equiv}, the lemma also transports $\red_{\mathsf{w}}$-steps from the right-hand side of $\annirr$ to the left-hand side, and by induction, it transports sequences of $\red_{\mathsf{w}}$-steps.
+
+\subsection{Weak head reduction and parallel $\eta$-expansion}
+
+Weak head reduction is followed along parallel $\eta$-expansion only up to annotation irrelevance. The reason is that the expansions of the principal argument of an elimination create redexes, whose contraction by weak head reduction replaces the annotations of the elimination by the components of a negative canonical type, which are only convertible to them: for instance, if $f$ has type $\Pi(x : A).\,B$ and $\Pi(x : A').\,B'$ is a canonical form of this type, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the application of the reduct is annotated with $A'$ and $B'$, instead of $A$ and $B$.
+
+We first describe the expansions of spines, which reduce to spines by weak head reduction, as in this example.
+
+\begin{lemma}[Expansions of spines]\label{lem:spine-expansions}
+  Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash S \simne S'$.
+\end{lemma}
+\begin{proof}
+  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule.
+  If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are $\Rede$-reducts, hence convertible ones (\cref{lem:peta-basic}(2)), of the ones of $S$. By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, with components convertible to the annotations of $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $S$, and then, by the congruence rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
+\end{proof}
+
+\begin{lemma}[Simulation of $\red_{\mathsf{w}}$ by expansions]\label{lem:peta-w}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Rede c : T$ be given by a congruence rule followed by applications of the conversion rule. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$, $\Gamma \vdash_l a' \Rede c'' : T$ and $\Gamma \vdash_l c'' \annirr c' : T$ for some $c'$ and $c''$.
+  \[
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
+      a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'' \arrow[r, dashed, no head, "\annirr"'] & c'
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $c$, $l$ and $T$. By \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, all the terms involved are well typed, and the subterms of $c$ are convertible to the ones of $a$.
+  \begin{itemize}
+    \item Case $a = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{m})}{q}$ and $a' = m[q/x]$. Then $c = \app{i}{j}{x}{A_1}{B_1}{v}{q_1}$ with $\Gamma \vdash_{i \vee j} \lam{i'}{j'}{x}{A'}{B'}{m} \Rede v : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{\lam{i}{j}{x}{A''}{B''}{m_1}}$ with $\negh{\Gamma}{\Pit{i}{j}{x}{A}{B}}{\overline{\mu}}$ and $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$, and by \cref{hyp:injectivity}, all the elements of $\overline{\mu}$ are $\Pi$-types. By \cref{lem:w-etas}, $c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{(\lam{i}{j}{x}{A''}{B''}{m_1})}{q_1} \red_{\mathsf{w}} m_1[q_1/x]$, and we take $c' := c'' := m_1[q_1/x]$. By \cref{lem:peta-subst}, using the conversion rule to move $q \Rede q_1$ to type $A'$, $\Gamma \vdash_j m[q/x] \Rede m_1[q_1/x] : B'[q/x]$, and we conclude by the conversion rule, since $T$ is convertible to $B[q/x]$, hence to $B'[q/x]$, and by \cref{lem:annirr-basic}(1).
+    \item Cases of the product $\beta$-redexes, $a = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $a' = a_k$. Similarly, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}}{\pairt{i}{j}{x}{A''}{B''}{a_1^1}{a_2^1}}}$, where the elements of $\overline{\mu}$ are $\Sigma$-types and $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair, which is convertible to $T$. By \cref{lem:w-etas}, $c \red_{\mathsf{w}}^* a_k^1$, and we take $c' := c'' := a_k^1$.
+    \item Case of the first recursor $\beta$-redex, $a = \rec{l}{z}{P}{\zero}{p}{x}{y}{b}$ and $a' = p$. By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\zero}{p_1}{x}{y}{b_1}$ with $\Gamma \vdash_l p \Rede p_1 : P[\zero/z]$, so that $c \red_{\mathsf{w}} p_1$, and we take $c' := c'' := p_1$.
+    \item Case of the second recursor $\beta$-redex, $a = \rec{l}{z}{P}{\suc\,n}{p}{x}{y}{b}$ and $a' = b[n/x, r/y]$, with $r := \rec{l}{z}{P}{n}{p}{x}{y}{b}$. By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{p_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $p_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $p$ and $b$ at the corresponding premises. Then $c \red_{\mathsf{w}} b_1[n_1/x, r_1/y]$ with $r_1 := \rec{l}{z}{P_1}{n_1}{p_1}{x}{y}{b_1}$, and we take $c' := c'' := b_1[n_1/x, r_1/y]$. By the congruence rule, $\Gamma \vdash_l r \Rede r_1 : P[n/z]$, so $\Gamma \vdash_l a' \Rede c'' : T$ by \cref{lem:peta-subst} and the conversion rule.
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A}{B}{a_1}{q}$ and $a' = \app{i}{j}{x}{A}{B}{a_1'}{q}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $c = \app{i}{j}{x}{A_1}{B_1}{v_1}{q_1}$ with $\Gamma \vdash_{i \vee j} a_1 \Rede v_1 : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i q \Rede q_1 : A$, and $A_1$ and $B_1$ reducts of $A$ and $B$. By \cref{lem:peta-inversion}, $v_1 = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are canonical forms of $\Pi(x : A).\,B$, hence $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash_{i \vee j} a_1 \Rede c_1 : \Pit{i}{j}{x}{A}{B}$ is given by a congruence rule followed by conversions. By the induction hypothesis, $c_1 \red_{\mathsf{w}}^* c_1'$, $\Gamma \vdash a_1' \Rede c_1''$ and $\Gamma \vdash c_1'' \annirr c_1'$ at this type, for some $c_1'$ and $c_1''$. By \cref{lem:w-etas} and the congruence rules of $\red_{\mathsf{w}}$,
+    \[
+      c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1'}{q_1} =: c',
+    \]
+    where $A_2$ and $B_2$ are $A_1$ and $B_1$ if $\overline{\mu}$ is empty, and the components of the last element of $\overline{\mu}$ otherwise, so that they are convertible to $A$ and $B$, by \cref{lem:peta-basic}(2), respectively \cref{hyp:injectivity}. We take $c'' := \app{i}{j}{x}{A_1}{B_1}{c_1''}{q_1}$. Then $\Gamma \vdash_l a' \Rede c'' : T$ by the congruence rule and the conversion rule, and $\Gamma \vdash_l c'' \annirr c' : T$ by the congruence rule of $\annirr$, since the annotations of $c''$ and $c'$ are convertible. The other eliminations are similar; for recursors, $\overline{\mu}$ is empty since $\Nat$ is not negative. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{lemma}[Simulation of $\red_{\mathsf{w}}$ by expanded terms]\label{lem:w-peta}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$ be given by a congruence rule followed by applications of the conversion rule. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$, $\Gamma \vdash_l t' \Rede a'' : T$ and $\Gamma \vdash_l a'' \annirr a' : T$ for some $t'$ and $a''$.
+  \[
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
+      t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'' \arrow[r, dashed, no head, "\annirr"'] & a'
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  By induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since $a$ is obtained from $t$ by a congruence rule, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$ at the premises of $t$.
+  \begin{itemize}
+    \item Case $a = \app{i}{j}{x}{A_1}{B_1}{(\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1})}{q_1}$ and $a' = m_1[q_1/x]$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede \lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash t_1 \Rede c_1$ is given by a congruence rule.
+    \begin{itemize}
+      \item If $\overline{\mu}$ is empty, then $c_1$ is an abstraction obtained from $t_1$ by a congruence rule, so $t_1 = \lam{i}{j}{x}{A'}{B'}{m}$ with $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$. We take $t' := m[q/x]$, so that $t \red_{\mathsf{w}} t'$, and $a'' := a'$. As in the proof of \cref{lem:peta-w}, $\Gamma \vdash_l t' \Rede a' : T$ by \cref{lem:peta-subst} and the conversion rule.
+      \item If $\overline{\mu} = \mu\,\overline{\mu}_0$ with $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$, then $m_1 = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c_1}$, so that $a' = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}{q_1}$. We take $t' := t$ and $a'' := \app{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}_0}{c_1}}{q_1}$. By \cref{lem:stacking}(1), $\Gamma \vdash t_1 \Rede \etaexp{\overline{\mu}_0}{c_1}$ at type $\Pit{i}{j}{x}{A}{B}$, so $\Gamma \vdash_l t \Rede a'' : T$ by the congruence rule, and $\Gamma \vdash_l a'' \annirr a' : T$ by the congruence rule of $\annirr$, since $A_1$ and $B_1$ are convertible to $A$ and $B$, hence to $A_\mu$ and $B_\mu$ by \cref{hyp:injectivity}.
+    \end{itemize}
+    \item Cases of the product $\beta$-redexes. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$ with $t_1 \Rede \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are $\Sigma$-types. If $\overline{\mu}$ is empty, then $t_1$ is a pair whose $k$-th component expands to $a'$, and we take for $t'$ this component, so that $t \red_{\mathsf{w}} t'$, and $a'' := a'$. Otherwise, $a' = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}$, and we take $t' := t$ and $a'' := \proj{k}{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}_0}{c_1}}$.
+    \item Cases of the recursor $\beta$-redexes. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $n$ expands to $\zero$ or to $\suc\,n_1$ at type $\Nat$. By \cref{lem:peta-inversion} and \cref{hyp:injectivity}, as in \cref{rem:peta-nat}, $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}. We take $a'' := a'$.
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. Since $a_1$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so by \cref{lem:peta-inversion}, this step is given by a congruence rule followed by conversions. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$, $\Gamma \vdash t_1' \Rede a_1''$ and $\Gamma \vdash a_1'' \annirr a_1'$ at this type, for some $t_1'$ and $a_1''$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$ and $a'' := \app{i}{j}{x}{A_1}{B_1}{a_1''}{q_1}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$, $\Rede$ and $\annirr$. The other eliminations are similar. \qedhere
+  \end{itemize}
+\end{proof}
+
+At a type which is not negative, every parallel $\eta$-expansion is given by a congruence rule followed by conversions, by \cref{lem:peta-inversion}, so these two lemmas apply to all the $\eta$-steps between terms of such a type.
+
+\section{Weak head normal forms at non-negative types}\label{sec:known-head}
+
+We now show that a term convertible to a weak head normal form $w$, at a non-negative type, reduces by weak head reduction to a weak head normal form related to $w$ by head comparison (\cref{def:spine-cmp}). This gives the weak head normal forms needed by the algorithm (\cref{sec:algorithm}), both for the terms it normalises and for the types at which it normalises them.
+By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison, using the results of \cref{sec:w,sec:w-eta}.
+Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
+The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
+
+\begin{lemma}[Head comparison of reducts]\label{lem:spine-cmp-reducts}
+  Assume \cref{hyp:injectivity}, and let $w$ be a weak head normal form.
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l w : T$ and $w \Reddb w'$, then $\Gamma \vdash w \sim w'$. In particular, $\Gamma \vdash w \sim w$.
+    \item If $T$ is non-negative, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \Redde w : T$, then $\Gamma \vdash v \sim w$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of weak head normal forms are weak head normal forms, it suffices to consider a single step $w \Redb w'$, including the case $w' = w$ given by reflexivity of $\Redb$. The step is given by a congruence rule. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
+  (2) By induction on the length of the sequence. If it is empty, $\Gamma \vdash v \sim v$ by (1). Otherwise, $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \Redde w : T$, and the induction hypothesis gives $\Gamma \vdash v' \sim w$, so that $v'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), of type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2). By \cref{lem:spine-cmp-basic}(2), it suffices to show $\Gamma \vdash v \sim v'$.
+  By \cref{lem:peta-inversion}, $v' = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Rede c : T$ is given by a congruence rule followed by conversions. Since $T$ is not negative, $v'$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = v'$. Hence $v$ is built with the same constructor and levels as $v'$, and its immediate subterms are related to the ones of $v'$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $v'$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim v'$.
+  If $v'$ is a spine, we show $\Gamma \vdash v \simne v'$ by induction on $v'$, for every type at which $\Gamma \vdash_l v \Rede v' : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $v'$, its principal argument is related to the one of $v'$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $v'$.
+\end{proof}
+
+Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
+
+The two following lemmas follow weak head reduction along an $\eta$-step, backward and forward, up to annotation irrelevance, by iterating \cref{lem:peta-w,lem:w-peta}.
+
+\begin{lemma}[Weak head reduction along expansions]\label{lem:w-along-eta}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form.
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l a \Rede b : T$, $\Gamma \vdash_l b \annirr t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
+    \item If $\Gamma \vdash_l t \Rede a : T$, $\Gamma \vdash_l a \annirr b : T$ and $b \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
+  \end{enumerate}
+  \[
+    \begin{tikzcd}[column sep=2.6em, row sep=2.6em]
+      a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}^*"'] & b \arrow[r, no head, "\annirr"] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
+      s \arrow[rr, dashed, no head, "\sim"'] & & s'
+    \end{tikzcd}
+    \qquad\qquad
+    \begin{tikzcd}[column sep=2.6em, row sep=2.6em]
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[r, no head, "\annirr"] & b \arrow[d, "\mathsf{w}^*"] \\
+      s' \arrow[rr, dashed, no head, "\sim"'] & & s
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  All the terms involved have type $T$ in $\Gamma$, by \cref{lem:peta-basic}(2), \cref{lem:annirr-basic}(4) and \cref{lem:pbeta-sr}, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. Since $T$ is not negative, all the $\Rede$-steps at type $T$ are given by congruence rules followed by conversions (\cref{lem:peta-inversion}), so \cref{lem:peta-w,lem:w-peta} apply to them.
+
+  (1) By induction on the length of $a \red_{\mathsf{w}}^* s$, generalising over $a$, $b$ and $t$.
+  If it is zero, then $a = s$. If $s$ is a canonical type, $\zero$ or a successor, then so is $b$, which is obtained from $s$ by a congruence rule, and so is $t$, since annotation irrelevance relates terms with the same constructors. We take $s' := t$: by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash s \sim b$, and by \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash b \sim t$.
+  If $s$ is a spine, then by \cref{lem:spine-expansions}, $b \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash s \simne S'$, since $T$ is not negative. By \cref{lem:annirr-w}, applied to each step, $t \red_{\mathsf{w}}^* s'$ with $\Gamma \vdash S' \annirr s'$, so that $s'$ is a spine with $\Gamma \vdash S' \sim s'$ by \cref{lem:spine-cmp-basic}(4), and we conclude by \cref{lem:spine-cmp-basic}(2).
+  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:peta-w}, $b \red_{\mathsf{w}}^* c'$, $\Gamma \vdash a_1 \Rede c''$ and $\Gamma \vdash c'' \annirr c'$ for some $c'$ and $c''$. By \cref{lem:annirr-w}, applied to each step of $b \red_{\mathsf{w}}^* c'$, $t \red_{\mathsf{w}}^* t_1$ with $\Gamma \vdash c' \annirr t_1$, so that $\Gamma \vdash c'' \annirr t_1$ by \cref{lem:annirr-equiv}, and we conclude by the induction hypothesis applied to $a_1$, $c''$ and $t_1$.
+
+  (2) By induction on the length of $b \red_{\mathsf{w}}^* s$, generalising over $t$, $a$ and $b$.
+  If it is zero, then $b = s$, and $\Gamma \vdash s \sim a$ by \cref{lem:annirr-equiv} and \cref{lem:spine-cmp-basic}(4), so that $a$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash t \sim a$, so that $t$ is a weak head normal form, and we take $s' := t$, with $\Gamma \vdash t \sim s$ by \cref{lem:spine-cmp-basic}(2).
+  Otherwise, $b \red_{\mathsf{w}} b_1 \red_{\mathsf{w}}^* s$. By \cref{lem:annirr-w} and \cref{lem:annirr-equiv}, $a \red_{\mathsf{w}} a_1$ with $\Gamma \vdash a_1 \annirr b_1$. By \cref{lem:w-peta}, $t \red_{\mathsf{w}}^{=} t_1$, $\Gamma \vdash t_1 \Rede a''$ and $\Gamma \vdash a'' \annirr a_1$ for some $t_1$ and $a''$, so that $\Gamma \vdash a'' \annirr b_1$, and we conclude by the induction hypothesis applied to $t_1$, $a''$ and $b_1$. \qedhere
+\end{proof}
+
+Both items fail at negative types, since a weak head normal form can be expanded at its root: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$, which is a weak head normal form not related to $f$ by head comparison.
+
+\begin{lemma}[Weak head normalisation at non-negative types]\label{lem:known-head-whnf}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
+  \[
+    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\mathsf{w}^*"'] & & w \\
+      & s \arrow[ur, dashed, no head, "\sim"'] &
+    \end{tikzcd}
+  \]
+\end{lemma}
+\begin{proof}
+  Since weak head normal forms have no $\red_{\mathsf{w}}$-step (\cref{sec:w}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some weak head normal form $s$ with $\Gamma \vdash s \sim w$.
+  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We proceed by induction on the length of this sequence, generalising over $t$.
+  If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:spine-cmp-reducts}(1).
+  Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$. There are four cases, depicted below, where the induction hypothesis is on the right of each diagram.
+  \[
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:w-factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+      s \arrow[r, Rightarrow, dashed, "\iota^*"'] & s_a
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:w-pbeta}}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
+      s & s_a \arrow[l, Rightarrow, dashed, "\beta"]
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:w-along-eta}(1)}"] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, "\mathsf{w}^*"] \\
+      s & s_a \arrow[l, dashed, no head, "\sim"]
+    \end{tikzcd}
+    \quad
+    \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:w-along-eta}(2)}"] & a \arrow[d, "\mathsf{w}^*"] \\
+      s \arrow[r, dashed, no head, "\sim"'] & s_a
+    \end{tikzcd}
+  \]
+  \begin{itemize}
+    \item If $t \Redb a$, then $t \Reddb s_a$, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} s_a$ for some $s$. By \cref{lem:iota-basic}, applied along the principal arguments for spines, $s$ is a weak head normal form with the same constructor and levels as $s_a$, and since $s \Reddb s_a$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1) and \cref{lem:spine-cmp-basic}(2).
+    \item If $a \Redb t$, then by \cref{lem:w-pbeta}, $t \red_{\mathsf{w}}^* s$ and $s_a \Redb s$ for some $s$, which is a weak head normal form since $s_a$ is one, and $\Gamma \vdash s_a \sim s$ by \cref{lem:spine-cmp-reducts}(1).
+    \item If $\Gamma \vdash_l a \Rede t : T$, then by \cref{lem:w-along-eta}(1), applied with $b := t$ and $\Gamma \vdash_l t \annirr t : T$ (\cref{lem:annirr-basic}(1)), $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s_a \sim s$.
+    \item If $\Gamma \vdash_l t \Rede a : T$, then by \cref{lem:w-along-eta}(2), applied with $b := a$, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s \sim s_a$. \qedhere
+  \end{itemize}
+\end{proof}
+
+The proof uses neither confluence nor $\eta$-postponement: the $\beta$-steps are handled by weak head factorisation and the commutation of weak head reduction with parallel $\beta$-reduction, and the $\eta$-steps by the simulations of \cref{sec:w-eta}. The two $\eta$-cases are where the restriction to non-negative types is needed.
+
+\begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash S \equiv V : \Univ{l}$, then $S$ is not a spine or $V$ is not a canonical type.
+\end{corollary}
+\begin{proof}
+  If $V$ is a canonical type, then, since $\Univ{l}$ is non-negative, $S \wnf s$ with $\Gamma \vdash s \sim V$, by \cref{lem:known-head-whnf}. If $S$ were a spine, then $s = S$, since spines have no $\red_{\mathsf{w}}$-step, and $V$ would be a spine by \cref{lem:spine-cmp-basic}(1), which is impossible.
+\end{proof}
+
+In particular, assuming \cref{hyp:injectivity}, a type $T$ convertible to a positive canonical type or to a spine $V$ is non-negative: if $\negh{\Gamma}{T}{\nu}$, then $V$ is convertible to the negative canonical type $\nu$, which contradicts \cref{hyp:injectivity} if $V$ is a positive canonical type, and \cref{cor:spine-canonical} if $V$ is a spine. This applies to the types of the neutral long normal forms (\cref{def:long-nf}), which are thus not negative.
+
+
 \section{Completeness of type-directed normalisation}\label{sec:algorithm}
 
 We finally study a type-directed normalisation algorithm, of the kind used in proof assistants.
@@ -1961,14 +1623,7 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 \subsection{Completeness}\label{sec:whnf-types}
 
-The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. Weak head factorisation turns the $\beta$-reductions of \cref{lem:known-head} into the weak head normal forms we need.
-
-\begin{lemma}[Weak head normalisation at non-negative types]\label{lem:known-head-whnf}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$.
-\end{lemma}
-\begin{proof}
-  By \cref{lem:known-head}, $t \Reddb v$ with $\Gamma \vdash v \sim w$, so that $v$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ for some $s$, which is well typed by \cref{lem:pbeta-sr}. By \cref{lem:iota-basic}, applied along the principal arguments for spines, $s$ is a weak head normal form with the same constructor and levels as $v$, so it has no $\red_{\mathsf{w}}$-step, and $t \wnf s$. Since $s \Reddb v$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim v$ by \cref{lem:spine-cmp-reducts}(1), and we conclude by \cref{lem:spine-cmp-basic}(2).
-\end{proof}
+The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. \Cref{lem:known-head-whnf} gives the weak head normal forms we need.
 
 We use this lemma in the following form: if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since universes are non-negative, and head comparison is componentwise conversion on canonical types.
 
@@ -2082,7 +1737,7 @@ Together with \cref{prop:erasure}, uniqueness shows that long normal forms can b
   If $|v| = |v'|$, then $\Gamma \vdash v \annirr v'$ by \cref{prop:erasure}(1), so $v$ and $v'$ are convertible by \cref{lem:annirr-basic}(4). Conversely, if they are convertible, then $\Gamma \vdash v \annirr v'$ by \cref{cor:long-unique}, so $|v| = |v'|$ by \cref{lem:annirr-erasure}.
 \end{proof}
 
-Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: in \cref{rem:postponement-annirr}, $t$ and $u$ are distinct convertible long normal forms.
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
 
 \subsection{Normalisation and conversion}
 
@@ -2129,10 +1784,10 @@ Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and 
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \simne S'$.
 \end{theorem}
 \begin{proof}
-  By \cref{lem:known-head}, $S \Reddb v$ for some $v$ with $\Gamma \vdash v \sim S'$, and $\Gamma \vdash S \sim v$ by \cref{lem:spine-cmp-reducts}(1). We conclude by \cref{lem:spine-cmp-basic}(2,1).
+  By \cref{lem:known-head-whnf}, $S \wnf v$ for some $v$ with $\Gamma \vdash v \sim S'$, and $v = S$, since spines have no $\red_{\mathsf{w}}$-step. We conclude by \cref{lem:spine-cmp-basic}(1).
 \end{proof}
 
-The restriction to non-negative types comes from \cref{lem:known-head}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine. As the example above shows, the theorem itself fails at the unit types.
+The restriction to non-negative types comes from \cref{lem:known-head-whnf}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which is a weak head normal form but not a spine. As the example above shows, the theorem itself fails at the unit types.
 
 \subsection{Deep normalisation}\label{sec:deep-normalisation}
 
@@ -2148,13 +1803,13 @@ The order only matters because of the unit types. Without them, if $\nf{\Gamma}{
 With unit types, this fails: at $\Unitl{l}$, the algorithm returns $\tunitl{l}$ without inspecting the term. In type-in-type (\cref{rem:type-in-type}), we expect that some term $t$ of type $\Unitl{0}$ has no weak head normal form. Then $\nf{\Gamma}{t}{\tunitl{0}}{\Unitl{0}}$, but $t$ is not deeply normalising, and a checker that reduces terms before $\eta$-expanding them diverges when comparing $t$ and $\tunitl{0}$, although they are convertible.
 
 \begin{remark}[Weak head normal forms at unit types]\label{rem:unit-whnf}
-  The above counterexample shows that the reduction-free normalisation of a specific term, that is, its convertibility to a long normal form, does not imply that it has a weak head normal form. Even assuming that every well-typed term is convertible to a long normal form, it seems hard to derive with our method that the well-typed terms of unit type have weak head normal forms (in the presence of the $\eta$-rule for the unit type). Indeed, our weak head normal forms come from \cref{lem:known-head}, which only applies at non-negative types, and from weak head factorisation (\cref{thm:w-factorisation}). At $\Unitl{l}$, however, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion: $\eta$-postponement (\cref{lem:postponement-gen}) only gives $t \Reddb t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$. We leave open whether this property can be derived without resorting to logical relations defined in terms of reduction, such as the one of Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}.
+  The above counterexample shows that the reduction-free normalisation of a specific term, that is, its convertibility to a long normal form, does not imply that it has a weak head normal form. Even assuming that every well-typed term is convertible to a long normal form, it seems hard to derive with our method that the well-typed terms of unit type have weak head normal forms (in the presence of the $\eta$-rule for the unit type). Indeed, our weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types. At $\Unitl{l}$, however, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$. We leave open whether this property can be derived without resorting to logical relations defined in terms of reduction, such as the one of Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}.
 \end{remark}
 
 \section{Comparison with the simply typed case}\label{sec:stt}
 
 This report extends the development of a companion report on simply typed theories~\cite{stt2026report}, which treats Gödel's System~T with base types, products and a unit type, and which we call the \emph{simply typed report} in this section.
-The overall structure of the proof is similar: confluence of $\beta$-reduction and unrestricted $\eta$-expansion by the Hindley--Rosen method, $\eta$-postponement, weak head factorisation, and finally the completeness of the algorithm. The simply typed report also shows that the reducts of long normal forms $\beta$-reduce back to them, and deduces from it their uniqueness and the factorisation of conversion to long normal forms into $\beta$-reduction followed by $\eta$-expansion. Here, we only show what completeness needs, that a term convertible to a weak head normal form at a non-negative type $\beta$-reduces to a weak head normal form with the same head (\cref{lem:known-head}), and deduce uniqueness from the algorithm (\cref{cor:long-unique}).
+The overall structure of the proof differs: the simply typed report shows the confluence of $\beta$-reduction and unrestricted $\eta$-expansion by the Hindley--Rosen method, $\eta$-postponement and weak head factorisation, while we only show weak head factorisation, and follow weak head reduction along $\beta$-steps and $\eta$-steps, which suffices for the completeness of the algorithm. The simply typed report also shows that the reducts of long normal forms $\beta$-reduce back to them, and deduces from it their uniqueness and the factorisation of conversion to long normal forms into $\beta$-reduction followed by $\eta$-expansion. Here, we only show what completeness needs, that weak head reduction of a term convertible to a weak head normal form at a non-negative type terminates with a weak head normal form with the same head (\cref{lem:known-head-whnf}), and deduce uniqueness from the algorithm (\cref{cor:long-unique}).
 We now go through the changes that the dependent setting requires. They have two sources. First, types are terms, which are only determined up to conversion, and this is why we assume injectivity and non-confusion of type formers, which hold trivially for simple types. Second, the type annotations of terms are only determined up to conversion as well, and this is why several results only hold up to annotation irrelevance.
 
 \paragraph{The type system.}
@@ -2165,22 +1820,17 @@ The annotations determine the premises of the typing rule of a term (\cref{def:p
 
 \paragraph{Long normal forms.}
 In the simply typed report, long normal forms are $\beta$-normal, and unique on the nose. Here, the annotations of abstractions, pairs, applications and projections in long normal forms are arbitrary well-typed types (\cref{def:long-nf}), since the algorithm produces them from the weak head normal forms of types, which are not normal. Long normal forms are therefore only unique up to annotation irrelevance (\cref{def:annotation-irrelevance,cor:long-unique}), and conversion is decided by comparing them after erasing their annotations (\cref{sec:erasure}). Motives of recursors cannot be erased, and are normalised by the algorithm.
-Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition makes the type non-negative requires the fact that spines are not convertible to canonical types, which we show with the Church--Rosser property and $\eta$-postponement (\cref{cor:spine-canonical}).
+Moreover, the rule from neutral to long normal forms requires the type of the neutral form to be $\Nat$, a universe or a spine, which replaces the condition that the type is a base type or $\Nat$. Showing that this syntactic condition makes the type non-negative requires the fact that spines are not convertible to canonical types, which we show by following weak head reduction along conversion (\cref{cor:spine-canonical}).
 
 \paragraph{$\eta$-expansion.}
 In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is determined by $A$, and iterated expansions $\eta_A^n(t)$ apply the same expansion $n$ times. Here, expansions are along negative canonical types (\cref{sec:heads}), which are only determined up to conversion by the type, and iterated expansions are indexed by lists of negative canonical types (\cref{sec:iterated}). Two expansions of a term along different canonical forms of its type are related by annotation irrelevance, assuming \cref{hyp:injectivity} (\cref{rem:eta-irrelevance}).
 In the simply typed report, the inversion of parallel $\eta$-expansion relies on the uniqueness of types, to know that the subterms of all the expansions of a term have the same types. Here, it relies instead on the annotations, which determine the premises of a term (\cref{lem:peta-inversion}).
 
-\paragraph{Confluence.}
-The proof of confluence follows the simply typed report: the diamond properties of parallel $\eta$-expansion and of parallel $\beta$-reduction, and their commutation, which contracts the redexes created by expansions together with the redexes whose principal argument was expanded. The results still hold on the nose, but the proof of commutation needs more care. In the simply typed report, every expansion of an abstraction is an abstraction with the same annotation. Here, the annotations of an expanded abstraction are the components of a negative canonical type, which are only convertible to the original ones. The two sides of the commutation are nevertheless joined syntactically, because the expansions are performed along the same negative canonical types on both sides, and because the annotations of expanded introductions disappear when the $\beta$-redexes they belong to are contracted (\cref{thm:commutation}).
-Unlike in the simply typed report, confluence relies on \cref{hyp:injectivity} (\cref{rem:confluence-hyp}).
-
-\paragraph{$\eta$-postponement.}
-In the simply typed report, complete developments absorb the expansions of introductions on the nose, and $\eta$-postponement holds on the nose. Here, the annotations of a completely developed expansion come from the negative canonical type, so these results only hold up to annotation irrelevance (\cref{lem:cd-eta,thm:parallel-postponement}), and this cannot be avoided (\cref{rem:postponement-annirr}). We therefore first show that the reductions can be transported along annotation irrelevance (\cref{sec:annotation-irrelevance}), which has no counterpart in the simply typed report.
-In the simply typed report, $\eta$-postponement is shown for reductions to $\beta$-normal forms. Here, long normal forms can contain $\beta$-redexes in their annotations, and we show it up to a $\beta$-reduct of the target (\cref{lem:postponement-gen}).
+\paragraph{Weak head reduction and $\eta$-expansion.}
+The simply typed report deduces the weak head normal forms needed by the algorithm from confluence and $\eta$-postponement, which rely on the diamond properties of the parallel reductions, on their commutation and on complete developments. Here, we instead follow weak head reduction along each step of a conversion (\cref{sec:known-head}), which avoids all of them. In the simply typed report, the annotations of expanded introductions are determined by the type, and these results hold on the nose. Here, the annotations of an expanded introduction are the components of a negative canonical type, which are only convertible to the original ones, and weak head reduction is followed along $\eta$-expansion only up to annotation irrelevance (\cref{lem:peta-w,lem:w-peta}).
 
 \paragraph{Weak head factorisation.}
-This part is essentially unchanged, since $\beta$-reduction is untyped and ignores the annotations of the redexes it contracts. The size of derivations of parallel $\beta$-reduction also accounts for the annotations, the arguments of type formers and the motives of recursors (\cref{sec:w}).
+This part is essentially unchanged, since $\beta$-reduction is untyped and ignores the annotations of the redexes it contracts. Here, it also serves for the forward $\beta$-steps of conversion (\cref{lem:known-head-whnf}). The size of derivations of parallel $\beta$-reduction also accounts for the annotations, the arguments of type formers and the motives of recursors (\cref{sec:w}).
 The simply typed report also derives the normalisation of leftmost-outermost reduction, which the algorithm does not need.
 
 \paragraph{The algorithm.}
