@@ -116,18 +116,18 @@ This note gives an overview of a companion technical report on the type-directed
 
 We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
-The heart of the proof of completeness of the algorithm is a result on terms convertible to a weak head normal form, that is, a type former applied to arguments (a canonical type), an introduction, or a spine, which is a variable applied to eliminations. We compare weak head normal forms with \emph{head comparison} $\sim$, which relates canonical types and introductions with the same constructor and levels and convertible arguments, and spines by \emph{spine comparison}: same head variable and eliminations, principal arguments related by spine comparison, and other arguments convertible. Assuming injectivity and non-confusion, if $t \equiv V$ at a \emph{non-negative} type $T$, that is, a type not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, and $V$ is a weak head normal form, then $t$ $\beta$-reduces to a term $v$ with $v \sim V$. At such a type, $V$ is a canonical type, $\zero$, a successor or a spine, since the other introductions have negative types.
+The heart of the proof of completeness of the algorithm is a result on terms convertible to a weak head normal form, that is, a type former applied to arguments (a canonical type), an introduction, or a spine, which is a variable applied to eliminations. We compare weak head normal forms with \emph{head comparison} $\sim$, which relates canonical types and introductions with the same constructor and levels and convertible arguments, and spines by \emph{spine comparison}: same head variable and eliminations, principal arguments related by spine comparison, and other arguments convertible. Assuming injectivity and non-confusion, if $t \equiv w$ at a \emph{non-negative} type $T$, that is, a type not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, and $w$ is a weak head normal form, then $t$ $\beta$-reduces to a term $v$ with $v \sim w$. At such a type, $w$ is a canonical type, $\zero$, a successor or a spine, since the other introductions have negative types.
 \[
   \begin{tikzcd}[row sep=3.5em, column sep=8em]
-    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & V \\
+    t \arrow[r, no head, "\equiv"] \arrow[d, dashed, "\beta^*"'] \arrow[r, phantom, "\text{\scriptsize whnf}"{yshift=-15pt, xshift=-25pt}] & w \\
     v \arrow[ur, dashed, no head, "\sim"', sloped] &
   \end{tikzcd}
 \]
-Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of $V$ $\beta$-reduce to weak head normal forms $W$ with $V \sim W$, and $\eta$-postponement, which holds up to annotation irrelevance $\annirr$ and up to a $\beta$-reduct of the target. Then $v \sim s' \sim s'' \sim W \sim V$, since $\beta$-reduction keeps the heads of weak head normal forms and reduces their arguments, annotation irrelevance compares terms structurally, and, at a non-negative type, an $\eta$-expansion does not change the head of a term whose target is a weak head normal form. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
+Its proof, in the diagram below, rests on three building blocks: the Church--Rosser property, the fact that the reducts of $w$ $\beta$-reduce to weak head normal forms $w'$ with $w \sim w'$, and $\eta$-postponement, which holds up to annotation irrelevance $\annirr$ and up to a $\beta$-reduct of the target. Then $v \sim s' \sim s'' \sim w' \sim w$, since $\beta$-reduction keeps the heads of weak head normal forms and reduces their arguments, annotation irrelevance compares terms structurally, and, at a non-negative type, an $\eta$-expansion does not change the head of a term whose target is a weak head normal form. We now describe the building blocks, before explaining how the completeness of the algorithm follows.
 \[
   \begin{tikzcd}[row sep=3.3em, column sep=5.5em]
-    t \arrow[rrr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & V \arrow[dll, dashed, "\beta\eta^*"] \\
-    & w \arrow[r, dashed, "\beta^*", "\text{\scriptsize reducts of $V$}"'] & W \arrow[d, dashed, "\beta^*"] & \\
+    t \arrow[rrr, no head, "\equiv"] \arrow[dr, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[rrr, phantom, "\text{\scriptsize Church--Rosser}"{yshift=-12pt}] & & & w \arrow[dll, dashed, "\beta\eta^*"] \\
+    & u \arrow[r, dashed, "\beta^*", "\text{\scriptsize reducts of $w$}"'] & w' \arrow[d, dashed, "\beta^*"] & \\
     v \arrow[r, dashed, "\eta^*"'] \arrow[ur, phantom, pos=0.45, "\text{\scriptsize $\eta$-postponement}"{xshift=8pt, yshift=6pt}] & s' \arrow[r, dashed, no head, "\annirr"'] & s'' &
   \end{tikzcd}
 \]
@@ -166,7 +166,7 @@ The subtle point is the commutation, since expansions create redexes, as in $(\l
 \]
 
 \paragraph{Reducts of weak head normal forms.}
-A canonical type, $\zero$ or a successor is not a $\beta$-redex, and its type, a universe or $\Nat$, is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, by non-confusion, so it is never expanded at its root: its reducts keep its head, and their arguments are reducts, hence convertible, ones. A spine at a type which is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type is not expanded at its root either, but its principal arguments can be, which creates $\beta$-redexes, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$; contracting them gives a spine again, so the reducts of a spine $\beta$-reduce to spines. In both cases, we obtain a weak head normal form $W$ with the same head as $V$, and $V \sim W$ follows from $\eta$-postponement, as in the diagram above. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
+A canonical type, $\zero$ or a successor is not a $\beta$-redex, and its type, a universe or $\Nat$, is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type, by non-confusion, so it is never expanded at its root: its reducts keep its head, and their arguments are reducts, hence convertible, ones. A spine at a type which is not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type is not expanded at its root either, but its principal arguments can be, which creates $\beta$-redexes, as in $f\,u \Rede (\lambda y.\,f\,y)\,u$; contracting them gives a spine again, so the reducts of a spine $\beta$-reduce to spines. In both cases, we obtain a weak head normal form $w'$ with the same head as $w$, and $w \sim w'$ follows from $\eta$-postponement, as in the diagram above. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
 
 \paragraph{$\eta$-postponement.}
 In a reduction from $t$ to $s$, the expansions can be postponed after the $\beta$-steps, up to annotation irrelevance and up to a $\beta$-reduct $s''$ of the target:
@@ -197,7 +197,7 @@ Postponing an expansion follows from single-step postponement by induction on th
 \]
 
 \paragraph{From weak head normal forms to the algorithm.}
-The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the result on terms convertible to a weak head normal form, it gives the second diagram below: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim V$.
+The algorithm only computes weak head normal forms. We therefore use the weak head factorisation of $\beta$-reduction, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps, which preserve the top-level constructor. Combined with the result on terms convertible to a weak head normal form, it gives the second diagram below: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim w$.
 \[
   \begin{tikzcd}[row sep=4em, column sep=6.5em]
     t \arrow[rr, "\beta^*"] \arrow[dr, dashed, "\mathsf{w}^*"'] \arrow[rr, phantom, "\text{\scriptsize weak head factorisation}"{yshift=-18pt}] & & v \\
@@ -205,7 +205,7 @@ The algorithm only computes weak head normal forms. We therefore use the weak he
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=2.5em, column sep=3.5em]
-    t \arrow[rr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & V \\
+    t \arrow[rr, no head, "\equiv"] \arrow[d, dashed, "\mathsf{w}^*"'] & & w \\
     s \arrow[r, Rightarrow, dashed, "\iota^*"'] & v \arrow[ur, dashed, no head, "\sim"'] &
   \end{tikzcd}
 \]
