@@ -17,10 +17,10 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** Head comparison of reducts (Lemma 11.1), reducts of spines at non-negative types
-  (Lemma 11.2), reducts of weak head normal forms (Lemma 11.3), terms convertible to a
-  weak head normal form (Lemma 11.4), and the non-confusion of spines and canonical
-  types (Corollary 11.5). *)
+(** Head comparison of reducts (Lemma 11.1), postponement to weak head normal forms
+  (Lemma 11.2), reducts of spines at non-negative types (Lemma 11.3), reducts of weak
+  head normal forms (Lemma 11.4), terms convertible to a weak head normal form
+  (Lemma 11.5), and the non-confusion of spines and canonical types (Corollary 11.6). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -249,7 +249,9 @@ Proof.
   - apply hc_ne. eapply peta_star_spine_cmp. all: eassumption.
 Qed.
 
-(** ** Postponement to a weak head normal form (used twice in the proof of Lemma 11.4) *)
+(** ** Postponement to weak head normal forms (Lemma 11.2) *)
+
+(** Lemma 11.2 *)
 
 Lemma postponement_head Γ l T t W :
   (∀ h, ¬ neg Γ T h) →
@@ -275,7 +277,7 @@ Proof.
   apply head_cmp_sym. exact c1.
 Qed.
 
-(** ** Reducts of weak head normal forms (Lemmas 11.2 and 11.3) *)
+(** ** Reducts of weak head normal forms (Lemmas 11.3 and 11.4) *)
 
 Lemma peta_nonneg_shape Γ l T t u s :
   (∀ h, ¬ neg Γ T h) →
@@ -360,7 +362,7 @@ Proof.
     + exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemma 11.2 *)
+(** Lemma 11.3 *)
 Lemma spine_reducts Γ l T S w :
   (∀ h, ¬ neg Γ T h) →
   rtc pred_be Γ l T S w →
@@ -376,7 +378,7 @@ Proof.
   - auto.
 Qed.
 
-(** Lemma 11.3 *)
+(** Lemma 11.4 *)
 Lemma reducts_head Γ l T V w :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
@@ -394,9 +396,9 @@ Proof.
     exists S'. split. 1: assumption. apply whnf_ne. assumption.
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 11.4) *)
+(** ** Terms convertible to a weak head normal form (Lemma 11.5) *)
 
-(** Lemma 11.4 *)
+(** Lemma 11.5 *)
 Lemma conv_head Γ l T t V :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
@@ -422,7 +424,7 @@ Proof.
   eapply pbeta_star_head_cmp. all: eassumption.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 11.5) *)
+(** ** Non-confusion of spines and canonical types (Corollary 11.6) *)
 
 Lemma nonneg_sort Γ k :
   ⊢ Γ →

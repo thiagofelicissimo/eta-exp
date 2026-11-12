@@ -33,7 +33,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.4, with one inversion lemma for each constructor.
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 10.2(3), the list `ν̄'` is computed by `last_forms H m`.
-- **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 11.2(2).
+- **Shapes.** Lemma 5.8(1) is stated for type formers with the function `shape`, which records the type former and its levels; for the other constructors, it follows from Lemma 5.8(2).
 - **Parallel reductions with sizes.** In Section 12, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 12.4 are weighted counts `occ e t`, so that they can be pushed under binders.
 - **The algorithm.** The four judgements of Definition 13.1 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation (Section 13) is written `t ↘w u` (`red_w_nf`). In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
@@ -122,10 +122,11 @@ Line numbers refer to the current version of the files.
 | **Section 11: weak head normal forms at non-negative types** | |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L113) |
 | Lemma 11.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L143), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L165), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L186), [`peta_star_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L202), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L229) |
-| Lemma 11.2 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L342), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L364) |
-| Lemma 11.3 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L293), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L306), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L319), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L380) |
-| Lemma 11.4 (terms convertible to a weak head normal form) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L254), [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L400) |
-| Corollary 11.5 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L434), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L449) |
+| Lemma 11.2 (postponement to weak head normal forms) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L256) |
+| Lemma 11.3 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L344), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L366) |
+| Lemma 11.4 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L295), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L308), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L321), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L382) |
+| Lemma 11.5 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L402) |
+| Corollary 11.6 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L436), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L451) |
 | **Section 12: weak head factorisation** | |
 | Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |

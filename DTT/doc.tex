@@ -1706,6 +1706,20 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
 
 Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
 
+\begin{lemma}[Postponement to weak head normal forms]\label{lem:postponement-whnf}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $W$ a weak head normal form. If $\Gamma \vdash_l x \Redbes W : T$, then $x \reddb v$ for some $v$ with $\Gamma \vdash v \sim W$.
+\end{lemma}
+\begin{proof}
+  By \cref{lem:postponement-gen}, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
+  \[
+    \begin{tikzcd}[column sep=3em]
+      x \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & W \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \end{tikzcd}
+  \]
+  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash W \sim s''$, so $s''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s'' \sim s'$, so $s'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v \sim s'$. Hence $x \reddb v$ with $\Gamma \vdash v \sim W$, by \cref{lem:spine-cmp-basic}(2) and \cref{lem:pbeta-basic}(2).
+\end{proof}
+
 \begin{lemma}[Reducts of spines at non-negative types]\label{lem:spine-reducts}
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ is a spine and $\Gamma \vdash_l S \Redbes w : T$, then $w \reddb R$ for a spine $R$.
 \end{lemma}
@@ -1737,16 +1751,8 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $V$ a weak head normal form. If $\Gamma \vdash_l t \equiv V : T$, then $t \reddb v$ for some $v$ with $\Gamma \vdash v \sim V$.
 \end{lemma}
 \begin{proof}
-  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l V \reddbe w : T$ for some $w$, and thus $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l V \Redbes w : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). By \cref{lem:whnf-reducts}, $w \reddb W$ for a weak head normal form $W$, so that $\Gamma \vdash_l x \Redbes W : T$ for $x \in \{t, V\}$, by \cref{lem:pbeta-sr}.
-  Let $x \in \{t, V\}$. By \cref{lem:postponement-gen}, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
-  \[
-    \begin{tikzcd}[column sep=3em]
-      x \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & W \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v_x \arrow[r, Rightarrow, dashed, "\eta^*"'] & s_x' \arrow[r, dashed, no head, "\annirr"'] & s_x''
-    \end{tikzcd}
-  \]
-  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash W \sim s_x''$, so $s_x''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s_x'' \sim s_x'$, so $s_x'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v_x \sim s_x'$. Hence $x \reddb v_x$ with $\Gamma \vdash v_x \sim W$, by \cref{lem:spine-cmp-basic}(2) and \cref{lem:pbeta-basic}(2).
-  Finally, $\Gamma \vdash V \sim v_V$ by \cref{lem:spine-cmp-reducts}(1), so we conclude with $v := v_t$, since $\Gamma \vdash v_t \sim W \sim v_V \sim V$, by \cref{lem:spine-cmp-basic}(2).
+  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l V \reddbe w : T$ for some $w$, and thus $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l V \Redbes w : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). By \cref{lem:whnf-reducts}, $w \reddb W$ for a weak head normal form $W$, so that $\Gamma \vdash_l t \Redbes W : T$ and $\Gamma \vdash_l V \Redbes W : T$, by \cref{lem:pbeta-sr}.
+  By \cref{lem:postponement-whnf}, $t \reddb v$ and $V \reddb v_V$ with $\Gamma \vdash v \sim W$ and $\Gamma \vdash v_V \sim W$. Finally, $\Gamma \vdash V \sim v_V$ by \cref{lem:spine-cmp-reducts}(1), so $\Gamma \vdash v \sim W \sim v_V \sim V$, and we conclude by \cref{lem:spine-cmp-basic}(2).
 \end{proof}
 
 \begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
