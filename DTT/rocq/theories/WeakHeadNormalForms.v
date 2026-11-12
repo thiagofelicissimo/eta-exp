@@ -9,7 +9,6 @@ Module Make (Import L : Levels).
 
 Include Postponement.Make L.
 
-
 Import ListNotations.
 Import CombineNotations.
 
@@ -65,18 +64,6 @@ Proof.
   - destruct hh. all: inversion hN.
   - constructor.
   - destruct hh. all: constructor.
-Qed.
-
-Lemma pbeta_star_typed Γ l T a b :
-  Γ ⊢< l > a : T →
-  a ⇛β* b →
-  Γ ⊢< l > a ⇛β* b : T.
-Proof.
-  intros ha h. apply clos_rt_rt1n_iff in h.
-  induction h as [a | a a1 b h1 h ih].
-  - apply rt_refl.
-  - eapply rt_trans. 1: (apply rt_step ; split ; [ eapply pred_beta_conv ; eassumption | eassumption ]).
-    apply ih. eapply pred_beta_typing. all: eassumption.
 Qed.
 
 Lemma typed_pbeta_star_pred_be Γ l T a b :
@@ -303,16 +290,6 @@ Proof.
   - eauto.
 Qed.
 
-Lemma typed_pbeta_star Γ l T a b :
-  Γ ⊢< l > a ⇛β* b : T →
-  a ⇛β* b.
-Proof.
-  intros h. induction h as [a b [_ h] | | ].
-  - apply rt_step. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 Lemma pred_be_spine_step Γ l T t u :
   (∀ h, ¬ neg Γ T h) →
   pred_be Γ l t u T →
@@ -356,16 +333,27 @@ Lemma reducts_head Γ l T V w :
   whnf V →
   Γ ⊢< l > V : T →
   Γ ⊢< l > V ⇛βη* w : T →
-  ∃ W, w ⇛β* W ∧ whnf W.
+  ∃ W, w ⇛β* W ∧ Γ ⊢ V ∼ W.
 Proof.
   intros hT hV hVt h.
-  destruct (whnf_nonneg _ _ _ _ hT hVt hV) as [hC | [-> | [hs | hs]]].
-  - exists w. split. 1: apply rt_refl. apply whnf_can. eapply canonical_reducts. all: eassumption.
-  - exists w. split. 1: apply rt_refl. rewrite (zero_reducts _ _ _ _ _ h eq_refl). apply whnf_zero.
-  - destruct (succ_reducts _ _ _ _ _ h hs) as (u & ->).
-    exists (succ u). split. 1: apply rt_refl. apply whnf_succ.
-  - destruct (spine_reducts _ _ _ _ _ hT h hs) as (S' & hwS' & hS').
-    exists S'. split. 1: assumption. apply whnf_ne. assumption.
+  assert (hW : ∃ W, w ⇛β* W ∧ whnf W).
+  { destruct (whnf_nonneg _ _ _ _ hT hVt hV) as [hC | [-> | [hs | hs]]].
+    - exists w. split. 1: apply rt_refl. apply whnf_can. eapply canonical_reducts. all: eassumption.
+    - exists w. split. 1: apply rt_refl. rewrite (zero_reducts _ _ _ _ _ h eq_refl). apply whnf_zero.
+    - destruct (succ_reducts _ _ _ _ _ h hs) as (u & ->).
+      exists (succ u). split. 1: apply rt_refl. apply whnf_succ.
+    - destruct (spine_reducts _ _ _ _ _ hT h hs) as (S' & hwS' & hS').
+      exists S'. split. 1: assumption. apply whnf_ne. assumption. }
+  destruct hW as (W & hwW & hW).
+  assert (hw : Γ ⊢< l > w : T).
+  { eapply validity_conv_right. eapply rtc_be_sound. 1: exact hVt. exact h. }
+  assert (hVW : Γ ⊢< l > V ⇛βη* W : T).
+  { eapply rt_trans. 1: exact h.
+    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
+  destruct (postponement_head _ _ _ _ _ hT hW hVt hVW) as (vV & hVvV & hvVW).
+  exists W. split. 1: assumption.
+  eapply head_cmp_trans. 2: exact hvVW.
+  eapply pbeta_star_head_cmp. all: eassumption.
 Qed.
 
 (** ** Terms convertible to a weak head normal form (Lemma 11.5) *)
@@ -381,18 +369,16 @@ Proof.
   assert (ht : Γ ⊢< l > t : T) by (eapply validity_conv_left ; eassumption).
   assert (hVt : Γ ⊢< l > V : T) by (eapply validity_conv_right ; eassumption).
   destruct (church_rosser _ _ _ _ _ h) as (w & htw & hVw).
-  destruct (reducts_head _ _ _ _ _ hT hV hVt hVw) as (W & hwW & hW).
+  destruct (reducts_head _ _ _ _ _ hT hV hVt hVw) as (W & hwW & hVW).
   assert (hw : Γ ⊢< l > w : T).
   { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
     exact htw. }
-  assert (hwW' : Γ ⊢< l > w ⇛βη* W : T).
-  { apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
-  destruct (postponement_head _ _ _ _ _ hT hW ht (rt_trans _ _ _ _ _ htw hwW')) as (v & htv & hvW).
-  destruct (postponement_head _ _ _ _ _ hT hW hVt (rt_trans _ _ _ _ _ hVw hwW')) as (vV & hVvV & hvVW).
+  assert (htW : Γ ⊢< l > t ⇛βη* W : T).
+  { eapply rt_trans. 1: exact htw.
+    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
+  destruct (postponement_head _ _ _ _ _ hT (proj2 (head_cmp_whnf _ _ _ hVW)) ht htW) as (v & htv & hvW).
   exists v. split. 1: assumption.
-  eapply head_cmp_trans. 1: exact hvW. apply head_cmp_sym.
-  eapply head_cmp_trans. 2: exact hvVW.
-  eapply pbeta_star_head_cmp. all: eassumption.
+  eapply head_cmp_trans. 1: exact hvW. apply head_cmp_sym. exact hVW.
 Qed.
 
 (** ** Non-confusion of spines and canonical types (Corollary 11.6) *)

@@ -90,12 +90,12 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{wh}} #3 : #4}
 
-\newcommand{\postponementtiling}[6]{%
+\newcommand{\postponementtiling}[4]{%
   \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize #1}"{xshift=10pt}] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[r, Rightarrow, "\eta^*"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& s \arrow[d, Rightarrow, dashed, "\beta"] \& \\
-    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize #4}"{yshift=-4pt}] \& d \arrow[r, Rightarrow, dashed, "\eta^*"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #5}"] \& e \arrow[d, dashed, no head, "\annirr"] \arrow[ddr, Rightarrow, dashed, bend left=25, "\beta^*"] \& \\
-    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] \& w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[drr, phantom, "\text{\scriptsize #6}"] \& \& d' \arrow[r, Rightarrow, dashed, "\eta^*"'] \& e' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #4}"{xshift=-4pt, yshift=10pt}] \& \\
-    v' \arrow[rrr, Rightarrow, dashed, "\eta^*"'] \& \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize #1}"{xshift=10pt}] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[d, Rightarrow, dashed, "\beta"] \& \\
+    \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[dr, phantom, "\text{\scriptsize #3}"{yshift=-4pt}] \& d \arrow[d, dashed, no head, "\annirr"'] \arrow[ddr, Rightarrow, dashed, bend left=25, "\beta^*"] \& \\
+    \cd{t} \arrow[r, Rightarrow, dashed, "\eta"'] \arrow[d, Rightarrow, dashed, "\beta^*"'] \& w \arrow[ur, dashed, no head, "\annirr"] \arrow[rr, Rightarrow, dashed, "\beta^{n-1}"'] \arrow[dr, phantom, "\text{\scriptsize #4}"{xshift=12pt}] \& \& d' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #3}"{xshift=-4pt, yshift=10pt}] \& \\
+    v' \arrow[rr, Rightarrow, dashed, "\eta"'] \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
   \end{tikzcd}}
 
 \begin{document}
@@ -171,11 +171,11 @@ In a reduction from $t$ to $s$, the expansions can be postponed after the $\beta
   \end{tikzcd}
 \]
 Annotation irrelevance cannot be avoided, since an expansion along a canonical form replaces the annotations of an abstraction by convertible ones, as in $\lambda x{:}\Nat.\,x \Rede \lambda x{:}A'.\,(\lambda x{:}\Nat.\,x)\,x \Redb \lambda x{:}A'.\,x$ with $A' := (\lambda y.\,y)\,\Nat$. We therefore transport reductions along annotation irrelevance.
-We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. This is done by postponing an expansion (left diagram below), whose additional $\beta$-steps on the target are transported along annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
+We proceed by induction on the number of steps of the reduction from $t$ to $s$: the induction hypothesis puts the reduction after the first step in postponed form, so it suffices to move a first expansion to the end of a reduction already in postponed form. We first postpone this expansion after the $\beta$-steps that follow it (left diagram below). The $\beta$-steps this adds then commute with the expansions of the reduction, by the commutation of $\Redb$ and $\Rede$, and the results are transported along annotation irrelevance. Postponing an expansion in turn follows from single-step postponement, a simpler form of postponement for a single parallel $\beta$-step (right diagram), as we explain after the diagrams.
 \[
   \begin{tikzcd}[row sep=2.5em, column sep=2.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & u \arrow[r, Rightarrow, "\beta^*"] \arrow[drr, phantom, "\text{\scriptsize\shortstack{postponing\\an expansion}}"{xshift=-16pt}] & v \arrow[r, Rightarrow, "\eta^*"] & s \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-    v' \arrow[rr, Rightarrow, dashed, "\eta^*"'] & & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize\shortstack{postponing\\an expansion}}"] & u \arrow[r, Rightarrow, "\beta^*"] & v \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+    v' \arrow[r, Rightarrow, dashed, "\eta"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=2.5em, column sep=3.4em]
@@ -185,9 +185,9 @@ We proceed by induction on the number of steps of the reduction from $t$ to $s$:
 \]
 In single-step postponement, the final $\beta$-step $c \Redb \cd{u}$ cannot be avoided, because an expansion can duplicate a term, as in $\pair{y_1}{y_2} \Rede \pair{\pi_1\,\pair{y_1}{y_2}}{\pi_2\,\pair{y_1}{y_2}} \Redb \pair{y_1}{\pi_2\,\pair{y_1}{y_2}}$. Such steps eventually act on the target $s$, which is why it may need to $\beta$-reduce.
 
-Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$, the commutation of $\Redb$ and $\Rede$ (comm.), and the transport of reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $e'$ are transported to $e$, giving $t \mathrel{\Red_\beta^*} v' \mathrel{\Red_\eta^*} s' \annirr s''$ with $s \Redb e \mathrel{\Red_\beta^*} s''$.
+Postponing an expansion follows from single-step postponement by induction on the number $n$ of $\beta$-steps, by the tiling below. Besides single-step postponement, we use the diamond property of $\Redb$ and the transport of $\beta$-reductions along annotation irrelevance (sim.). The induction hypothesis (i.h.) applies to the row starting from $\cd{t}$, which has $n - 1$ $\beta$-steps, and the $\beta$-steps it adds after $d'$ are transported to $d$, giving $t \mathrel{\Red_\beta^*} v' \Rede s' \annirr s''$ with $v \Redb d \mathrel{\Red_\beta^*} s''$.
 \[
-  \postponementtiling{\shortstack{single-step\\postponement}}{diamond}{comm.}{sim.}{sim.}{i.h.}
+  \postponementtiling{\shortstack{single-step\\postponement}}{diamond}{sim.}{i.h.}
 \]
 
 \paragraph{From weak head normal forms to the algorithm.}

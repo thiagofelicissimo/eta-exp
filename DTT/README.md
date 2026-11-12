@@ -109,16 +109,16 @@ Line numbers refer to the current version of the files.
 | **Section 10: η-postponement** | |
 | Lemma 10.2 (complete developments absorb expansions) | [`cd_eta_intro`](rocq/theories/Postponement.v#L172), [`cd_eta_nointro`](rocq/theories/Postponement.v#L239), [`last_forms`](rocq/theories/Postponement.v#L97), [`cd_etas`](rocq/theories/Postponement.v#L256), [`cd_app_etas`](rocq/theories/Postponement.v#L286), [`cd_pi1_etas`](rocq/theories/Postponement.v#L340), [`cd_pi2_etas`](rocq/theories/Postponement.v#L374) |
 | Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L455), [`parallel_postponement`](rocq/theories/Postponement.v#L757) |
-| Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L842), [`postpone_normal`](rocq/theories/Postponement.v#L877) |
-| Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L888) |
+| Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L842), [`postpone_normal`](rocq/theories/Postponement.v#L867) |
+| Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L901) |
 | **Section 11: weak head normal forms at non-negative types** | |
-| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L96) |
-| Lemma 11.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L117), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L139), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L160), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L177), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L191), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L209) |
-| Lemma 11.2 (postponement to weak head normal forms) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L228) |
-| Lemma 11.3 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L316), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L338) |
-| Lemma 11.4 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L267), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L280), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L293), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L354) |
-| Lemma 11.5 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L374) |
-| Corollary 11.6 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L407), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L422) |
+| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L83) |
+| Lemma 11.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L104), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L126), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L147), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L164), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L178), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L196) |
+| Lemma 11.2 (postponement to weak head normal forms) | [`postponement_head`](rocq/theories/WeakHeadNormalForms.v#L215) |
+| Lemma 11.3 (reducts of spines at non-negative types) | [`pred_be_spine_step`](rocq/theories/WeakHeadNormalForms.v#L293), [`spine_reducts`](rocq/theories/WeakHeadNormalForms.v#L315) |
+| Lemma 11.4 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/WeakHeadNormalForms.v#L254), [`zero_reducts`](rocq/theories/WeakHeadNormalForms.v#L267), [`succ_reducts`](rocq/theories/WeakHeadNormalForms.v#L280), [`reducts_head`](rocq/theories/WeakHeadNormalForms.v#L331) |
+| Lemma 11.5 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/WeakHeadNormalForms.v#L362) |
+| Corollary 11.6 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L393), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L408) |
 | **Section 12: weak head factorisation** | |
 | Definition 12.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 12.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L499) |
