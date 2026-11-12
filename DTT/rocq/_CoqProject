@@ -27,6 +27,7 @@ theories/AbstractRewriting.v
 theories/Confluence.v
 theories/Simulation.v
 theories/Postponement.v
+theories/WeakHeadNormalForms.v
 theories/WeakHeadFactorisation.v
 theories/Algorithm.v
 theories/SpineInjectivity.v

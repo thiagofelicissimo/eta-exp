@@ -1,4 +1,4 @@
-(** * Completeness of type-directed normalisation (Section 12) *)
+(** * Completeness of type-directed normalisation (Section 13) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -15,7 +15,7 @@ Import CombineNotations.
 
 Set Default Goal Selector "!".
 
-(** ** Weak head normal forms (Section 12) *)
+(** ** Weak head normal forms (Section 13) *)
 
 (** Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
   has no [→w]-step. *)
@@ -74,7 +74,7 @@ Proof.
   intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
 Qed.
 
-(** ** The algorithm (Definition 12.1)
+(** ** The algorithm (Definition 13.1)
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
   [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
@@ -288,7 +288,7 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normalisation at non-negative types (Lemma 12.2) *)
+(** ** Weak head normalisation at non-negative types (Lemma 13.2) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
@@ -332,7 +332,7 @@ Proof.
   apply pred_iota_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 12.2 *)
+(** Lemma 13.2 *)
 Lemma head_whnf Γ l T t V :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
@@ -354,7 +354,7 @@ Proof.
     apply pred_iota_star_pred_beta_star. exact hsv.
 Qed.
 
-(** Instances of Lemma 12.2 used in the proof of completeness. *)
+(** Instances of Lemma 13.2 used in the proof of completeness. *)
 
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
@@ -381,7 +381,7 @@ Proof.
   intros h.
   destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) whnf_zero h)
     as (s & hts & hs).
-  inversion hs. subst. assumption.
+  inversion hs. all: subst. 2: match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end. assumption.
 Qed.
 
 Lemma succ_whnf Γ t u :
@@ -391,7 +391,7 @@ Proof.
   intros h.
   destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_succ _) h)
     as (s & hts & hs).
-  inversion hs. subst. eauto.
+  inversion hs. all: subst. 2: match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end. eauto.
 Qed.
 
 Lemma spine_whnf Γ l T t S :
@@ -403,7 +403,7 @@ Proof.
   intros hT h hS. eapply head_whnf. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 12.3). *)
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 13.3). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -465,7 +465,7 @@ Proof.
   inversion hcc. subst. eauto.
 Qed.
 
-(** ** Completeness (Theorem 12.3) *)
+(** ** Completeness (Theorem 13.3) *)
 
 (** The body of the η-expansion of [t] at [Π i j A B]. *)
 Definition ebody i j A B t :=
@@ -506,7 +506,7 @@ Theorem algo_complete_gen :
     ∀ Δ T t, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > t ≡ u : T →
     ∃ v, Δ ⊢ t ↘nf v : T ∧ Δ ⊢< l > v ≈ u : T) ∧
   (∀ Γ l n T0, Γ ⊢ne< l > n : T0 →
-    ∀ Δ T m, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T → Δ ⊢ m ∼ n →
+    ∀ Δ T m, ⊢ Γ ≡ Δ → Δ ⊢< lsucc l > T ≡ T0 : Sort l → Δ ⊢< l > m : T → Δ ⊢ m ∼ne n →
       ∃ n'' T', Δ ⊢ m ↘ne n'' : T' ∧ Δ ⊢< l > n'' ≈ n : T ∧ Δ ⊢< lsucc l > T' ≡ T : Sort l).
 Proof.
   apply nf_mutind.
@@ -662,7 +662,10 @@ Proof.
     assert (hs : Δ ⊢< l > s : T).
     { eapply validity_conv_right. eapply red_w_nf_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
-    destruct (ihn Δ T s hΓΔ hT hs hsn) as (n'' & T' & hs' & hn'' & hT').
+    assert (hsn' : Δ ⊢ s ∼ne n).
+    { apply head_cmp_spine_cmp. 2: exact hsn.
+      apply (proj2 (head_cmp_spine _ _ _ hsn)). eapply ne_spine. eassumption. }
+    destruct (ihn Δ T s hΓΔ hT hs hsn') as (n'' & T' & hs' & hn'' & hT').
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
   - (* conversion *)
@@ -678,7 +681,7 @@ Proof.
     apply conv_sym. assumption.
   - (* application *)
     intros Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn1 hv1 ihv1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? sm1 cAm cBm cm1 cq | | | | | | | | | | | | |]. subst.
+    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -718,7 +721,7 @@ Proof.
            apply conv_refl. assumption.
   - (* first projection *)
     intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | | | | | | | | | | |]. subst.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -745,7 +748,7 @@ Proof.
         apply conv_sym. eapply conv_trans. 1: eassumption. assumption.
   - (* second projection *)
     intros Γ i j A0 B0 n1 hA0 hB0 hn1 ihn1 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | ? ? Am Bm m1 ? ? ? sm1 cAm cBm cm1 | | | | | | | | | | |]. subst.
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hA0Δ : Δ ⊢< lsucc i > A0 : Sort i) by (eapply conv_in_ctx_ty ; eassumption).
     assert (hB0Δ : Δ ,, (i , A0) ⊢< lsucc j > B0 : Sort j).
@@ -785,7 +788,7 @@ Proof.
         -- apply conv_sym. assumption.
   - (* recursor *)
     intros Γ l P0 n1 v1 v2 hP0 ihP hn1 ihn1 hv1 ihv1 hv2 ihv2 Δ T m hΓΔ hT hm hmn.
-    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? sm1 cPm cm1 cav cbv | | | | | | | | | |]. subst.
+    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eapply ne_typing ; eassumption).
     assert (hΔ : ⊢ Δ) by (eapply validity_ctx_conv_right ; eassumption).
@@ -831,7 +834,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 12.3 *)
+(** Theorem 13.3 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -843,7 +846,7 @@ Proof.
 Qed.
 
 
-(** ** Soundness (Lemma 12.5) *)
+(** ** Soundness (Lemma 13.5) *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -1156,7 +1159,7 @@ Proof.
     eapply validity_conv_left. eassumption.
 Qed.
 
-(** Lemma 12.5 *)
+(** Lemma 13.5 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -1165,7 +1168,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 12.6) *)
+(** ** Determinism of the algorithm (Lemma 13.6) *)
 
 (** Two weak head normal forms of the same term are equal; when they have different
   shapes, or when one of them is a spine and the other is not, this is a
@@ -1184,7 +1187,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
 
-(** Lemma 12.6 *)
+(** Lemma 13.6 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -1308,7 +1311,7 @@ Qed.
 
 (** ** Uniqueness of long normal forms *)
 
-(** Corollary 12.7 *)
+(** Corollary 13.7 *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1323,7 +1326,7 @@ Proof.
   eapply annirr_trans. 1: (apply annirr_sym ; eassumption). assumption.
 Qed.
 
-(** Corollary 12.8 *)
+(** Corollary 13.8 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1336,7 +1339,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 12.9 *)
+(** Corollary 13.9 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1363,7 +1366,7 @@ Proof.
       apply conv_sym. apply annirr_conv. assumption.
 Qed.
 
-(** Corollary 12.10 *)
+(** Corollary 13.10 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,
