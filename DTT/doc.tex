@@ -750,17 +750,21 @@ We show in \cref{sec:w} that the well-typed weak head normal forms are exactly t
   \emph{Spine comparison} $\Gamma \vdash S \simne S'$ and \emph{head comparison} $\Gamma \vdash w \sim w'$ are the relations defined by the following rules.
   \begin{itemize}
     \item For each typing rule of \cref{fig:typing} for a variable or an elimination, with conclusion $\Gamma \vdash_l c : T$, a rule obtained by replacing the premise $\Delta \vdash_k s : S$ for the principal argument $s$ of the elimination by $\Gamma \vdash s \simne s'$, each other premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Delta \vdash_k s \equiv s' : S$, and the conclusion by $\Gamma \vdash c \simne c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
-    \item For each typing rule of \cref{fig:typing} for a type former or an introduction, with conclusion $\Gamma \vdash_l c : T$, a rule obtained by replacing each premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Delta \vdash_k s \equiv s' : S$, and the conclusion by $\Gamma \vdash c \sim c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
-    \item An inclusion rule:
-    \[
+    \item For each typing rule of \cref{fig:typing} for an introduction, with conclusion $\Gamma \vdash_l c : T$, a rule obtained by replacing each premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Delta \vdash_k s \equiv s' : S$, and the conclusion by $\Gamma \vdash c \sim c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
+    \item A rule for canonical types, and an inclusion rule:
+    \begin{mathpar}
+      \inferrule
+      {\cconv{\Gamma}{C}{C'}}
+      {\Gamma \vdash C \sim C'}
+      \and
       \inferrule
       {\Gamma \vdash S \simne S'}
       {\Gamma \vdash S \sim S'}
-    \]
+    \end{mathpar}
   \end{itemize}
 \end{definition}
 
-For instance, the rules for variables, applications, dependent function types and successors are
+For instance, the rules for variables, applications, abstractions and successors are
 \begin{mathpar}
   \inferrule
   { }
@@ -771,15 +775,15 @@ For instance, the rules for variables, applications, dependent function types an
   {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \simne \app{i}{j}{x}{A'}{B'}{t'}{u'}}
   \\
   \inferrule
-  {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
-  {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \sim \Pit{i}{j}{x}{A'}{B'}}
+  {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma, x :_i A \vdash_j t \equiv t' : B}
+  {\Gamma \vdash \lam{i}{j}{x}{A}{B}{t} \sim \lam{i}{j}{x}{A'}{B'}{t'}}
   \and
   \inferrule
   {\Gamma \vdash_0 t \equiv t' : \Nat}
   {\Gamma \vdash \suc\,t \sim \suc\,t'}
 \end{mathpar}
 and the rules for constructors without arguments, such as $\Gamma \vdash \zero \sim \zero$, have no premises. As for long normal forms and neutral forms (\cref{def:long-nf}), spine comparison relates spines, and head comparison relates weak head normal forms.
-Spine comparison thus relates spines with the same head variable and the same eliminations, whose principal arguments are related by spine comparison, and whose other immediate subterms are convertible; it is the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, except that it carries no type: the types at which the subterms are converted are given by the annotations. Head comparison relates spines by spine comparison, and canonical types and introductions with the same constructor and levels and convertible immediate subterms. On canonical types, it is componentwise conversion (\cref{def:canonical-conv}): if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$.
+Spine comparison thus relates spines with the same head variable and the same eliminations, whose principal arguments are related by spine comparison, and whose other immediate subterms are convertible; it is the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, except that it carries no type: the types at which the subterms are converted are given by the annotations. Head comparison relates spines by spine comparison, canonical types by componentwise conversion (\cref{def:canonical-conv}), and introductions with the same constructor and levels and convertible immediate subterms. In particular, if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$, since canonical types are not spines.
 
 \begin{lemma}[Basic properties of spine and head comparison]\label{lem:spine-cmp-basic}~
   \begin{enumerate}
@@ -790,7 +794,7 @@ Spine comparison thus relates spines with the same head variable and the same el
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  For spine comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$ for (1)--(3), and on $S$ for (4). For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$ for (1)--(3), and on $w$ for (4), using the results for spine comparison in the case of the inclusion rule. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule. For (4), we use the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than principal arguments.
+  For spine comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$ for (1)--(3), and on $S$ for (4). For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$ for (1)--(3), and on $w$ for (4), using the results for spine comparison in the case of the inclusion rule. In the case of the rule for canonical types, the arguments below apply to the conversions of \cref{def:canonical-conv}. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule. For (4), we use the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than principal arguments.
 \end{proof}
 
 \section{Reduction}\label{sec:reduction}
@@ -878,17 +882,13 @@ This extends to all canonical forms of the type of $t$.
 
 Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\cconv{\Gamma}{\nu}{\nu'}$, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
-Expansions along the same negative canonical type, or, assuming \cref{hyp:injectivity}, along canonical forms of the same type, preserve annotation irrelevance.
+Expansions along componentwise convertible negative canonical types preserve annotation irrelevance.
 
 \begin{lemma}[Compatibility with expansions]\label{lem:annirr-eta}
-  Let $\Gamma \vdash_l t \annirr u : T$.
-  \begin{enumerate}
-    \item If $\negh{\Gamma}{T}{\nu}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu}{u} : T$.
-    \item Assume \cref{hyp:injectivity}. If $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{u} : T$.
-  \end{enumerate}
+  If $\Gamma \vdash_l t \annirr u : T$, $\negh{\Gamma}{T}{\nu}$ and $\cconv{\Gamma}{\nu}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{u} : T$.
 \end{lemma}
 \begin{proof}
-  By \cref{lem:eta-typing}, $l = l_\nu$, and in the second case $l = l_{\nu'}$, so that $\Gamma \vdash \nu \equiv \nu' : \Univ{l}$. In both cases, $\cconv{\Gamma}{\nu}{\nu'}$, with $\nu' := \nu$ in the first case: in the first case by validity, inversion and reflexivity of conversion, and in the second case by \cref{hyp:injectivity}. By the conversion rule, $\Gamma \vdash_l t \annirr u : \nu$.
+  By \cref{lem:eta-typing}, $l = l_\nu$, and by the conversion rule, $\Gamma \vdash_l t \annirr u : \nu$.
   \begin{itemize}
     \item If $\nu = \Pit{i}{j}{x}{A}{B}$ and $\nu' = \Pit{i}{j}{x}{A'}{B'}$, with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, where $x$ is not free in $t$ and $u$. By validity, $\Gamma \vdash A : \Univ{i}$, so by \cref{lem:annirr-basic}(2) and weakening, $\Gamma, x :_i A \vdash_l t \annirr u : \nu$, and these conversions also hold in $\Gamma, x :_i A$. Hence, by the congruence rule for applications, with $\Gamma, x :_i A \vdash_i x \annirr x : A$,
     \[
@@ -900,8 +900,10 @@ Expansions along the same negative canonical type, or, assuming \cref{hyp:inject
   \end{itemize}
 \end{proof}
 
+We use two instances of this lemma. First, if $\negh{\Gamma}{T}{\nu}$, then $\cconv{\Gamma}{\nu}{\nu}$, by validity, inversion and reflexivity of conversion, so that $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu}{u} : T$. Second, assuming \cref{hyp:injectivity}, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $l_\nu = l_{\nu'}$ by \cref{lem:eta-typing}, so that $\Gamma \vdash \nu \equiv \nu' : \Univ{l_\nu}$, hence $\cconv{\Gamma}{\nu}{\nu'}$, and $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{u} : T$.
+
 \begin{remark}\label{rem:eta-irrelevance}
-  Assuming \cref{hyp:injectivity}, two expansions of the same term along canonical forms of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{t} : T$, by \cref{lem:annirr-basic}(1) and \cref{lem:annirr-eta}(2). This is the sense in which the choice of a head does not matter.
+  Assuming \cref{hyp:injectivity}, two expansions of the same term along canonical forms of its type are related by annotation irrelevance: if $\Gamma \vdash_l t : T$, $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\Gamma \vdash_l \etaexp{\nu}{t} \annirr \etaexp{\nu'}{t} : T$, by \cref{lem:annirr-basic}(1) and the second instance of \cref{lem:annirr-eta} above. This is the sense in which the choice of a head does not matter.
 \end{remark}
 
 \subsection{Substitution and iterated expansions}\label{sec:iterated}
@@ -1326,7 +1328,7 @@ For parallel $\eta$-expansion, the annotations introduced by the expansions are 
 \begin{proof}
   By induction on the derivation of $\Gamma \vdash_l t \Rede t' : T$, generalising over $u$.
   \begin{itemize}
-    \item Expansion rule: $t' = \etaexp{\nu}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{\nu}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash_l t_0 \annirr u_0 : T$ for some $u_0$. We take $u' := \etaexp{\nu}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash_l t' \annirr u' : T$ by \cref{lem:annirr-eta}(1).
+    \item Expansion rule: $t' = \etaexp{\nu}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{\nu}$. By the induction hypothesis, $\Gamma \vdash_l u \Rede u_0 : T$ and $\Gamma \vdash_l t_0 \annirr u_0 : T$ for some $u_0$. We take $u' := \etaexp{\nu}{u_0}$. Then $\Gamma \vdash_l u \Rede u' : T$ by the expansion rule, and $\Gamma \vdash_l t' \annirr u' : T$ by \cref{lem:annirr-eta}, with $\nu' := \nu$.
     \item Conversion rule: we apply the induction hypothesis and the conversion rule.
     \item Congruence rules: $t' = c$ is obtained from $t$ by replacing each immediate subterm $s$ by some $s'$ with $\Delta \vdash_k s \Rede s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$, and $T$ is the canonical type of $t$.
     The derivation of $\Gamma \vdash_l t \annirr u : T$ ends with the congruence rule of the constructor of $t$, followed by conversion rules, so $u$ has the same constructor and levels as $t$. For each immediate subterm $s$ of $t$ which is not an annotation, the corresponding subterm $p$ of $u$ satisfies $\Delta \vdash_k s \annirr p : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $t$. By the induction hypothesis, $\Delta \vdash_k p \Rede p' : S$ and $\Delta \vdash_k s' \annirr p' : S$ for some $p'$.
@@ -1417,7 +1419,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   If $\nu = \Unitl{l}$, then $m = \tunitl{l}$, and both sides are $\tunitl{l}$.
 
   (2) If $\nu = \Pit{i}{j}{x}{C}{D}$, then $m$ is not an abstraction, so $\app{i}{j}{x}{C}{D}{m}{x}$ is not a $\beta$-redex, and $\cd{\etaexp{\nu}{m}} = \lam{i}{j}{x}{\cd{C}}{\cd{D}}{(\app{i}{j}{x}{\cd{C}}{\cd{D}}{\cd{m}}{x})} = \etaexp{\cd{\nu}}{\cd{m}}$, since $x \notin \FV(\cd{m})$. The case of $\Sigma$ is similar, and if $\nu = \Unitl{l}$, both sides are $\tunitl{l}$.
-  The second part follows by \cref{lem:annirr-eta}(2), since $\negh{\Gamma}{T}{\cd{\nu}}$ and $\Gamma \vdash_l \cd{m} \annirr \cd{m} : T$ by \cref{lem:annirr-basic}(1).
+  The second part follows by \cref{lem:annirr-eta}, since $\negh{\Gamma}{T}{\cd{\nu}}$, $\cconv{\Gamma}{\cd{\nu}}{\nu}$ by \cref{hyp:injectivity}, and $\Gamma \vdash_l \cd{m} \annirr \cd{m} : T$ by \cref{lem:annirr-basic}(1).
 
   (3) If $\overline{\nu} = \varepsilon$, this is \cref{lem:annirr-basic}(1). Otherwise, let $\overline{\nu} = \nu_1 \ldots \nu_n$. For $1 \leq k < n$, the term $\etaexp{\nu_{k+1} \ldots \nu_n}{m}$ is an introduction of type $T$ in $\Gamma$, by \cref{lem:iterated}(4), so by (1), $\Gamma \vdash \cd{\etaexp{\nu_k \ldots \nu_n}{m}} \annirr \cd{\etaexp{\nu_{k+1} \ldots \nu_n}{m}}$. By transitivity (\cref{lem:annirr-equiv}), $\Gamma \vdash \cd{\etaexp{\overline{\nu}}{m}} \annirr \cd{\etaexp{\nu_n}{m}}$, and we conclude by (1) if $m$ is an introduction, and by (2) otherwise.
 
@@ -1451,7 +1453,7 @@ In the rest of this section, we use without mention that, assuming \cref{hyp:inj
   We show it by induction on the size of $t$, generalising over $\Gamma$, $l$, $T$ and $t_1$.
   By \cref{lem:peta-inversion}, $t_1 = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{T}{\overline{\nu}}$, where $\Gamma \vdash_l t \Rede c : T$ by a congruence rule followed by conversions.
   We first show that $\Gamma \vdash_l \cd{t} \Rede w_c : T$ and $\Gamma \vdash w_c \annirr \cd{c}$ for some $w_c$.
-  Then, by \cref{lem:cd-eta}(3), $\Gamma \vdash \cd{t_1} \annirr \etaexp{\overline{\nu}'}{\cd{c}}$, where $\overline{\nu}'$ is either empty or the last element of $\overline{\nu}$, so that $\negh{\Gamma}{T}{\overline{\nu}'}$. We take $w := \etaexp{\overline{\nu}'}{w_c}$. Then $\Gamma \vdash_l \cd{t} \Rede w : T$ by \cref{lem:stacking}(1), and $\Gamma \vdash_l w \annirr \etaexp{\overline{\nu}'}{\cd{c}} : T$ by \cref{lem:annirr-eta}(1) if $\overline{\nu}'$ is not empty, so $\Gamma \vdash w \annirr \cd{t_1}$ by \cref{lem:annirr-equiv}.
+  Then, by \cref{lem:cd-eta}(3), $\Gamma \vdash \cd{t_1} \annirr \etaexp{\overline{\nu}'}{\cd{c}}$, where $\overline{\nu}'$ is either empty or the last element of $\overline{\nu}$, so that $\negh{\Gamma}{T}{\overline{\nu}'}$. We take $w := \etaexp{\overline{\nu}'}{w_c}$. Then $\Gamma \vdash_l \cd{t} \Rede w : T$ by \cref{lem:stacking}(1), and $\Gamma \vdash_l w \annirr \etaexp{\overline{\nu}'}{\cd{c}} : T$ by \cref{lem:annirr-eta}, along the same negative canonical type, if $\overline{\nu}'$ is not empty, so $\Gamma \vdash w \annirr \cd{t_1}$ by \cref{lem:annirr-equiv}.
 
   To construct $w_c$, we keep in $w_c$ the annotations of $\cd{t}$. They are convertible to the corresponding annotations of $\cd{c}$, since both are convertible to the ones of $t$, by \cref{lem:peta-basic}(2) for $c$. Moreover, the premises needed to apply the congruence rules of $\Rede$ to $\cd{t}$ are obtained from the ones of $t$ by context conversion and the conversion rule, as in the proof of \cref{thm:commutation}, and the results of the induction hypothesis are moved from the contexts of the premises of $t$ to the ones of the rules of $\annirr$ by \cref{lem:annirr-basic}(3).
   We proceed by cases on $t$.

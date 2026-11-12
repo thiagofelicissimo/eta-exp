@@ -131,9 +131,10 @@ Lemma pbeta_head_cmp Γ l t u T :
 Proof.
   intros hw. destruct hw as [C hC | | | | | | t hs].
   7:{ intros ht hu. apply hc_ne. eapply pbeta_spine_cmp. all: eassumption. }
-  1: destruct hC.
-  all: intros ht hu. all: apply type_inv in ht. all: inversion ht. all: subst.
-  all: inversion hu. all: subst. all: constructor. all: eapply pred_beta_conv. all: eassumption.
+  1: (destruct hC ; intros ht hu ; apply type_inv in ht ; inversion ht ; subst ;
+        inversion hu ; subst ; apply hc_can).
+  all: try (intros ht hu ; apply type_inv in ht ; inversion ht ; subst ; inversion hu ; subst).
+  all: constructor. all: eapply pred_beta_conv. all: eassumption.
 Qed.
 
 Lemma head_cmp_refl Γ l t T :
@@ -188,7 +189,7 @@ Proof.
   1: destruct hC.
   all: apply peta_nointro in h ; [ | reflexivity ].
   all: inversion h ; subst.
-  all: econstructor.
+  all: first [ apply hc_can ; econstructor | econstructor ].
   all: eapply peta_conv_sound. all: eassumption.
 Qed.
 

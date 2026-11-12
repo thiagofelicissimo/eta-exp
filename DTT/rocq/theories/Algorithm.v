@@ -355,7 +355,10 @@ Proof.
   intros h.
   destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) whnf_zero h)
     as (s & hts & hs).
-  inversion hs. all: subst. 2: match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end. assumption.
+  inversion hs. all: subst.
+  all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
+  all: try solve [ match goal with h : canonical_conv _ _ _ |- _ => inversion h end ].
+  assumption.
 Qed.
 
 Lemma succ_whnf Γ t u :
@@ -365,7 +368,10 @@ Proof.
   intros h.
   destruct (head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_succ _) h)
     as (s & hts & hs).
-  inversion hs. all: subst. 2: match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end. eauto.
+  inversion hs. all: subst.
+  all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
+  all: try solve [ match goal with h : canonical_conv _ _ _ |- _ => inversion h end ].
+  eauto.
 Qed.
 
 Lemma spine_whnf Γ l T t S :

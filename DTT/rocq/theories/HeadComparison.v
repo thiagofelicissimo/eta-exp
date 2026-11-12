@@ -38,8 +38,9 @@ Inductive whnf : term → Prop :=
   Spine comparison relates spines: their principal arguments are compared by spine
   comparison, and their other immediate subterms by conversion, at the premises of the
   typing rule. Head comparison relates weak head normal forms: spines are compared by
-  spine comparison, and canonical types and introductions by converting their immediate
-  subterms, at the premises of the typing rule. *)
+  spine comparison, canonical types by componentwise conversion (Definition 2.7), and
+  introductions by converting their immediate subterms, at the premises of the typing
+  rule. *)
 
 Inductive spine_cmp (Γ : ctx) : term → term → Prop :=
 
@@ -74,26 +75,14 @@ Inductive spine_cmp (Γ : ctx) : term → term → Prop :=
 
 Notation "Γ ⊢ t ∼ne u" := (spine_cmp Γ t u) (at level 50, t, u at next level).
 
+Lemma spine_cmp_spine_r Γ t u :
+  Γ ⊢ t ∼ne u →
+  spine u.
+Proof.
+  intros h. induction h. all: constructor. all: assumption.
+Qed.
+
 Inductive head_cmp (Γ : ctx) : term → term → Prop :=
-
-| hc_sort l :
-    head_cmp Γ (Sort l) (Sort l)
-
-| hc_pi i j A B A' B' :
-    Γ ⊢< lsucc i > A ≡ A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-    head_cmp Γ (Pi i j A B) (Pi i j A' B')
-
-| hc_sigma i j A B A' B' :
-    Γ ⊢< lsucc i > A ≡ A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-    head_cmp Γ (Sigma i j A B) (Sigma i j A' B')
-
-| hc_unit l :
-    head_cmp Γ (Unit l) (Unit l)
-
-| hc_nat :
-    head_cmp Γ Nat Nat
 
 | hc_lam i j A B t A' B' t' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
@@ -118,6 +107,10 @@ Inductive head_cmp (Γ : ctx) : term → term → Prop :=
     Γ ⊢< lzero > t ≡ t' : Nat →
     head_cmp Γ (succ t) (succ t')
 
+| hc_can C C' :
+    canonical_conv Γ C C' →
+    head_cmp Γ C C'
+
 | hc_ne t t' :
     Γ ⊢ t ∼ne t' →
     head_cmp Γ t t'.
@@ -130,16 +123,10 @@ Lemma head_cmp_canonical_conv Γ C C' :
   Γ ⊢ C ∼ C' →
   canonical C ∧ canonical_conv Γ C C'.
 Proof.
-  intros hC h. destruct hC. all: inversion h. all: subst.
-  all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
-  all: split. all: constructor. all: assumption.
-Qed.
-
-Lemma canonical_conv_head_cmp Γ C C' :
-  canonical_conv Γ C C' →
-  Γ ⊢ C ∼ C'.
-Proof.
-  intros h. destruct h. all: constructor. all: assumption.
+  intros hC h. destruct h as [ | | | | | C C' h | t u h].
+  all: try solve [ inversion hC ].
+  - split. 2: assumption. destruct h. all: constructor.
+  - pose proof (spine_cmp_spine_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
 (** ** Basic properties (Lemma 3.11) *)
@@ -249,14 +236,50 @@ Proof.
     all: apply annirr_conv. all: assumption.
 Qed.
 
+(** Symmetry, transitivity and soundness of componentwise conversion, used for the
+  canonical types in Lemma 3.11(2) and (3). *)
+
+Lemma canonical_conv_sym Γ C C' :
+  canonical_conv Γ C C' →
+  canonical_conv Γ C' C.
+Proof.
+  intros h. destruct h. all: constructor.
+  all: try (apply conv_sym ; assumption).
+  all: eapply conv_conv_ext ; [ | eassumption ] ; apply conv_sym ; assumption.
+Qed.
+
+Lemma canonical_conv_trans Γ C C' C'' :
+  canonical_conv Γ C C' →
+  canonical_conv Γ C' C'' →
+  canonical_conv Γ C C''.
+Proof.
+  intros h h'. destruct h. all: inversion h'. all: subst. all: constructor.
+  all: try (eapply conv_trans ; eassumption).
+  all: eapply conv_trans ; [ eassumption | ].
+  all: eapply conv_conv_ext ; [ eassumption | apply conv_sym ; assumption ].
+Qed.
+
+Lemma canonical_conv_sound Γ l C C' T :
+  Γ ⊢< l > C : T →
+  canonical_conv Γ C C' →
+  Γ ⊢< l > C ≡ C' : T.
+Proof.
+  intros ht h. destruct h.
+  all: try solve [ apply conv_refl ; assumption ].
+  all: apply type_inv in ht. all: inversion ht. all: subst.
+  all: eapply conv_conv ; [ | apply conv_sym ; eassumption ].
+  all: econstructor. all: eauto.
+Qed.
+
 (** Lemma 3.11(1) *)
 
 Lemma head_cmp_spine Γ t u :
   Γ ⊢ t ∼ u →
   spine t ↔ spine u.
 Proof.
-  intros h. destruct h as [ | | | | | | | | | | t u h].
-  11: (pose proof (spine_cmp_spine _ _ _ h) ; intuition).
+  intros h. destruct h as [ | | | | | C C' h | t u h].
+  7: (pose proof (spine_cmp_spine _ _ _ h) ; intuition).
+  6: destruct h.
   all: split. all: intros hs. all: inversion hs.
 Qed.
 
@@ -265,16 +288,17 @@ Lemma head_cmp_spine_cmp Γ t u :
   Γ ⊢ t ∼ u →
   Γ ⊢ t ∼ne u.
 Proof.
-  intros hs h. destruct h. 11: assumption. all: inversion hs.
+  intros hs h. destruct h as [ | | | | | C C' h | ]. 7: assumption.
+  6: destruct h. all: inversion hs.
 Qed.
 
 Lemma head_cmp_whnf Γ t u :
   Γ ⊢ t ∼ u →
   whnf t ∧ whnf u.
 Proof.
-  intros h. destruct h as [ | | | | | | | | | | t u h].
-  11: (pose proof (spine_cmp_spine _ _ _ h) as [h1 h2] ; split ; apply whnf_ne ; assumption).
-  all: try solve [ split ; apply whnf_can ; constructor ].
+  intros h. destruct h as [ | | | | | C C' h | t u h].
+  7: (pose proof (spine_cmp_spine _ _ _ h) as [h1 h2] ; split ; apply whnf_ne ; assumption).
+  6: (destruct h ; split ; apply whnf_can ; constructor).
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
@@ -286,12 +310,7 @@ Proof.
   intros h. destruct h.
   all: try solve [ constructor ].
   all: try solve [ apply hc_ne ; apply spine_cmp_sym ; assumption ].
-  - constructor.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-  - constructor.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+  all: try (apply hc_can ; apply canonical_conv_sym ; assumption).
   - constructor.
     + apply conv_sym. assumption.
     + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
@@ -314,15 +333,11 @@ Proof.
   intros h h'. destruct h. all: inversion h'. all: subst.
   all: try solve [ constructor ].
   all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
+  all: try solve [ match goal with h : canonical_conv _ _ _ |- _ => inversion h end ].
   all: try solve [ apply hc_ne ; eapply spine_cmp_trans ; eassumption ].
-  - constructor.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-  - constructor.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+  all: try (apply hc_can ; eapply canonical_conv_trans ; eassumption).
+  all: try solve [ match goal with h : canonical_conv _ _ _, h' : _ ⊢ _ ∼ne _ |- _ =>
+    inversion h ; subst ; inversion h' end ].
   - constructor.
     + eapply conv_trans. all: eassumption.
     + eapply conv_trans. 1: eassumption.
@@ -350,7 +365,8 @@ Lemma head_cmp_sound Γ l t u T :
   Γ ⊢< l > t ≡ u : T.
 Proof.
   intros ht h. destruct h.
-  11: (eapply spine_cmp_sound ; eassumption).
+  7: (eapply spine_cmp_sound ; eassumption).
+  6: (eapply canonical_conv_sound ; eassumption).
   all: try solve [ apply conv_refl ; assumption ].
   all: apply type_inv in ht. all: inversion ht. all: subst.
   all: eapply conv_conv ; [ | apply conv_sym ; eassumption ].
@@ -364,7 +380,7 @@ Lemma annirr_head_cmp Γ l s s' T :
   Γ ⊢ s ∼ s'.
 Proof.
   intros hs h. destruct hs as [C hC | | | | | | ].
-  - destruct hC.
+  - apply hc_can. destruct hC.
     + pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
     + eapply ai_pi_inv in h as (A' & B' & -> & hA & hB & _ & _).
       constructor. all: apply annirr_conv. all: assumption.

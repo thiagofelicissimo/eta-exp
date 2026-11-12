@@ -829,6 +829,7 @@ Proof.
   - reflexivity.
 Qed.
 
+(** Lemma 4.5 *)
 Lemma annirr_eta_gen Γ l t u T h h' :
   is_neg_canonical h →
   Γ ⊢< l > t ≈ u : T →
@@ -864,7 +865,7 @@ Proof.
   - apply annirr_refl. constructor. eauto using annirr_ctx.
 Qed.
 
-(** Lemma 4.5(1) *)
+(** Lemma 4.5, with ν' := ν. *)
 Lemma annirr_eta Γ l t u T h :
   Γ ⊢< l > t ≈ u : T →
   neg Γ T h →
@@ -879,7 +880,8 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 4.5(2) *)
+(** Lemma 4.5, along two canonical forms of the same type, which are componentwise
+  convertible by Hypothesis 2.8. *)
 Lemma annirr_eta_inj `{Injectivity} Γ l t u T h h' :
   Γ ⊢< l > t ≈ u : T →
   neg Γ T h →
@@ -891,7 +893,7 @@ Proof.
   eapply neg_unique. all: eassumption.
 Qed.
 
-(** Iterated version of Lemma 4.5(1). *)
+(** Iterated version of Lemma 4.5, with ν' := ν. *)
 Lemma annirr_etas Γ l t u T H :
   Γ ⊢< l > t ≈ u : T →
   neg_forms Γ T H →
