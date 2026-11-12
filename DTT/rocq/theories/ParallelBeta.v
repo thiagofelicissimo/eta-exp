@@ -326,7 +326,7 @@ Qed.
 
 Lemma pred_beta_star_conv Γ l t t' T :
   Γ ⊢< l > t : T →
-  clos_refl_trans term pred_beta t t' →
+  t ⇛β* t' →
   Γ ⊢< l > t ≡ t' : T.
 Proof.
   intros ht h. apply Operators_Properties.clos_rt_rt1n_iff in h.

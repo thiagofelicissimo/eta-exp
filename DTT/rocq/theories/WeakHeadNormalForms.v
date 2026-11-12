@@ -70,7 +70,7 @@ Qed.
 Lemma pbeta_star_typed Γ l T a b :
   Γ ⊢< l > a : T →
   a ⇛β* b →
-  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b.
+  Γ ⊢< l > a ⇛β* b : T.
 Proof.
   intros ha h. apply clos_rt_rt1n_iff in h.
   induction h as [a | a a1 b h1 h ih].
@@ -80,8 +80,8 @@ Proof.
 Qed.
 
 Lemma typed_pbeta_star_pred_be Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b →
-  rtc pred_be Γ l T a b.
+  Γ ⊢< l > a ⇛β* b : T →
+  Γ ⊢< l > a ⇛βη* b : T.
 Proof.
   intros h. induction h.
   - apply rt_step. left. assumption.
@@ -229,7 +229,7 @@ Lemma postponement_head Γ l T t W :
   (∀ h, ¬ neg Γ T h) →
   whnf W →
   Γ ⊢< l > t : T →
-  rtc pred_be Γ l T t W →
+  Γ ⊢< l > t ⇛βη* W : T →
   ∃ v, t ⇛β* v ∧ Γ ⊢ v ∼ W.
 Proof.
   intros hT hW ht h.
@@ -266,7 +266,7 @@ Qed.
 
 Lemma canonical_reducts Γ l T C w :
   (∀ h, ¬ neg Γ T h) →
-  rtc pred_be Γ l T C w →
+  Γ ⊢< l > C ⇛βη* w : T →
   canonical C →
   canonical w.
 Proof.
@@ -278,7 +278,7 @@ Proof.
 Qed.
 
 Lemma zero_reducts Γ l T a w :
-  rtc pred_be Γ l T a w →
+  Γ ⊢< l > a ⇛βη* w : T →
   a = zero →
   w = zero.
 Proof.
@@ -291,7 +291,7 @@ Proof.
 Qed.
 
 Lemma succ_reducts Γ l T a w :
-  rtc pred_be Γ l T a w →
+  Γ ⊢< l > a ⇛βη* w : T →
   (∃ u, a = succ u) →
   ∃ u, w = succ u.
 Proof.
@@ -304,7 +304,7 @@ Proof.
 Qed.
 
 Lemma typed_pbeta_star Γ l T a b :
-  clos_refl_trans term (λ x y, Γ ⊢< l > x ⇛β y : T) a b →
+  Γ ⊢< l > a ⇛β* b : T →
   a ⇛β* b.
 Proof.
   intros h. induction h as [a b [_ h] | | ].
@@ -337,7 +337,7 @@ Qed.
 (** Lemma 11.3 *)
 Lemma spine_reducts Γ l T S w :
   (∀ h, ¬ neg Γ T h) →
-  rtc pred_be Γ l T S w →
+  Γ ⊢< l > S ⇛βη* w : T →
   spine S →
   ∃ S', w ⇛β* S' ∧ spine S'.
 Proof.
@@ -355,7 +355,7 @@ Lemma reducts_head Γ l T V w :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
   Γ ⊢< l > V : T →
-  rtc pred_be Γ l T V w →
+  Γ ⊢< l > V ⇛βη* w : T →
   ∃ W, w ⇛β* W ∧ whnf W.
 Proof.
   intros hT hV hVt h.
@@ -385,7 +385,7 @@ Proof.
   assert (hw : Γ ⊢< l > w : T).
   { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
     exact htw. }
-  assert (hwW' : rtc pred_be Γ l T w W).
+  assert (hwW' : Γ ⊢< l > w ⇛βη* W : T).
   { apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
   destruct (postponement_head _ _ _ _ _ hT hW ht (rt_trans _ _ _ _ _ htw hwW')) as (v & htv & hvW).
   destruct (postponement_head _ _ _ _ _ hT hW hVt (rt_trans _ _ _ _ _ hVw hwW')) as (vV & hVvV & hvVW).

@@ -887,7 +887,7 @@ Qed.
 (** η-postponement for arbitrary targets, up to β-reducts of the target (Lemma 10.5). *)
 Lemma postponement_gen Γ l T t s :
   Γ ⊢< l > t : T →
-  rtc pred_be Γ l T t s →
+  Γ ⊢< l > t ⇛βη* s : T →
   ∃ v s' s'', t ⇛β* v ∧ Γ ⊢< l > v ⇛η* s' : T ∧ s ⇛β* s'' ∧ Γ ⊢< l > s' ≈ s'' : T.
 Proof.
   intros ht h. apply clos_rt_rt1n_iff in h.

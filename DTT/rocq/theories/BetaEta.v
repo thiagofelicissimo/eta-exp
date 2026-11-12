@@ -49,6 +49,10 @@ Notation "Γ ⊢< l > t ⇛βη u : T" := (pred_be Γ l t u T)
 Notation "Γ ⊢< l > t ⇛βη* u : T" := (rtc pred_be Γ l T t u)
   (at level 50, l, t, u, T at next level).
 
+(** The reflexive-transitive closure of typed parallel β-reduction. *)
+Notation "Γ ⊢< l > t ⇛β* u : T" := (rtc tpbeta Γ l T t u)
+  (at level 50, l, t, u, T at next level).
+
 (** The reflexive-symmetric-transitive closure, at fixed context, level and type. *)
 Notation "Γ ⊢< l > t =βη u : T" := (rstc pred_be Γ l T t u)
   (at level 50, l, t, u, T at next level).
