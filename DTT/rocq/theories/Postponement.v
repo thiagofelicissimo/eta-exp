@@ -934,10 +934,9 @@ End Postponement.
 
 (** ** Weak head normal forms at non-negative types (Section 10.3)
 
-  Head comparison of reducts (Lemma 10.7), postponement to a weak head normal form
-  (Lemma 10.8), reducts of weak head normal forms (Lemma 10.9), terms convertible to a
-  weak head normal form (Lemma 10.10), and the non-confusion of spines and canonical
-  types (Corollary 10.11). *)
+  Head comparison of reducts (Lemma 10.7), reducts of weak head normal forms
+  (Lemma 10.8), terms convertible to a weak head normal form (Lemma 10.9), and the
+  non-confusion of spines and canonical types (Corollary 10.10). *)
 
 Lemma pred_beta_shape t u s :
   t ⇛β u →
@@ -1163,7 +1162,7 @@ Proof.
   - eapply peta_star_spine_head_cmp. all: eassumption.
 Qed.
 
-(** ** Postponement to a weak head normal form (Lemma 10.8) *)
+(** ** Postponement to a weak head normal form (used twice in the proof of Lemma 10.9) *)
 
 Lemma postponement_head Γ l T t W :
   (∀ h, ¬ neg Γ T h) →
@@ -1189,7 +1188,7 @@ Proof.
   apply head_cmp_sym. exact c1.
 Qed.
 
-(** ** Reducts of weak head normal forms (Lemma 10.9) *)
+(** ** Reducts of weak head normal forms (Lemma 10.8) *)
 
 Lemma peta_nonneg_shape Γ l T t u s :
   (∀ h, ¬ neg Γ T h) →
@@ -1289,38 +1288,27 @@ Proof.
   - auto.
 Qed.
 
-(** Lemma 10.9 *)
+(** Lemma 10.8 *)
 Lemma reducts_head Γ l T V w :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
   Γ ⊢< l > V : T →
   rtc pred_be Γ l T V w →
-  ∃ W, w ⇛β* W ∧ Γ ⊢ V ∼ W.
+  ∃ W, w ⇛β* W ∧ whnf W.
 Proof.
   intros hT hV hVt h.
-  assert (hW : ∃ W, w ⇛β* W ∧ whnf W).
-  { destruct (whnf_nonneg _ _ _ _ hT hVt hV) as [hC | [-> | [hs | hs]]].
-    - exists w. split. 1: apply rt_refl. apply whnf_can. eapply canonical_reducts. all: eassumption.
-    - exists w. split. 1: apply rt_refl. rewrite (zero_reducts _ _ _ _ _ h eq_refl). apply whnf_zero.
-    - destruct (succ_reducts _ _ _ _ _ h hs) as (u & ->).
-      exists (succ u). split. 1: apply rt_refl. apply whnf_succ.
-    - destruct (spine_reducts _ _ _ _ _ hT h hs) as (S' & hwS' & hS').
-      exists S'. split. 1: assumption. apply whnf_ne. assumption. }
-  destruct hW as (W & hwW & hW).
-  assert (hw : Γ ⊢< l > w : T).
-  { eapply validity_conv_right. eapply rtc_be_sound. 1: exact hVt.
-    eapply rtc_pred_be_red_be. exact h. }
-  assert (hVW : rtc pred_be Γ l T V W).
-  { eapply rt_trans. 1: exact h.
-    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
-  destruct (postponement_head _ _ _ _ _ hT hW hVt hVW) as (v & hVv & hvW).
-  exists W. split. 1: assumption.
-  eapply head_cmp_trans. 2: exact hvW.
-  eapply pbeta_star_head_cmp. all: eassumption.
+  destruct (whnf_nonneg _ _ _ _ hT hVt hV) as [hC | [-> | [hs | hs]]].
+  - exists w. split. 1: apply rt_refl. apply whnf_can. eapply canonical_reducts. all: eassumption.
+  - exists w. split. 1: apply rt_refl. rewrite (zero_reducts _ _ _ _ _ h eq_refl). apply whnf_zero.
+  - destruct (succ_reducts _ _ _ _ _ h hs) as (u & ->).
+    exists (succ u). split. 1: apply rt_refl. apply whnf_succ.
+  - destruct (spine_reducts _ _ _ _ _ hT h hs) as (S' & hwS' & hS').
+    exists S'. split. 1: assumption. apply whnf_ne. assumption.
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 10.10) *)
+(** ** Terms convertible to a weak head normal form (Lemma 10.9) *)
 
+(** Lemma 10.9 *)
 Lemma conv_head Γ l T t V :
   (∀ h, ¬ neg Γ T h) →
   whnf V →
@@ -1332,20 +1320,21 @@ Proof.
   assert (hVt : Γ ⊢< l > V : T) by (eapply validity_conv_right ; eassumption).
   destruct (church_rosser _ _ _ _ _ h) as (w & htw & hVw).
   apply red_be_star_pred_be in htw, hVw.
-  destruct (reducts_head _ _ _ _ _ hT hV hVt hVw) as (W & hwW & hVW).
-  pose proof (proj2 (head_cmp_whnf _ _ _ hVW)) as hW.
+  destruct (reducts_head _ _ _ _ _ hT hV hVt hVw) as (W & hwW & hW).
   assert (hw : Γ ⊢< l > w : T).
   { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
     eapply rtc_pred_be_red_be. exact htw. }
-  assert (htW : rtc pred_be Γ l T t W).
-  { eapply rt_trans. 1: exact htw.
-    apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
-  destruct (postponement_head _ _ _ _ _ hT hW ht htW) as (v & htv & hvW).
+  assert (hwW' : rtc pred_be Γ l T w W).
+  { apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
+  destruct (postponement_head _ _ _ _ _ hT hW ht (rt_trans _ _ _ _ _ htw hwW')) as (v & htv & hvW).
+  destruct (postponement_head _ _ _ _ _ hT hW hVt (rt_trans _ _ _ _ _ hVw hwW')) as (vV & hVvV & hvVW).
   exists v. split. 1: assumption.
-  eapply head_cmp_trans. 1: exact hvW. apply head_cmp_sym. exact hVW.
+  eapply head_cmp_trans. 1: exact hvW. apply head_cmp_sym.
+  eapply head_cmp_trans. 2: exact hvVW.
+  eapply pbeta_star_head_cmp. all: eassumption.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 10.11) *)
+(** ** Non-confusion of spines and canonical types (Corollary 10.10) *)
 
 Lemma nonneg_sort Γ k :
   ⊢ Γ →

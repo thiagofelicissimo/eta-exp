@@ -119,12 +119,11 @@ Line numbers refer to the current version of the files.
 | Theorem 10.3 (parallel η-postponement) | [`peta_cd_core`](rocq/theories/Postponement.v#L458), [`parallel_postponement`](rocq/theories/Postponement.v#L760) |
 | Lemma 10.4 | [`postpone_normal_n`](rocq/theories/Postponement.v#L845), [`postpone_normal`](rocq/theories/Postponement.v#L880) |
 | Lemma 10.5 (η-postponement up to β-reducts of the target) | [`postponement_gen`](rocq/theories/Postponement.v#L910) |
-| Weak head normal forms at non-negative types (Section 10.3) | [`whnf_nonneg`](rocq/theories/Postponement.v#L1030) |
-| Lemma 10.7 (head comparison of reducts) | [`pbeta_head_cmp`](rocq/theories/Postponement.v#L1061), [`pbeta_star_head_cmp`](rocq/theories/Postponement.v#L1096), [`peta_star_head_cmp`](rocq/theories/Postponement.v#L1143) |
-| Lemma 10.8 (postponement to a weak head normal form) | [`postponement_head`](rocq/theories/Postponement.v#L1168) |
-| Lemma 10.9 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/Postponement.v#L1207), [`zero_reducts`](rocq/theories/Postponement.v#L1220), [`succ_reducts`](rocq/theories/Postponement.v#L1233), [`spine_reducts`](rocq/theories/Postponement.v#L1277), [`reducts_head`](rocq/theories/Postponement.v#L1293) |
-| Lemma 10.10 (terms convertible to a weak head normal form) | [`conv_head`](rocq/theories/Postponement.v#L1324) |
-| Corollary 10.11 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/Postponement.v#L1357), [`pos_or_spine_nonneg`](rocq/theories/Postponement.v#L1372) |
+| Weak head normal forms at non-negative types (Section 10.3) | [`whnf_nonneg`](rocq/theories/Postponement.v#L1029) |
+| Lemma 10.7 (head comparison of reducts) | [`pbeta_head_cmp`](rocq/theories/Postponement.v#L1060), [`pbeta_star_head_cmp`](rocq/theories/Postponement.v#L1095), [`peta_star_head_cmp`](rocq/theories/Postponement.v#L1142) |
+| Lemma 10.8 (reducts of weak head normal forms) | [`canonical_reducts`](rocq/theories/Postponement.v#L1206), [`zero_reducts`](rocq/theories/Postponement.v#L1219), [`succ_reducts`](rocq/theories/Postponement.v#L1232), [`spine_reducts`](rocq/theories/Postponement.v#L1276), [`reducts_head`](rocq/theories/Postponement.v#L1292) |
+| Lemma 10.9 (terms convertible to a weak head normal form) | [`postponement_head`](rocq/theories/Postponement.v#L1167), [`conv_head`](rocq/theories/Postponement.v#L1312) |
+| Corollary 10.10 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/Postponement.v#L1346), [`pos_or_spine_nonneg`](rocq/theories/Postponement.v#L1361) |
 | **Section 11: weak head factorisation** | |
 | Definition 11.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_red_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
 | Definition 11.2 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L512) |
