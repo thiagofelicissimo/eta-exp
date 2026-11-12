@@ -912,26 +912,6 @@ Proof.
   - rewrite etas_cons_intro in hu. 1: discriminate. assumption.
 Qed.
 
-Lemma shape_nointro t s :
-  shape t = Some s →
-  is_intro t = false.
-Proof.
-  destruct t. all: cbn. all: congruence.
-Qed.
-
-Lemma peta_star_inv_shape Γ l t u T s :
-  Γ ⊢< l > t ⇛η* u : T →
-  shape u = Some s →
-  shape t = Some s.
-Proof.
-  intros h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h ih].
-  - auto.
-  - intros e. specialize (ih e).
-    pose proof (peta_nointro _ _ _ _ _ h1 (shape_nointro _ _ ih)) as hc.
-    rewrite <- (pcong_shape_eq _ _ _ _ _ hc). assumption.
-Qed.
-
 Section EtaStar.
 
 Context `{HI : Injectivity}.

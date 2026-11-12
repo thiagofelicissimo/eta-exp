@@ -141,33 +141,85 @@ Proof.
   - eapply rst_trans. all: eassumption.
 Qed.
 
-(** Lifting a sequence of steps of an immediate subterm: a backward step is lifted
-  like a forward one, since its source is convertible to the original subterm. *)
-Lemma rstc_lift (f : term → term) Γ' l' S Γ l T s0 s1 :
-  Γ' ⊢< l' > s0 : S →
-  (∀ s s', Γ' ⊢< l' > s0 ≡ s : S → pred_be Γ' l' s s' S → pred_be Γ l (f s) (f s') T) →
-  rstc pred_be Γ' l' S s0 s1 →
-  rstc pred_be Γ l T (f s0) (f s1).
+Lemma type_unique Γ l t A B :
+  Γ ⊢< l > t : A →
+  Γ ⊢< l > t : B →
+  Γ ⊢< lsucc l > A ≡ B : Sort l.
 Proof.
-  intros hs0 hf h.
-  enough (gen : ∀ s, clos_refl_sym_trans_1n term (λ t u, pred_be Γ' l' t u S) s s1 →
-    Γ' ⊢< l' > s0 ≡ s : S → rstc pred_be Γ l T (f s) (f s1)).
-  { apply gen. 2: (apply conv_refl ; assumption).
-    apply clos_rst_rst1n_iff. assumption. }
-  clear h. intros s hs. induction hs as [| s s1 s2 [h1 | h1] h ih]. all: intros h0.
-  - apply rst_refl.
-  - eapply rst_trans.
-    + apply rst_step. apply hf. all: eassumption.
-    + apply ih. eapply conv_trans. 1: eassumption. eapply pred_be_sound. eassumption.
-  - assert (h0' : Γ' ⊢< l' > s0 ≡ s1 : S).
-    { eapply conv_trans. 1: eassumption. apply conv_sym. eapply pred_be_sound. eassumption. }
-    eapply rst_trans.
-    + apply rst_sym. apply rst_step. apply hf. all: eassumption.
-    + apply ih. assumption.
+  intros h h'. destruct (type_sort_unique _ _ _ _ _ _ h h') as [hA _]. assumption.
 Qed.
 
-Ltac lift f :=
-  eapply rst_trans ; [ eapply (rstc_lift f) ; [ eassumption | intros ?s ?s' ?hs ?hss' | eassumption ] | ].
+(** Lifting a sequence of steps of an immediate subterm [s] of a term [f s] of type
+  [P s], after [equiv_red_ind] of typed-confluence: it suffices that [f] and [P]
+  respect conversion, and that a step of [s] lifts to a step of [f s]. A backward step
+  is lifted like a forward one, since its source is convertible to the original
+  subterm. *)
+Lemma rstc_red_ind (P f : term → term) Γ' l' S Γ l s0 s1 :
+  (∀ s s', Γ' ⊢< l' > s ≡ s' : S → Γ ⊢< l > f s : P s → Γ ⊢< l > f s' : P s') →
+  (∀ s s', Γ' ⊢< l' > s ⇛βη s' : S → Γ ⊢< l > f s : P s → Γ ⊢< l > f s ⇛βη f s' : P s) →
+  rstc pred_be Γ' l' S s0 s1 →
+  Γ ⊢< l > f s0 : P s0 →
+  rstc pred_be Γ l (P s0) (f s0) (f s1).
+Proof.
+  intros hc hs h. apply clos_rst_rst1n_iff in h.
+  induction h as [| a b c [hab | hba] h ih]. all: intros ha.
+  - apply rst_refl.
+  - pose proof (hs _ _ hab ha) as hf.
+    pose proof (hc _ _ (pred_be_sound _ _ _ _ _ hab) ha) as hb.
+    eapply rst_trans. 1: (apply rst_step ; exact hf).
+    eapply rstc_conv. 1: exact (ih hb).
+    eapply type_unique. 1: exact hb.
+    eapply validity_conv_right. eapply pred_be_sound. exact hf.
+  - pose proof (hc _ _ (conv_sym _ _ _ _ _ (pred_be_sound _ _ _ _ _ hba)) ha) as hb.
+    pose proof (hs _ _ hba hb) as hf.
+    assert (hP : Γ ⊢< lsucc l > P b ≡ P a : Sort l).
+    { eapply type_unique. 2: exact ha.
+      eapply validity_conv_right. eapply pred_be_sound. exact hf. }
+    eapply rst_trans.
+    + apply rst_sym. apply rst_step. eapply (pred_be_conv _ _ _ _ _ _ hf). exact hP.
+    + eapply rstc_conv. 1: exact (ih hb). exact hP.
+Qed.
+
+(** The two premises of [rstc_red_ind] are shown by inversion of the typing of [f s],
+  using [pb_cong] for steps. *)
+
+Ltac inv_typing h := apply type_inv in h ; inversion h ; subst ; cbv beta in *.
+
+Ltac lift_conv :=
+  let s := fresh "s" in let s' := fresh "s'" in let hss := fresh "hss" in let hf := fresh "hf" in
+  intros s s' hss hf ; inv_typing hf ;
+  solve [ econstructor ;
+    eauto 7 using validity_conv_right, validity_conv_left, ty_conv_ext, type_conv, conv_pi',
+      conv_sigma', conv_refl, conv_sym, conv_subst1, conv_sort_refl_subst1, conv_psucc,
+      validity_ty_ctx, typing ].
+
+Ltac lift_step :=
+  let s := fresh "s" in let s' := fresh "s'" in let hss := fresh "hss" in let hf := fresh "hf" in
+  intros s s' hss hf ; inv_typing hf ;
+  eapply pred_be_conv ; [ pb_cong | apply conv_sym ; assumption ].
+
+(** The typing of the term before the lift, and the conversion between the type of
+  the lift and the type of the whole sequence. *)
+
+Ltac side_ty :=
+  solve [ econstructor ; eauto 6 using rstc_typing, type_conv, conv_pi', conv_sigma', conv_refl, rstc_sound,
+    conv_sort_refl_subst1, conv_subst1 ].
+
+Ltac side_conv :=
+  first
+    [ apply conv_refl ; eapply validity_ty_ty ; side_ty
+    | solve [ eauto 6 using conv_refl, conv_sym, conv_subst1, conv_sort_refl_subst1, rstc_sound,
+        conv_pi', conv_sigma', validity_conv_left, rstc_typing ]
+    | solve [ eapply conv_sort_refl_subst1 ; [ eassumption | eapply conv_pi1 ; eauto using conv_refl, conv_sym, rstc_sound ] ]
+    | solve [ apply conv_sym ; eapply conv_subst1 ; [ eapply rstc_sound ; eassumption | eapply conv_pi1 ; eauto using conv_refl, rstc_sound ] ] ].
+
+(** [lift P f h] lifts the sequence [h] of steps of an immediate subterm [s] to
+  [f s], of type [P s]. *)
+Ltac lift P f h :=
+  eapply rst_trans ;
+  [ eapply rstc_conv ;
+    [ refine (rstc_red_ind P f _ _ _ _ _ _ _ _ _ h _) ; [ lift_conv | lift_step | side_ty ] | side_conv ]
+  | ].
 
 Lemma rstc_succ Γ t t' :
   rstc pred_be Γ lzero Nat t t' →
@@ -188,13 +240,9 @@ Lemma rstc_Pi Γ i j A B A' B' :
   rstc pred_be Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Pi i j A B) (Pi i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rstc_typing.
-  lift (λ x, Pi i j A x).
-  { pb_cong. }
-  eapply (rstc_lift (λ x, Pi i j x B')). 1,3: eassumption.
-  intros s s' hs hss'.
-  assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j) by (eapply ty_conv_ext ; eassumption).
-  pb_cong.
+  lift (λ _ : term, Sort (lmax i j)) (λ x, Pi i j A x) hBB.
+  lift (λ _ : term, Sort (lmax i j)) (λ x, Pi i j x B') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_Sigma Γ i j A B A' B' :
@@ -205,13 +253,9 @@ Lemma rstc_Sigma Γ i j A B A' B' :
   rstc pred_be Γ (lsucc (lmax i j)) (Sort (lmax i j)) (Sigma i j A B) (Sigma i j A' B').
 Proof.
   intros hA hB hAA hBB.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B' : Sort j) by eauto using rstc_typing.
-  lift (λ x, Sigma i j A x).
-  { pb_cong. }
-  eapply (rstc_lift (λ x, Sigma i j x B')). 1,3: eassumption.
-  intros s s' hs hss'.
-  assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j) by (eapply ty_conv_ext ; eassumption).
-  pb_cong.
+  lift (λ _ : term, Sort (lmax i j)) (λ x, Sigma i j A x) hBB.
+  lift (λ _ : term, Sort (lmax i j)) (λ x, Sigma i j x B') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_lam Γ i j A B t A' B' t' :
@@ -224,25 +268,10 @@ Lemma rstc_lam Γ i j A B t A' B' t' :
   rstc pred_be Γ (lmax i j) (Pi i j A B) (lam i j A B t) (lam i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rstc_sound.
-  assert (ht' : Γ ,, (i , A) ⊢< j > t' : B) by eauto using rstc_typing.
-  lift (λ x, lam i j A B x).
-  { pb_cong. }
-  lift (λ x, lam i j A x t').
-  { eapply pred_be_conv.
-    - assert (Γ ,, (i , A) ⊢< j > t' : s).
-      { eapply type_conv. 1: eassumption. eauto using conv_trans. }
-      pb_cong.
-    - apply conv_pi'. 1: apply conv_refl ; assumption.
-      apply conv_sym. assumption. }
-  eapply (rstc_lift (λ x, lam i j x B' t')). 1,3: eassumption.
-  intros s s' hs hss'. eapply pred_be_conv.
-  - assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j).
-    { eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right. }
-    assert (Γ ,, (i , s) ⊢< j > t' : B').
-    { eapply ty_conv_ext. 2: eassumption. eapply type_conv. all: eassumption. }
-    pb_cong.
-  - apply conv_sym. apply conv_pi'. all: assumption.
+  lift (λ _ : term, Pi i j A B) (λ x, lam i j A B x) htt.
+  lift (λ x, Pi i j A x) (λ x, lam i j A x t') hBB.
+  lift (λ x, Pi i j x B') (λ x, lam i j x B' t') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_app Γ i j A B t u A' B' t' u' :
@@ -257,38 +286,11 @@ Lemma rstc_app Γ i j A B t u A' B' t' u' :
   rstc pred_be Γ j (B <[ u .. ]) (app i j A B t u) (app i j A' B' t' u').
 Proof.
   intros hA hB ht hu hAA hBB htt huu.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rstc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t' : Pi i j A B) by eauto using rstc_typing.
-  assert (hu' : Γ ⊢< i > u ≡ u' : A) by eauto using rstc_sound.
-  lift (λ x, app i j A B x u).
-  { pb_cong. }
-  lift (λ x, app i j A B t' x).
-  { eapply pred_be_conv.
-    - pb_cong.
-    - eapply conv_sort_refl_subst1. 1: eassumption.
-      apply conv_sym. assumption. }
-  lift (λ x, app i j A x t' u').
-  { eapply pred_be_conv.
-    - assert (Γ ⊢< lmax i j > t' : Pi i j A s).
-      { eapply type_conv. 1: eassumption. apply conv_pi'. 1: apply conv_refl ; assumption.
-        assumption. }
-      assert (Γ ⊢< i > u' : A) by (eapply validity_conv_right ; eassumption).
-      pb_cong.
-    - eapply conv_subst1. 1: (apply conv_sym ; eassumption).
-      apply conv_sym. assumption. }
-  eapply (rstc_lift (λ x, app i j x B' t' u')). 1,3: eassumption.
-  intros s s' hs hss'.
-  assert (hBB' : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j s B' : Sort (lmax i j)).
-  { apply conv_pi'. all: assumption. }
-  eapply pred_be_conv.
-  - assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j).
-    { eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right. }
-    assert (Γ ⊢< lmax i j > t' : Pi i j s B') by (eapply type_conv ; eassumption).
-    assert (Γ ⊢< i > u' : s).
-    { eapply type_conv. 1: eapply validity_conv_right ; eassumption. assumption. }
-    pb_cong.
-  - eapply conv_subst1. 1: (apply conv_sym ; eassumption).
-    apply conv_sym. assumption.
+  lift (λ _ : term, B <[ u .. ]) (λ x, app i j A B x u) htt.
+  lift (λ x, B <[ x .. ]) (λ x, app i j A B t' x) huu.
+  lift (λ x, x <[ u' .. ]) (λ x, app i j A x t' u') hBB.
+  lift (λ _ : term, B' <[ u' .. ]) (λ x, app i j x B' t' u') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_pair Γ i j A B a b A' B' a' b' :
@@ -303,37 +305,11 @@ Lemma rstc_pair Γ i j A B a b A' B' a' b' :
   rstc pred_be Γ (lmax i j) (Sigma i j A B) (pair i j A B a b) (pair i j A' B' a' b').
 Proof.
   intros hA hB ha hb hAA hBB haa hbb.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rstc_sound.
-  assert (ha' : Γ ⊢< i > a ≡ a' : A) by eauto using rstc_sound.
-  assert (hb' : Γ ⊢< j > b' : B <[ a .. ]) by eauto using rstc_typing.
-  lift (λ x, pair i j A B a x).
-  { pb_cong. }
-  lift (λ x, pair i j A B x b').
-  { assert (Γ ⊢< j > b' : B <[ s .. ]).
-    { eapply type_conv. 1: eassumption.
-      eapply conv_sort_refl_subst1. all: eassumption. }
-    pb_cong. }
-  lift (λ x, pair i j A x a' b').
-  { eapply pred_be_conv.
-    - assert (Γ ⊢< i > a' : A) by (eapply validity_conv_right ; eassumption).
-      assert (Γ ⊢< j > b' : s <[ a' .. ]).
-      { eapply type_conv. 1: eassumption.
-        eapply conv_subst1. all: eassumption. }
-      pb_cong.
-    - apply conv_sigma'. 1: apply conv_refl ; assumption.
-      apply conv_sym. assumption. }
-  eapply (rstc_lift (λ x, pair i j x B' a' b')). 1,3: eassumption.
-  intros s s' hs hss'.
-  eapply pred_be_conv.
-  - assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j).
-    { eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right. }
-    assert (Γ ⊢< i > a' : s).
-    { eapply type_conv. 1: eapply validity_conv_right ; eassumption. assumption. }
-    assert (Γ ⊢< j > b' : B' <[ a' .. ]).
-    { eapply type_conv. 1: eassumption.
-      eapply conv_subst1. 2: eassumption. assumption. }
-    pb_cong.
-  - apply conv_sym. apply conv_sigma'. 1: assumption. assumption.
+  lift (λ _ : term, Sigma i j A B) (λ x, pair i j A B a x) hbb.
+  lift (λ _ : term, Sigma i j A B) (λ x, pair i j A B x b') haa.
+  lift (λ x, Sigma i j A x) (λ x, pair i j A x a' b') hBB.
+  lift (λ x, Sigma i j x B') (λ x, pair i j x B' a' b') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_pi1 Γ i j A B t A' B' t' :
@@ -346,24 +322,10 @@ Lemma rstc_pi1 Γ i j A B t A' B' t' :
   rstc pred_be Γ i A (pi1 i j A B t) (pi1 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rstc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t' : Sigma i j A B) by eauto using rstc_typing.
-  lift (λ x, pi1 i j A B x).
-  { pb_cong. }
-  lift (λ x, pi1 i j A x t').
-  { assert (Γ ⊢< lmax i j > t' : Sigma i j A s).
-    { eapply type_conv. 1: eassumption. apply conv_sigma'. 1: apply conv_refl ; assumption.
-      assumption. }
-    pb_cong. }
-  eapply (rstc_lift (λ x, pi1 i j x B' t')). 1,3: eassumption.
-  intros s s' hs hss'.
-  eapply pred_be_conv.
-  - assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j).
-    { eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right. }
-    assert (Γ ⊢< lmax i j > t' : Sigma i j s B').
-    { eapply type_conv. 1: eassumption. apply conv_sigma'. all: assumption. }
-    pb_cong.
-  - apply conv_sym. assumption.
+  lift (λ _ : term, A) (λ x, pi1 i j A B x) htt.
+  lift (λ _ : term, A) (λ x, pi1 i j A x t') hBB.
+  lift (λ x : term, x) (λ x, pi1 i j x B' t') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_pi2 Γ i j A B t A' B' t' :
@@ -376,39 +338,10 @@ Lemma rstc_pi2 Γ i j A B t A' B' t' :
   rstc pred_be Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) (pi2 i j A' B' t').
 Proof.
   intros hA hB ht hAA hBB htt.
-  assert (hB' : Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j) by eauto using rstc_sound.
-  assert (ht' : Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B) by eauto using rstc_sound.
-  assert (hp : Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A B t' : A).
-  { econstructor. all: eauto using conv_refl. }
-  lift (λ x, pi2 i j A B x).
-  { eapply pred_be_conv.
-    - pb_cong.
-    - eapply conv_sort_refl_subst1. 1: eassumption.
-      eapply conv_sym. econstructor. all: eauto using conv_refl. }
-  lift (λ x, pi2 i j A x t').
-  { eapply pred_be_conv.
-    - assert (Γ ⊢< lmax i j > t' : Sigma i j A s).
-      { eapply type_conv. 1: eapply validity_conv_right ; eassumption.
-        apply conv_sigma'. 1: apply conv_refl ; assumption. assumption. }
-      pb_cong.
-    - assert (hp' : Γ ⊢< i > pi1 i j A s t' ≡ pi1 i j A B t : A).
-      { eapply conv_sym. econstructor. 1: assumption. 1: apply conv_refl ; assumption.
-        all: assumption. }
-      eapply conv_subst1. 2: eassumption. apply conv_sym. assumption. }
-  eapply (rstc_lift (λ x, pi2 i j x B' t')). 1,3: eassumption.
-  intros s s' hs hss'.
-  assert (hS : Γ ⊢< lsucc (lmax i j) > Sigma i j A B ≡ Sigma i j s B' : Sort (lmax i j)).
-  { apply conv_sigma'. all: assumption. }
-  eapply pred_be_conv.
-  - assert (Γ ,, (i , s) ⊢< lsucc j > B' : Sort j).
-    { eapply ty_conv_ext. 2: eassumption. eauto using validity_conv_right. }
-    assert (Γ ⊢< lmax i j > t' : Sigma i j s B').
-    { eapply type_conv. 2: eassumption. eapply validity_conv_right. eassumption. }
-    pb_cong.
-  - assert (hp' : Γ ⊢< i > pi1 i j s B' t' ≡ pi1 i j A B t : A).
-    { eapply conv_sym. econstructor. all: assumption. }
-    eapply conv_subst1. 2: exact hp'.
-    apply conv_sym. assumption.
+  lift (λ x, B <[ (pi1 i j A B x) .. ]) (λ x, pi2 i j A B x) htt.
+  lift (λ x, x <[ (pi1 i j A x t') .. ]) (λ x, pi2 i j A x t') hBB.
+  lift (λ x, B' <[ (pi1 i j x B' t') .. ]) (λ x, pi2 i j x B' t') hAA.
+  apply rst_refl.
 Qed.
 
 Lemma rstc_rec Γ l P t a b P' t' a' b' :
@@ -423,36 +356,11 @@ Lemma rstc_rec Γ l P t a b P' t' a' b' :
   rstc pred_be Γ l (P <[ t .. ]) (rec l P t a b) (rec l P' t' a' b').
 Proof.
   intros hP ht ha hb hPP htt haa hbb.
-  assert (ht' : Γ ⊢< lzero > t ≡ t' : Nat) by eauto using rstc_sound.
-  assert (ha' : Γ ⊢< l > a' : P <[ zero .. ]) by eauto using rstc_typing.
-  assert (hb' : Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b' : P <[ psucc ]) by eauto using rstc_typing.
-  lift (λ x, rec l P x a b).
-  { eapply pred_be_conv.
-    - pb_cong.
-    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
-  lift (λ x, rec l P t' x b).
-  { eapply pred_be_conv.
-    - assert (Γ ⊢< lzero > t' : Nat) by (eapply validity_conv_right ; eassumption).
-      pb_cong.
-    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
-  lift (λ x, rec l P t' a' x).
-  { eapply pred_be_conv.
-    - assert (Γ ⊢< lzero > t' : Nat) by (eapply validity_conv_right ; eassumption).
-      pb_cong.
-    - eapply conv_sort_refl_subst1. 1: eassumption. apply conv_sym. assumption. }
-  eapply (rstc_lift (λ x, rec l x t' a' b')). 1,3: eassumption.
-  intros s s' hs hss'.
-  eapply pred_be_conv.
-  - assert (Γ ⊢< lzero > t' : Nat) by (eapply validity_conv_right ; eassumption).
-    assert (Γ ⊢< l > a' : s <[ zero .. ]).
-    { eapply type_conv. 1: eassumption.
-      eapply conv_subst1. 1: eassumption.
-      apply conv_refl. constructor. eauto using validity_ty_ctx. }
-    assert (Γ ,, (lzero , Nat) ,, (l , s) ⊢< l > b' : s <[ psucc ]).
-    { eapply ty_conv_ext. 2: eassumption.
-      eapply type_conv. 1: eassumption. apply conv_psucc. assumption. }
-    pb_cong.
-  - apply conv_sym. eapply conv_subst1. 1: eassumption. assumption.
+  lift (λ x, P <[ x .. ]) (λ x, rec l P x a b) htt.
+  lift (λ _ : term, P <[ t' .. ]) (λ x, rec l P t' x b) haa.
+  lift (λ _ : term, P <[ t' .. ]) (λ x, rec l P t' a' x) hbb.
+  lift (λ x, x <[ t' .. ]) (λ x, rec l x t' a' b') hPP.
+  apply rst_refl.
 Qed.
 
 (** ** Conversion is the equivalence closure of βη-reduction (Lemma 4.12)

@@ -77,14 +77,14 @@ Line numbers refer to the current version of the files.
 | Definition 4.9 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L140) |
 | Lemma 4.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L235), [`peta_conv_sound`](rocq/theories/Reduction.v#L244), [`peta_ren`](rocq/theories/Reduction.v#L322), [`peta_conv_ctx`](rocq/theories/Reduction.v#L352) |
 | Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`convr`](rocq/theories/BetaEta.v#L53) |
-| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L463), [`conv_convr`](rocq/theories/BetaEta.v#L524) |
+| Lemma 4.12 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L371), [`conv_convr`](rocq/theories/BetaEta.v#L432) |
 | **Section 5: parallel η-expansion** | |
 | Lemma 5.1 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L231), [`peta_stack`](rocq/theories/ParallelEta.v#L273) |
 | Lemma 5.2 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L289), [`peta_inv`](rocq/theories/ParallelEta.v#L401) |
 | Theorem 5.3 (diamond property for ⇛η) | [`peta_diamond`](rocq/theories/ParallelEta.v#L679) |
 | Lemma 5.4 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L149) |
 | Remark 5.5 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L782), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L794), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L806) |
-| Lemma 5.6 (expansions of spines) | [`peta_spine_etas`](rocq/theories/ParallelEta.v#L979) |
+| Lemma 5.6 (expansions of spines) | [`peta_spine_etas`](rocq/theories/ParallelEta.v#L959) |
 | **Section 6: parallel β-reduction** | |
 | Lemma 6.1 (basic properties of ⇛β) | [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L37), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L87), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L140) |
 | Lemma 6.2 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L277), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L319) |
