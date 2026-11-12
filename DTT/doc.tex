@@ -1709,9 +1709,9 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
 \begin{lemma}[Postponement to weak head normal forms]\label{lem:postponement-whnf}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \Redbes w : T$, then $t \reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
   \[
-    \begin{tikzcd}[column sep=1.6em, row sep=2.4em]
-      & t \arrow[dl, dashed, "\beta^*"'] \arrow[dr, Rightarrow, "\beta\eta^*"] & \\
-      v \arrow[rr, dashed, no head, "\sim"] & & w
+    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
+      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[dr, dashed, "\beta^*"'] & & w \\
+      & v \arrow[ur, dashed, no head, "\sim"'] &
     \end{tikzcd}
   \]
 \end{lemma}
@@ -1756,18 +1756,19 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
 \begin{lemma}[Terms convertible to a weak head normal form]\label{lem:known-head}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \reddb v$ for some $v$ with $\Gamma \vdash v \sim w$:
   \[
-    \begin{tikzcd}[column sep=1.6em, row sep=2.4em]
-      & t \arrow[dl, dashed, "\beta^*"'] \arrow[dr, no head, "\equiv"] & \\
-      v \arrow[rr, dashed, no head, "\sim"] & & w
+    \begin{tikzcd}[column sep=2.2em, row sep=2.4em]
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\beta^*"'] & & w \\
+      & v \arrow[ur, dashed, no head, "\sim"'] &
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
   By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe u : T$ and $\Gamma \vdash_l w \reddbe u : T$ for some $u$, and thus $\Gamma \vdash_l t \Redbes u : T$ and $\Gamma \vdash_l w \Redbes u : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). By \cref{lem:whnf-reducts}, $u \reddb w'$ for a weak head normal form $w'$, so that $\Gamma \vdash_l t \Redbes w' : T$ and $\Gamma \vdash_l w \Redbes w' : T$, by \cref{lem:pbeta-sr}. By \cref{lem:postponement-whnf}, $t \reddb v$ and $w \reddb v_w$ with $\Gamma \vdash v \sim w'$ and $\Gamma \vdash v_w \sim w'$, as in the following diagram.
   \[
-    \begin{tikzcd}[row sep=2.6em, column sep=5em]
-      t \arrow[r, Rightarrow, "\beta\eta^*"] \arrow[d, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & u \arrow[d, dashed, "\beta^*"] & w \arrow[l, Rightarrow, "\beta\eta^*"'] \arrow[d, dashed, "\beta^*"] \arrow[dl, phantom, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] \\
-      v \arrow[r, dashed, no head, "\sim"] & w' & v_w \arrow[l, dashed, no head, "\sim"]
+    \begin{tikzcd}[row sep=2.8em, column sep=5em]
+      t \arrow[rr, no head, "\equiv"] \arrow[rr, phantom, "\text{\scriptsize\labelcref{cor:church-rosser}}"{yshift=-14pt}] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] \arrow[ddr, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] & & w \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[dd, dashed, "\beta^*"] \arrow[ddl, phantom, pos=0.68, "\text{\scriptsize\labelcref{lem:postponement-whnf}}"] \\
+      & u \arrow[d, dashed, "\beta^*"] & \\
+      v \arrow[r, dashed, no head, "\sim"] & w' & v_w \arrow[l, dashed, no head, "\sim"']
     \end{tikzcd}
   \]
   Finally, $\Gamma \vdash w \sim v_w$ by \cref{lem:spine-cmp-reducts}(1), so $\Gamma \vdash v \sim w' \sim v_w \sim w$, and we conclude by \cref{lem:spine-cmp-basic}(2).
