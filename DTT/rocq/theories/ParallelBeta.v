@@ -16,218 +16,9 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Congruence of multi-step β-reduction *)
+(** ** Lemma 6.1 *)
 
-Lemma red_beta_star_ctx (f : term → term) t t' :
-  (∀ t t', t →β t' → f t →β f t') →
-  t →β* t' →
-  f t →β* f t'.
-Proof.
-  intros hf h. induction h.
-  - apply rt_step. eauto.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Ltac rbs f :=
-  eapply rt_trans ; [ eapply (red_beta_star_ctx f) ; [ intros ; constructor ; assumption | eassumption ] | ].
-
-Lemma red_beta_star_Pi i j A A' B B' :
-  A →β* A' → B →β* B' → Pi i j A B →β* Pi i j A' B'.
-Proof.
-  intros. rbs (λ x, Pi i j x B). rbs (λ x, Pi i j A' x). apply rt_refl.
-Qed.
-
-Lemma red_beta_star_Sigma i j A A' B B' :
-  A →β* A' → B →β* B' → Sigma i j A B →β* Sigma i j A' B'.
-Proof.
-  intros. rbs (λ x, Sigma i j x B). rbs (λ x, Sigma i j A' x). apply rt_refl.
-Qed.
-
-Lemma red_beta_star_lam i j A A' B B' t t' :
-  A →β* A' → B →β* B' → t →β* t' → lam i j A B t →β* lam i j A' B' t'.
-Proof.
-  intros. rbs (λ x, lam i j x B t). rbs (λ x, lam i j A' x t). rbs (λ x, lam i j A' B' x).
-  apply rt_refl.
-Qed.
-
-Lemma red_beta_star_app i j A A' B B' t t' u u' :
-  A →β* A' → B →β* B' → t →β* t' → u →β* u' → app i j A B t u →β* app i j A' B' t' u'.
-Proof.
-  intros. rbs (λ x, app i j x B t u). rbs (λ x, app i j A' x t u).
-  rbs (λ x, app i j A' B' x u). rbs (λ x, app i j A' B' t' x). apply rt_refl.
-Qed.
-
-Lemma red_beta_star_pair i j A A' B B' a a' b b' :
-  A →β* A' → B →β* B' → a →β* a' → b →β* b' → pair i j A B a b →β* pair i j A' B' a' b'.
-Proof.
-  intros. rbs (λ x, pair i j x B a b). rbs (λ x, pair i j A' x a b).
-  rbs (λ x, pair i j A' B' x b). rbs (λ x, pair i j A' B' a' x). apply rt_refl.
-Qed.
-
-Lemma red_beta_star_pi1 i j A A' B B' t t' :
-  A →β* A' → B →β* B' → t →β* t' → pi1 i j A B t →β* pi1 i j A' B' t'.
-Proof.
-  intros. rbs (λ x, pi1 i j x B t). rbs (λ x, pi1 i j A' x t). rbs (λ x, pi1 i j A' B' x).
-  apply rt_refl.
-Qed.
-
-Lemma red_beta_star_pi2 i j A A' B B' t t' :
-  A →β* A' → B →β* B' → t →β* t' → pi2 i j A B t →β* pi2 i j A' B' t'.
-Proof.
-  intros. rbs (λ x, pi2 i j x B t). rbs (λ x, pi2 i j A' x t). rbs (λ x, pi2 i j A' B' x).
-  apply rt_refl.
-Qed.
-
-Lemma red_beta_star_succ t t' :
-  t →β* t' → succ t →β* succ t'.
-Proof.
-  intros. rbs succ. apply rt_refl.
-Qed.
-
-Lemma red_beta_star_rec l P P' t t' a a' b b' :
-  P →β* P' → t →β* t' → a →β* a' → b →β* b' → rec l P t a b →β* rec l P' t' a' b'.
-Proof.
-  intros. rbs (λ x, rec l x t a b). rbs (λ x, rec l P' x a b).
-  rbs (λ x, rec l P' t' x b). rbs (λ x, rec l P' t' a' x). apply rt_refl.
-Qed.
-
-(** ** Parallel β-reduction (Definition 6.1) *)
-
-Reserved Notation "t ⇛β u" (at level 70).
-
-Inductive pred_beta : term → term → Prop :=
-
-(** Congruence rules *)
-
-| pb_var x : var x ⇛β var x
-| pb_sort l : Sort l ⇛β Sort l
-| pb_pi i j A A' B B' :
-    A ⇛β A' → B ⇛β B' → Pi i j A B ⇛β Pi i j A' B'
-| pb_lam i j A A' B B' t t' :
-    A ⇛β A' → B ⇛β B' → t ⇛β t' → lam i j A B t ⇛β lam i j A' B' t'
-| pb_app i j A A' B B' t t' u u' :
-    A ⇛β A' → B ⇛β B' → t ⇛β t' → u ⇛β u' → app i j A B t u ⇛β app i j A' B' t' u'
-| pb_sigma i j A A' B B' :
-    A ⇛β A' → B ⇛β B' → Sigma i j A B ⇛β Sigma i j A' B'
-| pb_pair i j A A' B B' a a' b b' :
-    A ⇛β A' → B ⇛β B' → a ⇛β a' → b ⇛β b' → pair i j A B a b ⇛β pair i j A' B' a' b'
-| pb_pi1 i j A A' B B' t t' :
-    A ⇛β A' → B ⇛β B' → t ⇛β t' → pi1 i j A B t ⇛β pi1 i j A' B' t'
-| pb_pi2 i j A A' B B' t t' :
-    A ⇛β A' → B ⇛β B' → t ⇛β t' → pi2 i j A B t ⇛β pi2 i j A' B' t'
-| pb_unit l : Unit l ⇛β Unit l
-| pb_star l : star l ⇛β star l
-| pb_nat : Nat ⇛β Nat
-| pb_zero : zero ⇛β zero
-| pb_succ t t' : t ⇛β t' → succ t ⇛β succ t'
-| pb_rec l P P' t t' a a' b b' :
-    P ⇛β P' → t ⇛β t' → a ⇛β a' → b ⇛β b' → rec l P t a b ⇛β rec l P' t' a' b'
-
-(** β-rules, which ignore the annotations of the redexes *)
-
-| pb_beta_app i j A B i' j' A' B' t t' u u' :
-    t ⇛β t' → u ⇛β u' → app i j A B (lam i' j' A' B' t) u ⇛β t' <[ u' .. ]
-| pb_beta_pi1 i j A B i' j' A' B' t1 t1' t2 :
-    t1 ⇛β t1' → pi1 i j A B (pair i' j' A' B' t1 t2) ⇛β t1'
-| pb_beta_pi2 i j A B i' j' A' B' t1 t2 t2' :
-    t2 ⇛β t2' → pi2 i j A B (pair i' j' A' B' t1 t2) ⇛β t2'
-| pb_beta_rec_zero l P a a' b :
-    a ⇛β a' → rec l P zero a b ⇛β a'
-| pb_beta_rec_succ l P P' t t' a a' b b' :
-    P ⇛β P' → t ⇛β t' → a ⇛β a' → b ⇛β b' →
-    rec l P (succ t) a b ⇛β b' <[ (rec l P' t' a' b') .: t' .. ]
-
-where "t ⇛β u" := (pred_beta t u).
-
-Notation "t ⇛β* u" := (clos_refl_trans term pred_beta t u) (at level 70).
-
-Lemma pb_beta_app' i j A B i' j' A' B' t t' u u' v :
-  t ⇛β t' → u ⇛β u' → v = t' <[ u' .. ] →
-  app i j A B (lam i' j' A' B' t) u ⇛β v.
-Proof.
-  intros ?? ->. constructor. all: assumption.
-Qed.
-
-Lemma pb_beta_rec_succ' l P P' t t' a a' b b' v :
-  P ⇛β P' → t ⇛β t' → a ⇛β a' → b ⇛β b' →
-  v = b' <[ (rec l P' t' a' b') .: t' .. ] →
-  rec l P (succ t) a b ⇛β v.
-Proof.
-  intros ???? ->. constructor. all: assumption.
-Qed.
-
-(** ** Lemma 6.2 *)
-
-(** Lemma 6.2(1) *)
-Lemma pred_beta_refl t :
-  t ⇛β t.
-Proof.
-  induction t. all: constructor. all: assumption.
-Qed.
-
-(** Lemma 6.2(2) *)
-Lemma red_beta_pred_beta t u :
-  t →β u →
-  t ⇛β u.
-Proof.
-  intros h. induction h.
-  all: constructor.
-  all: first [ assumption | apply pred_beta_refl ].
-Qed.
-
-Lemma pred_beta_red_beta_star t u :
-  t ⇛β u →
-  t →β* u.
-Proof.
-  intros h. induction h.
-  all: try solve [ apply rt_refl ].
-  all: try solve [
-    first [ apply red_beta_star_Pi | apply red_beta_star_lam | apply red_beta_star_app
-          | apply red_beta_star_Sigma | apply red_beta_star_pair | apply red_beta_star_pi1
-          | apply red_beta_star_pi2 | apply red_beta_star_succ | apply red_beta_star_rec ] ;
-    assumption ].
-  - eapply rt_trans.
-    + apply red_beta_star_app. 1,2: apply rt_refl. 2: eassumption.
-      apply red_beta_star_lam. 1,2: apply rt_refl. eassumption.
-    + apply rt_step. constructor.
-  - eapply rt_trans.
-    + apply red_beta_star_pi1. 1,2: apply rt_refl.
-      apply red_beta_star_pair. 1,2,4: apply rt_refl. eassumption.
-    + apply rt_step. constructor.
-  - eapply rt_trans.
-    + apply red_beta_star_pi2. 1,2: apply rt_refl.
-      apply red_beta_star_pair. 1,2,3: apply rt_refl. eassumption.
-    + apply rt_step. constructor.
-  - eapply rt_trans.
-    + apply red_beta_star_rec. 1,2,4: apply rt_refl. eassumption.
-    + apply rt_step. constructor.
-  - eapply rt_trans.
-    + apply red_beta_star_rec. 2: apply red_beta_star_succ. all: eassumption.
-    + apply rt_step. constructor.
-Qed.
-
-Lemma red_beta_star_pred_beta_star t u :
-  t →β* u →
-  clos_refl_trans term pred_beta t u.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply red_beta_pred_beta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-Lemma pred_beta_star_red_beta_star t u :
-  clos_refl_trans term pred_beta t u →
-  t →β* u.
-Proof.
-  intros h. induction h.
-  - apply pred_beta_red_beta_star. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-(** Lemma 6.2(3): inversion on introductions and type formers. *)
+(** Lemma 6.1(1): inversion on introductions and type formers. *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -274,7 +65,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 6.2(4): substitution. *)
+(** Lemma 6.1(2): substitution. *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -342,7 +133,7 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 6.2(5): stacking. *)
+(** Lemma 6.1(3): stacking. *)
 
 Lemma pred_beta_eta h t t' :
   t ⇛β t' →
@@ -361,7 +152,7 @@ Proof.
   cbn. apply pred_beta_eta. assumption.
 Qed.
 
-(** ** Subject reduction (Lemma 6.3) *)
+(** ** Subject reduction (Lemma 6.2) *)
 
 Section SubjectReduction.
 
@@ -489,7 +280,7 @@ Proof.
   - eapply conv_pi2pair. all: assumption.
 Qed.
 
-(** Lemma 6.3 *)
+(** Lemma 6.2 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →
@@ -553,19 +344,11 @@ Proof.
     + apply ih. eapply pred_beta_typing. all: eassumption.
 Qed.
 
-Lemma red_beta_star_conv Γ l t t' T :
-  Γ ⊢< l > t : T →
-  t →β* t' →
-  Γ ⊢< l > t ≡ t' : T.
-Proof.
-  intros. eapply pred_beta_star_conv. 1: eassumption.
-  apply red_beta_star_pred_beta_star. assumption.
-Qed.
 
 End SubjectReduction.
 
 
-(** ** Complete developments (Definition 6.4) *)
+(** ** Complete developments (Definition 6.3) *)
 
 Fixpoint cd (t : term) : term :=
   match t with
@@ -593,7 +376,7 @@ Fixpoint cd (t : term) : term :=
 
 Arguments cd t : simpl nomatch.
 
-(** ** Triangle property (Lemma 6.5) *)
+(** ** Triangle property (Lemma 6.4) *)
 
 Theorem triangle t t' :
   t ⇛β t' →
@@ -644,7 +427,7 @@ Proof.
   apply triangle. apply pred_beta_refl.
 Qed.
 
-(** ** Diamond property (Theorem 6.6) *)
+(** ** Diamond property (Theorem 6.5) *)
 
 Theorem pred_beta_diamond t t1 t2 :
   t ⇛β t1 →

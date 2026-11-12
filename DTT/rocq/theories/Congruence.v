@@ -1,13 +1,14 @@
 (** * Congruence of closures of typed relations
 
   Let [R] be a typed relation, sound with respect to conversion, closed under
-  conversion of types and context conversion, and with the congruence rules of the
-  η-expansion relation (Definition 4.9), which reduce one immediate subterm and keep
-  the typing premises of the source for the other subterms. Then its
-  reflexive-transitive closure and its reflexive-symmetric-transitive closure, for
-  fixed context, level and type, have the congruence rules reducing all immediate
-  subterms, by reducing them one after the other. This is the argument of the proofs
-  of Lemmas 4.12 and 5.2(5). *)
+  conversion of types and context conversion, and with congruence rules reducing one
+  immediate subterm, which keep the typing premises of the source for the other
+  subterms. Then its reflexive-transitive closure and its
+  reflexive-symmetric-transitive closure, for fixed context, level and type, have the
+  congruence rules reducing all immediate subterms, by reducing them one after the
+  other. This is the argument of the proof of Lemma 4.12, where the congruence rules
+  reducing one immediate subterm are given by the ones of the parallel reductions,
+  with reflexivity for the other subterms. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.

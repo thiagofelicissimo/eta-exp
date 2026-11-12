@@ -17,232 +17,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-Reserved Notation "Γ ⊢< l > t ⇛η u : T" (at level 50, l, t, u, T at next level).
-
-(** ** Definition 5.1
-
-  The congruence rules reduce all the immediate subterms of the source, at its
-  premises; the expansion and conversion rules come last, so that [econstructor]
-  tries the congruence rules first. *)
-Inductive peta : ctx → level → term → term → term → Prop :=
-
-| peta_var Γ x l A :
-    ⊢ Γ →
-    Γ ∋< l > x : A →
-    Γ ⊢< l > var x ⇛η var x : A
-
-| peta_sort Γ l :
-    ⊢ Γ →
-    Γ ⊢< lsucc (lsucc l) > Sort l ⇛η Sort l : Sort (lsucc l)
-
-| peta_pi Γ i j A B A' B' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< lsucc (lmax i j) > Pi i j A B ⇛η Pi i j A' B' : Sort (lmax i j)
-
-| peta_lam Γ i j A B t A' B' t' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ,, (i , A) ⊢< j > t ⇛η t' : B →
-    Γ ⊢< lmax i j > lam i j A B t ⇛η lam i j A' B' t' : Pi i j A B
-
-| peta_app Γ i j A B t u A' B' t' u' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B →
-    Γ ⊢< i > u ⇛η u' : A →
-    Γ ⊢< j > app i j A B t u ⇛η app i j A' B' t' u' : B <[ u .. ]
-
-| peta_sigma Γ i j A B A' B' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< lsucc (lmax i j) > Sigma i j A B ⇛η Sigma i j A' B' : Sort (lmax i j)
-
-| peta_pair Γ i j A B a b A' B' a' b' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< i > a ⇛η a' : A →
-    Γ ⊢< j > b ⇛η b' : B <[ a .. ] →
-    Γ ⊢< lmax i j > pair i j A B a b ⇛η pair i j A' B' a' b' : Sigma i j A B
-
-| peta_pi1 Γ i j A B t A' B' t' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
-    Γ ⊢< i > pi1 i j A B t ⇛η pi1 i j A' B' t' : A
-
-| peta_pi2 Γ i j A B t A' B' t' :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
-    Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
-    Γ ⊢< j > pi2 i j A B t ⇛η pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ]
-
-| peta_unit Γ l :
-    ⊢ Γ →
-    Γ ⊢< lsucc l > Unit l ⇛η Unit l : Sort l
-
-| peta_star Γ l :
-    ⊢ Γ →
-    Γ ⊢< l > star l ⇛η star l : Unit l
-
-| peta_nat Γ :
-    ⊢ Γ →
-    Γ ⊢< lsucc lzero > Nat ⇛η Nat : Sort lzero
-
-| peta_zero Γ :
-    ⊢ Γ →
-    Γ ⊢< lzero > zero ⇛η zero : Nat
-
-| peta_succ Γ t t' :
-    Γ ⊢< lzero > t ⇛η t' : Nat →
-    Γ ⊢< lzero > succ t ⇛η succ t' : Nat
-
-| peta_rec Γ l P t a b P' t' a' b' :
-    Γ ,, (lzero , Nat) ⊢< lsucc l > P ⇛η P' : Sort l →
-    Γ ⊢< lzero > t ⇛η t' : Nat →
-    Γ ⊢< l > a ⇛η a' : P <[ zero .. ] →
-    Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b ⇛η b' : P <[ psucc ] →
-    Γ ⊢< l > rec l P t a b ⇛η rec l P' t' a' b' : P <[ t .. ]
-
-| peta_expand Γ l t t' T h :
-    Γ ⊢< l > t ⇛η t' : T →
-    neg Γ T h →
-    Γ ⊢< l > t ⇛η eta_exp h t' : T
-
-| peta_conv Γ l t t' A B :
-    Γ ⊢< l > t ⇛η t' : A →
-    Γ ⊢< lsucc l > A ≡ B : Sort l →
-    Γ ⊢< l > t ⇛η t' : B
-
-where "Γ ⊢< l > t ⇛η u : T" := (peta Γ l t u T).
-
-(** ** Lemma 5.2 *)
-
-(** Lemma 5.2(1) *)
-Lemma peta_refl Γ l t T :
-  Γ ⊢< l > t : T →
-  Γ ⊢< l > t ⇛η t : T.
-Proof.
-  induction 1.
-  all: eauto using peta.
-Qed.
-
-(** Lemma 5.2(2) *)
-Lemma peta_conv_sound Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  induction 1.
-  all: try solve [ econstructor ; eauto using validity_conv_left, typing ].
-  all: try solve [ apply conv_refl ; eauto using typing ].
-  eapply conv_trans. 1: eassumption.
-  eapply eta_typing. 2: eassumption.
-  eapply validity_conv_right. eassumption.
-Qed.
-
-Lemma peta_typing_l Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< l > t : T.
-Proof.
-  intros h. eapply validity_conv_left. apply peta_conv_sound. eassumption.
-Qed.
-
-Lemma peta_typing_r Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< l > u : T.
-Proof.
-  intros h. eapply validity_conv_right. apply peta_conv_sound. eassumption.
-Qed.
-
-Lemma peta_ctx Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  ⊢ Γ.
-Proof.
-  intros h. eapply validity_ty_ctx. eapply peta_typing_l. eassumption.
-Qed.
-
-Lemma meta_conv_peta Γ l t u A B :
-  Γ ⊢< l > t ⇛η u : A →
-  A = B →
-  Γ ⊢< l > t ⇛η u : B.
-Proof.
-  intros ? ->. assumption.
-Qed.
-
-Lemma meta_rhs_peta Γ l t u u' A :
-  Γ ⊢< l > t ⇛η u : A →
-  u = u' →
-  Γ ⊢< l > t ⇛η u' : A.
-Proof.
-  intros ? ->. assumption.
-Qed.
-
-Ltac peta_typing :=
-  repeat match goal with
-  | h : ?G ⊢< ?l > ?t ⇛η ?u : ?T |- _ =>
-    lazymatch goal with
-    | _ : G ⊢< l > t : T |- _ => fail
-    | _ => pose proof (peta_typing_l _ _ _ _ _ h)
-    end
-  end.
-
-(** ** Weakening, substitution and context conversion *)
-
-Lemma neg_ren Γ Δ ρ T h :
-  neg Γ T h →
-  ⊢ Δ →
-  Δ ⊢r ρ : Γ →
-  neg Δ (ρ ⋅ T) (ρ ⋅ h).
-Proof.
-  intros [hh hT] hΔ hρ. split.
-  - destruct hh. all: constructor.
-  - replace (nlvl (ρ ⋅ h)) with (nlvl h) by (destruct hh ; reflexivity).
-    eapply conv_ren in hT. 2,3: eassumption. 2: reflexivity. exact hT.
-Qed.
-
-Lemma eta_exp_ren h t ρ :
-  is_neg_canonical h →
-  ρ ⋅ (eta_exp h t) = eta_exp (ρ ⋅ h) (ρ ⋅ t).
-Proof.
-  intros []. all: cbn. 3: reflexivity.
-  - f_equal. f_equal. all: rasimpl. all: reflexivity.
-  - reflexivity.
-Qed.
-
-Ltac peta_ren_side :=
-  solve [ eauto using conv_ren, type_ren with sidecond
-        | eapply meta_conv_peta ; [ eauto using conv_ren, type_ren with sidecond | eqtac ] ].
-
-(** Lemma 5.2(3), weakening, as stability under well-typed renamings. *)
-Lemma peta_ren Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  ∀ Δ ρ,
-    ⊢ Δ →
-    Δ ⊢r ρ : Γ →
-    Δ ⊢< l > ρ ⋅ t ⇛η ρ ⋅ u : ρ ⋅ T.
-Proof.
-  induction 1 ; intros Δ ρ hΔ hρ ; peta_typing ; cbn.
-  all: try solve [ econstructor ; eauto using varty_ren ].
-  all: try solve [ eapply meta_conv_peta ; [ econstructor ; peta_ren_side | eqtac ] ].
-  - rec_ctx peta_ren_side.
-    eapply meta_conv_peta. 1: econstructor. 5: eqtac.
-    all: peta_ren_side.
-  - rewrite eta_exp_ren. 2: apply H0.
-    econstructor. 1: eauto.
-    eapply neg_ren. all: eassumption.
-Qed.
-
-Lemma peta_weak Γ l t u T i A :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< lsucc i > A : Sort i →
-  Γ ,, (i , A) ⊢< l > S ⋅ t ⇛η S ⋅ u : S ⋅ T.
-Proof.
-  intros h hA. eapply peta_ren. 1: eassumption.
-  - econstructor. all: eauto using validity_ty_ctx.
-  - apply WellRen_S.
-Qed.
-
-(** ** Substitution (Lemma 5.6) *)
+(** ** Substitution (Lemma 5.4) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)
 Reserved Notation "Γ ⊢s σ ⇛η τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -370,7 +145,7 @@ Ltac peta_subst_ih :=
     eapply meta_conv_peta ; [ eapply IH ; eauto with binders | eqtac ]
   end.
 
-(** Lemma 5.6 *)
+(** Lemma 5.4 *)
 Lemma peta_subst Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ σ τ,
@@ -399,7 +174,7 @@ Proof.
     eapply subst_conv_sort. all: eassumption.
 Qed.
 
-(** Lemma 5.2(3), context conversion. *)
+(** The identity substitution between convertible contexts. *)
 
 Lemma PSubst_id_conv Γ Δ :
   ⊢ Γ ≡ Δ →
@@ -424,17 +199,6 @@ Proof.
         -- reflexivity.
 Qed.
 
-Lemma peta_conv_ctx Γ Δ l t u T :
-  ⊢ Γ ≡ Δ →
-  Γ ⊢< l > t ⇛η u : T →
-  Δ ⊢< l > t ⇛η u : T.
-Proof.
-  intros hc h.
-  eapply peta_subst with (σ := var) (τ := var) in h.
-  - rasimpl in h. exact h.
-  - eauto using validity_ctx_conv_right.
-  - apply PSubst_id_conv. assumption.
-Qed.
 
 Lemma peta_conv_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t ⇛η u : T →
@@ -461,54 +225,9 @@ Proof.
   intros. eapply peta_conv. 1: eassumption. apply conv_sym. assumption.
 Qed.
 
-(** Lemma 5.2(4) *)
-Lemma red_eta_peta Γ l t u T :
-  Γ ⊢< l > t →η u : T →
-  Γ ⊢< l > t ⇛η u : T.
-Proof.
-  induction 1.
-  1: eapply peta_expand ; [ apply peta_refl | ] ; eassumption.
-  27: eapply peta_conv ; eassumption.
-  all: econstructor ; eauto using peta_refl.
-Qed.
+(** ** Stacking expansions (Lemma 5.1) *)
 
-(** The reflexive-transitive closure of [→η], at fixed context, level and type. *)
-Notation "Γ ⊢< l > t →η* u : T" := (rtc red_eta Γ l T t u)
-  (at level 50, l, t, u, T at next level).
-
-(** The congruence lemmas of [Congruence.v], for [→η]. *)
-Ltac eta_rtc_cong lem :=
-  eapply lem ;
-  [ apply red_eta_conv | intros ; eapply eta_conv ; eassumption
-  | intros ; eapply red_eta_conv_ctx ; eassumption
-  | .. ] ;
-  try (intros ; solve [ econstructor ; eassumption ]).
-
-(** Lemma 5.2(5) *)
-Lemma peta_red_eta Γ l t u T :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< l > t →η* u : T.
-Proof.
-  induction 1 ; peta_typing.
-  all: try solve [ apply rt_refl ].
-  - eta_rtc_cong rtc_Pi. all: assumption.
-  - eta_rtc_cong rtc_lam. all: assumption.
-  - eta_rtc_cong rtc_app. all: assumption.
-  - eta_rtc_cong rtc_Sigma. all: assumption.
-  - eta_rtc_cong rtc_pair. all: assumption.
-  - eta_rtc_cong rtc_pi1. all: assumption.
-  - eta_rtc_cong rtc_pi2. all: assumption.
-  - eta_rtc_cong rtc_succ. assumption.
-  - eta_rtc_cong rtc_rec. all: assumption.
-  - eapply rt_trans. 1: eassumption.
-    apply rt_step. constructor. 2: assumption.
-    eapply peta_typing_r. eassumption.
-  - eta_rtc_cong rtc_conv. all: eassumption.
-Qed.
-
-(** ** Stacking expansions (Lemma 5.3) *)
-
-(** Lemma 5.3(1) *)
+(** Lemma 5.1(1) *)
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -550,7 +269,7 @@ Proof.
   - apply peta_refl. constructor. eauto using peta_ctx.
 Qed.
 
-(** Lemma 5.3(2) *)
+(** Lemma 5.1(2) *)
 Lemma peta_stack Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -560,7 +279,7 @@ Proof.
   cbn. apply peta_eta. all: assumption.
 Qed.
 
-(** ** Inversion (Lemma 5.4)
+(** ** Inversion (Lemma 5.2)
 
   [pcong Γ l t c T] states that [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence
   rule followed by conversion rules: [c] has the same constructor and levels as [t],
@@ -678,7 +397,7 @@ Proof.
   all: econstructor ; eauto using conv_trans, conv_sym.
 Qed.
 
-(** Lemma 5.4 *)
+(** Lemma 5.2 *)
 Lemma peta_inv Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
   ∃ H c, v = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l t c T.
@@ -835,7 +554,7 @@ Proof.
     eapply peta_conv_ty. 1: eassumption. apply conv_psucc. assumption.
 Qed.
 
-(** ** The diamond property (Theorem 5.5) *)
+(** ** The diamond property (Theorem 5.3) *)
 
 (** Inversion of [pcong] for each constructor. *)
 
@@ -956,7 +675,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Theorem 5.5 *)
+(** Theorem 5.3 *)
 Theorem peta_diamond Γ l t t1 t2 T :
   Γ ⊢< l > t ⇛η t1 : T →
   Γ ⊢< l > t ⇛η t2 : T →
@@ -1056,10 +775,9 @@ Qed.
 
 (** ** Further properties (Section 5.3)
 
-  Substitution (Lemma 5.6) is shown above, since the formalisation uses it for context
-  conversion. *)
+  Substitution (Lemma 5.4) is shown at the beginning of this file. *)
 
-(** ** No expansions at [Nat] (Remark 5.7) *)
+(** ** No expansions at [Nat] (Remark 5.5) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
@@ -1277,15 +995,6 @@ Proof.
   intros h hA. eapply peta_star_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
 Qed.
 
-Lemma red_eta_star_peta_star Γ l T t u :
-  Γ ⊢< l > t →η* u : T →
-  Γ ⊢< l > t ⇛η* u : T.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply red_eta_peta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
 
 Lemma peta_star_typing_l Γ l t u T :
   Γ ⊢< l > u : T →
@@ -1298,7 +1007,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 5.8)
+(** ** Inversion of [⇛η*] towards terms which are not introductions (Lemma 5.6)
 
   Part (2) for each of the constructors concerned, and part (1) for type formers
   ([peta_star_inv_shape], below) and part (3) ([peta_star_spine]). *)
@@ -1484,12 +1193,12 @@ Proof.
   intros h. induction h. all: eauto using peta_spine.
 Qed.
 
-(** ** Expansions of spines (Lemma 5.9) *)
+(** ** Expansions of spines (Lemma 5.7) *)
 
-Lemma red_beta_star_congr (f : term → term) t t' :
-  (∀ u u', u →β u' → f u →β f u') →
-  t →β* t' →
-  f t →β* f t'.
+Lemma pred_beta_star_congr (f : term → term) t t' :
+  (∀ u u', u ⇛β u' → f u ⇛β f u') →
+  t ⇛β* t' →
+  f t ⇛β* f t'.
 Proof.
   intros hf h. induction h.
   - apply rt_step. auto.
@@ -1521,12 +1230,12 @@ Proof.
   inversion hc. eauto.
 Qed.
 
-(** Lemma 5.9: a parallel η-expansion of a spine is an iterated expansion of a term
+(** Lemma 5.7: a parallel η-expansion of a spine is an iterated expansion of a term
   that β-reduces to a spine. *)
 Lemma peta_spine_etas Γ l S u T :
   spine S →
   Γ ⊢< l > S ⇛η u : T →
-  ∃ H c S', u = etas H c ∧ neg_forms Γ T H ∧ spine S' ∧ c →β* S'.
+  ∃ H c S', u = etas H c ∧ neg_forms Γ T H ∧ spine S' ∧ c ⇛β* S'.
 Proof.
   intros hS. induction hS in Γ, l, u, T |- *. all: intros h.
   all: destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
@@ -1544,8 +1253,8 @@ Proof.
     exists (app i' j' A'' B'' S1 u'). refine (conj eq_refl (conj hH (conj _ _))).
     + constructor. assumption.
     + eapply rt_trans. 1: exact happ.
-      apply (red_beta_star_congr (λ x, app i' j' A'' B'' x u')). 2: assumption.
-      intros. apply beta_app_3. assumption.
+      apply (pred_beta_star_congr (λ x, app i' j' A'' B'' x u')). 2: assumption.
+      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
   - inversion hc. subst.
     destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
     assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
@@ -1555,8 +1264,8 @@ Proof.
     exists (pi1 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
     + constructor. assumption.
     + eapply rt_trans. 1: exact hp.
-      apply (red_beta_star_congr (λ x, pi1 i' j' A'' B'' x)). 2: assumption.
-      intros. apply beta_pi1_3. assumption.
+      apply (pred_beta_star_congr (λ x, pi1 i' j' A'' B'' x)). 2: assumption.
+      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
   - inversion hc. subst.
     destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
     assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
@@ -1566,8 +1275,8 @@ Proof.
     exists (pi2 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
     + constructor. assumption.
     + eapply rt_trans. 1: exact hp.
-      apply (red_beta_star_congr (λ x, pi2 i' j' A'' B'' x)). 2: assumption.
-      intros. apply beta_pi2_3. assumption.
+      apply (pred_beta_star_congr (λ x, pi2 i' j' A'' B'' x)). 2: assumption.
+      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
   - inversion hc. subst.
     destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
     destruct hH1 as [| h1 H1 hh1 _].
@@ -1575,8 +1284,8 @@ Proof.
         apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption. }
     eexists (rec _ _ S1 _ _). refine (conj eq_refl (conj hH (conj _ _))).
     + constructor. assumption.
-    + cbn [etas]. apply (red_beta_star_congr (λ x, rec _ _ x _ _)). 2: eassumption.
-      intros. apply beta_rec_2. assumption.
+    + cbn [etas]. apply (pred_beta_star_congr (λ x, rec _ _ x _ _)). 2: eassumption.
+      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
 Qed.
 
 End EtaStar.

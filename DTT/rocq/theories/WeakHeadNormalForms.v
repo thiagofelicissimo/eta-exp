@@ -97,15 +97,6 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-Lemma rtc_pred_be_red_be Γ l T t u :
-  rtc pred_be Γ l T t u →
-  Γ ⊢< l > t →βη* u : T.
-Proof.
-  intros h. induction h. 2: apply rt_refl.
-  - apply pred_be_red_be. assumption.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 (** ** Weak head normal forms at non-negative types
 
   A type is non-negative when it has no negative canonical form (Section 4.2). *)
@@ -264,7 +255,7 @@ Proof.
   destruct (postponement_gen _ _ _ _ _ ht h) as (v & s' & s'' & htv & hvs' & hWs'' & hs's'').
   assert (hWt : Γ ⊢< l > W : T).
   { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
-    eapply rtc_pred_be_red_be. exact h. }
+    exact h. }
   pose proof (pbeta_star_head_cmp _ _ _ _ _ hW hWt hWs'') as c1.
   pose proof (proj2 (head_cmp_whnf _ _ _ c1)) as hs''.
   pose proof (annirr_head_cmp _ _ _ _ _ hs'' (annirr_sym _ _ _ _ _ hs's'')) as c2.
@@ -358,7 +349,7 @@ Proof.
     destruct (peta_spine_etas _ _ _ _ _ hs0 hX) as (H & c & S' & -> & hH & hS' & hcS').
     destruct hH as [| h0 H hh _].
     + exists S'. split. 2: assumption. eapply rt_trans. 1: exact huX.
-      apply red_beta_star_pred_beta_star. exact hcS'.
+      exact hcS'.
     + exfalso. eapply hT. exact hh.
 Qed.
 
@@ -409,11 +400,10 @@ Proof.
   assert (ht : Γ ⊢< l > t : T) by (eapply validity_conv_left ; eassumption).
   assert (hVt : Γ ⊢< l > V : T) by (eapply validity_conv_right ; eassumption).
   destruct (church_rosser _ _ _ _ _ h) as (w & htw & hVw).
-  apply red_be_star_pred_be in htw, hVw.
   destruct (reducts_head _ _ _ _ _ hT hV hVt hVw) as (W & hwW & hW).
   assert (hw : Γ ⊢< l > w : T).
   { eapply validity_conv_right. eapply rtc_be_sound. 1: exact ht.
-    eapply rtc_pred_be_red_be. exact htw. }
+    exact htw. }
   assert (hwW' : rtc pred_be Γ l T w W).
   { apply typed_pbeta_star_pred_be. apply pbeta_star_typed. all: assumption. }
   destruct (postponement_head _ _ _ _ _ hT hW ht (rt_trans _ _ _ _ _ htw hwW')) as (v & htv & hvW).

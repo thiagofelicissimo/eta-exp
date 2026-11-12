@@ -494,11 +494,11 @@ Proof.
 Qed.
 
 Lemma ebody_lam i j A B i' j' A' B' v :
-  ebody i j A B (lam i' j' A' B' v) →β v.
+  ebody i j A B (lam i' j' A' B' v) ⇛β v.
 Proof.
   unfold ebody. cbn.
   rewrite <- (ren_up_subst_var0 v) at 2.
-  constructor.
+  constructor. all: apply pred_beta_refl.
 Qed.
 
 Theorem algo_complete_gen :
@@ -603,7 +603,7 @@ Proof.
     { constructor. 1: assumption. apply conv_sym. eapply conv_ctx_back. all: eassumption. }
     { assumption. }
     { eapply conv_trans. 1: exact hb.
-      eapply red_beta_star_conv.
+      eapply pred_beta_star_conv.
       - eapply validity_conv_right. exact hb.
       - apply rt_step. apply ebody_lam. }
     exists (lam i j A B v). split.
@@ -627,14 +627,14 @@ Proof.
     assert (hp1 : Δ ⊢< i > pi1 i j A B t ≡ a : A).
     { eapply conv_trans.
       1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply red_beta_star_conv. 2: (apply rt_step ; constructor).
+      eapply pred_beta_star_conv. 2: (apply rt_step ; constructor ; apply pred_beta_refl).
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
     destruct (iha Δ A (pi1 i j A B t) hΓΔ hAA hp1) as (v1 & hv1 & hv1a).
     assert (hp2 : Δ ⊢< j > pi2 i j A B t ≡ b : B <[ (pi1 i j A B t) .. ]).
     { eapply conv_trans.
       1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply red_beta_star_conv. 2: (apply rt_step ; constructor).
+      eapply pred_beta_star_conv. 2: (apply rt_step ; constructor ; apply pred_beta_refl).
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
     destruct (ihb Δ (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) hΓΔ) as (v2 & hv2 & hv2b).

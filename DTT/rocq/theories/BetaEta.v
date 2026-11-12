@@ -1,4 +1,4 @@
-(** * βη-reduction and conversion (Section 4.3: Definition 4.11 and Lemma 4.12) *)
+(** * βη-reduction and conversion (Section 4.5: Definition 4.11 and Lemma 4.12) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -19,86 +19,92 @@ Set Default Goal Selector "!".
 
 (** ** βη-reduction (Definition 4.11)
 
-  A β-step is a β-reduction between convertible terms of type [T], and an η-step is
-  an η-expansion. *)
+  A β-step is a parallel β-reduction between convertible terms of type [T], and an
+  η-step is a parallel η-expansion. *)
 
-Definition red_be : trel :=
-  λ Γ l t u T, (t →β u ∧ Γ ⊢< l > t ≡ u : T) ∨ Γ ⊢< l > t →η u : T.
+Definition tpbeta Γ l t u T : Prop :=
+  Γ ⊢< l > t ≡ u : T ∧ t ⇛β u.
 
-Notation "Γ ⊢< l > t →βη u : T" := (red_be Γ l t u T)
+Notation "Γ ⊢< l > t ⇛β u : T" := (tpbeta Γ l t u T)
   (at level 50, l, t, u, T at next level).
 
-Notation "Γ ⊢< l > t →βη* u : T" := (rtc red_be Γ l T t u)
+Definition pred_be : trel :=
+  λ Γ l t u T, Γ ⊢< l > t ⇛β u : T ∨ Γ ⊢< l > t ⇛η u : T.
+
+Notation "Γ ⊢< l > t ⇛βη u : T" := (pred_be Γ l t u T)
+  (at level 50, l, t, u, T at next level).
+
+Notation "Γ ⊢< l > t ⇛βη* u : T" := (rtc pred_be Γ l T t u)
   (at level 50, l, t, u, T at next level).
 
 (** The reflexive-symmetric-transitive closure, at fixed context, level and type. *)
-Definition convr Γ l T : relation term := rstc red_be Γ l T.
+Definition convr Γ l T : relation term := rstc pred_be Γ l T.
 
-(** Basic properties of [→βη] *)
+(** Basic properties of [⇛βη] *)
 
-Lemma red_be_sound Γ l t u T :
-  Γ ⊢< l > t →βη u : T →
+Lemma pred_be_sound Γ l t u T :
+  Γ ⊢< l > t ⇛βη u : T →
   Γ ⊢< l > t ≡ u : T.
 Proof.
-  intros [[_ h] | h].
+  intros [[h _] | h].
   - assumption.
-  - apply red_eta_conv. assumption.
+  - apply peta_conv_sound. assumption.
 Qed.
 
-Lemma red_be_conv Γ l t u A B :
-  Γ ⊢< l > t →βη u : A →
+Lemma pred_be_conv Γ l t u A B :
+  Γ ⊢< l > t ⇛βη u : A →
   Γ ⊢< lsucc l > A ≡ B : Sort l →
-  Γ ⊢< l > t →βη u : B.
+  Γ ⊢< l > t ⇛βη u : B.
 Proof.
-  intros [[h ht] | h] hAB.
-  - left. split. 1: assumption. eapply conv_conv. all: eassumption.
-  - right. eapply eta_conv. all: eassumption.
+  intros [[ht h] | h] hAB.
+  - left. split. 2: assumption. eapply conv_conv. all: eassumption.
+  - right. eapply peta_conv. all: eassumption.
 Qed.
 
-Lemma red_be_ctx Γ Δ l t u T :
-  Γ ⊢< l > t →βη u : T →
+Lemma pred_be_ctx Γ Δ l t u T :
+  Γ ⊢< l > t ⇛βη u : T →
   ⊢ Γ ≡ Δ →
-  Δ ⊢< l > t →βη u : T.
+  Δ ⊢< l > t ⇛βη u : T.
 Proof.
-  intros [[h ht] | h] hc.
-  - left. split. 1: assumption. eapply conv_in_ctx_conv. all: eassumption.
-  - right. eapply red_eta_conv_ctx. all: eassumption.
+  intros [[ht h] | h] hc.
+  - left. split. 2: assumption. eapply conv_in_ctx_conv. all: eassumption.
+  - right. eapply peta_conv_ctx. all: eassumption.
 Qed.
 
-(** The congruence rules of [→βη], in the form of [Congruence.v]. *)
+(** The congruence rules of [⇛βη], in the form of [Congruence.v]. *)
 Ltac red_be_cong :=
   intros ;
   match goal with
-  | h : red_be _ _ _ _ _ |- _ =>
+  | h : pred_be _ _ _ _ _ |- _ =>
     destruct h as [[? ?] | ?] ; [
-      left ; split ; [ constructor ; assumption | econstructor ; eauto using conv_refl, validity_conv_left ]
-    | right ; econstructor ; eassumption ]
+      left ; split ; [ econstructor ; eauto using conv_refl, validity_conv_left | constructor ; first [ assumption | apply pred_beta_refl ] ]
+    | right ; econstructor ; first [ eassumption | apply peta_refl ; eassumption ] ]
   end.
 
 Ltac be_rtc_cong lem :=
   eapply lem ;
-  [ apply red_be_sound | apply red_be_conv | apply red_be_ctx | .. ] ;
+  [ apply pred_be_sound | apply pred_be_conv | apply pred_be_ctx | .. ] ;
   try solve [ red_be_cong ].
 
 Lemma rtc_be_ctx Γ Δ l T t u :
-  Γ ⊢< l > t →βη* u : T →
+  Γ ⊢< l > t ⇛βη* u : T →
   ⊢ Γ ≡ Δ →
-  Δ ⊢< l > t →βη* u : T.
+  Δ ⊢< l > t ⇛βη* u : T.
 Proof.
   intros. be_rtc_cong rtc_ctx. all: eassumption.
 Qed.
 
 Lemma rtc_be_conv Γ l A B t u :
-  Γ ⊢< l > t →βη* u : A →
+  Γ ⊢< l > t ⇛βη* u : A →
   Γ ⊢< lsucc l > A ≡ B : Sort l →
-  Γ ⊢< l > t →βη* u : B.
+  Γ ⊢< l > t ⇛βη* u : B.
 Proof.
   intros. be_rtc_cong rtc_conv. all: eassumption.
 Qed.
 
 Lemma rtc_be_sound Γ l T t u :
   Γ ⊢< l > t : T →
-  Γ ⊢< l > t →βη* u : T →
+  Γ ⊢< l > t ⇛βη* u : T →
   Γ ⊢< l > t ≡ u : T.
 Proof.
   intros. be_rtc_cong rtc_sound. all: eassumption.
@@ -106,7 +112,7 @@ Qed.
 
 Lemma rtc_be_typing Γ l T t u :
   Γ ⊢< l > t : T →
-  Γ ⊢< l > t →βη* u : T →
+  Γ ⊢< l > t ⇛βη* u : T →
   Γ ⊢< l > u : T.
 Proof.
   intros. eapply validity_conv_right. eapply rtc_be_sound. all: eassumption.
@@ -141,31 +147,31 @@ Proof.
   - (* recursor *)
     intros. be_rtc_cong rstc_rec. all: eauto using validity_conv_left.
   - (* functional β *)
-    intros. apply rst_step. left. split. 1: constructor.
+    intros. apply rst_step. left. split. 2: (constructor ; apply pred_beta_refl).
     eapply conv_beta. all: eassumption.
   - (* first projection β *)
-    intros. apply rst_step. left. split. 1: constructor.
+    intros. apply rst_step. left. split. 2: (constructor ; apply pred_beta_refl).
     eapply conv_pi1pair. all: eassumption.
   - (* second projection β *)
-    intros. apply rst_step. left. split. 1: constructor.
+    intros. apply rst_step. left. split. 2: (constructor ; apply pred_beta_refl).
     eapply conv_pi2pair. all: eassumption.
   - (* first recursor β *)
-    intros. apply rst_step. left. split. 1: constructor.
+    intros. apply rst_step. left. split. 2: (constructor ; apply pred_beta_refl).
     eapply conv_rec_zero. all: eassumption.
   - (* second recursor β *)
-    intros. apply rst_step. left. split. 1: constructor.
+    intros. apply rst_step. left. split. 2: (constructor ; apply pred_beta_refl).
     eapply conv_rec_succ. all: eassumption.
   - (* η for Π *)
     intros Γ i j A B t hA _ hB _ ht _. apply rst_step. right.
-    eapply (eta_expand _ _ _ _ (Pi i j A B)). 1: assumption.
+    eapply (peta_expand _ _ _ _ _ (Pi i j A B)). 1: (apply peta_refl ; assumption).
     split. 1: constructor. apply conv_refl. constructor. all: assumption.
   - (* η for Σ *)
     intros Γ i j A B t hA _ hB _ ht _. apply rst_step. right.
-    eapply (eta_expand _ _ _ _ (Sigma i j A B)). 1: assumption.
+    eapply (peta_expand _ _ _ _ _ (Sigma i j A B)). 1: (apply peta_refl ; assumption).
     split. 1: constructor. apply conv_refl. constructor. all: assumption.
   - (* η for the unit type *)
     intros Γ l t ht _. apply rst_step. right.
-    eapply (eta_expand _ _ _ _ (Unit l)). 1: assumption.
+    eapply (peta_expand _ _ _ _ _ (Unit l)). 1: (apply peta_refl ; assumption).
     split. 1: constructor. apply conv_refl. constructor. eauto using validity_ty_ctx.
   - (* reflexivity *)
     intros. apply rst_refl.

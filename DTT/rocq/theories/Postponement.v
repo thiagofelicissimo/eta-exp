@@ -887,16 +887,6 @@ Proof.
   eapply postpone_normal_n. all: eassumption.
 Qed.
 
-Lemma red_be_star_pred_be Γ l T t u :
-  Γ ⊢< l > t →βη* u : T →
-  rtc pred_be Γ l T t u.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply red_be_pred_be. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 Lemma rtc_pred_be_typing_l Γ l T t s :
   rtc pred_be Γ l T t s →
   Γ ⊢< l > s : T →

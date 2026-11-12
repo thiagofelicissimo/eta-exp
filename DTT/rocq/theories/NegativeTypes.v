@@ -112,7 +112,7 @@ Proof.
   eapply validity_conv_right. eassumption.
 Qed.
 
-(** ** Substitution and iterated expansions (Section 4.4) *)
+(** ** Substitution and iterated expansions (Section 4.3) *)
 
 Lemma is_neg_canonical_subst h σ :
   is_neg_canonical h →

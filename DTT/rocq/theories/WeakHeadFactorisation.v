@@ -460,28 +460,15 @@ where "t →w u" := (red_w t u).
 
 Notation "t →w* u" := (clos_refl_trans term red_w t u) (at level 70).
 
-Lemma red_w_red_beta t u :
-  t →w u →
-  t →β u.
-Proof.
-  intros h. induction h. all: econstructor. all: eassumption.
-Qed.
-
 Lemma red_w_pred_beta t u :
   t →w u →
   t ⇛β u.
 Proof.
-  intros h. apply red_beta_pred_beta. apply red_w_red_beta. assumption.
-Qed.
-
-Lemma red_w_star_red_beta_star t u :
-  t →w* u →
-  t →β* u.
-Proof.
   intros h. induction h.
-  - apply rt_step. apply red_w_red_beta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
+  all: first
+    [ eapply pb_beta_app' ; [ apply pred_beta_refl | apply pred_beta_refl | reflexivity ]
+    | eapply pb_beta_rec_succ' ; [ apply pred_beta_refl .. | reflexivity ]
+    | constructor ; first [ eassumption | apply pred_beta_refl ] ].
 Qed.
 
 Lemma red_w_star_pred_beta_star t u :
@@ -725,13 +712,6 @@ Proof.
     + eapply rt_trans. all: eassumption.
     + eapply rt_trans. 2: eassumption.
       apply rt_step. assumption.
-Qed.
-
-Corollary w_factorisation_red t u :
-  t →β* u →
-  ∃ s, t →w* s ∧ s ⇛ι* u.
-Proof.
-  intros h. apply w_factorisation. apply red_beta_star_pred_beta_star. assumption.
 Qed.
 
 End Make.
