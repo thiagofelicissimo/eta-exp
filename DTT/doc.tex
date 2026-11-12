@@ -54,8 +54,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
 \newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
-\newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
-\newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
 \newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
@@ -180,7 +178,7 @@ Our proofs build on several classical techniques.
 Parallel reductions go back to Tait and Martin-Löf, and we use complete developments to show their diamond property, following Takahashi~\cite{takahashi1995parallel}.
 The overall structure of the confluence proof is the Hindley--Rosen method of abstract rewriting~\cite{bezem2003term}: both relations have the diamond property, and they commute.
 $\eta$-expansion as a rewrite rule has been studied by many authors, in particular in the context of categorical models~\cite{jay1991long,jay1995virtues,akama1993mints,dicosmo1994simulating}, mostly for simple types. Most of these works consider restricted expansions, which cannot be applied to introductions or to the principal arguments of eliminations, so that the system is terminating, and obtain confluence and normal forms using normalisation.
-Jay and Ghani~\cite{jay1995virtues} study unrestricted expansions, for a simply typed calculus with products, unit and an iterator, and introduce the parallel $\eta$-expansion with nested expansions that we use in \cref{sec:parallel-eta}; their proof of confluence relies on the strong normalisation of $\beta$-reduction. We instead absorb the redexes created by the expansions in a single parallel $\beta$-step, using a notion of root head reduction with variable arguments (\cref{sec:head}), which gives a genuine commutation between parallel $\beta$-reduction and parallel $\eta$-expansion, without any termination argument.
+Jay and Ghani~\cite{jay1995virtues} study unrestricted expansions, for a simply typed calculus with products, unit and an iterator, and introduce the parallel $\eta$-expansion with nested expansions that we use in \cref{sec:parallel-eta}; their proof of confluence relies on the strong normalisation of $\beta$-reduction. We instead contract the redexes created by the expansions in a single parallel $\beta$-step, together with the redex whose principal argument was expanded (\cref{lem:iterated}(6)), which gives a genuine commutation between parallel $\beta$-reduction and parallel $\eta$-expansion, without any termination argument.
 Our weak head factorisation is based on Takahashi's proof of the standardisation theorem~\cite{takahashi1995parallel}, see also the presentation of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}.
 Typed conversion and its relationship with an untyped reduction have been studied for pure type systems by Adams~\cite{adams2006pure} and Siles and Herbelin~\cite{siles2012pure}, and for dependent type theories with typed conversion by Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, who develop confluence techniques for this setting; in these works, $\beta$-reduction checks the conversion of the annotations it ignores (\cref{rem:confluence-hyp}).
 Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations, which require normalisation, rather than through a rewriting theory.
@@ -932,6 +930,7 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
     \item If $\negh{\Gamma}{T}{\overline{\nu}}$ and $\Delta \vdash \sigma : \Gamma$, then $\negh{\Delta}{T[\sigma]}{\overline{\nu}[\sigma]}$.
     \item If $\Gamma \vdash_l t : T$ and $\negh{\Gamma}{T}{\overline{\nu}}$, then $\Gamma \vdash_l \etaexp{\overline{\nu}}{t} : T$ and $\Gamma \vdash_l t \equiv \etaexp{\overline{\nu}}{t} : T$.
     \item \emph{Eliminations of iterated expansions.} If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \Reddb \app{i'}{j'}{x}{A'}{B'}{t}{u}$ for some $i'$, $j'$, $A'$ and $B'$. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \Reddb \proj{k}{i'}{j'}{x}{A'}{B'}{t}$ for some $i'$, $j'$, $A'$ and $B'$, where $k \in \{1, 2\}$.
+    \item \emph{Contraction of expanded redexes.} If all the elements of $\overline{\nu}$ are $\Pi$-types, $s \Redb s'$ and $r \Redb r'$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{r} \Redb s'[r'/x]$. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types and $a_k \Redb a_k'$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}} \Redb a_k'$, where $k \in \{1, 2\}$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -944,9 +943,15 @@ Thus $\etaexp{\nu_1 \ldots \nu_n}{t} = \etaexp{\nu_1}{\cdots \etaexp{\nu_n}{t} \
     \app{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}}{u} = \app{i}{j}{x}{A}{B}{(\lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{y})})}{u} \Redb \app{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{u},
   \]
   since $y$ is fresh, and we conclude by the induction hypothesis. Similarly, if $\nu = \Sigt{i_1}{j_1}{x}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \Redb \proj{k}{i_1}{j_1}{x}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
+  (6) By induction on $\overline{\nu}$, generalising over $i$, $j$, $A$, $B$, $r$ and $r'$. If $\overline{\nu} = \varepsilon$, this is the functional $\beta$-rule of $\Redb$. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{y}{A_1}{B_1}$, where $y$ is fresh, then $\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}} = \lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{y})}$, and the induction hypothesis, applied to $y \Redb y$, gives $\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{y} \Redb s'[y/x]$. Hence, by the functional $\beta$-rule,
+  \[
+    \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{\lam{i'}{j'}{x}{A'}{B'}{s}}}{r} \Redb s'[y/x][r'/y] = s'[r'/x],
+  \]
+  since $y$ is not free in $s$, and thus not in $s'$. Similarly, if $\nu = \Sigt{i_1}{j_1}{y}{A_1}{B_1}$, then $\etaexp{\overline{\nu}}{p} = \pairt{i_1}{j_1}{y}{A_1}{B_1}{\proj{1}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{p}}}{\proj{2}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{p}}}$, where $p := \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}$, and we conclude by the induction hypothesis and the product $\beta$-rule.
 \end{proof}
 
 In (5), the levels and annotations of the resulting elimination are the ones of the last element of $\overline{\nu}$, if any.
+Item (6) contracts, in a single parallel step, a $\beta$-redex whose principal argument has been expanded, together with the redexes created by the expansions, whose arguments are fresh variables. It handles these created redexes in the proof of commutation (\cref{thm:commutation}).
 
 \subsection{Parallel $\eta$-expansion}\label{sec:eta-rel}
 
@@ -1183,76 +1188,10 @@ Since $\Redb$ does not create free variables, the triangle property implies that
 
 \section{Commutation}\label{sec:commutation}
 
-\subsection{Head reduction}\label{sec:head}
+We now show that parallel $\beta$-reduction and parallel $\eta$-expansion commute. This is the key ingredient of the proof of confluence, and the place where the redexes created by the expansions are handled.
 
-The non-trivial cases of the commutation of $\Redb$ and $\Rede$ will be the ones of abstractions and pairs, and of functional and product $\beta$-redexes. Their difficulty is that, by \cref{lem:peta-inversion}, a parallel $\eta$-expansion of an abstraction or pair has the form $\etaexp{\overline{\nu}}{c}$, which, for $\overline{\nu} \neq \varepsilon$, contains $\beta$-redexes that were created by the expansions. For instance, leaving annotations implicit, if $(\lambda x.s)\,u \Redb s'[u'/x]$ by the functional $\beta$-rule, and $\lambda x.s \Rede \lambda z.(\lambda x.s)\,z$, then the expanded term $(\lambda z.(\lambda x.s)\,z)\,u$ must reduce in one parallel step to an expansion of a reduct of $s'[u'/x]$, which requires contracting both the outer redex and the redex $(\lambda x.s)\,z$ created by the expansion, whose argument is a variable. The following notion allows us to keep track of these created redexes.
-
-\begin{definition}[Head reduction]\label{def:head}
-  We define the relation $\redh$ by
-  \[
-    \app{i}{j}{y}{A}{B}{(\lam{i'}{j'}{y}{A'}{B'}{r})}{w} \redh r[w/y] \quad \text{if $w$ is a variable}
-    \qquad\qquad
-    \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{r_1}{r_2}} \redh r_k
-  \]
-  without closing it under any context: steps of $\redh$ only take place at the root of the term. Like $\beta$-reduction, $\redh$ ignores annotations.
-  We write $\reddh$ for its reflexive-transitive closure.
-\end{definition}
-
-Every expansion of an abstraction is again an abstraction, but its annotations need not be the ones of the original abstraction: the expansions of an abstraction of type $T$ are along canonical forms of $T$, which must be dependent function types by non-confusion, but whose components are only convertible to the annotations of the abstraction. Hence, the following lemma relies on \cref{hyp:injectivity}, and only describes the annotations of the result up to conversion.
-
-\begin{lemma}[Inversion for $\Rede$ on introductions]\label{lem:inversion-intro}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede v : T$, then $v = \lam{i}{j}{x}{A''}{B''}{s''}$ for some $A''$, $B''$ and $s''$ such that $\Gamma \vdash A \equiv A'' : \Univ{i}$, $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$, and $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$ and $s'' \reddh s_1$ for some $s_1$.
-    \item If $\Gamma \vdash_l \pairt{i}{j}{x}{A}{B}{a}{b} \Rede v : T$, then $v = \pairt{i}{j}{x}{A''}{B''}{a''}{b''}$ for some $A''$, $B''$, $a''$ and $b''$ such that $\Gamma \vdash A \equiv A'' : \Univ{i}$, $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$, and $\Gamma \vdash_i a \Rede a_1 : A$, $a'' \reddh a_1$, $\Gamma \vdash_j b \Rede b_1 : B[a/x]$ and $b'' \reddh b_1$ for some $a_1$ and $b_1$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  (1) By induction on the derivation of $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede v : T$.
-  \begin{itemize}
-    \item Case of the congruence rule. Then $v = \lam{i}{j}{x}{A_1}{B_1}{s_1}$ with $\Gamma \vdash A \Rede A_1 : \Univ{i}$, $\Gamma, x :_i A \vdash B \Rede B_1 : \Univ{j}$ and $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$. We take $s'' := s_1$, and $A_1$ and $B_1$ are convertible to $A$ and $B$ by \cref{lem:peta-basic}(2).
-    \item Case of the conversion rule. By the induction hypothesis.
-    \item Case of the expansion rule. Then $v = \etaexp{\nu}{w}$ with $\Gamma \vdash_l \lam{i}{j}{x}{A}{B}{s} \Rede w : T$ and $\negh{\Gamma}{T}{\nu}$. By inversion of typing, $\Gamma \vdash T \equiv \Pit{i}{j}{x}{A}{B} : \Univ{l}$, and by \cref{lem:eta-typing}, $l = l_\nu$, so $\Gamma \vdash \Pit{i}{j}{x}{A}{B} \equiv \nu : \Univ{l}$. Hence, by \cref{hyp:injectivity}, $\nu = \Pit{i}{j}{x}{A''}{B''}$ with $\Gamma \vdash A \equiv A'' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B'' : \Univ{j}$.
-    By the induction hypothesis, $w = \lam{i}{j}{x}{A_1}{B_1}{r''}$ with $\Gamma, x :_i A \vdash_j s \Rede s_1 : B$ and $r'' \reddh s_1$ for some $s_1$.
-    Because $x$ is not in $\Gamma$ and $w$ is typed in $\Gamma$, we can choose $x$ as the bound variable of $\etaexp{\nu}{w}$, so that $v = \lam{i}{j}{x}{A''}{B''}{(\app{i}{j}{x}{A''}{B''}{w}{x})}$. We take $s'' := \app{i}{j}{x}{A''}{B''}{w}{x}$, so that $s'' \redh r''[x/x] = r'' \reddh s_1$.
-  \end{itemize}
-  (2) Similarly, by induction on the derivation. In the case of the expansion rule, $\nu = \Sigt{i}{j}{x}{A''}{B''}$ with $A''$ and $B''$ convertible to $A$ and $B$, and the induction hypothesis gives $w = \pairt{i}{j}{x}{A_1}{B_1}{r''}{q''}$ with $r'' \reddh a_1$ and $q'' \reddh b_1$. We take $a'' := \proj{1}{i}{j}{x}{A''}{B''}{w}$ and $b'' := \proj{2}{i}{j}{x}{A''}{B''}{w}$, so that $a'' \redh r'' \reddh a_1$ and $b'' \redh q'' \reddh b_1$.
-\end{proof}
-
-The annotations $A''$ and $B''$ of $v$ are not reducts of $A$ and $B$ in general: when the derivation ends with the expansion rule, they are the components of the last negative canonical type, which are only convertible to $A$ and $B$. We only use this lemma for introductions in the principal position of a $\beta$-redex, where these annotations disappear when the redex is contracted (\cref{thm:commutation}).
-
-The following lemma states that substituting a variable for a variable neither creates nor destroys redexes. It is the heart of the absorption of head reduction by $\Redb$ (\cref{lem:absorption}).
-
-\begin{lemma}[Variable substitution reflects $\Redb$]\label{lem:reflect}
-  Let $w$ be a variable. If $s[w/y] \Redb p$, then $p = s'[w/y]$ for some $s'$ with $s \Redb s'$.
-\end{lemma}
-\begin{proof}
-  By induction on $s$. Because $w$ is a variable, $s[w/y]$ is a variable, or is built with a given constructor, if and only if $s$ is, or is built with this constructor, respectively.
-  If $s$ is a variable, then $p = s[w/y]$ and we take $s' := s$.
-  If the derivation of $s[w/y] \Redb p$ ends with a congruence rule, we conclude by the induction hypothesis applied to each immediate subterm, including the annotations.
-  If it ends with a $\beta$-rule, then $s$ is an elimination whose principal argument $r$ is such that $r[w/y]$ is an introduction, and thus so is $r$, with the same constructor. For instance, for the functional $\beta$-rule, $s = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{m_0})}{q}$, and $p = m'[p_2/x]$ with $m_0[w/y] \Redb m'$ and $q[w/y] \Redb p_2$. By the induction hypothesis, $m' = m_0'[w/y]$ and $p_2 = q'[w/y]$ with $m_0 \Redb m_0'$ and $q \Redb q'$, and we take $s' := m_0'[q'/x]$, so that $s \Redb s'$ and $s'[w/y] = m_0'[w/y][q'[w/y]/x] = p$. The other $\beta$-rules are similar.
-\end{proof}
-
-\begin{lemma}[$\Redb$ absorbs head reduction]\label{lem:absorption}
-  If $s \reddh r$ and $r \Redb p$, then $s \Redb p$.
-\end{lemma}
-\begin{proof}
-  By induction on the length of $s \reddh r$, it suffices to show that $s \redh r$ and $r \Redb p$ imply $s \Redb p$.
-  \begin{itemize}
-    \item Case $s = \app{i}{j}{y}{A}{B}{(\lam{i'}{j'}{y}{A'}{B'}{m})}{w}$ and $r = m[w/y]$, with $w$ a variable. By \cref{lem:reflect}, we have $p = m'[w/y]$ for some $m'$ with $m \Redb m'$. Hence, $s \Redb m'[w/y] = p$ by the functional $\beta$-rule of $\Redb$, using $w \Redb w$.
-    \item Case $s = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{r_1}{r_2}}$ and $r = r_k$. Then $s \Redb p$ by the product $\beta$-rule of $\Redb$. \qedhere
-  \end{itemize}
-\end{proof}
-
-Since $\Redb$ and $\redh$ ignore annotations, this lemma holds on raw terms, without typing or injectivity assumptions.
-
-\begin{remark}
-  The restriction of $\redh$ to the root and to variable arguments is essential for \cref{lem:absorption}: head reduction steps under eliminations, or with arbitrary arguments, can create redexes, which $\Redb$ cannot contract. For instance, $(\lambda x.\lambda w.w)\,y\,v \redd v$ by two such steps, while every $\Redb$-reduct of $(\lambda x.\lambda w.w)\,y\,v$ is an application.
-\end{remark}
-
-\subsection{Commutation of parallel reductions}
-
-We can now show that parallel $\beta$-reduction and parallel $\eta$-expansion commute. This is the key ingredient of the proof of confluence, and the place where the redexes created by the expansions are handled.
+The non-trivial cases are the ones of functional and product $\beta$-redexes. Their difficulty is that, by \cref{lem:peta-inversion}, a parallel $\eta$-expansion of an abstraction or pair has the form $\etaexp{\overline{\nu}}{c}$, which, for $\overline{\nu} \neq \varepsilon$, contains $\beta$-redexes that were created by the expansions. For instance, leaving annotations implicit, if $(\lambda x.s)\,u \Redb s'[u'/x]$ by the functional $\beta$-rule, and $\lambda x.s \Rede \lambda z.(\lambda x.s)\,z$, then the expanded term $(\lambda z.(\lambda x.s)\,z)\,u$ must reduce in one parallel step to an expansion of a reduct of $s'[u'/x]$, which requires contracting both the outer redex and the redex $(\lambda x.s)\,z$ created by the expansion. This is what \cref{lem:iterated}(6) does.
+Moreover, the expansions of an abstraction of type $T$ are along canonical forms of $T$, which are dependent function types by \cref{hyp:injectivity}, but whose components are only convertible to the annotations of the abstraction. These annotations disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
 
 \begin{theorem}[Commutation]\label{thm:commutation}
   Assume \cref{hyp:injectivity}. If $t \Redb t'$ and $\Gamma \vdash_l t \Rede t'' : T$, then $\Gamma \vdash_l t' \Rede t''' : T$ and $t'' \Redb t'''$ for some $t'''$.
@@ -1274,17 +1213,17 @@ We can now show that parallel $\beta$-reduction and parallel $\eta$-expansion co
     \item Case of the functional $\beta$-rule. Then $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{r}$ and $t' = s'[r'/x]$ with $s \Redb s'$ and $r \Redb r'$.
     By typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, $A$ is convertible to $A'$ and $B$ to $B'$.
     Moreover, $c = \app{i}{j}{x}{A_1}{B_1}{v}{r_1}$ with $\Gamma \vdash_{i \vee j} \lam{i}{j}{x}{A'}{B'}{s} \Rede v : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i r \Rede r_1 : A$.
-    By \cref{lem:inversion-intro}(1), $v = \lam{i}{j}{x}{A''}{B''}{s''}$ with $\Gamma, x :_i A' \vdash_j s \Rede s_1 : B'$ and $s'' \reddh s_1$ for some $s_1$.
-    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s'''$ with $\Gamma, x :_i A' \vdash_j s' \Rede s''' : B'$ and $s_1 \Redb s'''$, and by \cref{lem:absorption}, $s'' \Redb s'''$.
+    By \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{\lam{i}{j}{x}{A''}{B''}{s_1}}$ with $\negh{\Gamma}{\Pit{i}{j}{x}{A}{B}}{\overline{\mu}}$ and $\Gamma, x :_i A' \vdash_j s \Rede s_1 : B'$, and by \cref{hyp:injectivity}, all the elements of $\overline{\mu}$ are $\Pi$-types.
+    By the induction hypothesis applied to $s \Redb s'$ and $s \Rede s_1$, we get $s'''$ with $\Gamma, x :_i A' \vdash_j s' \Rede s''' : B'$ and $s_1 \Redb s'''$.
     By the induction hypothesis applied to $r \Redb r'$ and $r \Rede r_1$, we get $r'''$ with $\Gamma \vdash_i r' \Rede r''' : A$ and $r_1 \Redb r'''$.
     We take $c''' := s'''[r'''/x]$.
-    By the functional $\beta$-rule of $\Redb$, which ignores annotations, $c = \app{i}{j}{x}{A_1}{B_1}{(\lam{i}{j}{x}{A''}{B''}{s''})}{r_1} \Redb s'''[r'''/x]$.
+    By \cref{lem:iterated}(6), $c = \app{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}}{\lam{i}{j}{x}{A''}{B''}{s_1}}}{r_1} \Redb s'''[r'''/x]$.
     By \cref{lem:peta-subst}, using the conversion rule to move $r' \Rede r'''$ to type $A'$, we get $\Gamma \vdash_j s'[r'/x] \Rede s'''[r'''/x] : B'[r'/x]$, and thus $\Gamma \vdash_l t' \Rede c''' : T$ by the conversion rule, since $T$ is convertible to $B[r/x]$, hence to $B'[r'/x]$.
 
     \item Case of a product $\beta$-rule. Then $t = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $t' = a_k'$ with $a_k \Redb a_k'$.
-    Moreover, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{v}$ with $\Gamma \vdash_{i \vee j} \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} \Rede v : \Sigt{i}{j}{x}{A}{B}$, and by \cref{lem:inversion-intro}(2), $v = \pairt{i}{j}{x}{A''}{B''}{a_1''}{a_2''}$, with $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair and $a_k'' \reddh a_k^1$.
-    By the induction hypothesis, we get $a_k'''$ with $a_k' \Rede a_k'''$ at this type and $a_k^1 \Redb a_k'''$, and $a_k'' \Redb a_k'''$ by \cref{lem:absorption}.
-    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by the product $\beta$-rule of $\Redb$, and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}, and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
+    Moreover, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{v}$ with $\Gamma \vdash_{i \vee j} \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} \Rede v : \Sigt{i}{j}{x}{A}{B}$, and by \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{\pairt{i}{j}{x}{A''}{B''}{a_1^1}{a_2^1}}$, with $\negh{\Gamma}{\Sigt{i}{j}{x}{A}{B}}{\overline{\mu}}$ and $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair. By \cref{hyp:injectivity}, all the elements of $\overline{\mu}$ are $\Sigma$-types.
+    By the induction hypothesis, we get $a_k'''$ with $a_k' \Rede a_k'''$ at this type and $a_k^1 \Redb a_k'''$.
+    We take $c''' := a_k'''$. Then $c \Redb a_k'''$ by \cref{lem:iterated}(6), and $\Gamma \vdash_l t' \Rede a_k''' : T$ by the conversion rule, since the type of the premise for $a_k$ is convertible to $T$: for $k = 1$, $A'$ is convertible to $A$ by \cref{hyp:injectivity}, and for $k = 2$, $B'[a_1/x]$ is convertible to the canonical type of $t$, using also the $\beta$-rule of conversion for the first projection.
 
     \item Case of the first recursor $\beta$-rule. Then $t = \rec{l}{z}{P}{\zero}{a}{x}{y}{b}$ and $t' = a'$ with $a \Redb a'$.
     By \cref{rem:peta-nat}, the principal argument of $c$ is $\zero$, so $c = \rec{l}{z}{P_1}{\zero}{a_1}{x}{y}{b_1}$ with $\Gamma \vdash_l a \Rede a_1 : P[\zero/z]$.
@@ -1301,8 +1240,8 @@ We can now show that parallel $\beta$-reduction and parallel $\eta$-expansion co
 \end{proof}
 
 The two sides are thus joined syntactically, and not only up to the conversion of annotations.
-This relies on two features of the proof. First, in the congruence cases, including the ones of abstractions and pairs, the expansions $\overline{\nu}$ of $t$ are performed on both sides, along the same negative canonical types, so the annotations they introduce are syntactically the same. Second, in the functional and product $\beta$-redex cases, the annotations of the expanded introduction, which are the components of a negative canonical type and are only convertible to the original annotations by \cref{lem:inversion-intro}, disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
-By contrast, treating the congruence cases of abstractions and pairs as the cases of $\beta$-redexes, with \cref{lem:inversion-intro} and \cref{lem:absorption}, would join the two sides only up to annotation irrelevance, since the annotations of an expanded abstraction come from a negative canonical type on one side, and from the reducts of the original annotations on the other side.
+This relies on two features of the proof. First, in the congruence cases, including the ones of abstractions and pairs, the expansions $\overline{\nu}$ of $t$ are performed on both sides, along the same negative canonical types, so the annotations they introduce are syntactically the same. Second, in the functional and product $\beta$-redex cases, the annotations of the expanded introduction, which come from negative canonical types and are only convertible to the original annotations, disappear when the redex is contracted, since the $\beta$-rules ignore annotations.
+By contrast, contracting the redexes created by the expansions in the congruence cases of abstractions and pairs, as in the $\beta$-redex cases, would join the two sides only up to annotation irrelevance, since the annotations of an expanded abstraction come from a negative canonical type on one side, and from the reducts of the original annotations on the other side.
 
 \section{Confluence}\label{sec:confluence}
 
@@ -2231,7 +2170,7 @@ In the simply typed report, the expansion $\eta_A(t)$ of a term of type $A$ is d
 In the simply typed report, the inversion of parallel $\eta$-expansion relies on the uniqueness of types, to know that the subterms of all the expansions of a term have the same types. Here, it relies instead on the annotations, which determine the premises of a term (\cref{lem:peta-inversion}).
 
 \paragraph{Confluence.}
-The proof of confluence follows the simply typed report: the diamond properties of parallel $\eta$-expansion and of parallel $\beta$-reduction, and their commutation, which absorbs the redexes created by expansions with root head reduction. The results still hold on the nose, but the proof of commutation needs more care. In the simply typed report, every expansion of an abstraction is an abstraction with the same annotation. Here, the annotations of an expanded abstraction are the components of a negative canonical type, which are only convertible to the original ones (\cref{lem:inversion-intro}). The two sides of the commutation are nevertheless joined syntactically, because the expansions are performed along the same negative canonical types on both sides, and because the annotations of expanded introductions disappear when the $\beta$-redexes they belong to are contracted (\cref{thm:commutation}).
+The proof of confluence follows the simply typed report: the diamond properties of parallel $\eta$-expansion and of parallel $\beta$-reduction, and their commutation, which contracts the redexes created by expansions together with the redexes whose principal argument was expanded. The results still hold on the nose, but the proof of commutation needs more care. In the simply typed report, every expansion of an abstraction is an abstraction with the same annotation. Here, the annotations of an expanded abstraction are the components of a negative canonical type, which are only convertible to the original ones. The two sides of the commutation are nevertheless joined syntactically, because the expansions are performed along the same negative canonical types on both sides, and because the annotations of expanded introductions disappear when the $\beta$-redexes they belong to are contracted (\cref{thm:commutation}).
 Unlike in the simply typed report, confluence relies on \cref{hyp:injectivity} (\cref{rem:confluence-hyp}).
 
 \paragraph{$\eta$-postponement.}

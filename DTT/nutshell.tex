@@ -50,8 +50,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
 \newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
-\newcommand{\redh}{\mathrel{\red_{\mathsf{h}}}}
-\newcommand{\reddh}{\mathrel{\red_{\mathsf{h}}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
 \newcommand{\cd}[1]{{#1}^{\bullet}} % complete development
@@ -151,7 +149,7 @@ The diamond property of $\Redb$ follows, as usual, from the triangle property of
     & \cd{t}
   \end{tikzcd}
 \]
-The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; we absorb them with a head reduction at the root with variable arguments. The commutation also relies on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
+The subtle point is the commutation, since expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$; a single parallel $\beta$-step contracts them together with the outer redex, giving $s'[u'/x]$ when $s \Redb s'$ and $u \Redb u'$, and similarly for any number of nested expansions. The commutation also relies on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term that cannot be joined with the contractum:
 \[
   \begin{tikzcd}[row sep=2em, column sep=3em]
     (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, Rightarrow, "\beta"'] & \tunit\,u \\

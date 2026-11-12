@@ -73,7 +73,7 @@ Line numbers refer to the current version of the files.
 | Lemma 4.4 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L82) |
 | Lemma 4.5 (compatibility with expansions) | [`annirr_eta`](rocq/theories/AnnotIrr.v#L868), [`annirr_eta_inj`](rocq/theories/AnnotIrr.v#L883) |
 | Definition 4.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L134), [`neg_forms`](rocq/theories/NegativeTypes.v#L140) |
-| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L145), [`etas_subst`](rocq/theories/NegativeTypes.v#L152), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L174), [`etas_typing`](rocq/theories/NegativeTypes.v#L185), [`app_etas`](rocq/theories/Reduction.v#L99), [`pi1_etas`](rocq/theories/Reduction.v#L111), [`pi2_etas`](rocq/theories/Reduction.v#L122) |
+| Lemma 4.8 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L145), [`etas_subst`](rocq/theories/NegativeTypes.v#L152), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L174), [`etas_typing`](rocq/theories/NegativeTypes.v#L185), [`app_etas`](rocq/theories/Reduction.v#L99), [`pi1_etas`](rocq/theories/Reduction.v#L111), [`pi2_etas`](rocq/theories/Reduction.v#L122), [`app_etas_lam`](rocq/theories/Commutation.v#L50), [`pi1_etas_pair`](rocq/theories/Commutation.v#L73), [`pi2_etas_pair`](rocq/theories/Commutation.v#L84) |
 | Definition 4.9 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L140) |
 | Lemma 4.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L235), [`peta_conv_sound`](rocq/theories/Reduction.v#L244), [`peta_ren`](rocq/theories/Reduction.v#L322), [`peta_conv_ctx`](rocq/theories/Reduction.v#L352) |
 | Definition 4.11 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
@@ -92,11 +92,7 @@ Line numbers refer to the current version of the files.
 | Lemma 6.4 (triangle property) | [`triangle`](rocq/theories/ParallelBeta.v#L374) |
 | Theorem 6.5 (diamond property for ⇛β) | [`pred_beta_diamond`](rocq/theories/ParallelBeta.v#L425) |
 | **Section 7: commutation** | |
-| Definition 7.1 (head reduction) | [`red_head`](rocq/theories/Commutation.v#L24) |
-| Lemma 7.2 (inversion for ⇛η on introductions) | [`peta_lam_inv`](rocq/theories/Commutation.v#L70), [`peta_pair_inv`](rocq/theories/Commutation.v#L110) |
-| Lemma 7.3 (variable substitution reflects ⇛β) | [`pred_beta_ren_reflect`](rocq/theories/Commutation.v#L143), [`pred_beta_var_reflect`](rocq/theories/Commutation.v#L172) |
-| Lemma 7.4 (⇛β absorbs head reduction) | [`absorption`](rocq/theories/Commutation.v#L197) |
-| Theorem 7.6 (commutation) | [`commutation`](rocq/theories/Commutation.v#L241) |
+| Theorem 7.1 (commutation) | [`commutation`](rocq/theories/Commutation.v#L128) |
 | **Section 8: confluence** | |
 | Lemma 8.1 (strip) | [`strip`](rocq/theories/AbstractRewriting.v#L44), [`strip_nsteps`](rocq/theories/AbstractRewriting.v#L149) |
 | Lemma 8.2 (tiling) | [`tiling`](rocq/theories/AbstractRewriting.v#L87) |

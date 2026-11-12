@@ -16,196 +16,83 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Head reduction (Definition 7.1)
-
-  Steps only take place at the root, and the argument of a functional redex is a
-  variable. *)
-
-Inductive red_head : term → term → Prop :=
-| head_app i j A B i' j' A' B' r x :
-    red_head (app i j A B (lam i' j' A' B' r) (var x)) (r <[ (var x) .. ])
-| head_pi1 i j A B i' j' A' B' r1 r2 :
-    red_head (pi1 i j A B (pair i' j' A' B' r1 r2)) r1
-| head_pi2 i j A B i' j' A' B' r1 r2 :
-    red_head (pi2 i j A B (pair i' j' A' B' r1 r2)) r2.
-
-Notation "t →h* u" := (clos_refl_trans term red_head t u) (at level 70).
-
 Lemma ren_up_subst_var0 s :
   (up_ren S ⋅ s) <[ (var 0) .. ] = s.
 Proof.
   rasimpl. apply subst_var0_shift.
 Qed.
 
-(** ** Inversion for [⇛η] on introductions (Lemma 7.2) *)
+(** ** Contraction of expanded redexes (Lemma 4.8(6))
 
-Section InversionIntro.
+  An application of an iterated expansion of an abstraction along Π-types reduces in
+  one parallel step to the contraction of the original redex, and similarly for
+  projections and Σ-types. The lemma is stated in Section 4.3 of the paper, but proved
+  here: with de Bruijn indices, the bound variable of an expansion is not fresh but
+  shifted, and the proof uses the stability of [⇛β] under renaming (Lemma 6.1(2)). *)
 
-Context `{HI : Injectivity}.
-
-Lemma etas_lam_inv Γ T H i j A B A1 B1 s1 :
-  neg_forms Γ T H →
-  Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  ∃ A'' B'' s'', etas H (lam i j A1 B1 s1) = lam i j A'' B'' s'' ∧
-    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
-    s'' →h* s1.
+Lemma etas_ren_pi ρ H t :
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
+  ρ ⋅ etas H t = etas (map (ren_term ρ) H) (ρ ⋅ t).
 Proof.
-  intros hH hT hA hB. induction hH as [| h H hh hH ih].
-  - cbn. exists A1, B1, s1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-    apply rt_refl.
-  - destruct ih as (A2 & B2 & s2 & e & hA2 & hB2 & hs2).
-    pose proof (neg_canonical _ _ _ _ _ hh (canonical_pi i j A B) hT) as hc.
-    inversion hc. subst.
-    cbn. rewrite e. cbn.
-    eexists _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-    eapply rt_trans. 2: exact hs2.
-    apply rt_step. rewrite <- (ren_up_subst_var0 s2) at 2.
-    constructor.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) hH ih]. 1: reflexivity.
+  cbn [etas map]. rewrite eta_exp_ren. 2: constructor. rewrite ih. reflexivity.
 Qed.
 
-(** Lemma 7.2(1) *)
-Lemma peta_lam_inv Γ l i j A B s v T :
-  Γ ⊢< l > lam i j A B s ⇛η v : T →
-  ∃ A'' B'' s'' s1, v = lam i j A'' B'' s'' ∧
-    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
-    Γ ,, (i , A) ⊢< j > s ⇛η s1 : B ∧
-    s'' →h* s1.
+Lemma Forall_pi_ren ρ H :
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') (map (ren_term ρ) H).
 Proof.
-  intros h.
-  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & s1 & -> & hA1 & hB1 & hs1 & -> & hT).
-  destruct (etas_lam_inv _ _ _ _ _ _ _ _ _ s1 hH hT (peta_conv_sound _ _ _ _ _ hA1)
-    (peta_conv_sound _ _ _ _ _ hB1)) as (A'' & B'' & s'' & e & hA'' & hB'' & hs'').
-  rewrite e. eauto 10.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) hH ih]. 1: constructor.
+  cbn. constructor. 2: assumption. eexists _, _, _, _. reflexivity.
 Qed.
 
-Lemma etas_pair_inv Γ T H i j A B A1 B1 a1 b1 :
-  neg_forms Γ T H →
-  Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  ∃ A'' B'' a'' b'', etas H (pair i j A1 B1 a1 b1) = pair i j A'' B'' a'' b'' ∧
-    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
-    a'' →h* a1 ∧ b'' →h* b1.
+(** Lemma 4.8(6), for applications. *)
+Lemma app_etas_lam n :
+  ∀ H, length H = n →
+  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
+  ∀ i j A B i' j' A' B' s s' r r',
+    s ⇛β s' → r ⇛β r' →
+    app i j A B (etas H (lam i' j' A' B' s)) r ⇛β s' <[ r' .. ].
 Proof.
-  intros hH hT hA hB. induction hH as [| h H hh hH ih].
-  - cbn. exists A1, B1, a1, b1. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-    split. all: apply rt_refl.
-  - destruct ih as (A2 & B2 & a2 & b2 & e & hA2 & hB2 & ha2 & hb2).
-    pose proof (neg_canonical _ _ _ _ _ hh (canonical_sigma i j A B) hT) as hc.
-    inversion hc. subst.
-    cbn. rewrite e.
-    eexists _, _, _, _. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-    split.
-    + eapply rt_trans. 2: exact ha2. apply rt_step. constructor.
-    + eapply rt_trans. 2: exact hb2. apply rt_step. constructor.
+  induction n as [| n ih] ; intros H e hH i j A B i' j' A' B' s s' r r' hs hr.
+  - destruct H. 2: discriminate. cbn. constructor. all: assumption.
+  - destruct H as [| h H]. 1: discriminate.
+    inversion hH as [| ? ? (i1 & j1 & A1 & B1 & ->) hH']. subst.
+    cbn [etas eta_exp].
+    eapply pb_beta_app'. 2: exact hr.
+    2:{ instantiate (1 := (up_ren S ⋅ s') <[ (var 0) .. ]). rasimpl. reflexivity. }
+    rewrite etas_ren_pi. 2: assumption.
+    eapply ih.
+    + rewrite length_map. cbn in e. lia.
+    + apply Forall_pi_ren. assumption.
+    + apply pred_beta_ren. assumption.
+    + apply pred_beta_refl.
 Qed.
 
-(** Lemma 7.2(2) *)
-Lemma peta_pair_inv Γ l i j A B a b v T :
-  Γ ⊢< l > pair i j A B a b ⇛η v : T →
-  ∃ A'' B'' a'' b'' a1 b1, v = pair i j A'' B'' a'' b'' ∧
-    Γ ⊢< lsucc i > A ≡ A'' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ≡ B'' : Sort j ∧
-    Γ ⊢< i > a ⇛η a1 : A ∧ a'' →h* a1 ∧
-    Γ ⊢< j > b ⇛η b1 : B <[ a .. ] ∧ b'' →h* b1.
+(** Lemma 4.8(6), for projections. *)
+Lemma pi1_etas_pair H :
+  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
+  ∀ i j A B i' j' A' B' a a' b,
+    a ⇛β a' →
+    pi1 i j A B (etas H (pair i' j' A' B' a b)) ⇛β a'.
 Proof.
-  intros h.
-  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & a1 & b1 & -> & hA1 & hB1 & ha1 & hb1 & -> & hT).
-  destruct (etas_pair_inv _ _ _ _ _ _ _ _ _ a1 b1 hH hT (peta_conv_sound _ _ _ _ _ hA1)
-    (peta_conv_sound _ _ _ _ _ hB1)) as (A'' & B'' & a'' & b'' & e & hA'' & hB'' & ha'' & hb'').
-  rewrite e. eauto 15.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) hH ih] ; intros.
+  - cbn. constructor. assumption.
+  - cbn [etas eta_exp]. constructor. apply ih. assumption.
 Qed.
 
-End InversionIntro.
-
-(** ** Renaming reflects parallel β-reduction (Lemma 7.3)
-
-  The paper states this for the substitution of a variable for a variable. With
-  de Bruijn indices, it holds for an arbitrary renaming: renaming neither creates nor
-  destroys redexes. *)
-
-Ltac ren_inv :=
-  repeat match goal with
-  | e : ren_term _ ?s = ?t |- _ =>
-    tryif is_var t then fail else (
-      destruct s ; cbn in e ; try discriminate ;
-      inversion e ; subst ; try clear e
-    )
-  end.
-
-Theorem pred_beta_ren_reflect ρ s p :
-  ρ ⋅ s ⇛β p →
-  ∃ s', s ⇛β s' ∧ p = ρ ⋅ s'.
+Lemma pi2_etas_pair H :
+  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
+  ∀ i j A B i' j' A' B' a b b',
+    b ⇛β b' →
+    pi2 i j A B (etas H (pair i' j' A' B' a b)) ⇛β b'.
 Proof.
-  intros h. remember (ρ ⋅ s) as t eqn:e. symmetry in e.
-  induction h in ρ, s, e |- *.
-  all: ren_inv.
-  all: repeat match goal with
-  | IH : ∀ ρ s, ren_term ρ s = ren_term ?r ?s0 → _ |- _ =>
-    specialize (IH _ _ eq_refl) as (? & ? & ->)
-  end.
-  all: try solve [ eexists ; split ; [ constructor ; eassumption | reflexivity ] ].
-  - (* functional β *)
-    eexists. split.
-    + eapply pb_beta_app. all: eassumption.
-    + rasimpl. reflexivity.
-  - (* second recursor β *)
-    eexists. split.
-    + eapply pb_beta_rec_succ. all: eassumption.
-    + asimpl. reflexivity.
+  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) hH ih] ; intros.
+  - cbn. constructor. assumption.
+  - cbn [etas eta_exp]. constructor. apply ih. assumption.
 Qed.
 
-Lemma subst_var_ren s w :
-  s <[ (var w) .. ] = (w .: id) ⋅ s.
-Proof.
-  rewrite rinstInst'_term. apply ext_term. intros []. all: reflexivity.
-Qed.
-
-(** Lemma 7.3 *)
-Corollary pred_beta_var_reflect s w p :
-  s <[ (var w) .. ] ⇛β p →
-  ∃ s', s ⇛β s' ∧ p = s' <[ (var w) .. ].
-Proof.
-  rewrite subst_var_ren. intros h.
-  apply pred_beta_ren_reflect in h as (s' & h & ->).
-  exists s'. split. 1: assumption.
-  rewrite subst_var_ren. reflexivity.
-Qed.
-
-(** ** Absorption of head reduction (Lemma 7.4) *)
-
-Lemma red_head_absorb s r p :
-  red_head s r →
-  r ⇛β p →
-  s ⇛β p.
-Proof.
-  intros hs hr. destruct hs.
-  - apply pred_beta_var_reflect in hr as (r' & hr & ->).
-    constructor. 1: assumption. constructor.
-  - constructor. assumption.
-  - constructor. assumption.
-Qed.
-
-(** Lemma 7.4 *)
-Lemma absorption s r p :
-  s →h* r →
-  r ⇛β p →
-  s ⇛β p.
-Proof.
-  intros hs. apply Operators_Properties.clos_rt_rtn1_iff in hs.
-  induction hs as [| r1 r hr1 hs ih] in p |- *.
-  - auto.
-  - intros hr. apply ih. eapply red_head_absorb. all: eassumption.
-Qed.
-
-(** ** Commutation of parallel reductions (Theorem 7.6) *)
+(** ** Commutation of parallel reductions (Theorem 7.1) *)
 
 Lemma PSubst_id Γ :
   ⊢ Γ →
@@ -237,7 +124,7 @@ Section Commutation.
 
 Context `{HI : Injectivity}.
 
-(** Theorem 7.6 *)
+(** Theorem 7.1 *)
 Theorem commutation t t' Γ l t'' T :
   t ⇛β t' →
   Γ ⊢< l > t ⇛η t'' : T →
@@ -337,7 +224,9 @@ Proof.
     destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v & r1 & -> & hA1 & hB1 & hv & hr1 & -> & hT).
     pose proof (peta_typing_l _ _ _ _ _ hv) as hlam.
     destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ hlam) as (<- & <- & hAA & hBB & hs).
-    destruct (peta_lam_inv _ _ _ _ _ _ _ _ _ hv) as (A'' & B'' & s'' & s1 & -> & _ & _ & hs1 & hs''1).
+    destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
+    destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & s1 & -> & _ & _ & hs1 & _ & _).
+    pose proof (neg_forms_pi _ _ _ _ _ _ hHs (validity_ty_ty _ _ _ _ hlam)) as hHpi.
     destruct (IHh1 _ _ _ _ hs1) as (s3 & hs3 & hs13).
     destruct (IHh2 _ _ _ _ hr1) as (r3 & hr3 & hr13).
     assert (hr : Γ ⊢< i > u ≡ u' : A) by (eapply pred_beta_conv ; eauto using peta_typing_l).
@@ -350,32 +239,35 @@ Proof.
       * cbn. eapply conv_subst1.
         -- apply conv_sym. eassumption.
         -- apply conv_sym. assumption.
-    + constructor. 2: assumption.
-      eapply absorption. all: eassumption.
+    + eapply app_etas_lam. 1: reflexivity. all: eassumption.
   - (* first projection β *)
     destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v & -> & hA1 & hB1 & hv & -> & hT).
     pose proof (peta_typing_l _ _ _ _ _ hv) as hpair.
     destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & ha & hb).
-    destruct (peta_pair_inv _ _ _ _ _ _ _ _ _ _ hv) as (A'' & B'' & a'' & b'' & a1 & b1 & -> & _ & _ & ha1 & ha''1 & _ & _).
+    destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
+    destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & a1 & b1 & -> & _ & _ & ha1 & _ & _ & _).
+    pose proof (neg_forms_sigma _ _ _ _ _ _ hHs (validity_ty_ty _ _ _ _ hpair)) as hHsig.
     destruct (IHh _ _ _ _ ha1) as (a3 & ha3 & ha13).
     exists a3. split.
     + eapply peta_conv_ty_sym. 2: eassumption.
       eapply peta_conv_ty. 1: eassumption. apply conv_sym. assumption.
-    + constructor. eapply absorption. all: eassumption.
+    + first [ eapply pi1_etas_pair | eapply pi2_etas_pair ]. all: eassumption.
   - (* second projection β *)
     destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v & -> & hA1 & hB1 & hv & -> & hT).
     pose proof (peta_typing_l _ _ _ _ _ hv) as hpair.
     pose proof (peta_typing_l _ _ _ _ _ h') as ht.
     destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (_ & hb2 & hT2 & _).
     destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & ha & hb).
-    destruct (peta_pair_inv _ _ _ _ _ _ _ _ _ _ hv) as (A'' & B'' & a'' & b'' & a1 & b1 & -> & _ & _ & _ & _ & hb1 & hb''1).
+    destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
+    destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & a1 & b1 & -> & _ & _ & _ & hb1 & _ & _).
+    pose proof (neg_forms_sigma _ _ _ _ _ _ hHs (validity_ty_ty _ _ _ _ hpair)) as hHsig.
     destruct (IHh _ _ _ _ hb1) as (b3 & hb3 & hb13).
     exists b3. split.
     + eapply peta_conv_ty_sym. 2: eassumption.
       eapply peta_conv_ty. 1: eassumption.
       apply conv_sym. eapply conv_subst1. 1: eassumption.
       apply conv_refl. assumption.
-    + constructor. eapply absorption. all: eassumption.
+    + first [ eapply pi1_etas_pair | eapply pi2_etas_pair ]. all: eassumption.
   - (* first recursor β *)
     destruct (pc_rec_inv _ _ _ _ _ _ _ _ _ hc) as (P1 & n1 & a1 & b1 & -> & hP1 & hn1 & ha1 & hb1 & -> & hT).
     rewrite (peta_zero_inv _ _ _ _ hn1).
