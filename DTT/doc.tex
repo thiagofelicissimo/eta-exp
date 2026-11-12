@@ -101,7 +101,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 % parallel postponement, diamond, commutation, simulation of beta, simulation of eta, induction hypothesis.
 \newcommand{\postponementtiling}[4]{%
   \begin{tikzcd}[ampersand replacement=\&, row sep=2.6em, column sep=3.4em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddr, phantom, "\text{\scriptsize #1}"] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[d, Rightarrow, dashed, "\beta"] \& \\
+    t \arrow[r, Rightarrow, "\eta"] \arrow[dd, Rightarrow, dashed, "\beta"'] \arrow[ddrr, phantom, "\text{\scriptsize #1}"] \& u \arrow[r, Rightarrow, "\beta"] \& c \arrow[r, Rightarrow, "\beta^{n-1}"] \arrow[d, Rightarrow, dashed, "\beta"'] \arrow[dr, phantom, "\text{\scriptsize #2}"] \& v \arrow[d, Rightarrow, dashed, "\beta"] \& \\
     \& \& \cd{u} \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \arrow[d, dashed, no head, "\annirr"'] \arrow[dr, phantom, "\text{\scriptsize #3}"] \& d \arrow[d, dashed, no head, "\annirr"] \arrow[ddr, Rightarrow, dashed, "\beta^*"] \& \\
     \cd{t} \arrow[rr, Rightarrow, dashed, "\eta"] \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[drr, phantom, "\text{\scriptsize #4}"] \& \& w \arrow[r, Rightarrow, dashed, "\beta^{n-1}"] \& d' \arrow[d, Rightarrow, dashed, "\beta^*"'] \arrow[dr, phantom, "\text{\scriptsize #3}"{xshift=-6pt, yshift=4pt}] \& \\
     v' \arrow[rr, Rightarrow, dashed, "\eta"'] \& \& s' \arrow[r, dashed, no head, "\annirr"'] \& f \arrow[r, dashed, no head, "\annirr"'] \& s''
