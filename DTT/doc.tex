@@ -128,7 +128,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
   Assuming only injectivity and non-confusion of type formers, that is, that convertible canonical types have the same type former and convertible arguments, we show by purely syntactic means that if a term is convertible to an $\eta$-long $\beta$-normal form, then the type-directed normalisation algorithm terminates on it and returns this normal form, up to the conversion of type annotations. Hence reduction-free normalisation implies that the algorithm computes normal forms, and that conversion can be decided by comparing them after erasing their annotations.
   The completeness of the algorithm does not assume normalisation, which is only used, in its reduction-free form, to deduce these consequences. Injectivity and non-confusion are usually established together with reduction-free normalisation, for instance by algebraic methods, but they can also hold without it. Indeed, our results hold for an abstract structure of universe levels, including type-in-type, for which they show that the algorithm terminates on every term that has an $\eta$-long $\beta$-normal form, although normalisation fails.
 
-  The proof rests on a rewriting theory of $\beta$-reduction and unrestricted type-directed $\eta$-expansion: confluence, $\eta$-postponement, from which we deduce that a term convertible to a term with a known head $\beta$-reduces to a term with the same head, and weak head factorisation.
+  The proof rests on a rewriting theory of $\beta$-reduction and unrestricted type-directed $\eta$-expansion: confluence, $\eta$-postponement, from which we deduce that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head, and weak head factorisation.
   The main difficulty specific to dependent types is that the type of a term is only known up to conversion, so its $\eta$-expansion is not determined by it. We therefore expand terms along \emph{negative canonical types} convertible to their type, and show that, by injectivity and non-confusion, two such expansions of a term only differ by the conversion of their type annotations. Confluence holds on the nose, but $\eta$-postponement, the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and the completeness of the algorithm only hold up to the conversion of annotations.
   All the results are formalised in the Rocq proof assistant.
 \end{abstract}
@@ -159,7 +159,7 @@ Our proof proceeds as follows.
 \begin{enumerate}
   \item We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes.
   \item We show that this rewriting system is confluent on well-typed terms (\cref{sec:parallel-eta,sec:parallel-beta,sec:commutation,sec:confluence}), using parallel versions of $\beta$-reduction and $\eta$-expansion, which have the diamond property and commute. Hence, convertible terms have a common reduct, and conversion is the equivalence closure of the rewriting system on well-typed terms.
-  \item We show that $\eta$-expansions can be postponed after $\beta$-reductions, up to annotation irrelevance and up to a $\beta$-reduct of the target (\cref{sec:postponement}). Together with confluence, this shows that a term convertible to a term with a known head, that is, a canonical type, $\zero$, a successor, or a spine at a type which is not negative, $\beta$-reduces to a term with the same head, whose arguments are convertible to the ones of the original term.
+  \item We show that $\eta$-expansions can be postponed after $\beta$-reductions, up to annotation irrelevance and up to a $\beta$-reduct of the target (\cref{sec:postponement}). Together with confluence, this shows that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments, which we compare with a relation of \emph{head comparison} (\cref{sec:spine-cmp}).
   \item We show that every $\beta$-reduction $t \reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}). In particular, weak head reduction of $t$ terminates.
   \item We put these results together (\cref{sec:algorithm}): by weak head factorisation, the term $t$ and its type reach weak head normal forms with the same heads as the corresponding long normal forms, with convertible arguments, and completeness follows by induction on the long normal form $u$. Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the conversion of their annotations.
 \end{enumerate}
@@ -193,9 +193,9 @@ The formalisation follows the paper closely; the correspondence between the two 
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
+\Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers. \Cref{sec:nf} defines $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and annotation irrelevance, and shows that two long normal forms of the same type are related by annotation irrelevance exactly when they are equal after erasing their type and level annotations. It also defines weak head normal forms, and head comparison, which compares their heads structurally and their other arguments by conversion. \Cref{sec:reduction} defines $\beta$-reduction, negative canonical types and $\eta$-expansion, and shows the irrelevance properties described above. \Cref{sec:parallel-eta} defines parallel $\eta$-expansion and proves its diamond property. \Cref{sec:parallel-beta} defines parallel $\beta$-reduction, whose diamond property follows from the triangle property of complete developments, and \cref{sec:commutation} introduces a notion of root head reduction to absorb the redexes created by expansions, and shows that parallel $\beta$-reduction and parallel $\eta$-expansion commute.
 \Cref{sec:confluence} deduces confluence of $\beta$-reduction together with $\eta$-expansion on well-typed terms. All these results hold on the nose.
-\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that a term convertible to a canonical type, $\zero$, a successor, or a spine at a type which is not negative, $\beta$-reduces to a term with the same head, whose arguments are convertible to the ones of the original term. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
+\Cref{sec:annotation-irrelevance} then shows that reductions can be transported along annotation irrelevance, and \cref{sec:postponement} shows $\eta$-postponement up to annotation irrelevance, and that annotation irrelevance cannot be avoided there, and deduces that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head and convertible arguments. In particular, spines are not convertible to canonical types, and the types of neutral long normal forms are not negative.
 \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction.
 \Cref{sec:algorithm} defines the normalisation algorithm, and shows that it is complete: on a term convertible to a long normal form, it terminates and returns this normal form, up to annotation irrelevance. It also shows that the algorithm is sound and deterministic, and deduces that long normal forms are unique up to annotation irrelevance, and thus up to the erasure of their annotations, and that reduction-free normalisation implies that the algorithm computes normal forms. Together with the comparison of long normal forms up to erasure of \cref{sec:erasure}, this shows that conversion can be decided by normalising and comparing erasures.
 As a bonus, \cref{sec:lazy} argues that our results provide the properties identified by Lennon-Bertrand~\cite{lennonbertrand2025certify} to certify the lazy conversion checkers of proof assistants: we prove an injectivity property of spines at non-negative types, needed for the negative soundness of type-directed conversion checking, and we discuss how the termination of the normalisation algorithm relates to the deep normalisation needed for the termination of such checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
@@ -741,44 +741,51 @@ The converse holds for long normal forms of the same type. Its proof follows the
   \end{itemize}
 \end{proof}
 
-\subsection{Spine comparison}\label{sec:spine-cmp}
+\subsection{Weak head normal forms and head comparison}\label{sec:spine-cmp}
 
-Annotation irrelevance compares long normal forms structurally, up to the conversion of their annotations. We also use a coarser comparison of spines, which compares their heads and principal arguments structurally, and their other immediate subterms by conversion. It is used in the proof of completeness of the normalisation algorithm (\cref{thm:algorithm}), and in \cref{sec:spine-injectivity}.
+The algorithm computes weak head normal forms, and we compare them with a relation which is coarser than annotation irrelevance: it compares their heads and principal arguments structurally, and their other immediate subterms by conversion. It is used in the proof of completeness of the normalisation algorithm (\cref{thm:algorithm}), and in \cref{sec:spine-injectivity}.
+We call \emph{weak head normal forms} the canonical types, the introductions and the spines, that is, the terms $W$ of the following grammar, where $C$ is a canonical type, $S$ a spine, and $t$, $A$, $B$, $a$ and $b$ are arbitrary terms:
+\[
+  W ::= C \mid \lam{i}{j}{x}{A}{B}{t} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \tunitl{l} \mid \zero \mid \suc\,t \mid S
+\]
+We show in \cref{sec:w} that the well-typed weak head normal forms are exactly the well-typed terms without weak head reduction step.
 
-\begin{definition}[Spine comparison]\label{def:spine-cmp}
-  Spine comparison $\Gamma \vdash S \sim S'$ is defined by the following rules, where $k \in \{1, 2\}$.
-  \begin{mathpar}
-    \inferrule
-    { }
-    {\Gamma \vdash x \sim x}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_i u \equiv u' : A}
-    {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \sim \app{i}{j}{x}{A'}{B'}{t'}{u'}}
-    \and
-    \inferrule
-    {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t'}
-    {\Gamma \vdash \proj{k}{i}{j}{x}{A}{B}{t} \sim \proj{k}{i}{j}{x}{A'}{B'}{t'}}
-    \and
-    \inferrule
-    {\Gamma, z :_0 \Nat \vdash P \equiv P' : \Univ{l} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_l a \equiv a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash_l b \equiv b' : P[\suc\,x/z]}
-    {\Gamma \vdash \rec{l}{z}{P}{t}{a}{x}{y}{b} \sim \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}}
-  \end{mathpar}
+\begin{definition}[Head comparison]\label{def:spine-cmp}
+  Head comparison $\Gamma \vdash W \sim W'$ is the relation defined by the following rules: for each typing rule of \cref{fig:typing} except the conversion rule, whose conclusion $\Gamma \vdash_l c : T$ is about a weak head normal form $c$, a rule obtained by replacing each premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Gamma \vdash s \sim s'$ if $s$ is the principal argument of an elimination, and by $\Delta \vdash_k s \equiv s' : S$ otherwise, and the conclusion by $\Gamma \vdash c \sim c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
 \end{definition}
 
-Spine comparison thus relates the principal arguments by spine comparison, and the other immediate subterms by conversion. Unlike the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, it carries no type: the types at which the other subterms are converted are given by the annotations.
+For instance, the rules for variables, applications, dependent function types and successors are
+\begin{mathpar}
+  \inferrule
+  { }
+  {\Gamma \vdash x \sim x}
+  \and
+  \inferrule
+  {\text{$t$ is a spine} \\ \Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j} \\ \Gamma \vdash t \sim t' \\ \Gamma \vdash_i u \equiv u' : A}
+  {\Gamma \vdash \app{i}{j}{x}{A}{B}{t}{u} \sim \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+  \\
+  \inferrule
+  {\Gamma \vdash A \equiv A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \equiv B' : \Univ{j}}
+  {\Gamma \vdash \Pit{i}{j}{x}{A}{B} \sim \Pit{i}{j}{x}{A'}{B'}}
+  \and
+  \inferrule
+  {\Gamma \vdash_0 t \equiv t' : \Nat}
+  {\Gamma \vdash \suc\,t \sim \suc\,t'}
+\end{mathpar}
+where, in the rule for applications, the condition that $t$ is a spine expresses that the conclusion is about a weak head normal form; the rules for the other eliminations have the same condition. The rules for constructors without arguments, such as $\Gamma \vdash \zero \sim \zero$, have no premises.
+Head comparison thus relates weak head normal forms with the same constructor and levels, whose principal arguments, if any, are related by head comparison, and whose other immediate subterms are convertible. Unlike the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, it carries no type: the types at which the subterms are converted are given by the annotations. On canonical types, it is componentwise conversion (\cref{def:canonical-conv}): if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$.
 
-\begin{lemma}[Basic properties of spine comparison]\label{lem:spine-cmp-basic}~
+\begin{lemma}[Basic properties of head comparison]\label{lem:spine-cmp-basic}~
   \begin{enumerate}
-    \item If $\Gamma \vdash S \sim S'$, then $S$ and $S'$ are spines.
-    \item Spine comparison is symmetric and transitive.
-    \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \sim S'$, then $\Gamma \vdash_l S \equiv S' : T$.
-    \item If $S$ is a spine and $\Gamma \vdash_l S \annirr S' : T$, then $\Gamma \vdash S \sim S'$.
+    \item If $\Gamma \vdash W \sim W'$, then $W$ and $W'$ are weak head normal forms with the same constructor and levels, and $W$ is a spine if and only if $W'$ is.
+    \item Head comparison is symmetric and transitive.
+    \item If $\Gamma \vdash_l W : T$ and $\Gamma \vdash W \sim W'$, then $\Gamma \vdash_l W \equiv W' : T$.
+    \item If $W$ is a weak head normal form and $\Gamma \vdash_l W \annirr W' : T$, then $\Gamma \vdash W \sim W'$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1)--(3) By induction on the derivation of $\Gamma \vdash S \sim S'$. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
-  (4) By induction on $S$, using the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than the principal argument.
+  (1)--(3) By induction on the derivation of $\Gamma \vdash W \sim W'$. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
+  (4) By cases on $W$, and by induction on $W$ for spines, using the inversion of annotation irrelevance, and \cref{lem:annirr-basic}(4) for the immediate subterms other than principal arguments.
 \end{proof}
 
 \section{Reduction}\label{sec:reduction}
@@ -812,7 +819,7 @@ A term is \emph{$\beta$-normal} if it has no $\beta$-reduct.
 \end{definition}
 
 In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
-A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative.
+A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
 If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) implies that the type of the neutral form is not negative (\cref{cor:spine-canonical}).
 
 \begin{definition}[$\eta$-expansion of a term along a negative canonical type]\label{def:eta-exp}
@@ -1502,7 +1509,7 @@ For parallel $\beta$-reduction, the annotations of the redexes are ignored, so w
 
 \section{$\eta$-postponement}\label{sec:postponement}
 
-We now show that $\eta$-expansions can be postponed after $\beta$-reductions, first for parallel reductions, and then in reductions to long normal forms. Together with confluence, this shows that a term convertible to a term with a known head $\beta$-reduces to a term with the same head (\cref{sec:known-head}), which reflects the behaviour of the algorithm: it computes weak head normal forms by $\beta$-reduction, and $\eta$-expands.
+We now show that $\eta$-expansions can be postponed after $\beta$-reductions, first for parallel reductions, and then in reductions to long normal forms. Together with confluence, this shows that a term convertible to a weak head normal form, at a type which is not negative, $\beta$-reduces to a weak head normal form with the same head (\cref{sec:known-head}), which reflects the behaviour of the algorithm: it computes weak head normal forms by $\beta$-reduction, and $\eta$-expands.
 The diamond properties, the commutation and confluence relate terms by syntactic equality. This is no longer the case for $\eta$-postponement. The reason is that an expansion along a negative canonical type can replace the annotations of an introduction by the components of the negative canonical type, which are only convertible to them, and this change cannot be reproduced by reducing the source, as the following example shows. In the dependent setting, $\eta$-postponement thus only holds up to annotation irrelevance.
 
 \begin{remark}\label{rem:postponement-annirr}
@@ -1669,45 +1676,47 @@ By \cref{rem:postponement-annirr}, the final annotation irrelevance step cannot 
   The problem is that the expansion $t \rede \pair{\pi_1\,t}{\pi_2\,t}$ duplicates $t$, and the $\beta$-step then acts on only one of the copies. This is also why \cref{thm:parallel-postponement} needs a final $\beta$-step on the right: here, $s \Redb t$, by contracting the redex left in the second copy.
 \end{remark}
 
-\subsection{Terms convertible to a term with a known head}\label{sec:known-head}
+\subsection{Weak head normal forms at non-negative types}\label{sec:known-head}
 
-We now deduce from confluence and $\eta$-postponement that a term convertible to a term with a known head, that is, a canonical type, $\zero$, a successor, or a spine at a type which is not negative, $\beta$-reduces to a term with the same head, whose arguments are convertible to the ones of the original term. With weak head factorisation, this gives the weak head normal forms needed by the algorithm (\cref{lem:known-head-whnf}), both for the terms it normalises and for the types at which it normalises them.
-The arguments of spines are compared by spine comparison (\cref{def:spine-cmp}), and we first show that spine comparison relates spines to their reducts.
-Note that the $\beta$-reducts of a spine are spines: by induction on the spine, its principal argument is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
+We now deduce from confluence and $\eta$-postponement that a term convertible to a weak head normal form $V$, at a non-negative type, $\beta$-reduces to a term related to $V$ by head comparison (\cref{def:spine-cmp}). With weak head factorisation, this gives the weak head normal forms needed by the algorithm (\cref{lem:known-head-whnf}), both for the terms it normalises and for the types at which it normalises them.
+Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
+The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
-\begin{lemma}[Spine comparison of reducts]\label{lem:spine-cmp-reducts}
-  Assume \cref{hyp:injectivity}.
+\begin{lemma}[Head comparison of reducts]\label{lem:spine-cmp-reducts}
+  Assume \cref{hyp:injectivity}, and let $W$ be a weak head normal form.
   \begin{enumerate}
-    \item If $S$ is a spine, $\Gamma \vdash_l S : T$ and $S \mathrel{\Red_\beta^*} S'$, then $\Gamma \vdash S \sim S'$. In particular, $\Gamma \vdash S \sim S$.
-    \item If $s$ is a spine, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \mathrel{\Red_\eta^*} s : T$, then $\Gamma \vdash v \sim s$.
+    \item If $\Gamma \vdash_l W : T$ and $W \mathrel{\Red_\beta^*} W'$, then $\Gamma \vdash W \sim W'$. In particular, $\Gamma \vdash W \sim W$.
+    \item If $T$ is non-negative, $\Gamma \vdash_l v : T$ and $\Gamma \vdash_l v \mathrel{\Red_\eta^*} W : T$, then $\Gamma \vdash v \sim W$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of spines are spines, it suffices to consider a single step $S \Redb S'$, including the case $S' = S$ given by reflexivity of $\Redb$. We proceed by induction on $S$. The principal argument of $S$ is a spine, hence not an introduction, so the step is given by a congruence rule. We conclude by the induction hypothesis for the principal argument, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
-  (2) By induction on $s$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
+  (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of weak head normal forms are weak head normal forms, it suffices to consider a single step $W \Redb W'$, including the case $W' = W$ given by reflexivity of $\Redb$. The step is given by a congruence rule. We conclude by induction on $W$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
+  (2) Since $W$ has type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2), it is a canonical type, $\zero$, a successor or a spine. If $W$ is a canonical type, then so is $v$, with the same type former and levels, by \cref{lem:eta-inv-elim}(1), and $v$ and $W$ are convertible at a universe, by inversion of typing, so $\cconv{\Gamma}{v}{W}$ by \cref{hyp:injectivity}, that is, $\Gamma \vdash v \sim W$. In the other cases, we proceed by induction on $W$, using \cref{lem:eta-inv-elim}(2): $v$ is built with the same constructor and levels as $W$, and its immediate subterms are related to the ones of $W$ by sequences of parallel $\eta$-expansions at the premises of $v$. We conclude by the induction hypothesis for the principal argument, and by \cref{lem:peta-basic}(2) for the other immediate subterms, which are well typed by inversion of typing.
 \end{proof}
 
-We say that a type $T$ is \emph{non-negative} in $\Gamma$ if it is not negative, that is, if there is no negative canonical type $\nu$ with $\negh{\Gamma}{T}{\nu}$. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
+Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
 
-\begin{lemma}[Terms convertible to a term with a known head]\label{lem:known-head}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \equiv V : T$.
-  \begin{enumerate}
-    \item If $V$ is a canonical type, then $t \reddb C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$.
-    \item If $V = \zero$, then $t \reddb \zero$. If $V = \suc\,V_1$, then $t \reddb \suc\,v_1$ for some $v_1$ with $\Gamma \vdash_0 v_1 \equiv V_1 : \Nat$.
-    \item If $V$ is a spine and $T$ is non-negative, then $t \reddb S$ for a spine $S$ with $\Gamma \vdash S \sim V$.
-  \end{enumerate}
+\begin{lemma}[Postponement to a weak head normal form]\label{lem:postponement-head}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $W$ a weak head normal form, and let $\Gamma \vdash_l t : T$. If $\Gamma \vdash_l t \Redbes W : T$, then $t \reddb v$ for some $v$ with $\Gamma \vdash v \sim W$.
 \end{lemma}
 \begin{proof}
-  By \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), all the terms considered below have type $T$ in $\Gamma$, and the ones related by reductions are convertible.
-  We first describe the reducts of $V$: if $\Gamma \vdash_l V \Redbes w : T$, then
-  \begin{enumerate}
-    \item[(a)] if $V$ is a canonical type, then $w$ is a canonical type;
-    \item[(b)] if $V = \zero$, then $w = \zero$, and if $V = \suc\,V_1$, then $w = \suc\,w_1$ with $\Gamma \vdash_0 V_1 \equiv w_1 : \Nat$;
-    \item[(c)] if $V$ is a spine and $T$ is non-negative, then $w \reddb R$ for a spine $R$.
-  \end{enumerate}
-  For (a) and (b), no step of the sequence takes place at the root: canonical types, $\zero$ and successors are not $\beta$-redexes, and their types, a universe and $\Nat$, are not negative by \cref{hyp:injectivity}, so they are not expanded at their root. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is built with the same constructor and levels as $V$, and, for successors, its argument is a reduct of the one of $V$ at type $\Nat$ (\cref{rem:peta-nat}), and thus convertible to it.
+  By \cref{lem:postponement-gen}, we have the following diagram, where all the terms have type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2).
+  \[
+    \begin{tikzcd}[column sep=3em]
+      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & W \arrow[d, Rightarrow, dashed, "\beta^*"] \\
+      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \end{tikzcd}
+  \]
+  By \cref{lem:spine-cmp-reducts}(1), $\Gamma \vdash W \sim s''$, so $s''$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash s'' \sim s'$, so $s'$ is a weak head normal form, and by \cref{lem:spine-cmp-reducts}(2), $\Gamma \vdash v \sim s'$. We conclude by \cref{lem:spine-cmp-basic}(2) and \cref{lem:pbeta-basic}(2).
+\end{proof}
 
-  For (c), we show, by induction on the length of the sequence, that $w \mathrel{\Red_\beta^*} R$ for a spine $R$, and we conclude by \cref{lem:pbeta-basic}(2). If the sequence is empty, then $w = V$. Otherwise, $\Gamma \vdash_l V \Redbes t' : T$ and the last step goes from $t'$ to $w$, and the induction hypothesis gives $t' \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
+\begin{lemma}[Reducts of weak head normal forms]\label{lem:whnf-reducts}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $V$ a weak head normal form. If $\Gamma \vdash_l V \Redbes w : T$, then $w \reddb W$ for some $W$ with $\Gamma \vdash V \sim W$.
+\end{lemma}
+\begin{proof}
+  We first find a weak head normal form $W$ such that $w \reddb W$. The term $V$ has type $T$ in $\Gamma$, by \cref{lem:pbeta-sr} and \cref{lem:peta-basic}(2), so it is a canonical type, $\zero$, a successor or a spine.
+  If $V$ is a canonical type, $\zero$ or a successor, then no step of the sequence takes place at the root, since $V$ is not a $\beta$-redex and $T$ is not negative. Hence, by \cref{lem:pbeta-basic}(3) and \cref{lem:peta-inversion}, by induction on the length of the sequence, $w$ is built with the same constructor and levels as $V$, and we take $W := w$.
+  If $V$ is a spine, we show, by induction on the length of the sequence, that $w \mathrel{\Red_\beta^*} R$ for a spine $R$, and we take $W := R$, using \cref{lem:pbeta-basic}(2). If the sequence is empty, then $w = V$. Otherwise, $\Gamma \vdash_l V \Redbes t' : T$ and the last step goes from $t'$ to $w$, and the induction hypothesis gives $t' \mathrel{\Red_\beta^*} S'$ for a spine $S'$.
   \begin{itemize}
     \item If $t' \Redb w$, then by \cref{lem:strip}, using \cref{thm:pbeta-diamond}, $w \mathrel{\Red_\beta^*} X$ and $S' \Redb X$ for some $X$, which is a spine.
     \item If $\Gamma \vdash_l t' \Rede w : T$, then by \cref{lem:strip}, using \cref{thm:commutation}, $w \mathrel{\Red_\beta^*} X$ and $\Gamma \vdash_l S' \Rede X : T$ for some $X$. By \cref{lem:spine-expansions}, $X = \etaexp{\overline{\nu}}{c}$ with $c \reddb R$ for a spine $R$, where $\overline{\nu}$ is empty since $T$ is not negative. Hence $w \mathrel{\Red_\beta^*} X = c \reddb R$, using \cref{lem:pbeta-basic}(2), as in the following diagram.
@@ -1718,28 +1727,31 @@ We say that a type $T$ is \emph{non-negative} in $\Gamma$ if it is not negative,
       \end{tikzcd}
     \]
   \end{itemize}
-  At a negative type, this fails: a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine.
+  Note that this fails at negative types: a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine.
 
-  Now, by \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l V \reddbe w : T$ for some $w$, and thus $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l V \Redbes w : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). In cases (1) and (2), let $W := w$, and in case (3), let $W := R$ be the spine given by (c), so that $\Gamma \vdash_l t \Redbes W : T$ and $\Gamma \vdash_l V \Redbes W : T$. By \cref{lem:postponement-gen}, applied to $t$ and $W$, we get the following diagram.
+  Now, $\Gamma \vdash_l V \Redbes W : T$, so by \cref{lem:postponement-head}, $V \reddb v$ with $\Gamma \vdash v \sim W$, and $\Gamma \vdash V \sim v$ by \cref{lem:spine-cmp-reducts}(1). We conclude by \cref{lem:spine-cmp-basic}(2).
+\end{proof}
+
+\begin{lemma}[Terms convertible to a weak head normal form]\label{lem:known-head}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $V$ a weak head normal form. If $\Gamma \vdash_l t \equiv V : T$, then $t \reddb v$ for some $v$ with $\Gamma \vdash v \sim V$.
+\end{lemma}
+\begin{proof}
+  By \cref{cor:church-rosser}, $\Gamma \vdash_l t \reddbe w : T$ and $\Gamma \vdash_l V \reddbe w : T$ for some $w$, and thus $\Gamma \vdash_l t \Redbes w : T$ and $\Gamma \vdash_l V \Redbes w : T$ by \cref{lem:pbeta-basic}(2) and \cref{lem:peta-basic}(4). By \cref{lem:whnf-reducts}, $w \reddb W$ with $\Gamma \vdash V \sim W$, so that $W$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and $\Gamma \vdash_l t \Redbes W : T$ by \cref{lem:pbeta-sr}. By \cref{lem:postponement-head}, $t \reddb v$ with $\Gamma \vdash v \sim W$, and we conclude by \cref{lem:spine-cmp-basic}(2).
   \[
-    \begin{tikzcd}[column sep=3em]
-      t \arrow[rr, Rightarrow, "\beta\eta^*"] \arrow[d, Rightarrow, dashed, "\beta^*"'] & & W \arrow[d, Rightarrow, dashed, "\beta^*"] \\
-      v \arrow[r, Rightarrow, dashed, "\eta^*"'] & s' \arrow[r, dashed, no head, "\annirr"'] & s''
+    \begin{tikzcd}[column sep=3em, row sep=2.5em]
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, Rightarrow, dashed, "\beta\eta^*"'] \arrow[dd, dashed, "\beta^*"'] & & V \arrow[dl, Rightarrow, dashed, "\beta\eta^*"] \arrow[dd, dashed, no head, "\sim"] \\
+      & w \arrow[dr, dashed, "\beta^*"] & \\
+      v \arrow[rr, dashed, no head, "\sim"'] & & W
     \end{tikzcd}
+    \qedhere
   \]
-  The term $s''$ is built with the same constructor and levels as $W$, by \cref{lem:pbeta-basic}(3), and so is $s'$, since annotation irrelevance compares terms structurally, and $v$, by \cref{lem:eta-inv-elim}(1). We conclude with $C := v$, respectively $S := v$.
-  \begin{itemize}
-    \item (1) The term $v$ is a canonical type, by (a), and $\Gamma \vdash v \equiv t \equiv V : \Univ{l'}$ for some $l'$, by inversion of the typing of $V$, so $\cconv{\Gamma}{v}{V}$ by \cref{hyp:injectivity}.
-    \item (2) If $V = \zero$, then $W = \zero$ by (b), and thus $v = \zero$. If $V = \suc\,V_1$, then $W = \suc\,w_1$ with $\Gamma \vdash_0 V_1 \equiv w_1 : \Nat$ by (b). Hence $s'' = \suc\,s_1''$ with $w_1 \reddb s_1''$, $s' = \suc\,s_1'$ with $\Gamma \vdash_0 s_1' \annirr s_1'' : \Nat$, and $v = \suc\,v_1$ with $\Gamma \vdash_0 v_1 \mathrel{\Red_\eta^*} s_1' : \Nat$ by \cref{lem:eta-inv-elim}(2). Therefore $v_1$, $s_1'$, $s_1''$, $w_1$ and $V_1$ are convertible.
-    \item (3) The terms $s''$, $s'$ and $v$ are spines, the first one since the $\beta$-reducts of spines are spines, and the last one by \cref{lem:eta-inv-elim}(3). By \cref{lem:spine-cmp-reducts} and \cref{lem:spine-cmp-basic}(4), $\Gamma \vdash v \sim s'$, $\Gamma \vdash s' \sim s''$ and $\Gamma \vdash W \sim s''$, so $\Gamma \vdash v \sim W$ by \cref{lem:spine-cmp-basic}(2). In the same way, applying \cref{lem:postponement-gen} to $V$ and $W$ gives $V \reddb v_V$ with $\Gamma \vdash v_V \sim W$, and $\Gamma \vdash V \sim v_V$ by \cref{lem:spine-cmp-reducts}(1). Hence $\Gamma \vdash v \sim V$ by \cref{lem:spine-cmp-basic}(2). \qedhere
-  \end{itemize}
 \end{proof}
 
 \begin{corollary}[Non-confusion of spines and canonical types]\label{cor:spine-canonical}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash S \equiv V : \Univ{l}$, then $S$ is not a spine or $V$ is not a canonical type.
 \end{corollary}
 \begin{proof}
-  If $V$ is a canonical type, then $S \reddb C$ for a canonical type $C$, by \cref{lem:known-head}(1). If $S$ were a spine, then so would be $C$, since the $\beta$-reducts of spines are spines, which is impossible.
+  If $V$ is a canonical type, then, since $\Univ{l}$ is non-negative, $S \reddb v$ with $\Gamma \vdash v \sim V$, by \cref{lem:known-head}. If $S$ were a spine, then so would be $v$, since the $\beta$-reducts of spines are spines, and thus $V$, by \cref{lem:spine-cmp-basic}(1), which is impossible.
 \end{proof}
 
 In particular, assuming \cref{hyp:injectivity}, a type $T$ convertible to a positive canonical type or to a spine $V$ is non-negative: if $\negh{\Gamma}{T}{\nu}$, then $V$ is convertible to the negative canonical type $\nu$, which contradicts \cref{hyp:injectivity} if $V$ is a positive canonical type, and \cref{cor:spine-canonical} if $V$ is a spine. This applies to the types of the neutral long normal forms (\cref{def:long-nf}), which are thus not negative.
@@ -1787,7 +1799,7 @@ Since $\beta$-reduction is untyped and ignores the annotations of redexes, the d
   We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
 \end{definition}
 
-Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal.
+Clearly ${\red_{\mathsf{w}}} \subseteq {\redb}$. Like $\beta$-reduction, weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. More precisely, by induction on spines, the weak head normal forms of \cref{sec:spine-cmp} have no $\red_{\mathsf{w}}$-step, and conversely, a well-typed term without $\red_{\mathsf{w}}$-step is a weak head normal form, as we show in the proof of \cref{lem:algorithm-soundness}.
 
 \begin{definition}[Internal parallel reduction]\label{def:iota}
   The relation $\mathrel{\Red_\iota}$ is defined by the following rules, where $k \in \{1, 2\}$.
@@ -2045,20 +2057,14 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. Weak head factorisation turns the $\beta$-reductions of \cref{lem:known-head} into the weak head normal forms we need.
 
-\begin{lemma}[Weak head normal forms of terms with a known head]\label{lem:known-head-whnf}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \equiv V : T$.
-  \begin{enumerate}
-    \item If $V$ is a canonical type, then $t \wnf C$ for a canonical type $C$ with $\cconv{\Gamma}{C}{V}$.
-    \item If $V = \zero$, then $t \wnf \zero$. If $V = \suc\,V_1$, then $t \wnf \suc\,s_1$ for some $s_1$ with $\Gamma \vdash_0 s_1 \equiv V_1 : \Nat$.
-    \item If $V$ is a spine and $T$ is non-negative, then $t \wnf S$ for a spine $S$ with $\Gamma \vdash S \sim V$.
-  \end{enumerate}
+\begin{lemma}[Weak head normalisation at non-negative types]\label{lem:known-head-whnf}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $V$ a weak head normal form. If $\Gamma \vdash_l t \equiv V : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim V$.
 \end{lemma}
 \begin{proof}
-  By \cref{lem:known-head}, $t \reddb v$ for a term $v$ as in the corresponding item of that lemma. By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ for some $s$, which is well typed by \cref{lem:pbeta-sr}. By \cref{lem:iota-basic}, applied along the principal arguments in (3), $s$ is built with the same constructor and levels as $v$, and in (3), it is a spine. In each case, $s$ has no $\red_{\mathsf{w}}$-step, so $t \wnf s$.
-  (1) The term $s$ is a canonical type with $\Gamma \vdash s \equiv t \equiv V$, so $\cconv{\Gamma}{s}{V}$ by \cref{hyp:injectivity}.
-  (2) If $v = \suc\,v_1$, then $s = \suc\,s_1$ with $s_1 \reddb v_1$ by \cref{lem:iota-basic}, so $s_1$ is convertible to $v_1$, and thus to $V_1$.
-  (3) Since $s \reddb v$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim v$ by \cref{lem:spine-cmp-reducts}(1), and $\Gamma \vdash s \sim V$ by \cref{lem:spine-cmp-basic}(2).
+  By \cref{lem:known-head}, $t \reddb v$ with $\Gamma \vdash v \sim V$, so that $v$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1). By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} v$ for some $s$, which is well typed by \cref{lem:pbeta-sr}. By \cref{lem:iota-basic}, applied along the principal arguments for spines, $s$ is a weak head normal form with the same constructor and levels as $v$, so it has no $\red_{\mathsf{w}}$-step, and $t \wnf s$. Since $s \reddb v$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim v$ by \cref{lem:spine-cmp-reducts}(1), and we conclude by \cref{lem:spine-cmp-basic}(2).
 \end{proof}
+
+We use this lemma in the following form: if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since universes are non-negative, and head comparison is componentwise conversion on canonical types.
 
 \begin{theorem}[Completeness of the algorithm]\label{thm:algorithm}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $\Gamma \vdash_l v \annirr u : T$ for some $v$.
@@ -2074,7 +2080,7 @@ The algorithm computes the weak head normal forms of the terms it normalises at 
 
   (Q) By cases on the last rule of the derivation of $\Gamma \vdashne_l n : T_0$.
   \begin{itemize}
-    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $m = x$, by definition of spine comparison. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
+    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $m = x$, by definition of head comparison. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
     \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash m \sim n$, we have $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $A_m$ and $B_m$ convertible to $A_0$ and $B_0$, $\Gamma \vdash m_1 \sim n_1$ and $\Gamma \vdash_i q \equiv v_1 : A_m$. By inversion of the typing of $m$, $\Gamma \vdash_{i \vee j} m_1 : \Pit{i}{j}{x}{A_m}{B_m}$.
     By (Q) for $n_1$, $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $n_1'' \annirr n_1$ and $\Gamma \vdash T_1 \equiv \Pit{i}{j}{x}{A_m}{B_m} : \Univ{i \vee j}$. By \cref{lem:known-head-whnf}, $T_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_m$ and $B_m$, so $\nfnew{\Gamma}{m_1}{n_1''}{\Pit{i}{j}{x}{A}{B}}$.
     Moreover, $\Gamma \vdash_i q \equiv v_1 : A$ by the conversion rule, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $v_1'' \annirr v_1$.
@@ -2088,10 +2094,10 @@ The algorithm computes the weak head normal forms of the terms it normalises at 
     \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{u'}$ with $\Gamma, x :_i A_0 \vdashnf_j u' : B_0$, where we may assume $x \notin \FV(t)$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By weakening, compatibility and the $\beta$-rule of conversion, preceded by the conversion of the annotations, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv u' : B$. By (P) for $u'$, in the context $\Gamma, x :_i A$, we get $\nf{\Gamma, x :_i A}{\app{i}{j}{x}{A}{B}{t}{x}}{v'}{B}$ with $v' \annirr u'$, and we conclude with the rule for dependent function types, since $\lam{i}{j}{x}{A}{B}{v'} \annirr u$.
     \item Case $u = \pairt{i}{j}{x}{A_0}{B_0}{u_1}{u_2}$. By \cref{lem:known-head-whnf}, $T \wnf \Sigt{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. As above, $\proj{1}{i}{j}{x}{A}{B}{t} \equiv u_1 : A$ and $\proj{2}{i}{j}{x}{A}{B}{t} \equiv u_2 : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]$, where the latter type is convertible to $B_0[u_1/x]$, the type of $u_2$ in its premise. We conclude by (P) for $u_1$ and $u_2$, and the rule for dependent pair types.
     \item Case $u = \tunitl{k}$. By \cref{lem:known-head-whnf}, $T \wnf \Unitl{k}$, and we conclude with the unit rule.
-    \item Case $u = \zero$. By \cref{lem:known-head-whnf}(1), $T \wnf \Nat$, and by \cref{lem:known-head-whnf}(2), applied at type $\Nat$, $t \wnf \zero$. We conclude with the rule for $\zero$.
-    \item Case $u = \suc\,u_1$. As in the previous case, $T \wnf \Nat$, and by \cref{lem:known-head-whnf}(2), $t \wnf \suc\,s_1$ with $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
+    \item Case $u = \zero$. By \cref{lem:known-head-whnf}, $T \wnf \Nat$, and, applied at type $\Nat$, which is non-negative, $t \wnf s$ with $\Gamma \vdash s \sim \zero$, that is, $s = \zero$. We conclude with the rule for $\zero$.
+    \item Case $u = \suc\,u_1$. As in the previous case, $T \wnf \Nat$, and $t \wnf s$ with $\Gamma \vdash s \sim \suc\,u_1$, that is, $s = \suc\,s_1$ with $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $v_1'' \annirr u_1$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:known-head-whnf}, applied to $T$ and to $t$, $T \wnf \Univ{k}$ and $t \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $v_A \annirr A_0$ and $v_B \annirr B_0$, and we conclude with the corresponding rule, since $\Pit{i}{j}{x}{v_A}{v_B} \annirr u$, using context conversion. The other type formers are similar.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:known-head-whnf}(1,3), $T \wnf C$, where $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise; in both cases, $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. Moreover, $T$ is non-negative, by the remark following \cref{cor:spine-canonical}, and $n$ is a spine, so by \cref{lem:known-head-whnf}(3), $t \wnf s$ for a spine $s$ with $\Gamma \vdash s \sim n$. By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$, and we conclude with the rule for neutral terms. \qedhere
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:known-head-whnf}, $T \wnf C$ with $\Gamma \vdash C \sim T_0$, so that $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise, by \cref{lem:spine-cmp-basic}(1); in both cases, $C$ is not a $\Pi$-type, a $\Sigma$-type or $\Unit$. Moreover, $T$ is non-negative, by the remark following \cref{cor:spine-canonical}, and $n$ is a spine, so by \cref{lem:known-head-whnf}, $t \wnf s$ with $\Gamma \vdash s \sim n$, and $s$ is a spine by \cref{lem:spine-cmp-basic}(1). By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $n'' \annirr n$, and we conclude with the rule for neutral terms. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -2209,7 +2215,7 @@ In this section, we argue that our results provide all these properties, at leas
 
 \subsection{Injectivity of spines at non-negative types}\label{sec:spine-injectivity}
 
-The injectivity of spines needed for negative soundness states that convertible spines are related by \emph{spine comparison} (\cref{def:spine-cmp}), which compares their heads and principal arguments structurally, and their other arguments by conversion. It comes in two versions. Untyped conversion checkers need it at all types. Type-directed ones $\eta$-expand terms at negative types before comparing them, so they only compare spines at \emph{non-negative} types, that is, types with no negative canonical form, and they only need it there. The first version does not hold in our setting, because of the unit types: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. We show the second version (\cref{thm:spine-injectivity}), assuming only \cref{hyp:injectivity}.
+The injectivity of spines needed for negative soundness states that convertible spines are related by \emph{head comparison} (\cref{def:spine-cmp}), which compares their heads and principal arguments structurally, and their other arguments by conversion. It comes in two versions. Untyped conversion checkers need it at all types. Type-directed ones $\eta$-expand terms at negative types before comparing them, so they only compare spines at \emph{non-negative} types, that is, types with no negative canonical form, and they only need it there. The first version does not hold in our setting, because of the unit types: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. We show the second version (\cref{thm:spine-injectivity}), assuming only \cref{hyp:injectivity}.
 
 Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
@@ -2217,10 +2223,10 @@ Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and 
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \sim S'$.
 \end{theorem}
 \begin{proof}
-  By \cref{lem:known-head}(3), $S \reddb V$ for a spine $V$ with $\Gamma \vdash V \sim S'$, and $\Gamma \vdash S \sim V$ by \cref{lem:spine-cmp-reducts}(1). We conclude by \cref{lem:spine-cmp-basic}(2).
+  By \cref{lem:known-head}, $S \reddb V$ for some $V$ with $\Gamma \vdash V \sim S'$, and $\Gamma \vdash S \sim V$ by \cref{lem:spine-cmp-reducts}(1). We conclude by \cref{lem:spine-cmp-basic}(2).
 \end{proof}
 
-The restriction to non-negative types comes from \cref{lem:known-head}(3): at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine. As the example above shows, the theorem itself fails at the unit types.
+The restriction to non-negative types comes from \cref{lem:known-head}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which does not $\beta$-reduce to a spine. As the example above shows, the theorem itself fails at the unit types.
 
 \subsection{Deep normalisation}\label{sec:deep-normalisation}
 
@@ -2236,13 +2242,13 @@ The order only matters because of the unit types. Without them, if $\nf{\Gamma}{
 With unit types, this fails: at $\Unitl{l}$, the algorithm returns $\tunitl{l}$ without inspecting the term. In type-in-type (\cref{rem:type-in-type}), we expect that some term $t$ of type $\Unitl{0}$ has no weak head normal form. Then $\nf{\Gamma}{t}{\tunitl{0}}{\Unitl{0}}$, but $t$ is not deeply normalising, and a checker that reduces terms before $\eta$-expanding them diverges when comparing $t$ and $\tunitl{0}$, although they are convertible.
 
 \begin{remark}[Weak head normal forms at unit types]\label{rem:unit-whnf}
-  The above counterexample shows that the reduction-free normalisation of a specific term, that is, its convertibility to a long normal form, does not imply that it has a weak head normal form. Even assuming that every well-typed term is convertible to a long normal form, it seems hard to derive with our method that the well-typed terms of unit type have weak head normal forms (in the presence of the $\eta$-rule for the unit type). Indeed, our weak head normal forms come from $\beta$-reductions to terms with a known head (\cref{lem:known-head}) and from weak head factorisation (\cref{thm:w-factorisation}). At $\Unitl{l}$, however, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion: $\eta$-postponement (\cref{lem:postponement-gen}) only gives $t \reddb t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$. We leave open whether this property can be derived without resorting to logical relations defined in terms of reduction, such as the one of Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}.
+  The above counterexample shows that the reduction-free normalisation of a specific term, that is, its convertibility to a long normal form, does not imply that it has a weak head normal form. Even assuming that every well-typed term is convertible to a long normal form, it seems hard to derive with our method that the well-typed terms of unit type have weak head normal forms (in the presence of the $\eta$-rule for the unit type). Indeed, our weak head normal forms come from \cref{lem:known-head}, which only applies at non-negative types, and from weak head factorisation (\cref{thm:w-factorisation}). At $\Unitl{l}$, however, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion: $\eta$-postponement (\cref{lem:postponement-gen}) only gives $t \reddb t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$. We leave open whether this property can be derived without resorting to logical relations defined in terms of reduction, such as the one of Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}.
 \end{remark}
 
 \section{Comparison with the simply typed case}\label{sec:stt}
 
 This report extends the development of a companion report on simply typed theories~\cite{stt2026report}, which treats Gödel's System~T with base types, products and a unit type, and which we call the \emph{simply typed report} in this section.
-The overall structure of the proof is similar: confluence of $\beta$-reduction and unrestricted $\eta$-expansion by the Hindley--Rosen method, $\eta$-postponement, weak head factorisation, and finally the completeness of the algorithm. The simply typed report also shows that the reducts of long normal forms $\beta$-reduce back to them, and deduces from it their uniqueness and the factorisation of conversion to long normal forms into $\beta$-reduction followed by $\eta$-expansion. Here, we only show what completeness needs, that a term convertible to a term with a known head $\beta$-reduces to a term with the same head (\cref{lem:known-head}), and deduce uniqueness from the algorithm (\cref{cor:long-unique}).
+The overall structure of the proof is similar: confluence of $\beta$-reduction and unrestricted $\eta$-expansion by the Hindley--Rosen method, $\eta$-postponement, weak head factorisation, and finally the completeness of the algorithm. The simply typed report also shows that the reducts of long normal forms $\beta$-reduce back to them, and deduces from it their uniqueness and the factorisation of conversion to long normal forms into $\beta$-reduction followed by $\eta$-expansion. Here, we only show what completeness needs, that a term convertible to a weak head normal form at a non-negative type $\beta$-reduces to a weak head normal form with the same head (\cref{lem:known-head}), and deduce uniqueness from the algorithm (\cref{cor:long-unique}).
 We now go through the changes that the dependent setting requires. They have two sources. First, types are terms, which are only determined up to conversion, and this is why we assume injectivity and non-confusion of type formers, which hold trivially for simple types. Second, the type annotations of terms are only determined up to conversion as well, and this is why several results only hold up to annotation irrelevance.
 
 \paragraph{The type system.}

@@ -288,7 +288,7 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normal forms of terms with a known head (Lemma 12.2) *)
+(** ** Weak head normalisation at non-negative types (Lemma 12.2) *)
 
 Lemma pred_beta_star_typing Γ l t u T :
   Γ ⊢< l > t : T →
