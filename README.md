@@ -136,5 +136,4 @@ The folder [`STT/`](STT/) contains an earlier development, for simply typed theo
 It was worked out first.
 Its proof rests on a larger rewriting theory: the confluence of β-reduction and unrestricted η-expansion, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and weak head factorisation.
 We then generalised the technique to dependent type theory, and then simplified it a lot, which gave the current development: it only follows weak head reduction along β-steps and η-steps, and needs neither confluence nor η-postponement.
-Section 9 of the report compares the two developments.
 The dependent versions of confluence and η-postponement, which the current proof no longer needs, are kept in [`rocq/theories/Extra/`](rocq/theories/Extra/) (see above).
