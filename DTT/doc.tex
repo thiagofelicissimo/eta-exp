@@ -197,8 +197,8 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers.
-\Cref{sec:algorithm} defines weak head reduction, the normalisation algorithm, and the $\eta$-long $\beta$-normal forms that it returns, whose annotations are arbitrary, and states the main results: the completeness of the algorithm, and its consequences on the uniqueness of long normal forms, on the normalisation of terms by the algorithm, and on deciding conversion by comparing the erasures of normal forms.
-\Cref{sec:completeness} proves these results from the key lemma, which is stated there and proved in the following sections. It defines negative types and head comparison, which compares the heads of weak head normal forms structurally and their other arguments by conversion, and shows that the algorithm is sound, deterministic and complete. It also shows that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations.
+\Cref{sec:algorithm} defines weak head reduction, the normalisation algorithm, and the $\eta$-long $\beta$-normal forms that it returns, whose annotations are arbitrary, and shows that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations.
+\Cref{sec:completeness} shows that the algorithm is sound, deterministic and complete, from the key lemma, which is stated there and proved in the following sections, and deduces that long normal forms are unique up to erasure, that reduction-free normalisation implies that the algorithm computes normal forms, and that conversion can be decided by comparing the erasures of normal forms. It also defines negative types, and head comparison, which compares the heads of weak head normal forms structurally and their other arguments by conversion.
 The rest of the report proves the key lemma. \Cref{sec:reduction} defines $\beta$-reduction, $\eta$-expansion along negative canonical types, and their parallel versions, and shows their basic properties. \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction. \Cref{sec:known-head} shows that weak head reduction commutes with parallel $\beta$-reduction and with parallel $\eta$-expansion, and that $\eta$-expansions can be postponed after weak head steps, and deduces the key lemma.
 As a bonus, \cref{sec:lazy} argues that our results provide the properties identified by Lennon-Bertrand~\cite{lennonbertrand2025certify} to certify the lazy conversion checkers of proof assistants: we prove an injectivity property of spines at non-negative types, needed for the negative soundness of type-directed conversion checking, and we discuss how the termination of the normalisation algorithm relates to the deep normalisation needed for the termination of such checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
 
@@ -512,7 +512,7 @@ We use it in several places below, and always mention it explicitly: the results
 
 \section{Type-directed normalisation}\label{sec:algorithm}
 
-We now define the main object of study, a type-directed normalisation algorithm of the kind used in proof assistants, together with the weak head reduction that it performs and the $\eta$-long $\beta$-normal forms that it returns, and we state the main results. Their proofs are the subject of the rest of the report.
+We now define the main object of study, a type-directed normalisation algorithm of the kind used in proof assistants, together with the weak head reduction that it performs and the $\eta$-long $\beta$-normal forms that it returns. We show that the algorithm is complete in \cref{sec:completeness}.
 
 \subsection{Weak head reduction}\label{sec:whr}
 
@@ -783,65 +783,34 @@ The motives of recursors cannot be erased. For instance, let $\Gamma := H :_{0 \
 \]
 are long normal forms of type $\Nat$, where the abstractions are annotated with $H\,\zero$, $H\,(\suc\,x)$, and $H\,(g\,\zero)$ respectively, and the applications to $c$ with $H\,(g\,\zero)$, since $P[g\,\zero/z] = P'[g\,\zero/z]$. They only differ in their annotations and in their motives, but they are not convertible. This is why erasure keeps motives, and why the algorithm normalises them.
 
-\begin{restatable}{proposition}{properasure}\label{prop:erasure} \rocq{erase_nf,erase_ne}
+Long normal forms of the same type with the same erasure are convertible. The proof follows the one of a similar result of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}.
+
+\begin{proposition}\label{prop:erasure} \rocq{erase_nf,erase_ne}
   Assume \cref{hyp:injectivity}.
   \begin{enumerate}
     \item If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $|v| = |v'|$, then $\Gamma \vdash_l v \equiv v' : T$.
     \item If $\Gamma \vdashne_l n : T$, $\Gamma \vdashne_{l'} n' : T'$ and $|n| = |n'|$, then $l = l'$, $\Gamma \vdash T \equiv T' : \Univ{l}$ and $\Gamma \vdash_l n \equiv n' : T$.
   \end{enumerate}
-\end{restatable}
+\end{proposition}
+\begin{proof}
+  By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$ or $n'$, which ends with the rule of its constructor followed by conversion rules. The conversion rules for $v$ and $n$ are handled by the induction hypothesis, using the conversion rule for $v'$ in (1). In (1), when a subterm of $v'$ is a long normal form at a type convertible to the one of the corresponding subterm of $v$, possibly in a convertible context, we move it to this type and context by the conversion rule and context conversion before applying the induction hypothesis.
+  Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (2). Erasure also keeps the arguments and the levels of type formers, and the motives of recursors and their levels, up to erasure. It removes the type and level annotations, which we recover from the types: in each case below, we show that the level annotations of $v$ and $v'$ coincide and that their type annotations are convertible, so that we can conclude by the congruence rule of conversion, followed by the conversion rule.
+  \begin{itemize}
+    \item Case of abstractions. Then $v = \lam{i}{j}{x}{A}{B}{w}$ and $v' = \lam{i'}{j'}{x}{A'}{B'}{w'}$ with $|w| = |w'|$, and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$, so by (1) for $w$ and $w'$, the latter moved to the context $\Gamma, x :_i A$ and the type $B$, $\Gamma, x :_i A \vdash_j w \equiv w' : B$, and thus $v$ and $v'$ are convertible. The case of pairs is similar: the types of the second components are convertible, since the first components are convertible.
+    \item Case of type formers. For instance, $v = \Pit{i}{j}{x}{A}{B}$ and $v' = \Pit{i}{j}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$. By (1) for $A$ and $A'$, at the type $\Univ{i}$, $A$ and $A'$ are convertible, and by (1) for $B$ and $B'$, the latter moved to the context $\Gamma, x :_i A$, so are $B$ and $B'$. The other cases of long normal forms are immediate or follow from the induction hypothesis. In the case $v = \tunitl{m}$ and $v' = \tunitl{m'}$, whose levels are erased, $T$ is convertible to $\Unitl{m}$ and $\Unitl{m'}$, so $m = m'$ by \cref{hyp:injectivity}.
+    \item Case of variables in (2). Then $n = n' = x$, and $T$ and $T'$ are convertible to the type of $x$ in $\Gamma$, at its level.
+    \item Case of applications in (2). Then $n = \app{i}{j}{x}{A}{B}{n_1}{w}$ and $n' = \app{i'}{j'}{x}{A'}{B'}{n_1'}{w'}$, with $|n_1| = |n_1'|$ and $|w| = |w'|$. By (2) for $n_1$, $n_1$ and $n_1'$ are convertible, and $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By (1) for $w$ and $w'$, the latter moved to the type $A$, $w$ and $w'$ are convertible. Hence $n$ and $n'$ are convertible, $l = l' = j$, and the types $B[w/x]$ and $B'[w'/x]$ are convertible.
+    \item Case of projections in (2). Similar.
+    \item Case of recursors in (2). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$, since erasure keeps the level of recursors. The motives are long normal forms of type $\Univ{l}$, so by (1), $P$ and $P'$ are convertible in $\Gamma, z :_0 \Nat$. By (2) for $n_1$, $n_1$ and $n_1'$ are convertible, and by (1) for $w_1$ and $w_2$, with $w_1'$ and $w_2'$ moved to the types and contexts of $w_1$ and $w_2$, so are $w_1$ and $w_1'$, and $w_2$ and $w_2'$. Hence $n$ and $n'$ are convertible, and so are the types $P[n_1/z]$ and $P'[n_1'/z]$. \qedhere
+  \end{itemize}
+\end{proof}
 
-We prove this proposition in \cref{sec:consequences}.
+\section{Completeness of the algorithm}\label{sec:completeness}
 
-\subsection{Main results}\label{sec:main}
-
-Our main result is the completeness of the algorithm with respect to $\eta$-long $\beta$-normal forms.
-
-\begin{restatable}[Completeness of the algorithm]{theorem}{thmcompleteness}\label{thm:algorithm} \rocq{algo_complete_gen,algo_complete}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
-\end{restatable}
-
-In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form, up to the erasure of its annotations.
-The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
-
-\begin{remark}[Type-in-type]\label{rem:type-in-type} \rocq{DTTTypeInType}
-  Since \cref{thm:algorithm} holds for an abstract level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type constructors without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
-  Therefore, by \cref{thm:algorithm}, the usual type-directed normalisation algorithm terminates on every term of type-in-type that is convertible to an $\eta$-long $\beta$-normal form, and returns this normal form, up to the erasure of its annotations. To the best of our knowledge, this result is new: the usual proofs of termination of such algorithms rest on the normalisation of the type theory, which does not hold here.
-\end{remark}
-
-The algorithm is also sound and deterministic (\cref{lem:algorithm-soundness,lem:algorithm-det}). Together with determinism, completeness shows that long normal forms are unique, up to the erasure of their annotations.
-
-\begin{restatable}[Uniqueness of $\eta$-long $\beta$-normal forms]{corollary}{corlongunique}\label{cor:long-unique} \rocq{long_unique}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash_l v \equiv v' : T$, then $|v| = |v'|$.
-\end{restatable}
-
-Together with \cref{prop:erasure}, uniqueness shows that long normal forms can be compared after erasure.
-
-\begin{restatable}{corollary}{corerasureconv}\label{cor:erasure-conv} \rocq{erasure_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
-\end{restatable}
-
-Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
-
-Finally, if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term, and conversion can be decided by normalising and comparing erasures.
-
-\begin{restatable}[Reduction-free normalisation implies algorithmic normalisation]{corollary}{coralgorithmtotal}\label{cor:algorithm-total} \rocq{algo_total}
-  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l t : T$ is convertible to a long normal form $\Gamma \vdashnf_l u : T$. Then, for every term $\Gamma \vdash_l t : T$, there is a unique $v$ such that $\nf{\Gamma}{t}{v}{T}$. Moreover, $v$ is a long normal form convertible to $t$, and the long normal forms convertible to $t$ are exactly the long normal forms of type $T$ with the same erasure as $v$.
-\end{restatable}
-
-\begin{restatable}[Deciding conversion]{corollary}{cordecideconversion}\label{cor:decide-conversion} \rocq{decide_conversion}
-  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
-\end{restatable}
-
-\begin{remark}
-  The corollary suggests two refinements of the algorithm, which we do not study here.
-  First, apart from the motives of recursors, the algorithm never reads the annotations of its input: the annotations it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts. It could therefore be defined directly on terms whose abstractions, applications, pairs and projections are not annotated, as anticipated in \cref{sec:algo-def}, and it would then compute the erasures of the normal forms.
-  Second, instead of normalising $t$ and $t'$ separately and comparing the results, one could define a type-directed algorithm that compares two terms at a type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
-\end{remark}
-
-\section{Completeness from the key lemma}\label{sec:completeness}
-
-In this section, we prove the results of \cref{sec:main}, from a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which we state in \cref{sec:key}. Its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}. Besides the key lemma, the proofs of this section only use the basic metatheory of \cref{sec:spec}, and the fact that weak head reduction preserves typing (\cref{lem:w-sr}), which we prove in \cref{sec:parallel-beta}.
+In this section, we show that the algorithm is complete, and deduce its consequences. Completeness rests on a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which gives the weak head normal forms computed by the algorithm.
+We first define negative types, and head comparison, the relation between weak head normal forms used in the statement of the key lemma (\cref{sec:spine-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
+We then show that the algorithm is sound and deterministic (\cref{sec:sound-det}) and complete (\cref{sec:whnf-types}), and deduce that long normal forms are unique up to erasure, and that conversion can be decided by comparing the erasures of normal forms (\cref{sec:consequences}).
+Besides the key lemma, the proofs of this section only use the basic metatheory of \cref{sec:spec}, and the fact that weak head reduction preserves typing (\cref{lem:w-sr}), which is also proved later.
 
 \subsection{Negative types and head comparison}\label{sec:spine-cmp}
 
@@ -910,13 +879,7 @@ Spine comparison thus relates spines with the same head variable and the same el
 
 \subsection{The key lemma}\label{sec:key}
 
-The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. The key lemma gives the weak head normal forms we need, and the following lemma gives their typing.
-
-\begin{restatable}[Subject reduction for weak head reduction]{lemma}{lemwsr}\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \red_{\mathsf{w}}^* t'$, then $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
-\end{restatable}
-
-Since weak head reduction ignores the annotations of the redexes it contracts, this lemma relies on \cref{hyp:injectivity}. We prove it in \cref{sec:parallel-beta}, together with the subject reduction of parallel $\beta$-reduction.
+The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. The key lemma gives the weak head normal forms we need.
 
 \begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
@@ -940,7 +903,15 @@ We use this lemma in the following form: if $\Gamma \vdash T \equiv C : \Univ{l}
 
 In particular, assuming \cref{hyp:injectivity}, a type $T$ convertible to a positive canonical type or to a spine $V$ is non-negative: if $\negh{\Gamma}{T}{\nu}$, then $V$ is convertible to the negative canonical type $\nu$, which contradicts \cref{hyp:injectivity} if $V$ is a positive canonical type, and \cref{cor:spine-canonical} if $V$ is a spine. This applies to the types of the neutral long normal forms (\cref{def:long-nf}), which are thus not negative.
 
-\subsection{Soundness and determinism}
+The proofs below also use that weak head reduction preserves typing and conversion.
+
+\begin{restatable}[Subject reduction for weak head reduction]{lemma}{lemwsr}\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \red_{\mathsf{w}}^* t'$, then $\Gamma \vdash_l t' : T$ and $\Gamma \vdash_l t \equiv t' : T$.
+\end{restatable}
+
+Since weak head reduction ignores the annotations of the redexes it contracts, this lemma relies on \cref{hyp:injectivity}. We prove it in \cref{sec:parallel-beta}, together with the subject reduction of parallel $\beta$-reduction.
+
+\subsection{Soundness and determinism}\label{sec:sound-det}
 
 We first show that, on well-typed inputs, the algorithm only returns long normal forms convertible to its input. In particular, the algorithm returns a neutral form at the weak head normal form of its type, which is a positive canonical type or a spine, as required by the rule from neutral to long normal forms.
 
@@ -987,9 +958,11 @@ We first show that, on well-typed inputs, the algorithm only returns long normal
 
 \subsection{Completeness}\label{sec:whnf-types}
 
-We now prove \cref{thm:algorithm}, which we recall.
+Our main result is the completeness of the algorithm with respect to $\eta$-long $\beta$-normal forms.
 
-\thmcompleteness*
+\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_gen,algo_complete}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
+\end{theorem}
 \begin{proof}
   We simultaneously show the following two statements, by induction on the derivations of $\Gamma \vdashnf_l u : T_0$ and $\Gamma \vdashne_l n : T_0$.
   \begin{enumerate}
@@ -1022,46 +995,60 @@ We now prove \cref{thm:algorithm}, which we recall.
   \end{itemize}
 \end{proof}
 
+In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form, up to the erasure of its annotations.
+The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
+
+\begin{remark}[Type-in-type]\label{rem:type-in-type} \rocq{DTTTypeInType}
+  Since \cref{thm:algorithm} holds for an abstract level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type constructors without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
+  Therefore, by \cref{thm:algorithm}, the usual type-directed normalisation algorithm terminates on every term of type-in-type that is convertible to an $\eta$-long $\beta$-normal form, and returns this normal form, up to the erasure of its annotations. To the best of our knowledge, this result is new: the usual proofs of termination of such algorithms rest on the normalisation of the type theory, which does not hold here.
+\end{remark}
+
 \subsection{Consequences}\label{sec:consequences}
 
-We first prove that long normal forms can be compared after erasure. The proof follows the one of a similar result of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}.
 
-\properasure*
-\begin{proof}
-  By simultaneous induction on the derivations of $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashne_l n : T$, inverting the derivation of $v'$ or $n'$, which ends with the rule of its constructor followed by conversion rules. The conversion rules for $v$ and $n$ are handled by the induction hypothesis, using the conversion rule for $v'$ in (1). In (1), when a subterm of $v'$ is a long normal form at a type convertible to the one of the corresponding subterm of $v$, possibly in a convertible context, we move it to this type and context by the conversion rule and context conversion before applying the induction hypothesis.
-  Erasure keeps constructors, so $v'$ is built with the same constructor as $v$, and $v'$ is a neutral form if $v$ is; in this case, both are obtained by the rule from neutral to long normal forms, and we conclude by (2). Erasure also keeps the arguments and the levels of type formers, and the motives of recursors and their levels, up to erasure. It removes the type and level annotations, which we recover from the types: in each case below, we show that the level annotations of $v$ and $v'$ coincide and that their type annotations are convertible, so that we can conclude by the congruence rule of conversion, followed by the conversion rule.
-  \begin{itemize}
-    \item Case of abstractions. Then $v = \lam{i}{j}{x}{A}{B}{w}$ and $v' = \lam{i'}{j'}{x}{A'}{B'}{w'}$ with $|w| = |w'|$, and $T$ is convertible to $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$, so by (1) for $w$ and $w'$, the latter moved to the context $\Gamma, x :_i A$ and the type $B$, $\Gamma, x :_i A \vdash_j w \equiv w' : B$, and thus $v$ and $v'$ are convertible. The case of pairs is similar: the types of the second components are convertible, since the first components are convertible.
-    \item Case of type formers. For instance, $v = \Pit{i}{j}{x}{A}{B}$ and $v' = \Pit{i}{j}{x}{A'}{B'}$ with $|A| = |A'|$ and $|B| = |B'|$. By (1) for $A$ and $A'$, at the type $\Univ{i}$, $A$ and $A'$ are convertible, and by (1) for $B$ and $B'$, the latter moved to the context $\Gamma, x :_i A$, so are $B$ and $B'$. The other cases of long normal forms are immediate or follow from the induction hypothesis. In the case $v = \tunitl{m}$ and $v' = \tunitl{m'}$, whose levels are erased, $T$ is convertible to $\Unitl{m}$ and $\Unitl{m'}$, so $m = m'$ by \cref{hyp:injectivity}.
-    \item Case of variables in (2). Then $n = n' = x$, and $T$ and $T'$ are convertible to the type of $x$ in $\Gamma$, at its level.
-    \item Case of applications in (2). Then $n = \app{i}{j}{x}{A}{B}{n_1}{w}$ and $n' = \app{i'}{j'}{x}{A'}{B'}{n_1'}{w'}$, with $|n_1| = |n_1'|$ and $|w| = |w'|$. By (2) for $n_1$, $n_1$ and $n_1'$ are convertible, and $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, so by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By (1) for $w$ and $w'$, the latter moved to the type $A$, $w$ and $w'$ are convertible. Hence $n$ and $n'$ are convertible, $l = l' = j$, and the types $B[w/x]$ and $B'[w'/x]$ are convertible.
-    \item Case of projections in (2). Similar.
-    \item Case of recursors in (2). Then $n = \rec{l}{z}{P}{n_1}{w_1}{x}{y}{w_2}$ and $n' = \rec{l}{z}{P'}{n_1'}{w_1'}{x}{y}{w_2'}$ with $|P| = |P'|$, $|n_1| = |n_1'|$, $|w_1| = |w_1'|$ and $|w_2| = |w_2'|$, since erasure keeps the level of recursors. The motives are long normal forms of type $\Univ{l}$, so by (1), $P$ and $P'$ are convertible in $\Gamma, z :_0 \Nat$. By (2) for $n_1$, $n_1$ and $n_1'$ are convertible, and by (1) for $w_1$ and $w_2$, with $w_1'$ and $w_2'$ moved to the types and contexts of $w_1$ and $w_2$, so are $w_1$ and $w_1'$, and $w_2$ and $w_2'$. Hence $n$ and $n'$ are convertible, and so are the types $P[n_1/z]$ and $P'[n_1'/z]$. \qedhere
-  \end{itemize}
-\end{proof}
 
-Together with the completeness and the determinism of the algorithm, we deduce the corollaries of \cref{sec:main}.
+Together with determinism, completeness shows that long normal forms are unique, up to the erasure of their annotations.
 
-\corlongunique*
+\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique} \rocq{long_unique}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash_l v \equiv v' : T$, then $|v| = |v'|$.
+\end{corollary}
 \begin{proof}
   By \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
 \end{proof}
 
-\corerasureconv*
+Together with \cref{prop:erasure}, uniqueness shows that long normal forms can be compared after erasure.
+
+\begin{corollary}\label{cor:erasure-conv} \rocq{erasure_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
+\end{corollary}
 \begin{proof}
   If $|v| = |v'|$, then $v$ and $v'$ are convertible by \cref{prop:erasure}(1). Conversely, if they are convertible, then $|v| = |v'|$ by \cref{cor:long-unique}.
 \end{proof}
 
-\coralgorithmtotal*
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
+
+Finally, if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term, and conversion can be decided by normalising and comparing erasures.
+
+\begin{corollary}[Reduction-free normalisation implies algorithmic normalisation]\label{cor:algorithm-total} \rocq{algo_total}
+  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l t : T$ is convertible to a long normal form $\Gamma \vdashnf_l u : T$. Then, for every term $\Gamma \vdash_l t : T$, there is a unique $v$ such that $\nf{\Gamma}{t}{v}{T}$. Moreover, $v$ is a long normal form convertible to $t$, and the long normal forms convertible to $t$ are exactly the long normal forms of type $T$ with the same erasure as $v$.
+\end{corollary}
 \begin{proof}
   Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}. By \cref{lem:algorithm-soundness}, $v$ is a long normal form convertible to $t$.
   If $u'$ is a long normal form convertible to $t$, then $|u'| = |v|$ by \cref{cor:long-unique}. Conversely, if $u'$ is a long normal form of type $T$ with $|u'| = |v|$, then it is convertible to $v$, and thus to $t$, by \cref{prop:erasure}(1).
 \end{proof}
 
-\cordecideconversion*
+\begin{corollary}[Deciding conversion]\label{cor:decide-conversion} \rocq{decide_conversion}
+  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and such that $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
+\end{corollary}
 \begin{proof}
   By \cref{cor:algorithm-total}, there are unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$, and they are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{cor:erasure-conv}.
 \end{proof}
+
+\begin{remark}
+  The corollary suggests two refinements of the algorithm, which we do not study here.
+  First, apart from the motives of recursors, the algorithm never reads the annotations of its input: the annotations it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts. It could therefore be defined directly on terms whose abstractions, applications, pairs and projections are not annotated, as anticipated in \cref{sec:algo-def}, and it would then compute the erasures of the normal forms.
+  Second, instead of normalising $t$ and $t'$ separately and comparing the results, one could define a type-directed algorithm that compares two terms at a type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
+\end{remark}
 
 \section{Reduction}\label{sec:reduction}
 

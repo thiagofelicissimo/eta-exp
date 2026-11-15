@@ -1,4 +1,4 @@
-(** * Comparing long normal forms up to erasure (Section 3.4, proved in Section 4.5) *)
+(** * Comparing long normal forms up to erasure (Section 3.4) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.

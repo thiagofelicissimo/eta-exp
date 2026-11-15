@@ -1,7 +1,7 @@
-(** * Type-directed normalisation and its completeness (Sections 3.2, 3.5 and 4)
+(** * Type-directed normalisation and its completeness (Sections 3.2 and 4)
 
-  The algorithm and the main results are stated in Section 3 of the paper, and proved in
-  Section 4 from the key lemma (Lemma 4.5), which is proved in [WeakHeadNormalForms]. *)
+  The algorithm is defined in Section 3 of the paper, and its completeness is proved in
+  Section 4 from the key lemma (Lemma 4.4), which is proved in [WeakHeadNormalForms]. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -128,7 +128,7 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normalisation at non-negative types (Lemma 4.5) *)
+(** ** Weak head normalisation at non-negative types (Lemma 4.4) *)
 
 Lemma conv_ctx_back Γ Δ l t u T :
   ⊢ Γ ≡ Δ →
@@ -146,7 +146,7 @@ Proof.
   intros ht [h _]. eapply red_w_star_conv. all: eassumption.
 Qed.
 
-(** Instances of Lemma 4.5 used in the proof of completeness. *)
+(** Instances of Lemma 4.4 used in the proof of completeness. *)
 
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
@@ -201,7 +201,7 @@ Proof.
   intros hT h hS. eapply known_head_whnf. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 3.7). *)
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 4.9). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -263,7 +263,7 @@ Proof.
   inversion hcc. subst. eauto.
 Qed.
 
-(** ** Completeness (Theorem 3.7) *)
+(** ** Completeness (Theorem 4.9) *)
 
 (** The body of the η-expansion of [t] at [Π i j A B]. *)
 Definition ebody i j A B t :=
@@ -572,7 +572,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 3.7 *)
+(** Theorem 4.9 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -1049,7 +1049,7 @@ Qed.
 
 (** ** Uniqueness of long normal forms *)
 
-(** Corollary 3.9 *)
+(** Corollary 4.11 *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1064,7 +1064,7 @@ Proof.
   congruence.
 Qed.
 
-(** Corollary 3.10 *)
+(** Corollary 4.12 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1077,7 +1077,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 3.11 *)
+(** Corollary 4.13 *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1104,7 +1104,7 @@ Proof.
       apply conv_sym. eapply erase_nf. all: eassumption.
 Qed.
 
-(** Corollary 3.12 *)
+(** Corollary 4.14 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

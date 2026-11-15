@@ -2,7 +2,7 @@
 
   A term convertible to a weak head normal form [w] at a non-negative type reduces by
   weak head reduction to a weak head normal form related to [w] by head comparison
-  (Lemma 4.5, the key lemma). The proof follows the conversion step by step: β-steps are handled by
+  (Lemma 4.4, the key lemma). The proof follows the conversion step by step: β-steps are handled by
   weak head factorisation (Section 6) and by the commutation of [→w] with [⇛β]
   (Lemma 7.2), and η-steps by the commutation of [→w] with [⇛η] (Lemmas 7.4 and 7.6)
   and by the postponement of [⇛η] after [→w] (Lemmas 7.7 and 7.8). *)
@@ -459,7 +459,7 @@ Proof.
     eauto.
 Qed.
 
-(** Lemma 4.4 (subject reduction for weak head reduction), for one step; the typing of
+(** Lemma 4.6 (subject reduction for weak head reduction), for one step; the typing of
   the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t : T →
@@ -788,7 +788,7 @@ Proof.
   intros ht []. 1: (eapply red_w_conv ; eassumption). apply conv_refl. assumption.
 Qed.
 
-(** Lemma 4.4, along a weak head reduction. *)
+(** Lemma 4.6, along a weak head reduction. *)
 Lemma red_w_star_conv Γ l t u T :
   Γ ⊢< l > t : T →
   t →w* u →
@@ -960,7 +960,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 4.5, the key lemma) *)
+(** ** Terms convertible to a weak head normal form (Lemma 4.4, the key lemma) *)
 
 Lemma known_head_whnf Γ l T t w :
   (∀ h, ¬ neg Γ T h) →
@@ -1012,7 +1012,7 @@ Proof.
   split. 1: assumption. apply wnf_whnf. assumption.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 4.6) *)
+(** ** Non-confusion of spines and canonical types (Corollary 4.5) *)
 
 Lemma nonneg_sort Γ k :
   ⊢ Γ →
