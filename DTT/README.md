@@ -121,3 +121,9 @@ Line numbers refer to the current version of the files.
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollaries 4.13 and 4.14 (reduction-free normalisation) is taken as an assumption.
+
+## Extra results
+
+The folder [`rocq/theories/Extra/`](rocq/theories/Extra/) contains results which are not used by the report: the confluence of βη-reduction and the Church–Rosser property ([`Confluence.v`](rocq/theories/Extra/Confluence.v)), and the postponement of η-expansions after β-reductions, up to annotation irrelevance ([`Postponement.v`](rocq/theories/Extra/Postponement.v)).
+We include them because we find them interesting in their own right: an earlier version of the proof relied on them, before we found the shorter proof of the report, which needs neither.
+They are stated for the parallel reductions of Section 5, and [`Extra/Instances.v`](rocq/theories/Extra/Instances.v) checks that they use no axioms.

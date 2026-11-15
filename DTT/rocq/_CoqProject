@@ -25,3 +25,11 @@ theories/WeakHeadNormalForms.v
 theories/Algorithm.v
 theories/SpineInjectivity.v
 theories/Instances.v
+theories/Extra/AbstractRewriting.v
+theories/Extra/AnnotIrr.v
+theories/Extra/Diamond.v
+theories/Extra/Commutation.v
+theories/Extra/Confluence.v
+theories/Extra/Simulation.v
+theories/Extra/Postponement.v
+theories/Extra/Instances.v
