@@ -77,7 +77,6 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \newcommand{\negh}[3]{\mathsf{neg}(#1, #2, #3)}
 \newcommand{\etaexp}[2]{\eta_{#1}(#2)}
-\newcommand{\annirr}{\approx}
 
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
@@ -96,7 +95,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \maketitle
 
-This note gives an overview of a companion technical report on the type-directed normalisation algorithm for a dependent type theory with $\beta$- and $\eta$-rules, featuring universes, $\Pi$-types, $\Sigma$-types, a unit type and natural numbers. The universes are indexed by an abstract structure of levels, which can be, for instance, a hierarchy of universes or type-in-type. The algorithm $\eta$-expands terms at negative types and computes weak head normal forms at the other types. Assuming only injectivity and non-confusion of type formers, the report shows that the algorithm is complete for terms that have a normal form: it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to annotation irrelevance $\annirr$, the conversion of type annotations. Hence, if the theory satisfies reduction-free normalisation, that is, if every well-typed term is convertible to a long normal form, then the algorithm terminates on every well-typed term, and conversion can be decided by normalising both terms with the algorithm and comparing the results after erasing their annotations.
+This note gives an overview of a companion technical report on the type-directed normalisation algorithm for a dependent type theory with $\beta$- and $\eta$-rules, featuring universes, $\Pi$-types, $\Sigma$-types, a unit type and natural numbers. The universes are indexed by an abstract structure of levels, which can be, for instance, a hierarchy of universes or type-in-type. The algorithm $\eta$-expands terms at negative types and computes weak head normal forms at the other types. Assuming only injectivity and non-confusion of type formers, the report shows that the algorithm is complete for terms that have a normal form: it terminates on every term convertible to an $\eta$-long $\beta$-normal form, which we simply call a long normal form, and returns this normal form, up to the erasure of its type annotations. Hence, if the theory satisfies reduction-free normalisation, that is, if every well-typed term is convertible to a long normal form, then the algorithm terminates on every well-typed term, and conversion can be decided by normalising both terms with the algorithm and comparing the results after erasing their annotations.
 
 We explain the structure of its proof top-down and illustrate each step with diagrams. We leave contexts, levels and types implicit, and label each diagram stating a result with the name of that result.
 
@@ -136,19 +135,19 @@ In each case, $s$ is a weak head normal form with $s \sim s_a$, hence $s \sim w$
 A forward $\beta$-step is handled by weak head factorisation, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps $\iota$, which preserve the top-level constructor. A backward $\beta$-step is handled by the commutation of weak head reduction and parallel $\beta$-reduction, proved like the diamond property of parallel reduction: if $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t$ reduces to $t'$ in at most one weak head step.
 
 \paragraph{Weak head reduction and $\eta$-expansion.}
-The $\eta$-steps are handled by the commutation of weak head reduction with parallel $\eta$-expansion, and by the postponement of $\eta$-expansions after weak head steps. These are the properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction, which makes them much simpler: a weak head step contracts a single redex, which is not below a binder. They hold up to annotation irrelevance $\annirr$:
+The $\eta$-steps are handled by the commutation of weak head reduction with parallel $\eta$-expansion, and by the postponement of $\eta$-expansions after weak head steps. These are the properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction, which makes them much simpler: a weak head step contracts a single redex, which is not below a binder.
 \[
-  \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
-    a \arrow[rr, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] \arrow[drr, phantom, "\text{\scriptsize commutation}"{yshift=4pt}] & & c \arrow[d, dashed, "\mathsf{w}^*"] \\
-    a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'' \arrow[r, dashed, no head, "\annirr"'] & c'
+  \begin{tikzcd}[row sep=2.8em, column sep=5.5em]
+    a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] \arrow[dr, phantom, "\text{\scriptsize commutation}"] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
+    a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'
   \end{tikzcd}
   \qquad\qquad
-  \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
-    t \arrow[rr, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] \arrow[drr, phantom, "\text{\scriptsize postponement}"{yshift=4pt}] & & a \arrow[d, "\mathsf{w}"] \\
-    t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'' \arrow[r, dashed, no head, "\annirr"'] & a'
+  \begin{tikzcd}[row sep=2.8em, column sep=5.5em]
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] \arrow[dr, phantom, "\text{\scriptsize postponement}"] & a \arrow[d, "\mathsf{w}"] \\
+    t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'
   \end{tikzcd}
 \]
-They apply to expansions that do not take place at the root, which is always the case at a non-negative type. Expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$, and weak head reduction contracts them, here in two steps to $s[u/x]$. Annotation irrelevance cannot be avoided: if $f$ has a $\Pi$-type with canonical form $\Pi(x : A').\,B'$, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the reduct is annotated with $A'$ and $B'$, which are only convertible to the original annotations. We therefore also transport weak head reduction along annotation irrelevance, step by step, and iterate the two properties along weak head reductions. When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, $\zero$ or a successor keep its head, and the expansions of a spine, whose principal arguments can be expanded as in $f\,u \Rede (\lambda y.\,f\,y)\,u$, reduce by weak head reduction to spines. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
+They apply to expansions that do not take place at the root, which is always the case at a non-negative type. Expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$, and weak head reduction contracts them, here in two steps to $s[u/x]$. For these properties to hold on the nose, parallel $\eta$-expansion compares the type annotations of terms up to conversion: if $f$ has a $\Pi$-type with canonical form $\Pi(x : A').\,B'$, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the reduct is annotated with $A'$ and $B'$, which are only convertible to the original annotations. We then iterate the two properties along weak head reductions. When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, $\zero$ or a successor keep its head, and the expansions of a spine, whose principal arguments can be expanded as in $f\,u \Rede (\lambda y.\,f\,y)\,u$, reduce by weak head reduction to spines. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
 
 These properties also rely on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term:
 \[
@@ -160,6 +159,6 @@ These properties also rely on injectivity and non-confusion. For instance, if a 
 
 \paragraph{From weak head normal forms to the algorithm.}
 The algorithm only computes weak head normal forms, and the result above gives them directly: $t$ reduces by weak head reduction to a weak head normal form $s$ with $s \sim w$.
-This applies to the types at which the algorithm normalises terms, which are convertible to canonical types or to spines, and whose types are universes. It also applies to a term $t$ convertible to a long normal form $u$ at type $T$, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$: then $u$ is a type former, $\zero$, a successor or a neutral form, whose type is $\Nat$, a universe or a spine, and is therefore not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type (by non-confusion, and since a spine is not convertible to a canonical type, by the result on terms convertible to a weak head normal form). Completeness follows by induction on $u$. Since the algorithm is deterministic, it also shows that long normal forms are unique, up to annotation irrelevance.
+This applies to the types at which the algorithm normalises terms, which are convertible to canonical types or to spines, and whose types are universes. It also applies to a term $t$ convertible to a long normal form $u$ at type $T$, unless $u$ is an abstraction, a pair or $\tunit$, in which case the algorithm $\eta$-expands $t$: then $u$ is a type former, $\zero$, a successor or a neutral form, whose type is $\Nat$, a universe or a spine, and is therefore not convertible to a $\Pi$-type, a $\Sigma$-type or a unit type (by non-confusion, and since a spine is not convertible to a canonical type, by the result on terms convertible to a weak head normal form). Completeness follows by induction on $u$. Since the algorithm is deterministic, it also shows that long normal forms are unique, up to the erasure of their annotations.
 
 \end{document}
