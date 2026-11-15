@@ -784,7 +784,7 @@ The motives of recursors cannot be erased. For instance, let $\Gamma := H :_{0 \
 \]
 are long normal forms of type $\Nat$, where the abstractions are annotated with $H\,\zero$, $H\,(\suc\,x)$, and $H\,(g\,\zero)$ respectively, and the applications to $c$ with $H\,(g\,\zero)$, since $P[g\,\zero/z] = P'[g\,\zero/z]$. They only differ in their annotations and in their motives, but they are not convertible. This is why erasure keeps motives, and why the algorithm normalises them.
 
-Long normal forms of the same type with the same erasure are convertible. The proof follows the one of a similar result of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}.
+Long normal forms of the same type with the same erasure are convertible. The proof follows the one of a similar result of Felicissimo and Winterhalter~\cite[Lemma~4.5]{felicissimo2026confluence}.
 
 \begin{proposition}\label{prop:erasure} \rocq{erase_nf,erase_ne}
   Assume \cref{hyp:injectivity}.
