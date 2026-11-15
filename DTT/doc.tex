@@ -1747,13 +1747,13 @@ In this section, we argue that our results provide all these properties, at leas
 
 \subsection{Injectivity of spines at non-negative types}\label{sec:spine-injectivity}
 
-The injectivity of spines needed for negative soundness states that convertible spines are related by \emph{spine comparison} (\cref{def:spine-cmp}), which compares their heads and principal arguments structurally, and their other arguments by conversion. It comes in two versions. Untyped conversion checkers need it at all types. Type-directed ones $\eta$-expand terms at negative types before comparing them, so they only compare spines at \emph{non-negative} types, that is, types with no negative canonical form, and they only need it there. The first version does not hold in our setting, because of the unit types: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. We show the second version (\cref{thm:spine-injectivity}), assuming only \cref{hyp:injectivity}.
+The injectivity of spines needed for negative soundness states that convertible spines are related by \emph{spine comparison} (\cref{def:spine-cmp}), which compares their heads and principal arguments structurally, and their other arguments by conversion. It comes in two versions. Untyped conversion checkers need it at all types. Type-directed ones $\eta$-expand terms at negative types before comparing them, so they only compare spines at \emph{non-negative} types, that is, types with no negative canonical form, and they only need it there. The first version does not hold in our setting, because of the unit types: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. We show the second version (\cref{prop:spine-injectivity}), assuming only \cref{hyp:injectivity}.
 
 Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
-\begin{theorem}[Injectivity of spines at non-negative types]\label{thm:spine-injectivity} \rocq{spine_injectivity}
+\begin{proposition}[Injectivity of spines at non-negative types]\label{prop:spine-injectivity} \rocq{spine_injectivity}
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \simne S'$.
-\end{theorem}
+\end{proposition}
 \begin{proof}
   By \cref{lem:known-head-whnf}, $S \wnf v$ for some $v$ with $\Gamma \vdash v \sim S'$, and $v = S$, since spines have no $\red_{\mathsf{w}}$-step. We conclude by \cref{lem:spine-cmp-basic}(1).
 \end{proof}

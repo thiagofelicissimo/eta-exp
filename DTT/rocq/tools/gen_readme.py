@@ -80,7 +80,7 @@ TABLE = [
   ('Lemma 7.7 (postponement of ⇛η after →w)', [('WeakHeadNormalForms.v', 'pc_app_inv_r'), ('WeakHeadNormalForms.v', 'w_peta')]),
   ('Lemma 7.8 (postponement, to weak head normal forms)', [('WeakHeadNormalForms.v', 'w_eta_post')]),
   ('Section 8.1 (bonus): injectivity of spines at non-negative types', None),
-  ('Theorem 8.1 (injectivity of spines at non-negative types)', [('SpineInjectivity.v', 'spine_injectivity')]),
+  ('Proposition 8.1 (injectivity of spines at non-negative types)', [('SpineInjectivity.v', 'spine_injectivity')]),
 ]
 
 DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'

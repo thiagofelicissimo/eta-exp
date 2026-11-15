@@ -117,7 +117,7 @@ Line numbers refer to the current version of the files.
 | Lemma 7.7 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
 | Lemma 7.8 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L945) |
 | **Section 8.1 (bonus): injectivity of spines at non-negative types** | |
-| Theorem 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
+| Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollaries 4.13 and 4.14 (reduction-free normalisation) is taken as an assumption.
