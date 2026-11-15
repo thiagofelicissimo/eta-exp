@@ -128,7 +128,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \begin{document}
 
-\date{October 2026}
+\date{November 2026}
 \author{}
 \title{\sffamily From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Dependent Type Theory\thanks{This document has been written by Claude Opus 5.5, following the guidance of Thiago Felicissimo (University of Gothenburg, \texttt{thiagof@chalmers.se}) and a proof strategy devised by him.}\\[1ex] {\normalsize\rmfamily Technical report, work in progress}}
 
@@ -161,7 +161,7 @@ Our only assumption is \emph{injectivity and non-confusion of type formers} (\cr
 We use it throughout, to relate the annotations of the terms that interact, such as an introduction and the elimination or the negative canonical type it meets, and we always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''. Some results hold without it, such as weak head factorisation.
 
 \paragraph{Main result.}
-We define a type-directed normalisation algorithm as a judgement $\nf{\Gamma}{t}{v}{T}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $T$ returning $v$ (\cref{sec:algorithm}). Assuming injectivity and non-confusion of type formers, we show that it is \emph{complete} (\cref{thm:algorithm}): if $t$ is convertible to an $\eta$-long $\beta$-normal form $u$ at type $T$, then the algorithm terminates on $t$ and returns $u$, up to the conversion of the type annotations of $u$. It is also sound and deterministic, so that reduction-free normalisation implies that the algorithm computes the normal form of every term, and that conversion can be decided by normalising and comparing the results after erasing their annotations (\cref{cor:decide-conversion}).
+We define a type-directed normalisation algorithm as a judgement $\nf{\Gamma}{t}{v}{T}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $T$ returning $v$ (\cref{sec:algorithm}). Assuming injectivity and non-confusion of type formers, we show that it is \emph{complete} (\cref{thm:algorithm}): if $t$ is convertible to an $\eta$-long $\beta$-normal form $u$ at type $T$, then the algorithm terminates on $t$ and returns $u$, up to the erasure of its annotations, which are arbitrary. It is also sound and deterministic, so that reduction-free normalisation implies that the algorithm computes the normal form of every term, and that conversion can be decided by normalising and comparing the results after erasing their annotations (\cref{cor:decide-conversion}).
 The proof does not use any normalisation argument, and in particular we never assume strong normalisation.
 The type theory is parametrised by an abstract structure of universe levels, which includes both the usual hierarchy indexed by natural numbers and a single universe containing itself (type-in-type). Because our method does not rely on normalisation, it applies to type-in-type, for which normalisation fails, and shows that the algorithm terminates on the terms that have an $\eta$-long $\beta$-normal form (\cref{rem:type-in-type}).
 
@@ -175,11 +175,11 @@ The main difficulty is completeness. Knowing only that $t$ is convertible to a l
 The proof has two parts.
 \begin{enumerate}
   \item Completeness follows, by induction on the long normal form $u$, from a single property of conversion, which we call the \emph{key lemma} (\cref{lem:known-head-whnf}): at a type which is not negative, a term convertible to a weak head normal form $w$ reduces by weak head reduction to a weak head normal form with the same head as $w$ and convertible arguments, which we compare with a relation of \emph{head comparison}. Applied to the types at which terms are normalised, and to the terms normalised at $\Nat$ and at universes, it gives the weak head normal forms computed by the algorithm (\cref{sec:completeness}). Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the erasure of their annotations.
-  \item The key lemma is proved with a rewriting theory of conversion. We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes. We show that every $\beta$-reduction $t \Reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}), and that weak head reduction commutes with parallel $\beta$-reduction and with parallel $\eta$-expansion, and that $\eta$-expansions can be postponed after weak head steps (\cref{sec:known-head}). Since conversion is the equivalence closure of the rewriting system on well-typed terms, the key lemma follows by induction on a sequence of $\beta$-steps and $\eta$-steps. Neither confluence nor the postponement of $\eta$-expansions after arbitrary $\beta$-steps is needed.
+  \item The key lemma is proved with a rewriting theory of conversion. We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes. We show that every $\beta$-reduction $t \Reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}), and that weak head reduction commutes with parallel $\beta$-reduction and with the parallel $\eta$-expansions that do not expand the root, which can moreover be postponed after weak head steps (\cref{sec:known-head}); at non-negative types, all parallel $\eta$-expansions are of this kind. Since conversion is the equivalence closure of the rewriting system on well-typed terms, the key lemma follows by induction on a sequence of $\beta$-steps and $\eta$-steps. Neither confluence nor the postponement of $\eta$-expansions after arbitrary $\beta$-steps is needed.
 \end{enumerate}
 
 \paragraph{The type system.}
-Conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation (\cref{sec:spec}). Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and all introductions and eliminations are annotated with the levels and types of the type former they introduce or eliminate. These annotations make the types of subterms determined by the term, up to conversion, which matters because $\eta$-expansion is directed by types.
+Conversion is \emph{typed}: it is an equational theory defined together with typing, and not the equivalence closure of a reduction relation (\cref{sec:spec}). Moreover, the typing judgement $\Gamma \vdash_l t : A$ records the universe level $l$ of the type $A$, and abstractions, applications, pairs and projections are annotated with the levels and types of the type former they introduce or eliminate, and recursors with their motive. These annotations make the types of subterms determined by the term, up to conversion, which matters because $\eta$-expansion is directed by types.
 Conversion contains $\eta$-rules for dependent functions, dependent pairs and the unit type.
 
 \paragraph{Sources and related work.}
@@ -199,8 +199,8 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \paragraph{Outline.}
 \Cref{sec:spec} defines the type system and its conversion, and states the hypothesis of injectivity and non-confusion of type formers.
 \Cref{sec:algorithm} defines weak head reduction, the normalisation algorithm, and the $\eta$-long $\beta$-normal forms that it returns, whose annotations are arbitrary, and shows that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations.
-\Cref{sec:completeness} shows that the algorithm is sound, deterministic and complete, from the key lemma, which is stated there and proved in the following sections, and deduces that long normal forms are unique up to erasure, that reduction-free normalisation implies that the algorithm computes normal forms, and that conversion can be decided by comparing the erasures of normal forms. It also defines negative types, and head comparison, which compares the heads of weak head normal forms structurally and their other arguments by conversion.
-The rest of the report proves the key lemma. \Cref{sec:reduction} defines $\beta$-reduction, $\eta$-expansion along negative canonical types, and their parallel versions, and shows their basic properties. \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction. \Cref{sec:known-head} shows that weak head reduction commutes with parallel $\beta$-reduction and with parallel $\eta$-expansion, and that $\eta$-expansions can be postponed after weak head steps, and deduces the key lemma.
+\Cref{sec:completeness} defines negative types and head comparison, which compares the heads of weak head normal forms structurally and their other arguments by conversion, and states the key lemma, which is proved in the following sections. From it, it shows that the algorithm is sound, deterministic and complete, and deduces that long normal forms are unique up to erasure, and that reduction-free normalisation implies that conversion can be decided by normalising terms with the algorithm and comparing the erasures of the results.
+The rest of the report proves the key lemma. \Cref{sec:reduction} defines $\beta$-reduction, $\eta$-expansion along negative canonical types, and their parallel versions, and shows their basic properties. \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction. \Cref{sec:known-head} shows that weak head reduction commutes with parallel $\beta$-reduction and with the parallel $\eta$-expansions that do not expand the root, and that the latter can be postponed after weak head steps, and deduces the key lemma.
 As a bonus, \cref{sec:lazy} argues that our results provide the properties identified by Lennon-Bertrand~\cite{lennonbertrand2025certify} to certify the lazy conversion checkers of proof assistants: we prove an injectivity property of spines at non-negative types, needed for the negative soundness of type-directed conversion checking, and we discuss how the termination of the normalisation algorithm relates to the deep normalisation needed for the termination of such checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
 
 \section{The type system}\label{sec:spec}
@@ -465,9 +465,9 @@ When applying a substitution $\sigma$ below a binder $x$, we assume, by $\alpha$
 \end{proposition}
 
 Uniqueness of types relies on the annotations: for instance, the type of an application $\app{i}{j}{x}{A}{B}{t}{u}$ is determined by its annotation $x.B$ and its argument $u$, and not by the type of $t$, which is only known up to conversion.
-In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in the next section.
+In particular, uniqueness of types holds up to conversion only, which is the source of the difficulties addressed in \cref{sec:heads}.
 
-Because all introductions and eliminations are annotated, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
+Thanks to the annotations, the premises of the typing rule of a term are determined by the term itself. This allows us to state the congruence rules of the relations that follow uniformly.
 
 \begin{definition}[Premises and canonical type]\label{def:premises}
   Let $c$ be a term which is not a variable, and consider the typing rule of \cref{fig:typing} for its constructor, instantiated with the levels and immediate subterms of $c$, in a context $\Gamma$.
@@ -562,7 +562,7 @@ We call \emph{weak head normal forms} the canonical types (\cref{sec:injectivity
 
 Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. More precisely, by induction on spines, weak head normal forms have no $\red_{\mathsf{w}}$-step, and conversely, a well-typed term without $\red_{\mathsf{w}}$-step is a weak head normal form, as we show in the proof of \cref{lem:algorithm-soundness}.
 
-We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence weak head normal forms are unique: if $t \wnf a$ and $t \wnf b$, then $a = b$. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
+We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the weak head normal form of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
 
 \subsection{The algorithm}\label{sec:algo-def}
 
@@ -659,15 +659,14 @@ The rule for neutral terms applies at every weak head normal type which is not a
 For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the weak head normal form of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
 If $\nfne{\Gamma}{s}{n}{T}$, then $s$ is a variable applied to a sequence of eliminations, so it has no $\red_{\mathsf{w}}$-step, and neither have $\zero$, $\suc\,m$ and type formers. Since $\red_{\mathsf{w}}$ is deterministic, the terms $C$, $\zero$, $\suc\,m$, $s$ and the type formers in the rules are therefore the unique $\red_{\mathsf{w}}$-normal forms of $T$ and $t$, so the algorithm is deterministic (\cref{lem:algorithm-det}), and it fails or diverges exactly when no derivation exists.
 
-The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, in anticipation of a later version in which these annotations are removed from the syntax.
+The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, so that the algorithm could also be defined on terms without these annotations (\cref{rem:refinements}).
 Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; this is why the motive is a proper argument of the recursor, and not an annotation. Unlike the annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
-The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}. On the other hand, the arguments of type formers and the motives of recursors are normalised.
+The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}, whereas the arguments of type formers and the motives of recursors are normalised.
 The rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
 
 \subsection{$\eta$-long $\beta$-normal forms}\label{sec:nf}\label{sec:long-nf-def}
 
-The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. Their annotations are arbitrary, so that they are only unique up to their annotations.
-In our definition, the annotations of the abstractions, applications, pairs and projections of long normal forms can be arbitrary well-typed terms, and are not required to be normal themselves. The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
+The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As explained above, their annotations are arbitrary well-typed terms, which are not required to be normal, so that long normal forms are only unique up to their annotations. The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf} \rocq{spine,pos_or_spine,nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
@@ -746,7 +745,7 @@ In our definition, the annotations of the abstractions, applications, pairs and 
   \end{mathpar}
 \end{definition}
 
-The annotations of abstractions, applications, pairs and projections, which are typed by ordinary typing premises, can thus be arbitrary well-typed types, while the arguments of type formers and the motives of recursors are themselves required to be long normal forms.
+The annotations of abstractions, applications, pairs and projections are typed by ordinary typing premises.
 In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires the key lemma (\cref{cor:spine-canonical}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
 The condition does not require the arguments of a spine type to be normal: the algorithm only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:known-head-whnf}.
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
@@ -760,7 +759,7 @@ For instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}A'.\,x$, where $A' := (\la
 
 \subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
 
-We now show that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations. Together with the uniqueness of long normal forms up to erasure (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
+We now show that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations. Together with the uniqueness of long normal forms up to erasure (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also shows that these annotations could be removed from the syntax of normal forms (\cref{rem:refinements}).
 
 \begin{definition}[Erasure]\label{def:erasure} \rocq{erase}
   The \emph{erasure} $|t|$ of a term $t$ is obtained by removing its type and level annotations, that is, the type and level annotations of abstractions, applications, pairs and projections, and the level of $\tunitl{l}$, while keeping the levels of type formers and the motives of recursors, together with their levels: for instance,
@@ -824,7 +823,7 @@ The algorithm $\eta$-expands the terms whose type has a weak head normal form bu
 
 In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
 A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
-If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types. Assuming \cref{hyp:injectivity}, the side condition of the rule from neutral to long normal forms (\cref{def:long-nf}) implies that the type of the neutral form is not negative (\cref{cor:spine-canonical}).
+If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types.
 
 The key lemma compares weak head normal forms with relations which compare heads and principal arguments structurally, and the other immediate subterms by conversion. They are used in the proof of completeness of the algorithm (\cref{thm:algorithm}), and in \cref{sec:spine-injectivity}.
 
@@ -1000,13 +999,11 @@ In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, 
 The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
 
 \begin{remark}[Type-in-type]\label{rem:type-in-type} \rocq{DTTTypeInType}
-  Since \cref{thm:algorithm} holds for an abstract level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type constructors without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
+  Since \cref{thm:algorithm} holds for an abstract level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type formers without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
   Therefore, by \cref{thm:algorithm}, the usual type-directed normalisation algorithm terminates on every term of type-in-type that is convertible to an $\eta$-long $\beta$-normal form, and returns this normal form, up to the erasure of its annotations. To the best of our knowledge, this result is new: the usual proofs of termination of such algorithms rest on the normalisation of the type theory, which does not hold here.
 \end{remark}
 
 \subsection{Consequences}\label{sec:consequences}
-
-
 
 Together with determinism, completeness shows that long normal forms are unique, up to the erasure of their annotations.
 
@@ -1017,7 +1014,7 @@ Together with determinism, completeness shows that long normal forms are unique,
   The converse implication is \cref{prop:erasure}(1). For the direct implication, by \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
 \end{proof}
 
-Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary, as in the example of \cref{sec:nf}.
 
 Finally, if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term, and conversion can be decided by normalising and comparing erasures.
 
@@ -1028,7 +1025,7 @@ Finally, if the type system enjoys reduction-free normalisation, then the algori
   Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique}, if and only if $|v| = |v'|$.
 \end{proof}
 
-\begin{remark}
+\begin{remark}[Refinements of the algorithm]\label{rem:refinements}
   The corollary suggests two refinements of the algorithm, which we do not study here.
   First, apart from the motives of recursors, the algorithm never reads the annotations of its input: the annotations it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts. It could therefore be defined directly on terms whose abstractions, applications, pairs and projections are not annotated, as anticipated in \cref{sec:algo-def}, and it would then compute the erasures of the normal forms.
   Second, instead of normalising $t$ and $t'$ separately and comparing the results, one could define a type-directed algorithm that compares two terms at a type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
@@ -1039,7 +1036,7 @@ Finally, if the type system enjoys reduction-free normalisation, then the algori
 The reductions defined in this section are not part of the specification of the type theory, which consists of typing and conversion: they are tools to study conversion and the normalisation algorithm. They suffice to study conversion, since it is the equivalence closure of their union on well-typed terms (\cref{lem:conv-red}).
 We orient the $\beta$-rules of conversion as usual, and the $\eta$-rules as expansions, as the algorithm does. The other orientation of the $\eta$-rules, as contractions, interacts badly with $\beta$-reduction: in the untyped $\lambda$-calculus with pairs, Klop showed that $\beta$-reduction together with surjective pairing $\pair{\pi_1\,t}{\pi_2\,t} \red t$ is not confluent.
 Since $\eta$-expansion depends on types, it is a typed relation, while $\beta$-reduction is defined on raw terms.
-We directly define parallel versions of both relations, which reduce or expand several positions at once (\cref{sec:parallel-eta,sec:parallel-beta}). Their reflexive-transitive closures coincide with the ones of the usual relations contracting a single redex or performing a single expansion, which we do not use.
+We directly define parallel versions of both relations, which reduce or expand several positions at once (\cref{def:pbeta,def:peta}). Their reflexive-transitive closures coincide with the ones of the usual relations contracting a single redex or performing a single expansion, which we do not use.
 
 \Cref{fig:deps} shows how the main results of \cref{sec:reduction,sec:w,sec:known-head} lead to the key lemma.
 
@@ -1104,7 +1101,6 @@ We directly define parallel versions of both relations, which reduce or expand s
 The congruence rules allow reductions in every position, including in type annotations and in the arguments of type formers. By induction on terms, $\Redb$ is reflexive.
 Unlike the $\beta$-rules of conversion, the $\beta$-rules of $\Redb$ ignore the annotations of the introduction and of the elimination, which need not coincide. On well-typed terms, these annotations are convertible by injectivity of type formers (\cref{hyp:injectivity}), so that $\Redb$ is expected to be sound with respect to conversion: if $\Gamma \vdash_l t : A$ and $t \Redb u$, then $\Gamma \vdash_l t \equiv u : A$ (\cref{lem:pbeta-sr}).
 Ignoring annotations keeps $\Redb$ untyped, which simplifies its study: its weak head factorisation and its commutation with weak head reduction (\cref{sec:w,sec:w-beta}) are shown on raw terms, without typing assumptions.
-A term is \emph{$\beta$-normal} if it contains no $\beta$-redex.
 
 \subsection{$\eta$-expansion along negative canonical types}\label{sec:heads}
 
@@ -1114,7 +1110,6 @@ First, a term does not have a unique type, but only a unique type up to conversi
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
 We therefore parametrise $\eta$-expansion by a negative canonical type $\nu$ (\cref{sec:injectivity}), and we only allow expanding a term of type $T$ along $\nu$ if $T$ is negative with canonical form $\nu$ (\cref{def:heads}).
 Assuming injectivity and non-confusion of type formers, any two canonical forms $\nu, \nu'$ of the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible (\cref{rem:eta-irrelevance}).
-For the same reason, our parallel $\eta$-expansion compares type annotations up to conversion: the contraction of the redexes created by expansions replaces the annotations of eliminations by the components of negative canonical types (\cref{sec:w-eta}).
 
 \begin{definition}[$\eta$-expansion of a term along a negative canonical type]\label{def:eta-exp} \rocq{eta_exp}
   For a negative canonical type $\nu$ and a term $t$, we define the term $\etaexp{\nu}{t}$ by
@@ -1141,7 +1136,7 @@ This extends to all canonical forms of the type of $t$.
 
 Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\cconv{\Gamma}{\nu}{\nu'}$, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
-\begin{remark}\label{rem:eta-irrelevance}
+\begin{remark}[Choice of the canonical form]\label{rem:eta-irrelevance}
   The erasure (\cref{def:erasure}) of an expansion $\etaexp{\nu}{t}$ only depends on $|t|$ and on the type former of $\nu$: it is $\lambda x.\,|t|\,x$, $\pair{\pi_1\,|t|}{\pi_2\,|t|}$ or $\tunit$.
   Assuming \cref{hyp:injectivity}, two canonical forms $\nu$ and $\nu'$ of the same type are built with the same type former and levels, with convertible components. Hence two expansions $\etaexp{\nu}{t}$ and $\etaexp{\nu'}{t}$ of the same term have the same erasure: they only differ in their type annotations, which are convertible. This is the sense in which the choice of a canonical form does not matter.
 \end{remark}
@@ -1260,9 +1255,9 @@ The $\beta$-steps are thus restricted to convertible terms of type $T$, as are t
 
 \subsection{Properties of parallel $\eta$-expansion}\label{sec:parallel-eta}
 
-We now show the properties of parallel $\eta$-expansion (\cref{def:peta}) used in the following sections: stacking and inversion, stability under substitution, and the absence of expansions at $\Nat$.
+We now show the properties of parallel $\eta$-expansion (\cref{def:peta}) used in the following sections: stacking, congruence steps and inversion, stability under substitution, and the absence of expansions at $\Nat$.
 
-\paragraph{Stacking and inversion.}
+\paragraph{Stacking.}
 
 \begin{lemma}[Stacking expansions]\label{lem:stacking} \rocq{peta_stack_r,peta_stack}
   Let $\Gamma \vdash_l t \Rede t' : T$ and $\negh{\Gamma}{T}{\overline{\nu}}$.
@@ -1279,9 +1274,9 @@ We now show the properties of parallel $\eta$-expansion (\cref{def:peta}) used i
   If $\nu = \Unitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
 
-\paragraph{Congruence steps.} We write $\Gamma \vdash_l t \Redec u : T$, and call it a \emph{congruence step}, if $\Gamma \vdash_l t \Rede u : T$ has a derivation ending with a congruence rule followed by applications of the conversion rule, that is, a step which does not expand the root. \rocq{pcong}
+\paragraph{Congruence steps and inversion.} We write $\Gamma \vdash_l t \Redec u : T$, and call it a \emph{congruence step}, if $\Gamma \vdash_l t \Rede u : T$ has a derivation ending with a congruence rule followed by applications of the conversion rule, that is, a step which does not expand the root. \rocq{pcong}
 
-\begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion} \rocq{pcong,peta_inv}
+\begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion} \rocq{peta_inv}
   If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{\overline{\nu}}{c}$ for some list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{T}{\overline{\nu}}$ and some term $c$ such that $\Gamma \vdash_l t \Redec c : T$.
   In particular, $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$, or $\Delta \vdash_k s \equiv s' : S$ if $s$ is an annotation.
 \end{lemma}
@@ -1346,7 +1341,7 @@ Weak head reduction (\cref{def:w}) is included in parallel $\beta$-reduction, si
   By induction on the length of the reduction, using \cref{lem:pbeta-sr}.
 \end{proof}
 
-\begin{remark}\label{rem:confluence-hyp}
+\begin{remark}[Injectivity and subject reduction]\label{rem:confluence-hyp}
   This use of \cref{hyp:injectivity} is not essential: we could instead define a typed parallel $\beta$-reduction, which checks the conversion of the annotations of the introduction and of the elimination in its $\beta$-rules, as in the work of Adams~\cite{adams2006pure}, Siles and Herbelin~\cite{siles2012pure} and Felicissimo and Winterhalter~\cite{felicissimo2026confluence}, so that subject reduction holds without \cref{hyp:injectivity}. However, this hypothesis is anyway needed to follow weak head reduction along $\eta$-expansions (\cref{sec:w-eta}), as shown by the counterexample of \cref{rem:peta-w-hyp}, so there is no reason to pay the price of further complicating the proofs here.
   In dependent type theories without $\eta$-rules, injectivity of type formers is usually derived from the confluence of an untyped $\beta$-reduction. This route is not available here: $\eta$-expansion is type-directed, so confluence is a property of well-typed terms, and the $\beta$-rules, which ignore annotations, only preserve typing given injectivity.
 \end{remark}
@@ -1357,7 +1352,6 @@ In this section, which only concerns $\beta$-reduction, we show that every $\bet
 The algorithm only performs weak head reduction, and this factorisation allows us to deduce, from a $\beta$-reduction to a term whose top-level structure is known, that weak head reduction terminates with a term of the same top-level structure.
 We follow exactly the proof of head factorisation of Accattoli, Faggian and Guerrieri~\cite[Section~4]{accattoli2019factorization}, adapted to weak head reduction, and extended to the $\beta$-rules of projections and recursors. Their proof refines the one of Takahashi~\cite{takahashi1995parallel}, whose key lemma factorises a parallel reduction into head reduction steps followed by an internal parallel reduction. We detail the correspondence between our results and theirs in \cref{rem:afg}, and explain in \cref{rem:takahashi} why we follow their proof rather than Takahashi's.
 Since $\beta$-reduction is untyped and ignores the annotations of redexes, the development does not involve typing: the annotations and the arguments of type formers are treated like the other subterms that are not in weak head position.
-
 
 \subsection{Internal parallel reduction}
 
@@ -1400,7 +1394,7 @@ Since $\beta$-reduction is untyped and ignores the annotations of redexes, the d
 In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted. Annotations and arguments of type formers are reduced by $\Redb$, since they are never in weak head position.
 Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-level constructor and the same levels, so the rules can be inverted from both sides.
 
-\begin{lemma}\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_star_inv}~
+\begin{lemma}[Basic properties of $\mathrel{\Red_\iota}$]\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_star_inv}~
   \begin{enumerate}
     \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
     \item If $s \mathrel{\Red_\iota^*} u$, then $s$ and $u$ have the same top-level constructor and the same levels. Moreover:
@@ -1474,7 +1468,7 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   \end{itemize}
 \end{proof}
 
-\begin{lemma}\label{lem:iota-w} \rocq{pred_iota_red_w}
+\begin{lemma}[Merge]\label{lem:iota-w} \rocq{pred_iota_red_w}
   If $t \mathrel{\Red_\iota} s \red_{\mathsf{w}} s'$, then $t \Redb s'$.
 \end{lemma}
 \begin{proof}
@@ -1488,7 +1482,7 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   \end{itemize}
 \end{proof}
 
-\begin{lemma}\label{lem:iota-w-star} \rocq{pred_iota_red_w_star}
+\begin{lemma}[Merge along weak head reductions]\label{lem:iota-w-star} \rocq{pred_iota_red_w_star}
   If $t \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
 \end{lemma}
 \begin{proof}
@@ -1616,13 +1610,13 @@ At a type which is not negative, every step of $\Rede$ is a congruence step, by 
   \Cref{lem:peta-w} uses \cref{hyp:injectivity} in the cases of the $\beta$-redexes, to know that the expansions of the principal argument are along canonical types of the same type former, and it fails without it. Leaving annotations and levels implicit, consider an extension of the type theory in which $\Pi(x : A).\,A \equiv \Unit$ for some type $A$, so that $\Pi(x : A).\,A$ is negative with canonical form $\Unit$, and let $\Gamma := y : A$. Then $\Gamma \vdash \lambda x.\,x \Rede \tunit : \Pi(x : A).\,A$ by the expansion rule along $\Unit$, so $\Gamma \vdash (\lambda x.\,x)\,y \Redec \tunit\,y : A$ by the congruence rule for applications. Now $(\lambda x.\,x)\,y \red_{\mathsf{w}} y$, but $\tunit\,y$ has no $\red_{\mathsf{w}}$-step, and $\Gamma \vdash y \Rede \tunit\,y : A$ does not hold: by \cref{lem:peta-inversion}, the $\Rede$-reducts of $y$ are $y$ and its expansions, which are abstractions, pairs or $\tunit$, but never applications.
 \end{remark}
 
-When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, of $\zero$ or of a successor keep its constructor, but the expansions of a spine need not be spines, since its principal arguments can be expanded. They reduce to spines by weak head reduction, as in the example above.
+When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, of $\zero$ or of a successor keep its constructor, but the expansions of a spine need not be spines, since its principal arguments can be expanded. They reduce to spines by weak head reduction, as in the example at the beginning of this section.
 
 \begin{lemma}[Expansions of spines]\label{lem:spine-expansions} \rocq{spine_expansions}
   Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash S \simne S'$.
 \end{lemma}
 \begin{proof}
-  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_l S \Redec c : U$.
+  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_k S \Redec c : U$.
   If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the congruence rule and \cref{lem:peta-basic}(2). By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, with components convertible to the annotations of $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $S$, and then, by the congruence rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
@@ -1739,9 +1733,9 @@ The proof does not use confluence: the $\beta$-steps are handled by weak head fa
 
 Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute the weak head normal forms of the two terms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way. They thus fail as soon as they find diverging heads, without normalising the terms fully. Type-directed checkers $\eta$-expand both terms at negative types, whereas untyped ones only $\eta$-expand a term when it is compared to an introduction.
 
-Lennon-Bertrand~\cite{lennonbertrand2025certify} analyses the properties of a type theory that are needed to certify such checkers, that is, to show their \emph{positive soundness} (if the checker answers that two terms are convertible, they are), their \emph{negative soundness} (if it answers that they are not convertible, they are not) and their \emph{termination}. Besides the injectivity and non-confusion of type constructors, which are used for all three, he singles out two properties: an injectivity property of spines\footnote{Lennon-Bertrand calls spines \emph{neutral terms}, and their comparison \emph{neutral comparison}. In this report, neutral forms (\cref{def:long-nf}) are particular spines, whose arguments are long normal forms.}, for negative soundness, and \emph{deep normalisation}, a form of normalisation that follows the recursive structure of the checker, for termination.
+Lennon-Bertrand~\cite{lennonbertrand2025certify} analyses the properties of a type theory that are needed to certify such checkers, that is, to show their \emph{positive soundness} (if the checker answers that two terms are convertible, they are), their \emph{negative soundness} (if it answers that they are not convertible, they are not) and their \emph{termination}. Besides the injectivity and non-confusion of type formers, which are used for all three, he singles out two properties: an injectivity property of spines\footnote{Lennon-Bertrand calls spines \emph{neutral terms}, and their comparison \emph{neutral comparison}. In this report, neutral forms (\cref{def:long-nf}) are particular spines, whose arguments are long normal forms.}, for negative soundness, and \emph{deep normalisation}, a form of normalisation that follows the recursive structure of the checker, for termination.
 
-In this section, we argue that our results provide all these properties, at least for type-directed checkers. The injectivity and non-confusion of type constructors is \cref{hyp:injectivity}. In \cref{sec:spine-injectivity}, we prove the injectivity of spines needed by type-directed checkers. In \cref{sec:deep-normalisation}, we discuss informally how the normalisation algorithm of \cref{sec:algorithm} relates to deep normalisation: up to the order in which reduction and $\eta$-expansion are performed at negative types, the derivations of the algorithm are those of deep normalisation, so \cref{cor:decide-conversion} gives what is needed for termination.
+In this section, we argue that our results provide all these properties, at least for type-directed checkers. The injectivity and non-confusion of type formers is \cref{hyp:injectivity}. In \cref{sec:spine-injectivity}, we prove the injectivity of spines needed by type-directed checkers. In \cref{sec:deep-normalisation}, we discuss informally how the normalisation algorithm of \cref{sec:algorithm} relates to deep normalisation: up to the order in which reduction and $\eta$-expansion are performed at negative types, the derivations of the algorithm are those of deep normalisation, so \cref{cor:decide-conversion} gives what is needed for termination.
 
 \subsection{Injectivity of spines at non-negative types}\label{sec:spine-injectivity}
 
@@ -1756,7 +1750,7 @@ Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and 
   By \cref{lem:known-head-whnf}, $S \wnf v$ for some $v$ with $\Gamma \vdash v \sim S'$, and $v = S$, since spines have no $\red_{\mathsf{w}}$-step. We conclude by \cref{lem:spine-cmp-basic}(1).
 \end{proof}
 
-The restriction to non-negative types comes from \cref{lem:known-head-whnf}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which is a weak head normal form but not a spine. As the example above shows, the theorem itself fails at the unit types.
+The restriction to non-negative types comes from \cref{lem:known-head-whnf}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which is a weak head normal form but not a spine. As the example above shows, the injectivity of spines itself fails at the unit types, which are negative.
 
 \subsection{Deep normalisation}\label{sec:deep-normalisation}
 
@@ -1783,7 +1777,7 @@ We now go through the changes that the dependent setting requires. They have two
 
 \paragraph{The type system.}
 In the simply typed report, types form a separate syntactic category, and only abstractions and recursors are annotated with types, which is enough to make the type of a well-typed term unique, on the nose.
-Here, types are terms, related by typed conversion, and they are organised in a hierarchy of universes indexed by an abstract level structure (\cref{rem:levels}). All introductions and eliminations are annotated with levels and types, but the type of a term is only unique up to conversion (\cref{prop:metatheory}).
+Here, types are terms, related by typed conversion, and they are organised in a hierarchy of universes indexed by an abstract level structure (\cref{rem:levels}). Abstractions, applications, pairs and projections are annotated with levels and types, and recursors with their motive, but the type of a term is only unique up to conversion (\cref{prop:metatheory}).
 The annotations determine the premises of the typing rule of a term (\cref{def:premises}), which allows us to state the congruence rules of all the typed relations of this report uniformly, by replacing typing premises by premises of the relation.
 \Cref{hyp:injectivity}, the injectivity and non-confusion of type formers, has no counterpart in the simply typed report. We use it to show that parallel $\beta$-reduction, whose $\beta$-rules ignore annotations, preserves typing (\cref{lem:pbeta-sr}), that terms of type $\Nat$ have no expansions (\cref{rem:peta-nat}), and, in many places, to relate the annotations of an introduction to the ones of the elimination or of the negative canonical type it meets.
 
