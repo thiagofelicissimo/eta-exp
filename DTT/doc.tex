@@ -1027,6 +1027,8 @@ Since $\beta$-reduction is untyped and ignores the annotations of redexes, the d
 
 Clearly ${\red_{\mathsf{w}}} \subseteq {\Redb}$. Like $\beta$-reduction, weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. More precisely, by induction on spines, the weak head normal forms of \cref{sec:spine-cmp} have no $\red_{\mathsf{w}}$-step, and conversely, a well-typed term without $\red_{\mathsf{w}}$-step is a weak head normal form, as we show in the proof of \cref{lem:algorithm-soundness}.
 
+We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence weak head normal forms are unique: if $t \wnf a$ and $t \wnf b$, then $a = b$.
+
 \begin{definition}[Internal parallel reduction]\label{def:iota}
   The relation $\mathrel{\Red_\iota}$ is defined by the following rules, where $k \in \{1, 2\}$.
   \begin{itemize}
@@ -1232,15 +1234,17 @@ This commutation is the reason why the congruence rules of $\Rede$ compare annot
 In this example, the redex created by the expansion is contracted by one weak head step. In general, a principal argument can be expanded several times, and there is one such step for each expansion.
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas}
-  If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i'}{j'}{x}{A'}{B'}{t}{u}$, where $i'$, $j'$, $A'$ and $B'$ are $i$, $j$, $A$ and $B$ if $\overline{\nu}$ is empty, and the components of the last element of $\overline{\nu}$ otherwise. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i'}{j'}{x}{A'}{B'}{t}$, where $k \in \{1, 2\}$.
+  If all the elements of $\overline{\nu}$ are $\Pi$-types, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i'}{j'}{x}{A'}{B'}{t}{u}$, where $i'$, $j'$, $A'$ and $B'$ are $i$, $j$, $A$ and $B$ if $\overline{\nu}$ is empty, and the components of an element of $\overline{\nu}$ otherwise. Likewise, if all the elements of $\overline{\nu}$ are $\Sigma$-types, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i'}{j'}{x}{A'}{B'}{t}$, where $k \in \{1, 2\}$.
 \end{lemma}
 \begin{proof}
   By induction on $\overline{\nu}$, with one $\red_{\mathsf{w}}$-step at the root for each element of $\overline{\nu}$. If $\overline{\nu} = \nu\,\overline{\nu}_0$ with $\nu = \Pit{i_1}{j_1}{y}{A_1}{B_1}$, where $y$ is fresh, then
   \[
     \app{i}{j}{x}{A}{B}{(\lam{i_1}{j_1}{y}{A_1}{B_1}{(\app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{y})})}{u} \red_{\mathsf{w}} \app{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}{u},
   \]
-  and we conclude by the induction hypothesis. Similarly, if $\nu = \Sigt{i_1}{j_1}{y}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \red_{\mathsf{w}} \proj{k}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
+  and we conclude by the induction hypothesis, whose annotations are the components of $\nu$ if $\overline{\nu}_0$ is empty, and of an element of $\overline{\nu}_0$ otherwise. Similarly, if $\nu = \Sigt{i_1}{j_1}{y}{A_1}{B_1}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{\etaexp{\overline{\nu}_0}{t}}} \red_{\mathsf{w}} \proj{k}{i_1}{j_1}{y}{A_1}{B_1}{\etaexp{\overline{\nu}_0}{t}}$.
 \end{proof}
+
+We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a type $\Pit{i}{j}{x}{A_0}{B_0}$, respectively $\Sigt{i}{j}{x}{A_0}{B_0}$, to which $A$ and $B$ are convertible: then $i' = i$, $j' = j$, and $A'$ and $B'$ are convertible to $A_0$ and $B_0$, by \cref{hyp:injectivity} if $\overline{\nu}$ is not empty.
 
 \begin{lemma}[Commutation of $\red_{\mathsf{w}}$ and $\Rede$]\label{lem:peta-w}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Rede c : T$ be a step which does not expand the root, that is, which is given by a congruence rule followed by applications of the conversion rule. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
@@ -1262,7 +1266,7 @@ In this example, the redex created by the expansion is contracted by one weak he
     \[
       c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1'}{q_1} =: c',
     \]
-    where $A_2$ and $B_2$ are $A_1$ and $B_1$ if $\overline{\mu}$ is empty, and the components of the last element of $\overline{\mu}$ otherwise, so that they are convertible to $A$ and $B$, by the above, respectively by \cref{hyp:injectivity}. Hence $\Gamma \vdash_l a' \Rede c' : T$ by the congruence rule, whose premises for the annotations are conversions, and the conversion rule. The other eliminations are similar; for recursors, $\overline{\mu}$ is empty since $\Nat$ is not negative. \qedhere
+    where $A_2$ and $B_2$ are $A_1$ and $B_1$ if $\overline{\mu}$ is empty, and the components of an element of $\overline{\mu}$ otherwise, so that they are convertible to $A$ and $B$, by the above, respectively by \cref{hyp:injectivity}. Hence $\Gamma \vdash_l a' \Rede c' : T$ by the congruence rule, whose premises for the annotations are conversions, and the conversion rule. The other eliminations are similar; for recursors, $\overline{\mu}$ is empty since $\Nat$ is not negative. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1410,7 +1414,7 @@ We finally study a type-directed normalisation algorithm, of the kind used in pr
 At a negative type it $\eta$-expands the term, and at other types it computes a weak head normal form, and recursively normalises its subterms.
 The type at which a term is normalised need not be syntactically a type former, but only convertible to one, so the algorithm needs to compute the weak head normal forms of types. Each of its two judgements, for arbitrary terms and for neutral terms, therefore comes with a variant: the main judgement first computes the weak head normal form of the type, and then proceeds according to its shape; and the judgement for neutral terms, which synthesises their types, computes the weak head normal form of the synthesised type before eliminating a neutral term.
 
-We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ has no $\red_{\mathsf{w}}$-step, in which case we call $s$ a \emph{weak head normal form} of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence weak head normal forms are unique: if $t \wnf a$ and $t \wnf b$, then $a = b$.
+The algorithm computes weak head normal forms $t \wnf s$ (\cref{sec:w}), which are unique.
 
 \begin{definition}[Normalisation algorithm]\label{def:algorithm}
   We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the spine $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
