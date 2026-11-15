@@ -201,7 +201,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \Cref{sec:algorithm} defines weak head reduction, the normalisation algorithm, and the $\eta$-long $\beta$-normal forms that it returns, whose annotations are arbitrary, and shows that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations.
 \Cref{sec:completeness} defines negative types and head comparison, which compares the heads of weak head normal forms structurally and their other arguments by conversion, and states the key lemma, which is proved in the following sections. From it, it shows that the algorithm is sound, deterministic and complete, and deduces that long normal forms are unique up to erasure, and that reduction-free normalisation implies that conversion can be decided by normalising terms with the algorithm and comparing the erasures of the results.
 The rest of the report proves the key lemma. \Cref{sec:reduction} defines $\beta$-reduction, $\eta$-expansion along negative canonical types, and their parallel versions, and shows their basic properties. \Cref{sec:w} shows the weak head factorisation of $\beta$-reduction. \Cref{sec:known-head} shows that weak head reduction commutes with parallel $\beta$-reduction and with the parallel $\eta$-expansions that do not expand the root, and that the latter can be postponed after weak head steps, and deduces the key lemma.
-As a bonus, \cref{sec:lazy} discusses the lazy conversion checkers of proof assistants. Checkers that, like our algorithm, reduce types before terms terminate by algorithmic normalisation, and their negative soundness follows from an injectivity property of spines at non-negative types. Checkers that reduce terms first, to avoid computing types, and untyped checkers need every well-typed term to have a weak head normal form, which reduction-free normalisation implies for the variant of our type theory without unit types; we do not know whether it does with unit types. Without unit types, we also show the injectivity of spines at all types needed by untyped checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
+As a bonus, \cref{sec:lazy} discusses the lazy conversion checkers of proof assistants, on terms convertible to long normal forms. Checkers that, like our algorithm, reduce types before terms terminate by the completeness of the algorithm, and their negative soundness follows from an injectivity property of spines at non-negative types. Checkers that reduce terms first, to avoid computing types, and untyped checkers need these terms to have weak head normal forms, which holds in the variant of our type theory without unit types; with unit types, we do not know whether reduction-free normalisation implies it. Without unit types, we also show the injectivity of spines at all types needed by untyped checkers. Finally, \cref{sec:stt} compares this development with the one of a companion report on simply typed theories~\cite{stt2026report}, and explains which changes the dependent setting requires.
 
 \section{The type system}\label{sec:spec}
 
@@ -1731,37 +1731,86 @@ The proof does not use confluence: the $\beta$-steps are handled by weak head fa
 
 \section{Bonus: from algorithmic normalisation to lazy conversion checking}\label{sec:lazy}
 
-Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute weak head normal forms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way, so that they fail as soon as they find two different heads, without normalising the terms fully. Certifying such a checker means showing its \emph{positive soundness} (if it answers that two terms are convertible, they are), its \emph{negative soundness} (if it answers that they are not, they are not) and its \emph{termination} on well-typed terms, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}. In this section, we describe three kinds of checkers, and discuss which of these properties follow from our results. We describe the checkers precisely enough to follow their recursion, but we do not formalise them, and we only sketch the arguments, which follow the proofs of \cref{sec:completeness}.
+Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute weak head normal forms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way, so that they fail as soon as they find two different heads, without normalising the terms fully. Certifying such a checker means showing its \emph{positive soundness} (if it answers that two terms are convertible, they are), its \emph{negative soundness} (if it answers that they are not, they are not) and its \emph{termination}, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}. In this section, we discuss which of these properties follow from our results, for three kinds of checkers, which we describe in the subsections below. We do not formalise the checkers, and we only sketch the arguments, which follow the proofs of \cref{sec:completeness}.
 
-\paragraph{Three checkers.}
-The checkers below take two terms $t$ and $t'$, together with a context $\Gamma$ and, for the first two, a type $T$, and answer whether they are convertible. They use a \emph{spine comparison} procedure, which takes two spines $S$ and $S'$ and either fails or returns a type: it succeeds on two equal variables, returning their type in $\Gamma$; on two applications $\app{i}{j}{x}{A}{B}{S_1}{q}$ and $\app{i'}{j'}{x}{A'}{B'}{S_1'}{q'}$, it compares $S_1$ and $S_1'$ recursively, reduces the returned type to a weak head normal form, which must be a $\Pi$-type $\Pit{i_0}{j_0}{x}{A_0}{B_0}$, compares $q$ and $q'$ at $A_0$, and returns $B_0[q/x]$; projections and recursors are similar, the motives of two recursors being compared at their universe; in all other cases, it fails.
-\begin{itemize}
-  \item The \emph{type-first} checker follows our algorithm. It first reduces $T$ to a weak head normal form $C$. If $C$ is $\Pit{i}{j}{x}{A}{B}$, it compares $\app{i}{j}{x}{A}{B}{t}{x}$ and $\app{i}{j}{x}{A}{B}{t'}{x}$ at $B$ in $\Gamma, x :_i A$; if $C$ is a $\Sigma$-type, it compares the two first projections and the two second projections; if $C$ is $\Unitl{l}$, it succeeds. Otherwise, it reduces $t$ and $t'$ to weak head normal forms $s$ and $s'$. At $\Nat$, it succeeds on two $\zero$, compares $m$ and $m'$ at $\Nat$ for two successors $\suc\,m$ and $\suc\,m'$, and uses spine comparison for two spines; at a universe, it compares two canonical types with the same type former and levels componentwise, at the universes given by their levels, and uses spine comparison for two spines; at a spine type, it uses spine comparison. In all other cases, it fails.
-  \item The \emph{term-first} checker avoids computing types when they are not needed. It first reduces $t$ and $t'$ to weak head normal forms $s$ and $s'$. If $s$ and $s'$ are introductions or canonical types with the same constructor and levels, it compares their immediate subterms at the types given by the typing rule of this constructor and by the annotations of $s$: for instance, for two abstractions $\lam{i}{j}{x}{A}{B}{m}$ and $\lam{i}{j}{x}{A'}{B'}{m'}$, it compares $m$ and $m'$ at $B$ in $\Gamma, x :_i A$, and for two successors, it compares their arguments at $\Nat$. If one of them is an introduction and the other one a spine, it $\eta$-expands the spine along the annotations of the introduction, and compares as above: for instance, it compares $m$ and $\app{i}{j}{x}{A}{B}{s'}{x}$ for an abstraction $s = \lam{i}{j}{x}{A}{B}{m}$ and a spine $s'$, and it succeeds if $s = \tunitl{l}$. Only if $s$ and $s'$ are both spines does it reduce $T$ to a weak head normal form $C$: if $C$ is negative, it $\eta$-expands both spines as the type-first checker does, and otherwise it uses spine comparison. In all other cases, it fails.
-  \item The \emph{untyped} checker, also called term-directed, never computes types~\cite{lennonbertrand2025certify}. It proceeds as the term-first checker, except that it does not take a type, and that it uses spine comparison on two spines directly, whatever their type, and compares the arguments of spines without their types.
-\end{itemize}
-For instance, let $\Gamma := f :_0 \Nat \to \Nat, g :_0 \Nat \to \Nat$, and compare $\lambda x.\,\suc\,(f\,x)$ and $\lambda x.\,\suc\,(g\,x)$ at the type $\Pi(x : \Nat).\,F\,x$, where $F := \lambda y.\,\Nat$. The type-first checker compares the bodies at $F\,x$, which it first reduces to $\Nat$. The term-first and untyped checkers find two successors, compare $f\,x$ and $g\,x$ at $\Nat$, which are spines with different heads, and fail without ever reducing $F\,x$.
+\paragraph{Type first or term first.}
+A type-directed checker compares two terms $t$ and $t'$ at a type $T$. Our algorithm suggests reducing $T$ first: at a negative type, $\eta$-expand both terms, and at the other types, reduce both terms to weak head normal forms and compare their heads. We call such a checker \emph{type-first}.
+In practice, however, computing types is costly, and implementations avoid it when it is not needed. For instance, let $\Gamma := f :_0 \Nat \to \Nat, g :_0 \Nat \to \Nat$, and compare $\lambda x.\,\suc\,(f\,x)$ and $\lambda x.\,\suc\,(g\,x)$ at the type $\Pi(x : \Nat).\,F\,x$, where $F := \lambda y.\,\Nat$. A type-first checker compares the bodies at $F\,x$, which it first reduces to $\Nat$. A checker that reduces the terms first finds two successors, whose type can only be $\Nat$, and compares $f\,x$ and $g\,x$, which are spines with different heads, without ever reducing $F\,x$. We call such a checker \emph{term-first}.
+\emph{Untyped} checkers, also called term-directed, are the extreme case: they never compute types, only $\eta$-expand a term when it is compared to an introduction, and compare two spines directly, whatever their type~\cite{lennonbertrand2025certify}.
 
 \paragraph{Unit types.}
 The answers depend on the unit types. We therefore also consider the variant of our type theory \emph{without unit types}, obtained by removing the typing rules for $\Unitl{l}$ and $\tunitl{l}$ and the $\eta$-rule for the unit types. All the results of \cref{sec:spec,sec:algorithm,sec:completeness,sec:reduction,sec:w,sec:known-head} hold for this variant, with the same proofs, in which the cases of the unit types disappear. Without unit types, $\Pi$ and $\Sigma$ are the only negative type formers, and since $\Unitl{l}$ is not well typed, no well-typed type reduces to it by weak head reduction (\cref{lem:w-sr}). The results of this section about the variant without unit types are not formalised yet.
 
-\paragraph{Summary.}
-Like the rest of this report, this section holds for an arbitrary level structure. The following table summarises what we derive from \cref{hyp:injectivity} and reduction-free normalisation, which are the hypotheses of \cref{cor:decide-conversion}.
+\paragraph{Normalisable terms.}
+We say that a term $t$ of type $T$ in $\Gamma$ is \emph{normalisable} if $\Gamma \vdash_l t \equiv u : T$ for some long normal form $\Gamma \vdashnf_l u : T$. Reduction-free normalisation states that every well-typed term is normalisable; it fails for type-in-type (\cref{rem:type-in-type}). Except in \cref{sec:unit-whnf}, we do not assume it: like \cref{thm:algorithm}, our results apply to the comparison of normalisable terms, in any level structure. Assuming \cref{hyp:injectivity}, we obtain the following picture.
 \begin{center}
-  \begin{tabular}{lcc}
-    & without unit types & with unit types \\
+  \begin{tabular}{lccc}
+    & without unit types & \multicolumn{2}{c}{with unit types} \\
+    & normalisable terms & normalisable terms & reduction-free normalisation \\
     \hline
-    type-first checker & \checkmark & \checkmark \\
-    term-first checker & \checkmark & not derived (\cref{sec:unit-whnf}) \\
-    untyped checker & \checkmark & $\times$ (\cref{sec:untyped-checkers})
+    type-first checker & \checkmark & \checkmark & \checkmark \\
+    term-first checker & \checkmark & $\times$ & ? \\
+    untyped checker & \checkmark & $\times$ & $\times$
   \end{tabular}
 \end{center}
-A check mark means that the checker is sound and terminates on well-typed terms. The cross means that the untyped checker is not negatively sound with unit types, whatever the level structure. The remaining entry is not a statement about a specific type theory. For the predicative hierarchy of universes, the properties needed by the term-first checker are expected to hold, since they can be proved with logical relations defined in terms of reduction, as for similar type theories~\cite{abeldecidabilityconversiontype2018,lennonbertrand2025certify}; what we do not know is whether they follow from reduction-free normalisation, as the other entries do. For type-in-type, reduction-free normalisation fails, so the table says nothing; our results still apply to the terms that are convertible to long normal forms, on which the type-first checker terminates, but the term-first checker does not (\cref{sec:typed-checkers}).
+The term-first checker fails for normalisable terms with unit types in type-in-type, where we expect a normalisable term of unit type without weak head normal form (\cref{sec:typed-checkers}); the question mark is the question of \cref{sec:unit-whnf}. The untyped checker is not negatively sound with unit types (\cref{sec:untyped-checkers}).
 
 \subsection{Type-directed checkers}\label{sec:typed-checkers}\label{sec:spine-injectivity}
 
+We describe the two type-directed checkers by representative rules, for judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Both checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
+\begin{mathpar}
+  \inferrule
+  {(x :_l A) \in \Gamma}
+  {\Gamma \vdash x \approx_{\mathsf{ne}} x \rhd A}
+  \and
+  \inferrule
+  {\Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash q \approx q' : A}
+  {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \approx_{\mathsf{ne}} \app{i''}{j''}{x}{A''}{B''}{S'}{q'} \rhd B[q/x]}
+\end{mathpar}
+The \emph{type-first} checker follows our algorithm: it first reduces the type, and then proceeds by its shape. For instance, its rules for $\Pi$-types, unit types and successors, and for spines, are
+\begin{mathpar}
+  \inferrule
+  {T \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \approx \app{i}{j}{x}{A}{B}{t'}{x} : B}
+  {\Gamma \vdash t \approx t' : T}
+  \and
+  \inferrule
+  {T \wnf \Unitl{l}}
+  {\Gamma \vdash t \approx t' : T}
+  \\
+  \inferrule
+  {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdash m \approx m' : \Nat}
+  {\Gamma \vdash t \approx t' : T}
+  \and
+  \inferrule
+  {T \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U}
+  {\Gamma \vdash t \approx t' : T}
+\end{mathpar}
+The \emph{term-first} checker first reduces the terms, and only reduces the type when it compares two spines, to decide whether to $\eta$-expand them. When the two terms are introductions or canonical types with the same constructor and levels, it compares their subterms at the types given by the typing rule of this constructor and by the annotations of the first one, and when one of them is an introduction and the other one a spine, it $\eta$-expands the spine along the annotations of the introduction. For instance, its rules for abstractions and successors, and for spines, are
+\begin{mathpar}
+  \inferrule
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ \Gamma, x :_i A \vdash m \approx m' : B}
+  {\Gamma \vdash t \approx t' : T}
+  \and
+  \inferrule
+  {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdash m \approx m' : \Nat}
+  {\Gamma \vdash t \approx t' : T}
+  \\
+  \inferrule
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ \Gamma, x :_i A \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+  {\Gamma \vdash t \approx t' : T}
+  \\
+  \inferrule
+  {t \wnf S \\ t' \wnf S' \\ T \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+  {\Gamma \vdash t \approx t' : T}
+  \and
+  \inferrule
+  {t \wnf S \\ t' \wnf S' \\ T \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U}
+  {\Gamma \vdash t \approx t' : T}
+\end{mathpar}
+The first and the third rules never reduce $T$, and at a unit type, the term-first checker reduces both terms before it finds out that the type is $\Unitl{l}$.
+
 \paragraph{Soundness and injectivity of spines at non-negative types.}
-Positive soundness only relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion. Negative soundness relies on injectivity properties: two canonical types, or two introductions, with different heads are not convertible, by \cref{hyp:injectivity} and \cref{lem:known-head-whnf}, and two spines that are not related by spine comparison (\cref{def:spine-cmp}), the declarative counterpart of the spine comparison procedure, are not convertible. Both type-directed checkers $\eta$-expand spines at negative types, so they only compare spines at non-negative types, and only need the latter property there. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
+Positive soundness only relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations read by the checkers to the types. Negative soundness relies on injectivity properties: two canonical types, or two introductions, with different heads are not convertible, by \cref{hyp:injectivity} and \cref{lem:known-head-whnf}, and two spines that are not related by spine comparison (\cref{def:spine-cmp}), the declarative counterpart of $\approx_{\mathsf{ne}}$, are not convertible. Both checkers $\eta$-expand spines at negative types, so they only compare spines at non-negative types, and only need the latter property there. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
 \begin{proposition}[Injectivity of spines at non-negative types]\label{prop:spine-injectivity} \rocq{spine_injectivity}
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \simne S'$.
@@ -1773,18 +1822,18 @@ Positive soundness only relies on the soundness of each step with respect to con
 The restriction to non-negative types comes from \cref{lem:known-head-whnf}: at a negative type, a spine can be expanded at its root, into an abstraction, a pair or $\tunitl{l}$, which is a weak head normal form but not a spine.
 
 \paragraph{Termination of the type-first checker.}
-The type-first checker comparing $t$ and $t'$ at $T$ performs the same steps as the algorithm on $t$ and on $t'$ at $T$ (\cref{def:algorithm}), as long as the heads it compares coincide: its reductions of types and terms and its $\eta$-expansions are the ones of the algorithm, spine comparison follows the judgements $\nfne{\Gamma}{m}{n}{T}$ and $\nfnew{\Gamma}{m}{n}{C}$, and its recursive calls are on the subterms that the algorithm normalises. Hence it terminates as soon as $t$ and $t'$ have derivations of the algorithm, by induction on the derivation for $t$. By \cref{cor:decide-conversion}, assuming \cref{hyp:injectivity} and reduction-free normalisation, this is the case for all well-typed terms, with or without unit types.
+The type-first checker comparing $t$ and $t'$ at $T$ performs the same steps as the algorithm on $t$ and on $t'$ at $T$ (\cref{def:algorithm}), as long as the heads it compares coincide: its reductions of types and terms and its $\eta$-expansions are the ones of the algorithm, $\approx_{\mathsf{ne}}$ follows the judgements $\nfne{\Gamma}{m}{n}{T}$ and $\nfnew{\Gamma}{m}{n}{C}$, and its recursive calls are on the subterms that the algorithm normalises. Hence it terminates as soon as $t$ and $t'$ have derivations of the algorithm, by induction on the derivation for $t$. By \cref{thm:algorithm}, assuming \cref{hyp:injectivity}, this is the case when $t$ and $t'$ are normalisable, with or without unit types.
 
 \paragraph{Termination of the term-first checker.}
 The term-first checker reduces terms to weak head normal forms without knowing whether their type is negative. At $\Unitl{l}$, however, the algorithm returns $\tunitl{l}$ without inspecting the term, so the existence of a derivation of the algorithm for $t$ does not imply that $t$ has a weak head normal form. The term-first checker therefore needs a stronger property.
 
 \begin{definition}[Weak head normalisation]\label{def:whn}
-  A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$. The type theory is \emph{weak head normalising} if every well-typed term is weak head normalising.
+  A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$.
 \end{definition}
 
-If the type theory is weak head normalising, then the term-first checker comparing $t$ and $t'$ at $T$ terminates as soon as $t$ is convertible to a long normal form $u$, by induction on $u$, as in the proof of \cref{thm:algorithm}. Each reduction of a well-typed term or type terminates by weak head normalisation. At a non-negative type, the weak head normal form of $t$ is related to the one of $u$ by head comparison, by \cref{lem:known-head-whnf}, so that the recursive calls are on subterms convertible to the corresponding subterms of $u$. At a negative type, $u$ is an abstraction, a pair or $\tunitl{l}$, and the weak head normal form of $t$ is an abstraction, a pair, $\tunitl{l}$ or a spine, by \cref{hyp:injectivity}; the recursive calls on its body, its components or its expansions are on terms convertible to the body or the components of $u$.
+If $t$ and $t'$ are normalisable, and all the normalisable terms are weak head normalising, then the term-first checker comparing $t$ and $t'$ at $T$ terminates, by induction on the long normal form $u$ of $t$, as in the proof of \cref{thm:algorithm}. The terms it reduces are normalisable, since they are convertible to subterms of the long normal forms of $t$ and $t'$, or to their expansions, and the types it reduces are the ones reduced by the algorithm. At a non-negative type, the weak head normal form of $t$ is related to the one of $u$ by head comparison, by \cref{lem:known-head-whnf}, so that the recursive calls are on subterms convertible to the corresponding subterms of $u$. At a negative type, $u$ is an abstraction, a pair or $\tunitl{l}$, and the weak head normal form of $t$ is an abstraction, a pair, $\tunitl{l}$ or a spine, by \cref{hyp:injectivity}; the recursive calls on its body, its components or its expansions are on terms convertible to the body or the components of $u$.
 
-Without unit types, weak head normalisation follows from algorithmic normalisation.
+Without unit types, normalisable terms are weak head normalising.
 
 \begin{lemma}[Weak head normalisation from the algorithm]\label{lem:algo-whnf}
   If $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$ by a derivation that does not use the rule for unit types, then $t$ is weak head normalising.
@@ -1794,38 +1843,55 @@ Without unit types, weak head normalisation follows from algorithmic normalisati
 \end{proof}
 
 \begin{theorem}[Weak head normalisation without unit types]\label{thm:whn}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $t$ is weak head normalising. Hence, if every well-typed term is convertible to a long normal form, then the type theory is weak head normalising.
+  In the variant without unit types, assume \cref{hyp:injectivity}. Every normalisable term is weak head normalising.
 \end{theorem}
 \begin{proof}
-  By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. The types at which this derivation normalises terms are well typed, by the proof of \cref{lem:algorithm-soundness}, so none of them reduces to a unit type, and the derivation does not use the rule for unit types. We conclude by \cref{lem:algo-whnf}.
+  Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. The types at which this derivation normalises terms are well typed, by the proof of \cref{lem:algorithm-soundness}, so none of them reduces to a unit type, and the derivation does not use the rule for unit types. We conclude by \cref{lem:algo-whnf}.
 \end{proof}
 
-Hence, without unit types, assuming \cref{hyp:injectivity} and reduction-free normalisation, the term-first checker terminates on well-typed terms.
-With unit types, the first part of the theorem fails in general. In type-in-type (\cref{rem:type-in-type}), we expect that some term $t$ of type $\Unitl{0}$ has no weak head normal form. Then $\nf{\Gamma}{t}{\tunitl{0}}{\Unitl{0}}$, so $t$ is convertible to the long normal form $\tunitl{0}$, and the type-first checker compares $t$ and $\tunitl{0}$ at $\Unitl{0}$ without inspecting them, but the term-first checker diverges on them, although they are convertible.
+Hence, without unit types, assuming \cref{hyp:injectivity}, the term-first checker terminates on normalisable terms.
+With unit types, the theorem fails in general. In type-in-type (\cref{rem:type-in-type}), we expect that some term $t$ of type $\Unitl{0}$ has no weak head normal form. Then $\nf{\Gamma}{t}{\tunitl{0}}{\Unitl{0}}$, so $t$ is normalisable, and the type-first checker compares $t$ and $\tunitl{0}$ at $\Unitl{0}$ without inspecting them, but the term-first checker diverges on them, although they are convertible.
 
 \subsection{The untyped checker}\label{sec:untyped-checkers}
 
-The untyped checker reduces terms without computing their types, so its termination needs weak head normalisation, as for the term-first checker, and the same argument applies. Since it compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. Without unit types, it holds for spines that have a long normal form.
+The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two spines directly, whatever their type, and compares the arguments of spines without their types. For instance, its rules for abstractions and for spines are
+\begin{mathpar}
+  \inferrule
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
+  {t \approx t'}
+  \and
+  \inferrule
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \approx \app{i}{j}{x}{A}{B}{S'}{x}}
+  {t \approx t'}
+  \and
+  \inferrule
+  {t \wnf S \\ t' \wnf S' \\ S \approx_{\mathsf{ne}} S'}
+  {t \approx t'}
+  \and
+  \inferrule
+  {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
+  {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
+\end{mathpar}
+Its termination needs weak head normalisation, as for the term-first checker, and the same argument applies. Since it compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. Without unit types, it holds for normalisable spines.
 
 \begin{proposition}[Injectivity of spines at all types, without unit types]\label{prop:spine-injectivity-all}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, and $\Gamma \vdash_l S \equiv u : T$ for a long normal form $\Gamma \vdashnf_l u : T$, then $\Gamma \vdash S \simne S'$.
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, and $S$ is normalisable, then $\Gamma \vdash S \simne S'$.
 \end{proposition}
 \begin{proof}
-  By induction on the derivation of $\Gamma \vdashnf_l u : T_0$, for all $\Gamma'$ convertible to $\Gamma$, $T$ convertible to $T_0$, and $S$, $S'$ as in the statement. If $T$ is non-negative, we conclude by \cref{prop:spine-injectivity}.
+  Let $\Gamma \vdash_l S \equiv u : T$ with $\Gamma \vdashnf_l u : T$. We proceed by induction on the derivation of $\Gamma \vdashnf_l u : T_0$, for all $\Gamma'$ convertible to $\Gamma$, $T$ convertible to $T_0$, and $S$, $S'$ as in the statement. If $T$ is non-negative, we conclude by \cref{prop:spine-injectivity}.
   Otherwise, $T$ is negative, with a canonical form $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, since there are no unit types. Then $u$ is not a neutral form, whose type is non-negative (\cref{cor:spine-canonical}), nor $\zero$, a successor or a type former, whose types are positive canonical types, so by \cref{hyp:injectivity}, $u$ is an abstraction $\lam{i}{j}{x}{A_0}{B_0}{u'}$ in the first case, with $A_0$ and $B_0$ convertible to $A$ and $B$, and a pair in the second case.
   In the first case, let $x$ be fresh. Then $\app{i}{j}{x}{A}{B}{S}{x}$ and $\app{i}{j}{x}{A}{B}{S'}{x}$ are spines, convertible at type $B$ in $\Gamma, x :_i A$ by the congruence rule, and $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{S}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv u' : B$ by the congruence rules and the $\beta$-rule of conversion. By the induction hypothesis for $u'$, $\Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \simne \app{i}{j}{x}{A}{B}{S'}{x}$, and by inversion of the rule for applications, $\Gamma, x :_i A \vdash S \simne S'$, hence $\Gamma \vdash S \simne S'$, since $x$ does not occur in $S$ and $S'$. The second case is similar, with the first projections of $S$ and $S'$ and the first component of $u$.
 \end{proof}
 
-Hence, without unit types, assuming \cref{hyp:injectivity} and reduction-free normalisation, our results give the properties needed to certify the untyped checker. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, whatever the level structure.
+Hence, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming reduction-free normalisation.
 
 \paragraph{Comparison with Lennon-Bertrand.}
-Lennon-Bertrand~\cite{lennonbertrand2025certify} certifies a type-directed checker, which reduces terms before $\eta$-expanding them, and an untyped checker, for a type theory with a predicative hierarchy of universes, without unit types, but with an empty type and identity types. He assumes injectivity of type formers, the completeness of neutral comparison, at non-negative types for the former and at all types for the latter, and a property of \emph{deep normalisation}, and proves them with a logical relation. His deep normalisation follows the recursion of his checkers: it combines weak head normalisation with the induction used above. His proof of the completeness of neutral comparison at all types~\cite[Lemma~23]{lennonbertrand2025certify} follows the same steps as the one of \cref{prop:spine-injectivity-all}, by induction on the deep normalisation of the type instead of the long normal form of the term.
+Lennon-Bertrand~\cite{lennonbertrand2025certify} certifies a type-directed checker, which reduces terms before $\eta$-expanding them, and an untyped checker, for a type theory with a predicative hierarchy of universes, without unit types, but with an empty type and identity types. He assumes injectivity of type formers, the completeness of neutral comparison, at non-negative types for the former and at all types for the latter, and a property of \emph{deep normalisation} of all well-typed terms, and proves them with a logical relation. His deep normalisation follows the recursion of his checkers: it combines weak head normalisation with the induction used above. His proof of the completeness of neutral comparison at all types~\cite[Lemma~23]{lennonbertrand2025certify} follows the same steps as the one of \cref{prop:spine-injectivity-all}, by induction on the deep normalisation of the type instead of the long normal form of the term.
 
 \subsection{Weak head normalisation from reduction-free normalisation}\label{sec:unit-whnf}\label{rem:unit-whnf}
 
-The term-first checker, which avoids computing types, is the only one for which our method falls short: with unit types, we do not know whether reduction-free normalisation implies weak head normalisation. For specific type theories, such as the predicative hierarchy, weak head normalisation is expected to hold, and can be proved with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}. The question is whether it can be derived, for an arbitrary level structure, from reduction-free normalisation and \cref{hyp:injectivity}, as the other properties of this section are. A positive answer would mean that all the properties needed by type-directed checkers, including the term-first optimisation, follow from a reduction-free normalisation proof, which can be given by algebraic methods.
-The derivation cannot be term by term: by the example of \cref{sec:typed-checkers}, in type-in-type, the convertibility of a specific term to a long normal form does not imply that it is weak head normalising, so a positive answer must use the normalisation of other terms.
-With our method, weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types, and from \cref{lem:algo-whnf}, which excludes the rule for unit types. At $\Unitl{l}$, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$: the difficulty lies exactly in the $\eta$-rule for the unit types.
+With unit types, normalisable terms need not be weak head normalising, as the example of type-in-type shows. We leave open whether reduction-free normalisation of the whole type theory implies that every well-typed term is weak head normalising, for an arbitrary level structure, assuming \cref{hyp:injectivity}. For specific type theories, such as the predicative hierarchy, weak head normalisation is expected to hold, and can be proved with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}; the question is whether it can be derived from reduction-free normalisation, as the other properties of this section are. A positive answer would mean that all the properties needed by type-directed checkers, including the optimisation of not computing types when they are not needed, follow from a reduction-free normalisation proof, which can be given by algebraic methods.
+By the example of type-in-type, a positive answer must use the normalisation of other terms than the ones being reduced. With our method, weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types, and from \cref{lem:algo-whnf}, which excludes the rule for unit types. At $\Unitl{l}$, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$: the difficulty lies exactly in the $\eta$-rule for the unit types.
 
 \section{Comparison with the simply typed case}\label{sec:stt}
 
