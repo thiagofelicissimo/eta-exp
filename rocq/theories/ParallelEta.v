@@ -316,8 +316,9 @@ Qed.
 
 (** ** Inversion (Lemma 5.12)
 
-  [pcong Γ l t c T] states that [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence
-  rule followed by conversion rules: [c] has the same constructor and levels as [t],
+  [pcong Γ l t c T] is the congruence step [Γ ⊢< l > t ⇛η° c : T] of Section 5.6:
+  [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence rule followed by conversion
+  rules: [c] has the same constructor and levels as [t],
   its immediate subterms are reducts of the ones of [t] at the premises of [t], and
   [T] is convertible to the canonical type of [t]. *)
 

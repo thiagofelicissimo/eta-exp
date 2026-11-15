@@ -79,6 +79,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\Redbe}{\mathrel{\Red_{\beta\eta}}}
 \newcommand{\Red}{\Longrightarrow}
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
+\newcommand{\Redec}{\mathrel{\Red_\eta^{\circ}}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
 \newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
@@ -1295,8 +1296,10 @@ We now show the properties of parallel $\eta$-expansion (\cref{def:peta}) used i
   If $\nu = \Unitl{l}$, then $\Gamma \vdash_l \tunitl{l} \Rede \tunitl{l} : \Unitl{l}$, and we conclude with the conversion rule.
 \end{proof}
 
+\paragraph{Congruence steps.} We write $\Gamma \vdash_l t \Redec u : T$, and call it a \emph{congruence step}, if $\Gamma \vdash_l t \Rede u : T$ has a derivation ending with a congruence rule followed by applications of the conversion rule, that is, a step which does not expand the root. \rocq{pcong}
+
 \begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion} \rocq{pcong,peta_inv}
-  If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{\overline{\nu}}{c}$ for some list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{T}{\overline{\nu}}$ and some term $c$ such that $\Gamma \vdash_l t \Rede c : T$ is derivable by a congruence rule followed by applications of the conversion rule.
+  If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{\overline{\nu}}{c}$ for some list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{T}{\overline{\nu}}$ and some term $c$ such that $\Gamma \vdash_l t \Redec c : T$.
   In particular, $c$ has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$, or $\Delta \vdash_k s \equiv s' : S$ if $s$ is an annotation.
 \end{lemma}
 \begin{proof}
@@ -1322,7 +1325,7 @@ Note the role of the annotations in the last part of the lemma: the premises of 
 \end{proof}
 
 \begin{remark}[No expansions at $\Nat$]\label{rem:peta-nat} \rocq{peta_nat_cong,peta_zero_inv,peta_succ_inv}
-  Assuming \cref{hyp:injectivity}, no type convertible to $\Nat$ is negative (\cref{sec:heads}). Hence, if $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $v$ is obtained from $t$ by a congruence rule followed by conversions. In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
+  Assuming \cref{hyp:injectivity}, no type convertible to $\Nat$ is negative (\cref{sec:heads}). Hence, if $\Gamma \vdash_l t \Rede v : T$ and $\Gamma \vdash T \equiv \Nat : \Univ{0}$, then the list $\overline{\nu}$ given by \cref{lem:peta-inversion} is empty, so $\Gamma \vdash_l t \Redec v : T$. In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the canonical type of $\zero$ and $\suc\,n$ is $\Nat$.
 \end{remark}
 
 \subsection{Properties of parallel $\beta$-reduction}\label{sec:parallel-beta}
@@ -1553,7 +1556,7 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
 \begin{proof}
   (1) By induction on the length of the sequence, using \cref{lem:spine-cmp-basic}(2), \cref{lem:pbeta-sr}, and the fact that the $\beta$-reducts of weak head normal forms are weak head normal forms, it suffices to consider a single step $w \Redb w'$, including the case $w' = w$ given by reflexivity of $\Redb$. The step is given by a congruence rule. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
   (2) By induction on the length of the sequence. If it is empty, $\Gamma \vdash v \sim v$ by (1). Otherwise, $\Gamma \vdash_l v \Rede v' : T$ and $\Gamma \vdash_l v' \Redde w : T$, and the induction hypothesis gives $\Gamma \vdash v' \sim w$, so that $v'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), of type $T$ in $\Gamma$ by \cref{lem:peta-basic}(2). By \cref{lem:spine-cmp-basic}(2), it suffices to show $\Gamma \vdash v \sim v'$.
-  By \cref{lem:peta-inversion}, $v' = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Rede c : T$ is given by a congruence rule followed by conversions. Since $T$ is not negative, $v'$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = v'$. Hence $v$ is built with the same constructor and levels as $v'$, and its immediate subterms are related to the ones of $v'$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $v'$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim v'$.
+  By \cref{lem:peta-inversion}, $v' = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Redec c : T$. Since $T$ is not negative, $v'$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = v'$. Hence $v$ is built with the same constructor and levels as $v'$, and its immediate subterms are related to the ones of $v'$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $v'$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim v'$.
   If $v'$ is a spine, we show $\Gamma \vdash v \simne v'$ by induction on $v'$, for every type at which $\Gamma \vdash_l v \Rede v' : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $v'$, its principal argument is related to the one of $v'$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $v'$.
 \end{proof}
 
@@ -1601,7 +1604,7 @@ In this example, the redex created by the expansion is contracted by one weak he
 We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a type $\Pit{i}{j}{x}{A_0}{B_0}$, respectively $\Sigt{i}{j}{x}{A_0}{B_0}$, to which $A$ and $B$ are convertible: then $i' = i$, $j' = j$, and $A'$ and $B'$ are convertible to $A_0$ and $B_0$, by \cref{hyp:injectivity} if $\overline{\nu}$ is not empty. \rocq{app_etas_w_conv,pi1_etas_w_conv,pi2_etas_w_conv}
 
 \begin{lemma}[Commutation of $\red_{\mathsf{w}}$ and $\Rede$]\label{lem:peta-w} \rocq{peta_w}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Rede c : T$ be a step which does not expand the root, that is, which is given by a congruence rule followed by applications of the conversion rule. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Redec c : T$. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
       a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
@@ -1616,7 +1619,7 @@ We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a
     \item Cases of the product $\beta$-redexes, $a = \proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $a' = a_k$. Similarly, $c = \proj{k}{i}{j}{x}{A_1}{B_1}{\etaexp{\overline{\mu}}{\pairt{i}{j}{x}{A''}{B''}{a_1^1}{a_2^1}}}$, where the elements of $\overline{\mu}$ are $\Sigma$-types and $a_k \Rede a_k^1$ at the type of the corresponding premise of the pair, which is convertible to $T$. By \cref{lem:w-etas}, $c \red_{\mathsf{w}}^* a_k^1$, and we take $c' := a_k^1$.
     \item Case of the first recursor $\beta$-redex, $a = \rec{l}{z}{P}{\zero}{p}{x}{y}{b}$ and $a' = p$. By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\zero}{p_1}{x}{y}{b_1}$ with $\Gamma \vdash_l p \Rede p_1 : P[\zero/z]$, so that $c \red_{\mathsf{w}} p_1$, and we take $c' := p_1$.
     \item Case of the second recursor $\beta$-redex, $a = \rec{l}{z}{P}{\suc\,n}{p}{x}{y}{b}$ and $a' = b[n/x, r/y]$, with $r := \rec{l}{z}{P}{n}{p}{x}{y}{b}$. By \cref{rem:peta-nat}, $c = \rec{l}{z}{P_1}{\suc\,n_1}{p_1}{x}{y}{b_1}$, where $P_1$, $n_1$, $p_1$ and $b_1$ are $\Rede$-reducts of $P$, $n$, $p$ and $b$ at the corresponding premises. Then $c \red_{\mathsf{w}} b_1[n_1/x, r_1/y]$ with $r_1 := \rec{l}{z}{P_1}{n_1}{p_1}{x}{y}{b_1}$, and we take $c' := b_1[n_1/x, r_1/y]$. By the congruence rule, $\Gamma \vdash_l r \Rede r_1 : P[n/z]$, so $\Gamma \vdash_l a' \Rede c' : T$ by \cref{lem:peta-subst} and the conversion rule.
-    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A}{B}{a_1}{q}$ and $a' = \app{i}{j}{x}{A}{B}{a_1'}{q}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $c = \app{i}{j}{x}{A_1}{B_1}{v_1}{q_1}$ with $\Gamma \vdash_{i \vee j} a_1 \Rede v_1 : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i q \Rede q_1 : A$, and $A_1$ and $B_1$ convertible to $A$ and $B$. By \cref{lem:peta-inversion}, $v_1 = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are canonical forms of $\Pi(x : A).\,B$, hence $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash_{i \vee j} a_1 \Rede c_1 : \Pit{i}{j}{x}{A}{B}$ is given by a congruence rule followed by conversions. By the induction hypothesis, $c_1 \red_{\mathsf{w}}^* c_1'$ and $\Gamma \vdash a_1' \Rede c_1'$ at this type, for some $c_1'$. By \cref{lem:w-etas} and the congruence rules of $\red_{\mathsf{w}}$,
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A}{B}{a_1}{q}$ and $a' = \app{i}{j}{x}{A}{B}{a_1'}{q}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $c = \app{i}{j}{x}{A_1}{B_1}{v_1}{q_1}$ with $\Gamma \vdash_{i \vee j} a_1 \Rede v_1 : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i q \Rede q_1 : A$, and $A_1$ and $B_1$ convertible to $A$ and $B$. By \cref{lem:peta-inversion}, $v_1 = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are canonical forms of $\Pi(x : A).\,B$, hence $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash_{i \vee j} a_1 \Redec c_1 : \Pit{i}{j}{x}{A}{B}$. By the induction hypothesis, $c_1 \red_{\mathsf{w}}^* c_1'$ and $\Gamma \vdash a_1' \Rede c_1'$ at this type, for some $c_1'$. By \cref{lem:w-etas} and the congruence rules of $\red_{\mathsf{w}}$,
     \[
       c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1'}{q_1} =: c',
     \]
@@ -1624,7 +1627,7 @@ We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a
   \end{itemize}
 \end{proof}
 
-At a type which is not negative, every parallel $\eta$-expansion is given by a congruence rule followed by conversions, by \cref{lem:peta-inversion}, so this lemma applies to all the $\eta$-steps between terms of such a type.
+At a type which is not negative, every step of $\Rede$ is a congruence step, by \cref{lem:peta-inversion}, so this lemma applies to all the $\eta$-steps between terms of such a type.
 
 When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, of $\zero$ or of a successor keep its constructor, but the expansions of a spine need not be spines, since its principal arguments can be expanded. They reduce to spines by weak head reduction, as in the example above.
 
@@ -1632,7 +1635,7 @@ When the weak head reduction reaches a weak head normal form, the expansions of 
   Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash S \simne S'$.
 \end{lemma}
 \begin{proof}
-  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $c$ is obtained from $S$ by a congruence rule.
+  By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_l S \Redec c : U$.
   If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the congruence rule and \cref{lem:peta-basic}(2). By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. By \cref{hyp:injectivity}, the elements of $\overline{\mu}$ are built with the type former of $U_1$, which is the one eliminated by $S$, with components convertible to the annotations of $S$, and $\overline{\mu}$ is empty for recursors, since $\Nat$ is not negative. Hence, by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $S$, and then, by the congruence rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
@@ -1648,9 +1651,9 @@ We now iterate \cref{lem:peta-w} along a weak head reduction to a weak head norm
   \]
 \end{lemma}
 \begin{proof}
-  All the terms involved have type $T$ in $\Gamma$, by \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. Since $T$ is not negative, all the $\Rede$-steps at type $T$ are given by congruence rules followed by conversions (\cref{lem:peta-inversion}), so \cref{lem:peta-w} applies to them.
+  All the terms involved have type $T$ in $\Gamma$, by \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. Since $T$ is not negative, all the $\Rede$-steps at type $T$ are congruence steps (\cref{lem:peta-inversion}), so \cref{lem:peta-w} applies to them.
   We proceed by induction on the length of $a \red_{\mathsf{w}}^* s$, generalising over $a$ and $b$.
-  If it is zero, then $a = s$. If $s$ is a canonical type, $\zero$ or a successor, then so is $b$, which is obtained from $s$ by a congruence rule, and we take $s' := b$, with $\Gamma \vdash s \sim b$ by \cref{lem:spine-cmp-reducts}(2).
+  If it is zero, then $a = s$. If $s$ is a canonical type, $\zero$ or a successor, then so is $b$, since $\Gamma \vdash_l s \Redec b : T$, and we take $s' := b$, with $\Gamma \vdash s \sim b$ by \cref{lem:spine-cmp-reducts}(2).
   If $s$ is a spine, then by \cref{lem:spine-expansions}, $b \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash s \simne S'$, since $T$ is not negative, and we take $s' := S'$.
   Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:peta-w}, $b \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a_1 \Rede c' : T$ for some $c'$, and we conclude by the induction hypothesis applied to $a_1$ and $c'$.
 \end{proof}
@@ -1662,7 +1665,7 @@ This fails at negative types, since a weak head normal form can be expanded at i
 Conversely, a weak head step of an expanded term comes from at most one weak head step of the original term: either it contracts a redex created by an expansion, and the original term does not move, or it is the expansion of a weak head step of the original term.
 
 \begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$ be a step which does not expand the root, that is, which is given by a congruence rule followed by applications of the conversion rule. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Redec a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
@@ -1671,16 +1674,16 @@ Conversely, a weak head step of an expanded term comes from at most one weak hea
   \]
 \end{lemma}
 \begin{proof}
-  By induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since $a$ is obtained from $t$ by a congruence rule, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$.
+  By induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since $\Gamma \vdash_l t \Redec a : T$, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$.
   \begin{itemize}
-    \item Case $a = \app{i}{j}{x}{A_1}{B_1}{(\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1})}{q_1}$ and $a' = m_1[q_1/x]$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede \lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash t_1 \Rede c_1$ is given by a congruence rule.
+    \item Case $a = \app{i}{j}{x}{A_1}{B_1}{(\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1})}{q_1}$ and $a' = m_1[q_1/x]$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede \lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$. By \cref{lem:peta-inversion}, $\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} = \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are $\Pi$-types by \cref{hyp:injectivity}, and $\Gamma \vdash t_1 \Redec c_1$.
     \begin{itemize}
-      \item If $\overline{\mu}$ is empty, then $c_1$ is an abstraction obtained from $t_1$ by a congruence rule, so $t_1 = \lam{i}{j}{x}{A'}{B'}{m}$ with $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$. We take $t' := m[q/x]$, so that $t \red_{\mathsf{w}} t'$. As in the proof of \cref{lem:peta-w}, $\Gamma \vdash_l t' \Rede a' : T$ by \cref{lem:peta-subst} and the conversion rule.
+      \item If $\overline{\mu}$ is empty, then $c_1$ is an abstraction with $\Gamma \vdash t_1 \Redec c_1$, so $t_1 = \lam{i}{j}{x}{A'}{B'}{m}$ with $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$. We take $t' := m[q/x]$, so that $t \red_{\mathsf{w}} t'$. As in the proof of \cref{lem:peta-w}, $\Gamma \vdash_l t' \Rede a' : T$ by \cref{lem:peta-subst} and the conversion rule.
       \item If $\overline{\mu} = \mu\,\overline{\mu}_0$ with $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$, then $m_1 = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c_1}$, so that $a' = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}{q_1}$. We take $t' := t$. By \cref{lem:stacking}(1), $\Gamma \vdash t_1 \Rede \etaexp{\overline{\mu}_0}{c_1}$ at type $\Pit{i}{j}{x}{A}{B}$, and $A_\mu$ and $B_\mu$ are convertible to $A$ and $B$ by \cref{hyp:injectivity}, so $\Gamma \vdash_l t \Rede a' : T$ by the congruence rule, whose premises for the annotations are conversions, and the conversion rule.
     \end{itemize}
     \item Cases of the product $\beta$-redexes. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$ with $t_1 \Rede \etaexp{\overline{\mu}}{c_1}$, where the elements of $\overline{\mu}$ are $\Sigma$-types. If $\overline{\mu}$ is empty, then $t_1$ is a pair whose $k$-th component expands to $a'$, and we take for $t'$ this component, so that $t \red_{\mathsf{w}} t'$. Otherwise, $a' = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c_1}}$, and we take $t' := t$, as in the previous case.
     \item Cases of the recursor $\beta$-redexes. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $n$ expands to $\zero$ or to $\suc\,n_1$ at type $\Nat$. By \cref{lem:peta-inversion} and \cref{hyp:injectivity}, as in \cref{rem:peta-nat}, $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}.
-    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. Since $a_1$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so by \cref{lem:peta-inversion}, this step is given by a congruence rule followed by conversions. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at this type, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$. The other eliminations are similar. \qedhere
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. Since $a_1$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so by \cref{lem:peta-inversion}, this step is a congruence step. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at this type, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$. The other eliminations are similar. \qedhere
   \end{itemize}
 \end{proof}
 
