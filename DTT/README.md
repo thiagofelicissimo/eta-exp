@@ -91,7 +91,7 @@ Line numbers refer to the current version of the files.
 | Definition 5.7 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L102) |
 | Lemma 5.8 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L197), [`peta_conv_sound`](rocq/theories/Reduction.v#L206), [`peta_ren`](rocq/theories/Reduction.v#L293), [`peta_conv_ctx`](rocq/theories/Reduction.v#L323) |
 | Definition 5.9 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
-| Lemma 5.10 (conversion and βη-reduction) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L366), [`conv_convr`](rocq/theories/BetaEta.v#L427) |
+| Lemma 5.10 (conversion equals βη-equality) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L366), [`conv_convr`](rocq/theories/BetaEta.v#L427) |
 | Lemma 5.11 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L266), [`peta_stack`](rocq/theories/ParallelEta.v#L308) |
 | Lemma 5.12 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L324), [`peta_inv`](rocq/theories/ParallelEta.v#L436) |
 | Lemma 5.13 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L158) |

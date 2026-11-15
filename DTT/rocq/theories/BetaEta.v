@@ -358,7 +358,7 @@ Proof.
   apply rst_refl.
 Qed.
 
-(** ** Conversion is the equivalence closure of βη-reduction (Lemma 5.10)
+(** ** Conversion equals βη-equality, the equivalence closure of βη-reduction (Lemma 5.10)
 
   By induction on conversion, using the congruence rules of the
   equivalence closure of [⇛βη]. *)

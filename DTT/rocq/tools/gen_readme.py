@@ -54,7 +54,7 @@ TABLE = [
   ('Definition 5.7 (parallel η-expansion)', [('Reduction.v', 'peta')]),
   ('Lemma 5.8 (basic properties of ⇛η)', [('Reduction.v', 'peta_refl'), ('Reduction.v', 'peta_conv_sound'), ('Reduction.v', 'peta_ren'), ('Reduction.v', 'peta_conv_ctx')]),
   ('Definition 5.9 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'rstc')]),
-  ('Lemma 5.10 (conversion and βη-reduction)', [('BetaEta.v', 'conv_convr_gen'), ('BetaEta.v', 'conv_convr')]),
+  ('Lemma 5.10 (conversion equals βη-equality)', [('BetaEta.v', 'conv_convr_gen'), ('BetaEta.v', 'conv_convr')]),
   ('Lemma 5.11 (stacking expansions)', [('ParallelEta.v', 'peta_stack_r'), ('ParallelEta.v', 'peta_stack')]),
   ('Lemma 5.12 (inversion for ⇛η)', [('ParallelEta.v', 'pcong'), ('ParallelEta.v', 'peta_inv')]),
   ('Lemma 5.13 (substitution for ⇛η)', [('ParallelEta.v', 'peta_subst')]),
