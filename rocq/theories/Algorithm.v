@@ -1049,7 +1049,7 @@ Qed.
 
 (** ** Uniqueness of long normal forms *)
 
-(** Corollary 4.11 *)
+(** Corollary 4.11, direct implication *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1064,8 +1064,7 @@ Proof.
   congruence.
 Qed.
 
-(** Long normal forms of the same type are convertible if and only if they have the
-  same erasure (Section 4.5, after Corollary 4.11). *)
+(** Corollary 4.11 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →

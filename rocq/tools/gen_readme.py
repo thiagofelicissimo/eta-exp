@@ -41,7 +41,7 @@ TABLE = [
   ('Lemma 4.8 (determinism of the algorithm)', [('Algorithm.v', 'algo_det')]),
   ('Theorem 4.9 (completeness of the algorithm)', [('Algorithm.v', 'algo_complete_gen'), ('Algorithm.v', 'algo_complete')]),
   ('Remark 4.10 (type-in-type)', [('Instances.v', 'DTTTypeInType')]),
-  ('Corollary 4.11 (uniqueness of η-long β-normal forms), and comparison after erasure', [('Algorithm.v', 'long_unique'), ('Algorithm.v', 'erasure_conv')]),
+  ('Corollary 4.11 (uniqueness of η-long β-normal forms)', [('Algorithm.v', 'long_unique'), ('Algorithm.v', 'erasure_conv')]),
   ('Corollary 4.12 (deciding conversion)', [('Algorithm.v', 'algo_total'), ('Algorithm.v', 'decide_conversion')]),
   ('Section 5: reduction', None),
   ('Definition 5.1 (parallel β-reduction)', [('Reduction.v', 'pred_beta'), ('Reduction.v', 'pred_beta_refl')]),

@@ -1010,14 +1010,14 @@ The result cannot be stated on the nose: the annotations of the abstractions, pa
 
 Together with determinism, completeness shows that long normal forms are unique, up to the erasure of their annotations.
 
-\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique} \rocq{long_unique}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$, $\Gamma \vdashnf_l v' : T$ and $\Gamma \vdash_l v \equiv v' : T$, then $|v| = |v'|$.
+\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique} \rocq{long_unique,erasure_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  By \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
+  The converse implication is \cref{prop:erasure}(1). For the direct implication, by \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
 \end{proof}
 
-Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms. Together with \cref{prop:erasure}(1), however, uniqueness shows that two long normal forms of the same type are convertible if and only if they have the same erasure. \rocq{erasure_conv}
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
 
 Finally, if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term, and conversion can be decided by normalising and comparing erasures.
 
@@ -1025,7 +1025,7 @@ Finally, if the type system enjoys reduction-free normalisation, then the algori
   Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. They are long normal forms convertible to $t$ and $t'$ respectively, and $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique} and \cref{prop:erasure}(1), if and only if $|v| = |v'|$.
+  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique}, if and only if $|v| = |v'|$.
 \end{proof}
 
 \begin{remark}

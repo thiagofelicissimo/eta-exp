@@ -81,8 +81,8 @@ Line numbers refer to the current version of the files.
 | Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L929) |
 | Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L302), [`algo_complete`](rocq/theories/Algorithm.v#L576) |
 | Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Corollary 4.11 (uniqueness of η-long β-normal forms), and comparison after erasure | [`long_unique`](rocq/theories/Algorithm.v#L1053), [`erasure_conv`](rocq/theories/Algorithm.v#L1069) |
-| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1082), [`decide_conversion`](rocq/theories/Algorithm.v#L1103) |
+| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1053), [`erasure_conv`](rocq/theories/Algorithm.v#L1068) |
+| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1081), [`decide_conversion`](rocq/theories/Algorithm.v#L1102) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Definition 5.2 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
