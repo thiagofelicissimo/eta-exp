@@ -946,6 +946,61 @@ Proof.
       * eapply annirr_trans. 1: (apply annirr_sym ; exact hds'). apply annirr_sym. assumption.
 Qed.
 
+(** ** η-postponement towards a long normal form
+
+  A long normal form (Definition 3.3) has no β-redex outside the annotations of its
+  abstractions, applications, pairs and projections, which are arbitrary. Hence its
+  parallel β-reducts only differ from it in these annotations, up to conversion. *)
+
+Lemma nf_pbeta_annirr :
+  (∀ Γ l v T, Γ ⊢nf< l > v : T → ∀ v', v ⇛β v' → Γ ⊢< l > v ≈ v' : T) ∧
+  (∀ Γ l n T, Γ ⊢ne< l > n : T → ∀ n', n ⇛β n' → Γ ⊢< l > n ≈ n' : T).
+Proof.
+  apply nf_mutind.
+  all: intros ; try (match goal with h : _ ⇛β _ |- _ => inversion h ; subst end).
+  all: try solve [ apply annirr_refl ; eauto using nf_typing, ne_typing, nf, ne ].
+  all: try solve [
+    exfalso ;
+    match goal with h : _ ⊢ne< _ > _ : _ |- _ => apply ne_spine in h ; inversion h end ].
+  all: try solve [ eapply annirr_conv_ty ; eauto ].
+  all: try solve [ eauto ].
+  all: econstructor ; eauto using pred_beta_conv.
+Qed.
+
+(** Along a sequence of parallel β-steps. *)
+Lemma nf_pbeta_star_annirr Γ l v T s :
+  Γ ⊢nf< l > v : T →
+  v ⇛β* s →
+  Γ ⊢< l > v ≈ s : T.
+Proof.
+  intros hv h. apply clos_rt_rt1n_iff in h.
+  assert (hw : Γ ⊢< l > v ≈ v : T) by (apply annirr_refl ; apply nf_typing ; assumption).
+  enough (hgen : ∀ w, Γ ⊢< l > v ≈ w : T → clos_refl_trans_1n term pred_beta w s →
+    Γ ⊢< l > v ≈ s : T) by eauto.
+  clear hw h. intros w hw h.
+  induction h as [| w w1 s h1 h ih] in hw |- *. 1: assumption.
+  apply ih.
+  destruct (annirr_pbeta_r _ _ _ _ _ _ hw h1) as (v' & hv' & hv'w1).
+  eapply annirr_trans. 2: exact hv'w1.
+  eapply (proj1 nf_pbeta_annirr). all: eassumption.
+Qed.
+
+(** η-postponement towards a long normal form: a βη-reduction from [t] to a long
+  normal form [v] can be reordered into β-steps followed by η-expansions, up to
+  annotation irrelevance. *)
+Corollary postponement_nf Γ l T t v :
+  Γ ⊢< l > t : T →
+  Γ ⊢< l > t ⇛βη* v : T →
+  Γ ⊢nf< l > v : T →
+  ∃ u s, t ⇛β* u ∧ Γ ⊢< l > u ⇛η* s : T ∧ Γ ⊢< l > s ≈ v : T.
+Proof.
+  intros ht h hv.
+  destruct (postponement_gen _ _ _ _ _ ht h) as (u & s & s'' & htu & hus & hvs'' & hss'').
+  exists u, s. split. 1: assumption. split. 1: assumption.
+  eapply annirr_trans. 1: exact hss''.
+  apply annirr_sym. eapply nf_pbeta_star_annirr. all: eassumption.
+Qed.
+
 End Postponement.
 
 End Make.

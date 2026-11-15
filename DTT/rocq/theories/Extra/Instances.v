@@ -15,3 +15,4 @@ Print Assumptions DTTExtraNat.confluence.
 Print Assumptions DTTExtraNat.church_rosser.
 Print Assumptions DTTExtraNat.parallel_postponement.
 Print Assumptions DTTExtraNat.postponement_gen.
+Print Assumptions DTTExtraNat.postponement_nf.
