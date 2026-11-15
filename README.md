@@ -9,15 +9,6 @@ Its proofs rest on a rewriting theory of β-reduction together with unrestricted
 
 The report and the overview are built with `latexmk -pdf doc.tex` and `latexmk -pdf nutshell.tex`.
 
-## The simply typed development
-
-The folder [`STT/`](STT/) contains an earlier development, for simply typed theories (Gödel's System T with products and a unit type), with its own technical report ([`STT/proof/doc.tex`](STT/proof/doc.tex), built with `latexmk -pdf doc.tex` in [`STT/proof/`](STT/proof/)) and its complete formalisation in Rocq ([`STT/rocq/`](STT/rocq/)); see [`STT/README.md`](STT/README.md).
-It was worked out first.
-Its proof rests on a larger rewriting theory: the confluence of β-reduction and unrestricted η-expansion, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and weak head factorisation.
-We then generalised the technique to dependent type theory, and then simplified it a lot, which gave the current development: it only follows weak head reduction along β-steps and η-steps, and needs neither confluence nor η-postponement.
-Section 9 of the report compares the two developments.
-The dependent versions of confluence and η-postponement, which the current proof no longer needs, are kept in [`rocq/theories/Extra/`](rocq/theories/Extra/) (see below).
-
 ## Building the formalisation
 
 The formalisation uses Rocq 9.0 and its standard library.
@@ -139,3 +130,12 @@ The hypothesis of Corollaries 4.13 and 4.14 (reduction-free normalisation) is ta
 The folder [`rocq/theories/Extra/`](rocq/theories/Extra/) contains results which are not used by the report: the confluence of βη-reduction and the Church–Rosser property ([`Confluence.v`](rocq/theories/Extra/Confluence.v)), and the postponement of η-expansions after β-reductions, up to annotation irrelevance, including towards a long normal form ([`Postponement.v`](rocq/theories/Extra/Postponement.v)).
 We include them because we find them interesting in their own right: an earlier version of the proof relied on them, before we found the shorter proof of the report, which needs neither.
 They are stated for the parallel reductions of Section 5, and described, with a table of the results, in [`rocq/theories/Extra/README.md`](rocq/theories/Extra/README.md).
+
+## The simply typed development
+
+The folder [`STT/`](STT/) contains an earlier development, for simply typed theories (Gödel's System T with products and a unit type), with its own technical report ([`STT/proof/doc.tex`](STT/proof/doc.tex), built with `latexmk -pdf doc.tex` in [`STT/proof/`](STT/proof/)) and its complete formalisation in Rocq ([`STT/rocq/`](STT/rocq/)); see [`STT/README.md`](STT/README.md).
+It was worked out first.
+Its proof rests on a larger rewriting theory: the confluence of β-reduction and unrestricted η-expansion, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and weak head factorisation.
+We then generalised the technique to dependent type theory, and then simplified it a lot, which gave the current development: it only follows weak head reduction along β-steps and η-steps, and needs neither confluence nor η-postponement.
+Section 9 of the report compares the two developments.
+The dependent versions of confluence and η-postponement, which the current proof no longer needs, are kept in [`rocq/theories/Extra/`](rocq/theories/Extra/) (see above).
