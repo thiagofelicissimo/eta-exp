@@ -1899,8 +1899,10 @@ Lennon-Bertrand~\cite{lennonbertrand2025certify} certifies a type-directed check
 With unit types, normalisable terms need not be weak head normalising, as the example of type-in-type shows. This leaves the following question, which is the question mark of the table at the beginning of this section.
 
 \begin{question}\label{q:whn}
-  With unit types, for an arbitrary level structure, assume \cref{hyp:injectivity} and global normalisation, that is, that every well-typed term is convertible to a long normal form. Is every well-typed term weak head normalising?
+  With unit types, for an arbitrary level structure, assume \cref{hyp:injectivity} and global normalisation, that is, that every well-typed term is convertible to a long normal form. Is every well-typed term weak head normalising? Equivalently, does the term-first checker terminate on all well-typed terms?
 \end{question}
+
+The two formulations are equivalent: weak head normalisation implies the termination of the term-first checker, by \cref{sec:typed-checkers}, and conversely, comparing a term with itself, the term-first checker first reduces it to a weak head normal form.
 
 For specific type theories, such as the predicative hierarchy, weak head normalisation is expected to hold, and can be proved with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}. The question is whether it can be derived from global normalisation, as the other properties of this section are derived from local normalisation. A positive answer would mean that all the properties needed by type-directed checkers, including the optimisation of not computing types when they are not needed, follow from a reduction-free normalisation proof, which can be given by algebraic methods.
 By the example of type-in-type, a positive answer must use the normalisation of other terms than the ones being reduced. With our method, weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types, and from \cref{lem:algo-whnf}, which excludes the rule for unit types. At $\Unitl{l}$, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$: the difficulty lies exactly in the $\eta$-rule for the unit types.
