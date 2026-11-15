@@ -1,4 +1,4 @@
-(** * Head comparison (Section 3.3) *)
+(** * Weak head normal forms (Section 3.1) and head comparison (Section 4.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -19,7 +19,7 @@ Set Default Goal Selector "!".
 (** ** Weak head normal forms
 
   Weak head normal forms, defined syntactically: canonical types, introductions and
-  spines. In Section 5, the well-typed terms without weak head reduction step are shown
+  spines. In Lemma 4.7, the well-typed terms without weak head reduction step are shown
   to be exactly these. *)
 
 Inductive whnf : term → Prop :=
@@ -33,7 +33,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Spine comparison and head comparison (Definition 3.5)
+(** ** Spine comparison and head comparison (Definition 4.2)
 
   Spine comparison relates spines: their principal arguments are compared by spine
   comparison, and their other immediate subterms by conversion, at the premises of the
@@ -129,7 +129,7 @@ Proof.
   - pose proof (spine_cmp_spine_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
-(** ** Basic properties (Lemma 3.6) *)
+(** ** Basic properties (Lemma 4.3) *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -217,7 +217,7 @@ Proof.
 Qed.
 
 (** Symmetry, transitivity and soundness of componentwise conversion, used for the
-  canonical types in Lemma 3.6(2) and (3). *)
+  canonical types in Lemma 4.3(2) and (3). *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -251,7 +251,7 @@ Proof.
   all: econstructor. all: eauto.
 Qed.
 
-(** Lemma 3.6(1) *)
+(** Lemma 4.3(1) *)
 
 Lemma head_cmp_spine Γ t u :
   Γ ⊢ t ∼ u →
@@ -282,7 +282,7 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 3.6(2) *)
+(** Lemma 4.3(2) *)
 Lemma head_cmp_sym Γ t u :
   Γ ⊢ t ∼ u →
   Γ ⊢ u ∼ t.
@@ -338,7 +338,7 @@ Proof.
   - constructor. eapply conv_trans. all: eassumption.
 Qed.
 
-(** Lemma 3.6(3): head comparison implies conversion. *)
+(** Lemma 4.3(3): head comparison implies conversion. *)
 Lemma head_cmp_sound Γ l t u T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ∼ u →

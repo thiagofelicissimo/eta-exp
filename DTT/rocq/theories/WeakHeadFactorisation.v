@@ -1,4 +1,4 @@
-(** * Weak head factorisation (Section 5)
+(** * Weak head factorisation (Section 6)
 
   This section only concerns β-reduction, and is untyped. It adapts the
   development of the simply typed report: annotations and arguments of type
@@ -228,7 +228,7 @@ Qed.
 (** ** Parallel β-reduction with sizes
 
   [t ⇛β u # k] means that there is a derivation of [t ⇛β u] of size [k], in the sense
-  of Section 5.2. *)
+  of Section 6.2. *)
 
 Reserved Notation "t ⇛β u # k" (at level 70, u at next level, k at next level).
 
@@ -363,7 +363,7 @@ Ltac pbs_ih hσ :=
     destruct (IH _ _ _ hσ) as (k & d & hk) ; clear IH
   end.
 
-(** Substitution with size (Lemma 5.4). The sizes of the derivations relating the
+(** Substitution with size (Lemma 6.3). The sizes of the derivations relating the
   values of the substitutions are given by [e]. *)
 Theorem pbs_subst σ τ e t t' k :
   t ⇛β t' # k →
@@ -428,7 +428,7 @@ Proof.
   - rewrite <- (occ_zero t') at 1. apply occ_ext. intros []. all: reflexivity.
 Qed.
 
-(** ** Weak head reduction (Definition 5.1) *)
+(** ** Weak head reduction (Definition 3.1) *)
 
 Reserved Notation "t →w u" (at level 70).
 
@@ -492,7 +492,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Internal parallel reduction (Definition 5.2) *)
+(** ** Internal parallel reduction (Definition 6.1) *)
 
 Reserved Notation "t ⇛ι u" (at level 70).
 
@@ -525,7 +525,7 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 5.3(1) *)
+(** Lemma 6.2(1) *)
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
   t ⇛β u.
@@ -543,7 +543,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 5.3(2) *)
+(** Lemma 6.2(2) *)
 Definition iota_inv (s u : term) : Prop :=
   match u with
   | var _ | Sort _ | Unit _ | star _ | Nat | zero => s = u
@@ -585,7 +585,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Lemma 5.5, by induction on the size of the derivation and then on its height. *)
+(** Lemma 6.4, by induction on the size of the derivation and then on its height. *)
 Lemma w_factorisation_pbs k :
   ∀ t u j,
     t ⇛β u # j →
@@ -667,7 +667,7 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 5.6 *)
+(** Lemma 6.5 *)
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
   s →w s' →
@@ -682,7 +682,7 @@ Proof.
   all: econstructor. all: eauto.
 Qed.
 
-(** Lemma 5.7 *)
+(** Lemma 6.6 *)
 Lemma pred_iota_red_w_star t a a' :
   t ⇛ι a →
   a →w* a' →
@@ -698,7 +698,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Theorem 5.8 *)
+(** Theorem 6.7 *)
 Theorem w_factorisation t u :
   t ⇛β* u →
   ∃ s, t →w* s ∧ s ⇛ι* u.
@@ -718,7 +718,7 @@ Qed.
 
   Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
   has no [→w]-step. Weak head reduction is deterministic, so weak head normal forms are
-  unique, and the weak head normal forms of Section 3.3 have no [→w]-step. *)
+  unique, and the weak head normal forms of Section 3.1 have no [→w]-step. *)
 Definition wnf (t : term) : Prop :=
   ∀ c, ¬ t →w c.
 

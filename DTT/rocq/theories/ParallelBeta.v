@@ -1,4 +1,4 @@
-(** * Parallel β-reduction (Section 4.7) *)
+(** * Parallel β-reduction (Section 5.7) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -16,9 +16,9 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Lemma 4.16 *)
+(** ** Lemma 5.15 *)
 
-(** Lemma 4.16(1): inversion on introductions and type formers. *)
+(** Lemma 5.15(1): inversion on introductions and type formers. *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -58,7 +58,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 4.16(2): substitution. *)
+(** Lemma 5.15(2): substitution. *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -126,7 +126,7 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 4.16(3): stacking. *)
+(** Lemma 5.15(3): stacking. *)
 
 Lemma pred_beta_eta h t t' :
   t ⇛β t' →
@@ -145,7 +145,7 @@ Proof.
   cbn. apply pred_beta_eta. assumption.
 Qed.
 
-(** ** Subject reduction (Lemma 4.17) *)
+(** ** Subject reduction (Lemma 5.16) *)
 
 Section SubjectReduction.
 
@@ -273,7 +273,7 @@ Proof.
   - eapply conv_pi2pair. all: assumption.
 Qed.
 
-(** Lemma 4.17 *)
+(** Lemma 5.16 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →

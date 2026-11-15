@@ -34,8 +34,8 @@ End TypeInType.
 
 Module DTTTypeInType := SpineInjectivity.Make TypeInType.
 
-(** In the second instance, the universe has itself as type. Theorem 7.2 for this
-  instance is the result of Remark 7.3. *)
+(** In the second instance, the universe has itself as type. Theorem 3.7 for this
+  instance is the result of Remark 3.8. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
   Example type_in_type : ∙ ⊢< tt > Sort tt : Sort tt.

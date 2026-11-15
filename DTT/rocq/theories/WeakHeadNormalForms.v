@@ -1,11 +1,11 @@
-(** * Weak head normal forms at non-negative types (Section 6)
+(** * Proof of the key lemma (Section 7)
 
   A term convertible to a weak head normal form [w] at a non-negative type reduces by
   weak head reduction to a weak head normal form related to [w] by head comparison
-  (Lemma 6.10). The proof follows the conversion step by step: β-steps are handled by
-  weak head factorisation (Section 5) and by the commutation of [→w] with [⇛β]
-  (Lemma 6.2), and η-steps by the commutation of [→w] with [⇛η] (Lemmas 6.4 and 6.6)
-  and by the postponement of [⇛η] after [→w] (Lemmas 6.7 and 6.8). *)
+  (Lemma 4.5, the key lemma). The proof follows the conversion step by step: β-steps are handled by
+  weak head factorisation (Section 6) and by the commutation of [→w] with [⇛β]
+  (Lemma 7.2), and η-steps by the commutation of [→w] with [⇛η] (Lemmas 7.4 and 7.6)
+  and by the postponement of [⇛η] after [→w] (Lemmas 7.7 and 7.8). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -35,7 +35,7 @@ Proof.
   all: constructor. all: eauto.
 Qed.
 
-(** ** Commutation with parallel β-reduction (Lemma 6.2) *)
+(** ** Commutation with parallel β-reduction (Lemma 7.2) *)
 
 Notation "t →w= u" := (clos_refl term red_w t u) (at level 70).
 
@@ -74,7 +74,7 @@ Proof.
   intros h. inversion h.
 Qed.
 
-(** Lemma 6.2, one step. *)
+(** Lemma 7.2, one step. *)
 Lemma w_pbeta a a' t :
   a →w a' →
   a ⇛β t →
@@ -149,7 +149,7 @@ Proof.
     constructor. 2: exact h1. all: assumption.
 Qed.
 
-(** Lemma 6.2, along a weak head reduction. *)
+(** Lemma 7.2, along a weak head reduction. *)
 Lemma w_pbeta_star a s t :
   a →w* s →
   a ⇛β t →
@@ -164,7 +164,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** ** Eliminations of iterated expansions (Lemma 6.3)
+(** ** Eliminations of iterated expansions (Lemma 7.3)
 
   An application of an iterated expansion along Π-types reduces by weak head
   reduction to an application of the expanded term, with one step at the root for each
@@ -259,7 +259,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemma 6.1) *)
+(** ** Head comparison of reducts (Lemma 7.1) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
   spine t →
@@ -306,7 +306,7 @@ Proof.
   intros hs ht. eapply pbeta_head_cmp. 1,2: eassumption. apply pred_beta_refl.
 Qed.
 
-(** Lemma 6.1(1) *)
+(** Lemma 7.1(1) *)
 Lemma pbeta_star_head_cmp Γ l t u T :
   whnf t →
   Γ ⊢< l > t : T →
@@ -355,7 +355,7 @@ Proof.
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** Lemma 6.1(2) *)
+(** Lemma 7.1(2) *)
 Lemma peta_star_head_cmp Γ l v s T :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -371,7 +371,7 @@ Proof.
     exact (peta_head_cmp _ _ _ _ _ hT (proj1 (head_cmp_whnf _ _ _ hy)) hvy).
 Qed.
 
-(** ** Commutation with parallel η-expansion (Lemmas 6.4 to 6.6) *)
+(** ** Commutation with parallel η-expansion (Lemmas 7.4 to 7.6) *)
 
 (** At a non-negative type, every step of [⇛η] is given by a congruence rule followed by
   conversions. *)
@@ -399,7 +399,7 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemma 6.3, for iterated expansions along the canonical forms of a type: the
+(** Lemma 7.3, for iterated expansions along the canonical forms of a type: the
   annotations of the result are convertible to the components of the type. *)
 
 Lemma app_etas_w_conv Γ i j A B A1 B1 H X u :
@@ -459,6 +459,8 @@ Proof.
     eauto.
 Qed.
 
+(** Lemma 4.4 (subject reduction for weak head reduction), for one step; the typing of
+  the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t →w t' →
@@ -474,7 +476,7 @@ Proof.
   intros hΓ. apply conv_refl. constructor. assumption.
 Qed.
 
-(** Lemma 6.4 *)
+(** Lemma 7.4 *)
 Lemma peta_w Γ l a a' c T :
   a →w a' →
   pcong Γ l a c T →
@@ -595,7 +597,7 @@ Proof.
         eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 6.5 *)
+(** Lemma 7.5 *)
 Lemma spine_expansions Γ k S u U :
   spine S →
   Γ ⊢< k > S ⇛η u : U →
@@ -645,7 +647,7 @@ Proof.
       constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
-(** Lemma 6.6 *)
+(** Lemma 7.6 *)
 Lemma w_eta_comm Γ l T a b s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -677,7 +679,7 @@ Proof.
     exists s'. split. 2: auto. eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Postponement of parallel η-expansion (Lemmas 6.7 and 6.8) *)
+(** ** Postponement of parallel η-expansion (Lemmas 7.7 and 7.8) *)
 
 (** Inversion of [pcong] on the target. *)
 
@@ -786,6 +788,7 @@ Proof.
   intros ht []. 1: (eapply red_w_conv ; eassumption). apply conv_refl. assumption.
 Qed.
 
+(** Lemma 4.4, along a weak head reduction. *)
 Lemma red_w_star_conv Γ l t u T :
   Γ ⊢< l > t : T →
   t →w* u →
@@ -795,7 +798,7 @@ Proof.
   apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 6.7 *)
+(** Lemma 7.7 *)
 Lemma w_peta Γ l v a a' T :
   a →w a' →
   pcong Γ l v a T →
@@ -938,7 +941,7 @@ Proof.
         eapply red_w_refl_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 6.8 *)
+(** Lemma 7.8 *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -957,7 +960,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 6.9) *)
+(** ** Terms convertible to a weak head normal form (Lemma 4.5, the key lemma) *)
 
 Lemma known_head_whnf Γ l T t w :
   (∀ h, ¬ neg Γ T h) →
@@ -1009,7 +1012,7 @@ Proof.
   split. 1: assumption. apply wnf_whnf. assumption.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 6.10) *)
+(** ** Non-confusion of spines and canonical types (Corollary 4.6) *)
 
 Lemma nonneg_sort Γ k :
   ⊢ Γ →

@@ -1,4 +1,4 @@
-(** * Negative types and η-expansion (Sections 4.2 and 4.3) *)
+(** * Negative types and η-expansion (Definition 4.1 and Sections 5.2 and 5.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -16,7 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Negative types (Definition 4.2)
+(** ** Negative types (Definition 4.1)
 
   Canonical forms are negative canonical types ([is_neg_canonical], Section 2.4), so
   that substitution applies to them directly. *)
@@ -33,7 +33,7 @@ Definition nlvl (h : term) : level :=
 Definition neg Γ T h : Prop :=
   is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
 
-(** ** η-expansion along a negative canonical type (Definition 4.3) *)
+(** ** η-expansion along a negative canonical type (Definition 5.2) *)
 
 Definition eta_exp (h t : term) : term :=
   match h with
@@ -78,7 +78,7 @@ Proof.
   all: apply type_inv in hT ; inversion hT ; auto.
 Qed.
 
-(** Lemma 4.4 *)
+(** Lemma 5.3 *)
 Lemma eta_typing Γ l t T h :
   Γ ⊢< l > t : T →
   neg Γ T h →
@@ -104,7 +104,7 @@ Proof.
   eapply validity_conv_right. eassumption.
 Qed.
 
-(** ** Substitution and iterated expansions (Section 4.3) *)
+(** ** Substitution and iterated expansions (Section 5.3) *)
 
 Lemma is_neg_canonical_subst h σ :
   is_neg_canonical h →
@@ -129,7 +129,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(** Iterated expansions (Definition 4.6): [etas [h1 ; … ; hn] t] is
+(** Iterated expansions (Definition 5.5): [etas [h1 ; … ; hn] t] is
   [η_{h1}(… η_{hn}(t) …)]. *)
 Fixpoint etas (H : list term) (t : term) : term :=
   match H with
@@ -140,7 +140,7 @@ Fixpoint etas (H : list term) (t : term) : term :=
 Definition neg_forms Γ T (H : list term) : Prop :=
   Forall (neg Γ T) H.
 
-(** Lemma 4.7 *)
+(** Lemma 5.6 *)
 
 Lemma etas_app H H' t :
   etas H (etas H' t) = etas (H ++ H') t.

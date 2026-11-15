@@ -1,4 +1,4 @@
-(** * η-long β-normal forms (Section 3.1, Definition 3.1) *)
+(** * η-long β-normal forms (Section 3.3, Definition 3.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
