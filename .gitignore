@@ -39,13 +39,13 @@ time-of-build*.log
 STT/rocq/Makefile.coq
 STT/rocq/Makefile.coq.conf
 STT/rocq/.Makefile.coq.d
-DTT/rocq/Makefile.coq
-DTT/rocq/Makefile.coq.conf
-DTT/rocq/.Makefile.coq.d
+rocq/Makefile.coq
+rocq/Makefile.coq.conf
+rocq/.Makefile.coq.d
 *.pdf
 
 # Old formalization, kept locally for reference only
 STT/rocq/old/
 
-# Rocq HTML documentation (make coqdoc in DTT/rocq)
-DTT/rocq/doc/
+# Rocq HTML documentation (make coqdoc in rocq)
+rocq/doc/

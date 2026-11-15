@@ -1,6 +1,6 @@
-"""Generates the README of the extra results of DTT (rocq/theories/Extra/README.md).
+"""Generates the README of the extra results (rocq/theories/Extra/README.md).
 
-Run from the DTT directory:
+Run from the root of the repository:
 python3 rocq/tools/gen_extra_readme.py > rocq/theories/Extra/README.md
 """
 import re, sys

@@ -2,11 +2,140 @@
 
 Proof assistants rely on type-directed normalisation algorithms, which compute weak head normal forms and η-expand at negative types. This project shows, by purely syntactic means and without assuming normalisation, that such an algorithm is correct as soon as the type theory enjoys *reduction-free* normalisation: if a term is convertible to an η-long β-normal form, then the algorithm terminates on it and returns this normal form. Reduction-free normalisation is the kind of property obtained by semantic methods, such as the algebraic approach to normalisation proofs, so the result connects these methods with the algorithms used in proof assistants.
 
-The proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion. In the simply typed development, it consists of confluence, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and a weak head factorisation of β-reduction. In the dependent one, it only concerns weak head reduction and does not use confluence: weak head factorisation, the commutation of weak head reduction with parallel β-reduction and with parallel η-expansion, and the postponement of η-expansions after weak head steps, from which a term convertible to a weak head normal form, at a type which is not negative, reduces by weak head reduction to a weak head normal form with the same head.
+This repository contains a technical report ([`doc.tex`](doc.tex)), a standalone overview of its proof ([`nutshell.tex`](nutshell.tex)), and its complete formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)), which contains no axioms and no admitted lemmas.
+The report treats a dependent type theory with typed conversion, a hierarchy of universes, dependent functions and pairs, a unit type and natural numbers.
+Assuming injectivity and non-confusion of type formers, it shows, without assuming normalisation, that whenever a term is convertible to an η-long β-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form, up to the erasure of its annotations; consequently, conversion can be decided by normalising and comparing normal forms after erasing their annotations.
+Its proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion, and on the interaction of these reductions with weak head reduction; they do not use confluence.
 
-The repository has two parts.
+The report and the overview are built with `latexmk -pdf doc.tex` and `latexmk -pdf nutshell.tex`.
 
-- [`STT/`](STT/): the development for simply typed theories (System T with products and unit). It consists of a technical report ([`STT/proof/doc.tex`](STT/proof/doc.tex)) and its complete formalisation in the [Rocq prover](https://rocq-prover.org/) ([`STT/rocq/`](STT/rocq/)), which contains no axioms and no admitted lemmas. See [`STT/README.md`](STT/README.md) for building the formalisation and for the correspondence between the report and the formalisation.
-- [`DTT/`](DTT/): the extension to dependent type theory with typed conversion, universes, dependent functions and pairs, unit and natural numbers. It consists of a technical report ([`DTT/doc.tex`](DTT/doc.tex)), with a standalone overview of its proof ([`DTT/nutshell.tex`](DTT/nutshell.tex)), and its complete formalisation in Rocq ([`DTT/rocq/`](DTT/rocq/)), which contains no axioms and no admitted lemmas, is parametrised by the hierarchy of universe levels (instantiated both with natural numbers and with type-in-type), and follows the design of the [typed-confluence](https://github.com/thiagofelicissimo/typed-confluence) formalisation. See [`DTT/README.md`](DTT/README.md) for building the formalisation and for the correspondence between the report and the formalisation. The results assume injectivity and non-confusion of type formers, and hold up to the conversion of type annotations; in particular, conversion can be decided by normalising and comparing normal forms after erasing their annotations.
+## The simply typed development
 
-The reports are built with `latexmk -pdf doc.tex`, in [`STT/proof/`](STT/proof/) and in [`DTT/`](DTT/) respectively.
+The folder [`STT/`](STT/) contains an earlier development, for simply typed theories (Gödel's System T with products and a unit type), with its own technical report ([`STT/proof/doc.tex`](STT/proof/doc.tex), built with `latexmk -pdf doc.tex` in [`STT/proof/`](STT/proof/)) and its complete formalisation in Rocq ([`STT/rocq/`](STT/rocq/)); see [`STT/README.md`](STT/README.md).
+It was worked out first.
+Its proof rests on a larger rewriting theory: the confluence of β-reduction and unrestricted η-expansion, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and weak head factorisation.
+We then generalised the technique to dependent type theory, and then simplified it a lot, which gave the current development: it only follows weak head reduction along β-steps and η-steps, and needs neither confluence nor η-postponement.
+Section 9 of the report compares the two developments.
+The dependent versions of confluence and η-postponement, which the current proof no longer needs, are kept in [`rocq/theories/Extra/`](rocq/theories/Extra/) (see below).
+
+## Building the formalisation
+
+The formalisation uses Rocq 9.0 and its standard library.
+
+```
+cd rocq
+make
+```
+
+The HTML documentation of the formalisation is generated in `rocq/doc/coqdoc/` by `make coqdoc` in `rocq/`.
+The report links its definitions and results to the formalisation: by default to the sources on GitHub, and, if `\rocqlinkmode` is set to `coqdoc` in [`doc.tex`](doc.tex), to this HTML documentation, which then has to be generated first.
+
+It contains no axioms and no admitted lemmas: [`Instances.v`](rocq/theories/Instances.v) ends with `Print Assumptions` for the main results.
+The files [`Ast.v`](rocq/theories/autosubst/Ast.v), [`core.v`](rocq/theories/autosubst/core.v) and [`unscoped.v`](rocq/theories/autosubst/unscoped.v) are generated by [Autosubst](https://github.com/uds-psl/autosubst-ocaml) (branch `rocq-9.0`) from the signature [`Ast.sig`](rocq/theories/autosubst/Ast.sig), and are committed, so Autosubst is only needed to regenerate them (`make autosubst AUTOSUBST=<path to autosubst>`).
+
+The formalisation of the type system and of its basic metatheory ([`Typing.v`](rocq/theories/Typing.v) and [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v)) is adapted from the [typed-confluence](https://github.com/thiagofelicissimo/typed-confluence) project.
+
+## From the paper to the formalisation
+
+The formalisation follows the paper closely, with the following differences in presentation.
+
+- **Order.** The files follow the dependencies of the proofs, which differ from the order of the paper. The paper defines weak head reduction and the algorithm in Section 3, and proves the completeness of the algorithm and its consequences in Section 4 from the key lemma (Lemma 4.4), which is proved in Sections 5 to 7. In the formalisation, the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma in [`WeakHeadNormalForms.v`](rocq/theories/WeakHeadNormalForms.v), and the algorithm and the proofs of Section 4 come last, in [`Algorithm.v`](rocq/theories/Algorithm.v). Accordingly, weak head reduction (Definition 3.1) is defined in [`WeakHeadFactorisation.v`](rocq/theories/WeakHeadFactorisation.v), negative types (Definition 4.1) in [`NegativeTypes.v`](rocq/theories/NegativeTypes.v).
+- **Variables.** The formalisation uses de Bruijn indices, with substitutions generated by Autosubst. Contexts are lists of pairs `(l , A)` of a level and a type, the most recent one first. The arguments of the paper about fresh variables and α-equivalence therefore disappear.
+- **Universe levels.** The formalisation is parametrised by the universe levels, as in the level structures of Definition 2.1 and Remark 2.2: every file except the generic ones is a functor `Make` over the interface `Levels` of [`Levels.v`](rocq/theories/Levels.v), which provides a type `level`, the level `lzero` of `ℕ`, a successor `lsucc` and a function `lmax`, with the injectivity of `lsucc`. Each functor includes the one of the previous file, so `Algorithm.Make` contains the whole development. [`Instances.v`](rocq/theories/Instances.v) instantiates it with the levels of the paper (natural numbers, `DTTNat`) and with a single level (type-in-type, `DTTTypeInType`).
+- **Levels and judgements.** The level `l⁺` of the paper is `lsucc l`, `i ∨ j` is `lmax i j`, `0` is `lzero`, and the universe `U_l` is `Sort l`. The judgements are written `Γ ⊢< l > t : A` and `Γ ⊢< l > t ≡ u : A`, and the typed relations of the paper similarly, for instance `Γ ⊢< l > t ⇛η u : A` and `Γ ⊢nf< l > v : A` (long normal forms).
+- **Binders.** In `Pi i j A B`, `lam i j A B t`, `app i j A B t u`, `Sigma i j A B`, `pair i j A B a b`, `pi1 i j A B t` and `pi2 i j A B t`, the annotation `B` (and the body `t` of an abstraction) is below a binder. In `rec l P n a b`, the motive `P` has one bound variable, and the step case `b` has two: the index `var 1 : ℕ` and the result of the recursive call `var 0`. The paper's `b[m/x, r/y]` is `b <[ r .: m .. ]`, and `P[suc x/z]` is `P <[ psucc ]`.
+- **Injectivity.** Hypothesis 2.8 is the type class `Injectivity`, of which the results that use it take an instance as argument.
+- **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.6, is not stated as such. It is used through the congruence rules of the reflexive-symmetric-transitive closure of βη-reduction (`rstc_*` in [`BetaEta.v`](rocq/theories/BetaEta.v)), which give the composition of steps used in the proof of Lemma 5.10. The premises of Definition 2.6 are therefore implicit.
+- **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for Lemma 5.12, with one inversion lemma for each constructor, on the source (`pc_*_inv`) and on the target (`pc_*_inv_r`).
+- **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
+- **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 7.3, the annotations of the result are those of the original elimination if `H` is empty, and the components of an element of `H` otherwise; `app_etas_w_conv` and its variants deduce that they are convertible to the components of the type.
+- **Parallel reductions with sizes.** In Section 6, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 6.3 are weighted counts `occ e t`, so that they can be pushed under binders.
+- **The algorithm.** The four judgements of Definition 3.2 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation is written `t ↘w u` (`red_w_nf`); the reflexive closure of weak head reduction, in Lemmas 7.2 and 7.7, is written `t →w= u`. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+
+The following table links the definitions and results of the paper to the formalisation.
+Line numbers refer to the current version of the files.
+
+| Paper | Formalisation |
+| --- | --- |
+| **Section 2: the type system** | |
+| Definition 2.1 (level structures) | [`Levels`](rocq/theories/Levels.v#L12) |
+| Definition 2.1 (terms and contexts) | [`autosubst/Ast.sig`](rocq/theories/autosubst/Ast.sig), [`ctx`](rocq/theories/Typing.v#L35) |
+| Remark 2.2 (level structures: natural numbers and type-in-type) | [`NatLevels`](rocq/theories/Instances.v#L13), [`DTTNat`](rocq/theories/Instances.v#L22), [`TypeInType`](rocq/theories/Instances.v#L26), [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Definition 2.3 (typing and conversion) | [`varty`](rocq/theories/Typing.v#L47), [`typing`](rocq/theories/Typing.v#L56), [`ConvCtx`](rocq/theories/Typing.v#L371) |
+| Proposition 2.5(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L305), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L315) |
+| Proposition 2.5(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L453), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L959) |
+| Proposition 2.5(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L998), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L1007) |
+| Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L189), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L943), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L929), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L936) |
+| Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L1018), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1106) |
+| Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1121), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1136) |
+| Definition 2.7 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
+| Hypothesis 2.8 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
+| **Section 3: type-directed normalisation** | |
+| Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L25) |
+| Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L437), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L465) |
+| Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadFactorisation.v#L724), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L727), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L732), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L769), [`wnf_whnf`](rocq/theories/WeakHeadFactorisation.v#L858), [`pred_iota_star_whnf`](rocq/theories/WeakHeadFactorisation.v#L842) |
+| Definition 3.2 (normalisation algorithm) | [`whnf_ntype`](rocq/theories/Algorithm.v#L30), [`algo`](rocq/theories/Algorithm.v#L38) |
+| Definition 3.3 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
+| Definition 3.5 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
+| Proposition 3.6 | [`erase_nf_ne`](rocq/theories/Erasure.v#L83), [`erase_nf`](rocq/theories/Erasure.v#L256), [`erase_ne`](rocq/theories/Erasure.v#L266) |
+| **Section 4: completeness of the algorithm** | |
+| Definition 4.1 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
+| Definition 4.2 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L45), [`head_cmp`](rocq/theories/HeadComparison.v#L85), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L121) |
+| Lemma 4.3 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L144), [`spine_cmp_sym`](rocq/theories/HeadComparison.v#L151), [`spine_cmp_trans`](rocq/theories/HeadComparison.v#L174), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L204), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L256), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L266), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L275), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L222), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L231), [`canonical_conv_sound`](rocq/theories/HeadComparison.v#L242), [`head_cmp_sym`](rocq/theories/HeadComparison.v#L286), [`head_cmp_trans`](rocq/theories/HeadComparison.v#L308), [`head_cmp_sound`](rocq/theories/HeadComparison.v#L342) |
+| Lemma 4.4 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/WeakHeadNormalForms.v#L965) |
+| Instances of Lemma 4.4 used in Theorem 4.9 | [`canonical_whnf`](rocq/theories/Algorithm.v#L151), [`zero_whnf`](rocq/theories/Algorithm.v#L169), [`succ_whnf`](rocq/theories/Algorithm.v#L182), [`spine_whnf`](rocq/theories/Algorithm.v#L195) |
+| Corollary 4.5 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L1024), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L1040) |
+| Lemma 4.6 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadNormalForms.v#L464), [`red_w_star_conv`](rocq/theories/WeakHeadNormalForms.v#L792) |
+| Lemma 4.7 (soundness of the algorithm) | [`wnf_typed`](rocq/theories/Algorithm.v#L604), [`whnf_ntype_pos_or_spine`](rocq/theories/Algorithm.v#L632), [`algo_sound_gen`](rocq/theories/Algorithm.v#L648), [`algo_sound`](rocq/theories/Algorithm.v#L901) |
+| Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L929) |
+| Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L302), [`algo_complete`](rocq/theories/Algorithm.v#L576) |
+| Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
+| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1053) |
+| Corollary 4.12 | [`erasure_conv`](rocq/theories/Algorithm.v#L1068) |
+| Corollary 4.13 (reduction-free normalisation implies algorithmic normalisation) | [`algo_total`](rocq/theories/Algorithm.v#L1081) |
+| Corollary 4.14 (deciding conversion) | [`decide_conversion`](rocq/theories/Algorithm.v#L1108) |
+| **Section 5: reduction** | |
+| Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
+| Definition 5.2 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
+| Lemma 5.3 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L82) |
+| Definition 5.5 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L134), [`neg_forms`](rocq/theories/NegativeTypes.v#L140) |
+| Lemma 5.6 (properties of iterated expansions) | [`etas_app`](rocq/theories/NegativeTypes.v#L145), [`etas_subst`](rocq/theories/NegativeTypes.v#L152), [`neg_forms_subst`](rocq/theories/NegativeTypes.v#L174), [`etas_typing`](rocq/theories/NegativeTypes.v#L185) |
+| Definition 5.7 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L102) |
+| Lemma 5.8 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L197), [`peta_conv_sound`](rocq/theories/Reduction.v#L206), [`peta_ren`](rocq/theories/Reduction.v#L293), [`peta_conv_ctx`](rocq/theories/Reduction.v#L323) |
+| Definition 5.9 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
+| Lemma 5.10 (conversion equals βη-equality) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L366), [`conv_convr`](rocq/theories/BetaEta.v#L427) |
+| Lemma 5.11 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L266), [`peta_stack`](rocq/theories/ParallelEta.v#L308) |
+| Lemma 5.12 (inversion for ⇛η) | [`pcong`](rocq/theories/ParallelEta.v#L324), [`peta_inv`](rocq/theories/ParallelEta.v#L436) |
+| Lemma 5.13 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L158) |
+| Remark 5.14 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L548), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L560), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L572) |
+| Lemma 5.15 (basic properties of ⇛β) | [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L37), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L87), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L140) |
+| Lemma 5.16 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L277), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L319) |
+| **Section 6: weak head factorisation** | |
+| Definition 6.1 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L501) |
+| Lemma 6.2 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L531), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L549), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L566) |
+| Lemma 6.3 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L370), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L416) |
+| Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L591), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L663) |
+| Lemma 6.5 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L673) |
+| Lemma 6.6 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L688) |
+| Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L704) |
+| **Section 7: proof of the key lemma** | |
+| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L243) |
+| Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L264), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L287), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L310), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L327), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L341), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L359) |
+| Lemma 7.2 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/WeakHeadNormalForms.v#L78), [`w_pbeta_star`](rocq/theories/WeakHeadNormalForms.v#L153) |
+| Lemma 7.3 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/WeakHeadNormalForms.v#L175), [`pi1_etas_w`](rocq/theories/WeakHeadNormalForms.v#L192), [`pi2_etas_w`](rocq/theories/WeakHeadNormalForms.v#L207), [`app_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L405), [`pi1_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L424), [`pi2_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L443) |
+| Lemma 7.4 (commutation of →w and ⇛η) | [`peta_w`](rocq/theories/WeakHeadNormalForms.v#L480) |
+| Lemma 7.5 (expansions of spines) | [`spine_expansions`](rocq/theories/WeakHeadNormalForms.v#L601) |
+| Lemma 7.6 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/WeakHeadNormalForms.v#L651) |
+| Lemma 7.7 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
+| Lemma 7.8 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L945) |
+| **Section 8.1 (bonus): injectivity of spines at non-negative types** | |
+| Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
+
+The remarks of the paper, and the claims made in passing in the text, are not formalised.
+The hypothesis of Corollaries 4.13 and 4.14 (reduction-free normalisation) is taken as an assumption.
+
+## Extra results
+
+The folder [`rocq/theories/Extra/`](rocq/theories/Extra/) contains results which are not used by the report: the confluence of βη-reduction and the Church–Rosser property ([`Confluence.v`](rocq/theories/Extra/Confluence.v)), and the postponement of η-expansions after β-reductions, up to annotation irrelevance, including towards a long normal form ([`Postponement.v`](rocq/theories/Extra/Postponement.v)).
+We include them because we find them interesting in their own right: an earlier version of the proof relied on them, before we found the shorter proof of the report, which needs neither.
+They are stated for the parallel reductions of Section 5, and described, with a table of the results, in [`rocq/theories/Extra/README.md`](rocq/theories/Extra/README.md).

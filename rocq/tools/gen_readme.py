@@ -1,6 +1,6 @@
-"""Generates the README of DTT, with the table linking the paper and the formalisation.
+"""Generates the README of the repository, with the table linking the paper and the formalisation.
 
-Run from the DTT directory: python3 rocq/tools/gen_readme.py > README.md
+Run from the root of the repository: python3 rocq/tools/gen_readme.py > README.md
 """
 import re, sys
 

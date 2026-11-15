@@ -1,8 +1,9 @@
 """Generates rocqlinks.tex, the table used by the macro \\rocq of the report to link
 paper items to the declarations of the formalisation.
 
-Run from the DTT directory: python3 rocq/tools/gen_links.py > rocqlinks.tex
-For each top-level declaration of rocq/theories, it emits
+Run from the root of the repository: python3 rocq/tools/gen_links.py > rocqlinks.tex
+For each top-level declaration of rocq/theories, except the extra results of
+rocq/theories/Extra, which the report does not use, it emits
   \\rocqentry{name}{module}{anchor}{file}{line}
 where module is the coqdoc module name (DTT.File), anchor the coqdoc anchor (qualified by
 the enclosing modules, such as the functor Make of each file) and file and line locate the declaration in the source.
@@ -14,7 +15,8 @@ DECL = re.compile(r'^(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Propo
                   r'Fixpoint|Class|Module Type|Module|Notation)\s+([A-Za-z_][A-Za-z0-9_\']*)')
 
 entries = {}
-for dirpath, _, files in os.walk(ROOT):
+for dirpath, dirs, files in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d != 'Extra']
     for f in sorted(files):
         if not f.endswith('.v'):
             continue

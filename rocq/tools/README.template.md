@@ -1,10 +1,22 @@
-# From Reduction-Free Normalisation to the Certification of Normalisation Algorithms, in Dependent Type Theory
+# From Reduction-Free Normalisation to the Certification of Normalisation Algorithms
 
-This directory contains a technical report ([`doc.tex`](doc.tex)) and its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
+Proof assistants rely on type-directed normalisation algorithms, which compute weak head normal forms and η-expand at negative types. This project shows, by purely syntactic means and without assuming normalisation, that such an algorithm is correct as soon as the type theory enjoys *reduction-free* normalisation: if a term is convertible to an η-long β-normal form, then the algorithm terminates on it and returns this normal form. Reduction-free normalisation is the kind of property obtained by semantic methods, such as the algebraic approach to normalisation proofs, so the result connects these methods with the algorithms used in proof assistants.
 
-The report extends the development of the simply typed report ([`../STT`](../STT)) to a dependent type theory with typed conversion, a hierarchy of universes, dependent functions and pairs, a unit type and natural numbers.
+This repository contains a technical report ([`doc.tex`](doc.tex)), a standalone overview of its proof ([`nutshell.tex`](nutshell.tex)), and its complete formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)), which contains no axioms and no admitted lemmas.
+The report treats a dependent type theory with typed conversion, a hierarchy of universes, dependent functions and pairs, a unit type and natural numbers.
 Assuming injectivity and non-confusion of type formers, it shows, without assuming normalisation, that whenever a term is convertible to an η-long β-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form, up to the erasure of its annotations; consequently, conversion can be decided by normalising and comparing normal forms after erasing their annotations.
 Its proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion, and on the interaction of these reductions with weak head reduction; they do not use confluence.
+
+The report and the overview are built with `latexmk -pdf doc.tex` and `latexmk -pdf nutshell.tex`.
+
+## The simply typed development
+
+The folder [`STT/`](STT/) contains an earlier development, for simply typed theories (Gödel's System T with products and a unit type), with its own technical report ([`STT/proof/doc.tex`](STT/proof/doc.tex), built with `latexmk -pdf doc.tex` in [`STT/proof/`](STT/proof/)) and its complete formalisation in Rocq ([`STT/rocq/`](STT/rocq/)); see [`STT/README.md`](STT/README.md).
+It was worked out first.
+Its proof rests on a larger rewriting theory: the confluence of β-reduction and unrestricted η-expansion, η-postponement, the fact that the reducts of η-long β-normal forms β-reduce back to them, and weak head factorisation.
+We then generalised the technique to dependent type theory, and then simplified it a lot, which gave the current development: it only follows weak head reduction along β-steps and η-steps, and needs neither confluence nor η-postponement.
+Section 9 of the report compares the two developments.
+The dependent versions of confluence and η-postponement, which the current proof no longer needs, are kept in [`rocq/theories/Extra/`](rocq/theories/Extra/) (see below).
 
 ## Building the formalisation
 
