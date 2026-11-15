@@ -60,8 +60,8 @@ Line numbers refer to the current version of the files.
 | Hypothesis 2.8 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: type-directed normalisation** | |
 | Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L25) |
-| Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L435), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L463) |
-| Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadFactorisation.v#L722), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L725), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L730), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L767), [`wnf_whnf`](rocq/theories/WeakHeadFactorisation.v#L856), [`pred_iota_star_whnf`](rocq/theories/WeakHeadFactorisation.v#L840) |
+| Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L437), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L465) |
+| Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadFactorisation.v#L724), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L727), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L732), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L769), [`wnf_whnf`](rocq/theories/WeakHeadFactorisation.v#L858), [`pred_iota_star_whnf`](rocq/theories/WeakHeadFactorisation.v#L842) |
 | Definition 3.2 (normalisation algorithm) | [`whnf_ntype`](rocq/theories/Algorithm.v#L30), [`algo`](rocq/theories/Algorithm.v#L38) |
 | Definition 3.3 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
 | Definition 3.5 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
@@ -99,13 +99,13 @@ Line numbers refer to the current version of the files.
 | Lemma 5.15 (basic properties of ⇛β) | [`pred_beta_pi_inv`](rocq/theories/ParallelBeta.v#L37), [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L87), [`pred_beta_etas`](rocq/theories/ParallelBeta.v#L140) |
 | Lemma 5.16 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L277), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L319) |
 | **Section 6: weak head factorisation** | |
-| Definition 6.1 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L499) |
-| Lemma 6.2 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L529), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L547), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L564) |
-| Lemma 6.3 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L368), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L414) |
-| Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L589), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L661) |
-| Lemma 6.5 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L671) |
-| Lemma 6.6 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L686) |
-| Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L702) |
+| Definition 6.1 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L501) |
+| Lemma 6.2 | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L531), [`iota_inv`](rocq/theories/WeakHeadFactorisation.v#L549), [`pred_iota_star_inv`](rocq/theories/WeakHeadFactorisation.v#L566) |
+| Lemma 6.3 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L370), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L416) |
+| Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L591), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L663) |
+| Lemma 6.5 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L673) |
+| Lemma 6.6 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L688) |
+| Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L704) |
 | **Section 7: proof of the key lemma** | |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L243) |
 | Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L264), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L287), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L310), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L327), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L341), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L359) |

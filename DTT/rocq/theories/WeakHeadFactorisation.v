@@ -3,7 +3,9 @@
   This section only concerns β-reduction, and is untyped. It adapts the
   development of the simply typed report: annotations and arguments of type
   formers are treated like the other subterms that are not in weak head
-  position. *)
+  position. As in the paper, the proof follows the proof of head factorisation of
+  Accattoli, Faggian and Guerrieri (APLAS 2019, Section 4), whose indexed parallel
+  β-reduction is the size [k] of [t ⇛β u # k]. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
