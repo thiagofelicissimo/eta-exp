@@ -105,7 +105,7 @@ Line numbers refer to the current version of the files.
 | Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L589), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L661) |
 | Lemma 6.5 | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L671) |
 | Lemma 6.6 | [`pred_iota_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L686) |
-| Theorem 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L702) |
+| Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L702) |
 | **Section 7: proof of the key lemma** | |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/WeakHeadNormalForms.v#L243) |
 | Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L264), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L287), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L310), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L327), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L341), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L359) |

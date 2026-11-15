@@ -68,7 +68,7 @@ TABLE = [
   ('Lemma 6.4 (weak head factorisation of ⇛β)', [('WeakHeadFactorisation.v', 'w_factorisation_pbs'), ('WeakHeadFactorisation.v', 'w_factorisation_pred_beta')]),
   ('Lemma 6.5', [('WeakHeadFactorisation.v', 'pred_iota_red_w')]),
   ('Lemma 6.6', [('WeakHeadFactorisation.v', 'pred_iota_red_w_star')]),
-  ('Theorem 6.7 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_factorisation')]),
+  ('Proposition 6.7 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_factorisation')]),
   ('Section 7: proof of the key lemma', None),
   ('Weak head normal forms at non-negative types', [('WeakHeadNormalForms.v', 'whnf_nonneg')]),
   ('Lemma 7.1 (head comparison of reducts)', [('WeakHeadNormalForms.v', 'pbeta_spine_cmp'), ('WeakHeadNormalForms.v', 'pbeta_head_cmp'), ('WeakHeadNormalForms.v', 'pbeta_star_head_cmp'), ('WeakHeadNormalForms.v', 'peta_spine_cmp'), ('WeakHeadNormalForms.v', 'peta_head_cmp'), ('WeakHeadNormalForms.v', 'peta_star_head_cmp')]),

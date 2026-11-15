@@ -698,7 +698,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Theorem 6.7 *)
+(** Proposition 6.7 *)
 Theorem w_factorisation t u :
   t ⇛β* u →
   ∃ s, t →w* s ∧ s ⇛ι* u.

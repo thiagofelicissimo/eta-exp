@@ -1065,7 +1065,7 @@ We directly define parallel versions of both relations, which reduce or expand s
   \begin{tikzcd}[column sep=0.2em, row sep=2em, ampersand replacement=\&]
     \& \& \dn{lem:known-head-whnf}{key lemma} \& \& \\
     \dn{lem:conv-red}{conversion equals\\$\beta\eta$-equality} \arrow[urr]
-    \& \dn{thm:w-factorisation}{weak head\\factorisation} \arrow[ur]
+    \& \dn{prop:w-factorisation}{weak head\\factorisation} \arrow[ur]
     \& \dn{lem:w-pbeta}{commutation of\\$\red_{\mathsf{w}}$ and $\Redb$} \arrow[u]
     \& \dn{lem:w-eta-comm}{commutation of $\red_{\mathsf{w}}$\\and $\Rede$, to weak\\head normal forms} \arrow[ul]
     \& \dn{lem:w-eta-post}{postponement of $\Rede$\\after $\red_{\mathsf{w}}$, to weak\\head normal forms} \arrow[ull] \\
@@ -1510,9 +1510,9 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
   Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* a'$. By \cref{lem:iota-w}, $t \Redb a_1$, so by \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_1 \mathrel{\Red_\iota} a_1$ for some $t_1$, and we conclude by the induction hypothesis applied to $t_1 \mathrel{\Red_\iota} a_1 \red_{\mathsf{w}}^* a'$.
 \end{proof}
 
-\begin{theorem}[Weak head factorisation]\label{thm:w-factorisation} \rocq{w_factorisation}
+\begin{proposition}[Weak head factorisation]\label{prop:w-factorisation} \rocq{w_factorisation}
   If $t \Reddb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$.
-\end{theorem}
+\end{proposition}
 \begin{proof}
   We have $t \mathrel{\Red_\beta^n} u$ for some $n$. We proceed by induction on $n$. If $n = 0$, we take $s := t$.
   Otherwise, $t \Redb a \mathrel{\Red_\beta^{n-1}} u$, and by the induction hypothesis, $a \red_{\mathsf{w}}^* a' \mathrel{\Red_\iota^*} u$ for some $a'$.
@@ -1521,7 +1521,7 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
 \end{proof}
 
 \begin{remark}
-  The size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{thm:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
+  The size of a derivation of $t \Redb u$ is the length of a particular development of the redexes contracted by this derivation, and the induction measure is related to the finite developments theorem and to the indexed parallel reduction of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}. Similarly, the normalisation of leftmost-outermost reduction could be derived from \cref{prop:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
 \end{remark}
 
 \section{Proof of the key lemma}\label{sec:known-head}
@@ -1708,7 +1708,7 @@ We can now prove the key lemma, which we recall.
   Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$. There are four cases, depicted below, where the induction hypothesis is on the right of each diagram.
   \[
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{thm:w-factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{prop:w-factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
       s \arrow[r, Rightarrow, dashed, "\iota^*"'] & s_a
     \end{tikzcd}
     \quad
@@ -1728,7 +1728,7 @@ We can now prove the key lemma, which we recall.
     \end{tikzcd}
   \]
   \begin{itemize}
-    \item If $t \Redb a$, then $t \Reddb s_a$, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. By \cref{thm:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} s_a$ for some $s$. By \cref{lem:iota-basic}, applied along the principal arguments for spines, $s$ is a weak head normal form with the same constructor and levels as $s_a$, and since $s \Reddb s_a$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1) and \cref{lem:spine-cmp-basic}(2).
+    \item If $t \Redb a$, then $t \Reddb s_a$, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. By \cref{prop:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} s_a$ for some $s$. By \cref{lem:iota-basic}, applied along the principal arguments for spines, $s$ is a weak head normal form with the same constructor and levels as $s_a$, and since $s \Reddb s_a$ by \cref{lem:iota-basic}(1), $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1) and \cref{lem:spine-cmp-basic}(2).
     \item If $a \Redb t$, then by \cref{lem:w-pbeta}, $t \red_{\mathsf{w}}^* s$ and $s_a \Redb s$ for some $s$, which is a weak head normal form since $s_a$ is one, and $\Gamma \vdash s_a \sim s$ by \cref{lem:spine-cmp-reducts}(1).
     \item If $\Gamma \vdash_l a \Rede t : T$, then by \cref{lem:w-eta-comm}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s_a \sim s$.
     \item If $\Gamma \vdash_l t \Rede a : T$, then by \cref{lem:w-eta-post}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s \sim s_a$. \qedhere
