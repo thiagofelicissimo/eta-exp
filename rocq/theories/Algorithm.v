@@ -1,4 +1,4 @@
-(** * Type-directed normalisation and its completeness (Sections 3.2 and 4)
+(** * Algorithmic normalisation and its completeness (Sections 3.2 and 4)
 
   The algorithm is defined in Section 3 of the paper, and its completeness is proved in
   Section 4 from the key lemma (Lemma 4.4), which is proved in [WeakHeadNormalForms]. *)

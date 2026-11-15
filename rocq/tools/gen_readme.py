@@ -21,7 +21,7 @@ TABLE = [
   ('Proposition 2.5(6) (uniqueness of types)', [('BasicMetaTheory.v', 'var_unique'), ('BasicMetaTheory.v', 'type_sort_unique')]),
   ('Definition 2.7 (componentwise conversion)', [('Injectivity.v', 'canonical_conv')]),
   ('Hypothesis 2.8 (injectivity and non-confusion of type formers)', [('Injectivity.v', 'canonical'), ('Injectivity.v', 'is_neg_canonical'), ('Injectivity.v', 'Injectivity')]),
-  ('Section 3: type-directed normalisation', None),
+  ('Section 3: algorithmic normalisation', None),
   ('Weak head normal forms (Section 3.1)', [('HeadComparison.v', 'whnf')]),
   ('Definition 3.1 (weak head reduction)', [('WeakHeadFactorisation.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_pred_beta')]),
   ('Weak head normal forms have no weak head reduction step, and are unique (Section 3.1)', [('WeakHeadFactorisation.v', 'wnf'), ('WeakHeadFactorisation.v', 'red_w_nf'), ('WeakHeadFactorisation.v', 'red_w_det'), ('WeakHeadFactorisation.v', 'red_w_nf_det'), ('WeakHeadFactorisation.v', 'wnf_whnf'), ('WeakHeadFactorisation.v', 'pred_iota_star_whnf')]),

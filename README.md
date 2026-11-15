@@ -61,7 +61,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1121), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1136) |
 | Definition 2.7 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.8 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
-| **Section 3: type-directed normalisation** | |
+| **Section 3: algorithmic normalisation** | |
 | Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L25) |
 | Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L437), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L465) |
 | Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadFactorisation.v#L724), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L727), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L732), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L769), [`wnf_whnf`](rocq/theories/WeakHeadFactorisation.v#L858), [`pred_iota_star_whnf`](rocq/theories/WeakHeadFactorisation.v#L842) |
