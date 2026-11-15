@@ -1290,7 +1290,7 @@ The properties involving $\eta$-expansion only hold up to annotation irrelevance
 
 \subsection{Commutation with parallel $\beta$-reduction}
 
-The following lemma is the classical commutation of weak head reduction and parallel reduction.
+Weak head reduction commutes with parallel $\beta$-reduction. The proof is the same case analysis as for the diamond property of parallel reduction, but simpler, since a weak head step contracts a single redex.
 
 \begin{lemma}[Commutation of $\red_{\mathsf{w}}$ and $\Redb$]\label{lem:w-pbeta}
   If $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t \red_{\mathsf{w}}^{=} t'$ for some $t'$, where $\red_{\mathsf{w}}^{=}$ is the reflexive closure of $\red_{\mathsf{w}}$. Hence, if $a \red_{\mathsf{w}}^* s$ and $a \Redb t$, then $s \Redb t'$ and $t \red_{\mathsf{w}}^* t'$ for some $t'$.
