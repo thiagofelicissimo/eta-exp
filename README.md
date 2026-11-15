@@ -114,10 +114,10 @@ Line numbers refer to the current version of the files.
 | Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L264), [`pbeta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L287), [`pbeta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L310), [`peta_spine_cmp`](rocq/theories/WeakHeadNormalForms.v#L327), [`peta_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L341), [`peta_star_head_cmp`](rocq/theories/WeakHeadNormalForms.v#L359) |
 | Lemma 7.2 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/WeakHeadNormalForms.v#L78), [`w_pbeta_star`](rocq/theories/WeakHeadNormalForms.v#L153) |
 | Lemma 7.3 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/WeakHeadNormalForms.v#L175), [`pi1_etas_w`](rocq/theories/WeakHeadNormalForms.v#L192), [`pi2_etas_w`](rocq/theories/WeakHeadNormalForms.v#L207), [`app_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L405), [`pi1_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L424), [`pi2_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L443) |
-| Lemma 7.4 (commutation of →w and ⇛η) | [`peta_w`](rocq/theories/WeakHeadNormalForms.v#L480) |
+| Lemma 7.4 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/WeakHeadNormalForms.v#L480) |
 | Lemma 7.5 (expansions of spines) | [`spine_expansions`](rocq/theories/WeakHeadNormalForms.v#L601) |
 | Lemma 7.6 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/WeakHeadNormalForms.v#L651) |
-| Lemma 7.7 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
+| Lemma 7.7 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
 | Lemma 7.8 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L945) |
 | **Section 8.1 (bonus): injectivity of spines at non-negative types** | |
 | Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |

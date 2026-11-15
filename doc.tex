@@ -1603,11 +1603,11 @@ In this example, the redex created by the expansion is contracted by one weak he
 
 We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a type $\Pit{i}{j}{x}{A_0}{B_0}$, respectively $\Sigt{i}{j}{x}{A_0}{B_0}$, to which $A$ and $B$ are convertible: then $i' = i$, $j' = j$, and $A'$ and $B'$ are convertible to $A_0$ and $B_0$, by \cref{hyp:injectivity} if $\overline{\nu}$ is not empty. \rocq{app_etas_w_conv,pi1_etas_w_conv,pi2_etas_w_conv}
 
-\begin{lemma}[Commutation of $\red_{\mathsf{w}}$ and $\Rede$]\label{lem:peta-w} \rocq{peta_w}
+\begin{lemma}[Commutation of $\red_{\mathsf{w}}$ with congruence steps of $\Rede$]\label{lem:peta-w} \rocq{peta_w}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Redec c : T$. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
+      a \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, "\mathsf{w}"'] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
       a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'
     \end{tikzcd}
   \]
@@ -1664,11 +1664,11 @@ This fails at negative types, since a weak head normal form can be expanded at i
 
 Conversely, a weak head step of an expanded term comes from at most one weak head step of the original term: either it contracts a redex created by an expansion, and the original term does not move, or it is the expansion of a weak head step of the original term.
 
-\begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
+\begin{lemma}[Postponement of congruence steps of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Redec a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
+      t \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
       t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'
     \end{tikzcd}
   \]
