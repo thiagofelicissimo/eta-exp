@@ -1062,19 +1062,19 @@ We directly define parallel versions of both relations, which reduce or expand s
 \begin{figure}[t]
   \centering
   \newcommand{\dn}[2]{{\footnotesize\begin{tabular}{@{}c@{}}#2\\[-0.3ex](\cref{#1})\end{tabular}}}
-  \begin{tikzcd}[column sep=0.2em, row sep=2em, ampersand replacement=\&]
+  \begin{tikzcd}[column sep=1.2em, row sep=2em, ampersand replacement=\&]
     \& \& \dn{lem:known-head-whnf}{key lemma} \& \& \\
     \dn{lem:conv-red}{conversion equals\\$\beta\eta$-equality} \arrow[urr]
-    \& \dn{prop:w-factorisation}{weak head\\factorisation} \arrow[ur]
-    \& \dn{lem:w-pbeta}{commutation of\\$\red_{\mathsf{w}}$ and $\Redb$} \arrow[u]
-    \& \dn{lem:w-eta-comm}{commutation of $\red_{\mathsf{w}}$\\and $\Rede$, to weak\\head normal forms} \arrow[ul]
-    \& \dn{lem:w-eta-post}{postponement of $\Rede$\\after $\red_{\mathsf{w}}$, to weak\\head normal forms} \arrow[ull] \\
-    \& \dn{lem:w-factorisation}{weak head\\factorisation of $\Redb$} \arrow[u]
+    \& \dn{prop:w-factorisation}{factorisation} \arrow[ur]
+    \& \dn{lem:w-pbeta}{commutation\\with $\Redb$} \arrow[u]
+    \& \dn{lem:w-eta-comm}{commutation\\with $\Rede$} \arrow[ul]
+    \& \dn{lem:w-eta-post}{postponement\\of $\Rede$} \arrow[ull] \\
+    \& \dn{lem:w-factorisation}{factorisation\\of $\Redb$} \arrow[u]
     \& \dn{lem:spine-expansions}{expansions\\of spines} \arrow[ur]
-    \& \dn{lem:peta-w}{commutation of\\$\red_{\mathsf{w}}$ and $\Rede$} \arrow[u]
-    \& \dn{lem:w-peta}{postponement of\\$\Rede$ after $\red_{\mathsf{w}}$} \arrow[u] \\
+    \& \dn{lem:peta-w}{one-step\\commutation} \arrow[u]
+    \& \dn{lem:w-peta}{one-step\\postponement} \arrow[u] \\
     \& \dn{lem:subst-size}{substitution\\with size} \arrow[u]
-    \& \& \dn{lem:w-etas}{eliminations of\\iterated expansions} \arrow[u] \arrow[ul]
+    \& \& \dn{lem:w-etas}{eliminations\\of expansions} \arrow[u] \arrow[ul]
     \& \dn{lem:peta-inversion}{inversion\\for $\Rede$} \arrow[u] \arrow[ul]
   \end{tikzcd}
   \caption{The main dependencies of the proof of the key lemma.}\label{fig:deps}
