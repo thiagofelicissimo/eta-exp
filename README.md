@@ -81,9 +81,8 @@ Line numbers refer to the current version of the files.
 | Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L929) |
 | Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L302), [`algo_complete`](rocq/theories/Algorithm.v#L576) |
 | Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L35) |
-| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1053) |
-| Corollary 4.12 | [`erasure_conv`](rocq/theories/Algorithm.v#L1068) |
-| Corollary 4.13 (normalisation by the algorithm and decidability of conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1081), [`decide_conversion`](rocq/theories/Algorithm.v#L1102) |
+| Corollary 4.11 (uniqueness of η-long β-normal forms), and comparison after erasure | [`long_unique`](rocq/theories/Algorithm.v#L1053), [`erasure_conv`](rocq/theories/Algorithm.v#L1069) |
+| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1082), [`decide_conversion`](rocq/theories/Algorithm.v#L1103) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Definition 5.2 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
@@ -122,7 +121,7 @@ Line numbers refer to the current version of the files.
 | Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollary 4.13 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollary 4.12 (reduction-free normalisation) is taken as an assumption.
 
 ## Extra results
 

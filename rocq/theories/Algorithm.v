@@ -1064,7 +1064,8 @@ Proof.
   congruence.
 Qed.
 
-(** Corollary 4.12 *)
+(** Long normal forms of the same type are convertible if and only if they have the
+  same erasure (Section 4.5, after Corollary 4.11). *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1077,7 +1078,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 4.13(1) *)
+(** Normalisation by the algorithm, used in the proof of Corollary 4.12. *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1098,7 +1099,7 @@ Proof.
   - assumption.
 Qed.
 
-(** Corollary 4.13(2) *)
+(** Corollary 4.12 *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,

@@ -161,7 +161,7 @@ Our only assumption is \emph{injectivity and non-confusion of type formers} (\cr
 We use it throughout, to relate the annotations of the terms that interact, such as an introduction and the elimination or the negative canonical type it meets, and we always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''. Some results hold without it, such as weak head factorisation.
 
 \paragraph{Main result.}
-We define a type-directed normalisation algorithm as a judgement $\nf{\Gamma}{t}{v}{T}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $T$ returning $v$ (\cref{sec:algorithm}). Assuming injectivity and non-confusion of type formers, we show that it is \emph{complete} (\cref{thm:algorithm}): if $t$ is convertible to an $\eta$-long $\beta$-normal form $u$ at type $T$, then the algorithm terminates on $t$ and returns $u$, up to the conversion of the type annotations of $u$. It is also sound and deterministic, so that reduction-free normalisation implies that the algorithm computes the normal form of every term (\cref{cor:algorithm-total}(1)), and that conversion can be decided by normalising and comparing the results after erasing their annotations (\cref{cor:algorithm-total}(2)).
+We define a type-directed normalisation algorithm as a judgement $\nf{\Gamma}{t}{v}{T}$, whose derivations correspond to terminating runs of the algorithm on $t$ at type $T$ returning $v$ (\cref{sec:algorithm}). Assuming injectivity and non-confusion of type formers, we show that it is \emph{complete} (\cref{thm:algorithm}): if $t$ is convertible to an $\eta$-long $\beta$-normal form $u$ at type $T$, then the algorithm terminates on $t$ and returns $u$, up to the conversion of the type annotations of $u$. It is also sound and deterministic, so that reduction-free normalisation implies that the algorithm computes the normal form of every term, and that conversion can be decided by normalising and comparing the results after erasing their annotations (\cref{cor:decide-conversion}).
 The proof does not use any normalisation argument, and in particular we never assume strong normalisation.
 The type theory is parametrised by an abstract structure of universe levels, which includes both the usual hierarchy indexed by natural numbers and a single universe containing itself (type-in-type). Because our method does not rely on normalisation, it applies to type-in-type, for which normalisation fails, and shows that the algorithm terminates on the terms that have an $\eta$-long $\beta$-normal form (\cref{rem:type-in-type}).
 
@@ -760,7 +760,7 @@ For instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}A'.\,x$, where $A' := (\la
 
 \subsection{Comparing long normal forms up to erasure}\label{sec:erasure}
 
-We now show that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations. Together with the uniqueness of long normal forms up to erasure (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm and to compare the results syntactically, after erasure (\cref{cor:algorithm-total}(2)). This also justifies the later removal of these annotations from the syntax.
+We now show that two long normal forms of the same type are convertible as soon as they are equal after erasing their type and level annotations. Together with the uniqueness of long normal forms up to erasure (\cref{cor:long-unique}), this implies that, to decide the conversion of two terms, it suffices to normalise them with the algorithm and to compare the results syntactically, after erasure (\cref{cor:decide-conversion}). This also justifies the later removal of these annotations from the syntax.
 
 \begin{definition}[Erasure]\label{def:erasure} \rocq{erase}
   The \emph{erasure} $|t|$ of a term $t$ is obtained by removing its type and level annotations, that is, the type and level annotations of abstractions, applications, pairs and projections, and the level of $\tunitl{l}$, while keeping the levels of type formers and the motives of recursors, together with their levels: for instance,
@@ -1017,29 +1017,15 @@ Together with determinism, completeness shows that long normal forms are unique,
   By \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
 \end{proof}
 
-Together with \cref{prop:erasure}, uniqueness shows that long normal forms can be compared after erasure.
-
-\begin{corollary}\label{cor:erasure-conv} \rocq{erasure_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
-\end{corollary}
-\begin{proof}
-  If $|v| = |v'|$, then $v$ and $v'$ are convertible by \cref{prop:erasure}(1). Conversely, if they are convertible, then $|v| = |v'|$ by \cref{cor:long-unique}.
-\end{proof}
-
-Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms.
+Uniqueness cannot hold on the nose, since the annotations of long normal forms are arbitrary: for instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}(\lambda y.\,y)\,\Nat.\,x$ are distinct convertible long normal forms. Together with \cref{prop:erasure}(1), however, uniqueness shows that two long normal forms of the same type are convertible if and only if they have the same erasure. \rocq{erasure_conv}
 
 Finally, if the type system enjoys reduction-free normalisation, then the algorithm computes the normal form of every term, and conversion can be decided by normalising and comparing erasures.
 
-\begin{corollary}[Normalisation by the algorithm and decidability of conversion]\label{cor:algorithm-total} \rocq{algo_total,decide_conversion}
-  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$.
-  \begin{enumerate}
-    \item For every term $\Gamma \vdash_l t : T$, there is a unique $v$ such that $\nf{\Gamma}{t}{v}{T}$, and it is a long normal form convertible to $t$.
-    \item If moreover $\Gamma \vdash_l t' : T$ and $\nf{\Gamma}{t'}{v'}{T}$, then $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
-  \end{enumerate}
+\begin{corollary}[Deciding conversion]\label{cor:decide-conversion} \rocq{decide_conversion}
+  Assume \cref{hyp:injectivity}, and that every term $\Gamma \vdash_l u : U$ is convertible to a long normal form $\Gamma \vdashnf_l w : U$. Let $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t' : T$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. They are long normal forms convertible to $t$ and $t'$ respectively, and $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  (1) Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}. By \cref{lem:algorithm-soundness}, $v$ is a long normal form convertible to $t$.
-  (2) By (1), $v$ and $v'$ are long normal forms of type $T$ convertible to $t$ and $t'$, respectively. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, and we conclude by \cref{cor:erasure-conv}.
+  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique} and \cref{prop:erasure}(1), if and only if $|v| = |v'|$.
 \end{proof}
 
 \begin{remark}
@@ -1751,11 +1737,11 @@ The proof does not use confluence: the $\beta$-steps are handled by weak head fa
 
 \section{Bonus: from algorithmic normalisation to lazy conversion checking}\label{sec:lazy}
 
-Proof assistants do not decide conversion as in \cref{cor:algorithm-total}(2), by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute the weak head normal forms of the two terms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way. They thus fail as soon as they find diverging heads, without normalising the terms fully. Type-directed checkers $\eta$-expand both terms at negative types, whereas untyped ones only $\eta$-expand a term when it is compared to an introduction.
+Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute the weak head normal forms of the two terms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way. They thus fail as soon as they find diverging heads, without normalising the terms fully. Type-directed checkers $\eta$-expand both terms at negative types, whereas untyped ones only $\eta$-expand a term when it is compared to an introduction.
 
 Lennon-Bertrand~\cite{lennonbertrand2025certify} analyses the properties of a type theory that are needed to certify such checkers, that is, to show their \emph{positive soundness} (if the checker answers that two terms are convertible, they are), their \emph{negative soundness} (if it answers that they are not convertible, they are not) and their \emph{termination}. Besides the injectivity and non-confusion of type constructors, which are used for all three, he singles out two properties: an injectivity property of spines\footnote{Lennon-Bertrand calls spines \emph{neutral terms}, and their comparison \emph{neutral comparison}. In this report, neutral forms (\cref{def:long-nf}) are particular spines, whose arguments are long normal forms.}, for negative soundness, and \emph{deep normalisation}, a form of normalisation that follows the recursive structure of the checker, for termination.
 
-In this section, we argue that our results provide all these properties, at least for type-directed checkers. The injectivity and non-confusion of type constructors is \cref{hyp:injectivity}. In \cref{sec:spine-injectivity}, we prove the injectivity of spines needed by type-directed checkers. In \cref{sec:deep-normalisation}, we discuss informally how the normalisation algorithm of \cref{sec:algorithm} relates to deep normalisation: up to the order in which reduction and $\eta$-expansion are performed at negative types, the derivations of the algorithm are those of deep normalisation, so \cref{cor:algorithm-total}(1) gives what is needed for termination.
+In this section, we argue that our results provide all these properties, at least for type-directed checkers. The injectivity and non-confusion of type constructors is \cref{hyp:injectivity}. In \cref{sec:spine-injectivity}, we prove the injectivity of spines needed by type-directed checkers. In \cref{sec:deep-normalisation}, we discuss informally how the normalisation algorithm of \cref{sec:algorithm} relates to deep normalisation: up to the order in which reduction and $\eta$-expansion are performed at negative types, the derivations of the algorithm are those of deep normalisation, so \cref{cor:decide-conversion} gives what is needed for termination.
 
 \subsection{Injectivity of spines at non-negative types}\label{sec:spine-injectivity}
 
@@ -1779,7 +1765,7 @@ To show the termination of his type-directed checker, Lennon-Bertrand~\cite{lenn
 Up to the outputs, these clauses are the rules of \cref{def:algorithm}, with one difference: at a negative type, he reduces $t$ to a weak head normal form $s$ before $\eta$-expanding $s$, whereas our algorithm $\eta$-expands $t$ directly. (His system also has an empty type and identity types, but no unit types, and ours the converse.)
 
 \paragraph{Reversing the order of reduction and expansion.}
-If the checker $\eta$-expands terms at negative types directly, reducing only the type to a weak head normal form, as our algorithm does, then the corresponding variant of deep normalisation is exactly the existence of a derivation of \cref{def:algorithm}. By \cref{cor:algorithm-total}(1), assuming \cref{hyp:injectivity} and reduction-free normalisation, every well-typed term is thus deeply normalising in this variant, and since the termination proof of Lennon-Bertrand follows the recursion of the checker, it carries over to the modified checker.
+If the checker $\eta$-expands terms at negative types directly, reducing only the type to a weak head normal form, as our algorithm does, then the corresponding variant of deep normalisation is exactly the existence of a derivation of \cref{def:algorithm}. By \cref{cor:decide-conversion}, assuming \cref{hyp:injectivity} and reduction-free normalisation, every well-typed term is thus deeply normalising in this variant, and since the termination proof of Lennon-Bertrand follows the recursion of the checker, it carries over to the modified checker.
 
 \paragraph{Unit types.}
 The order only matters because of the unit types. Without them, if $\nf{\Gamma}{t}{v}{T}$, then $t$ has a weak head normal form, by induction on the derivation: at positive types, the rules compute it, and at negative types, the premise gives a weak head normal form for $\app{i}{j}{x}{A}{B}{t}{x}$ or $\proj{1}{i}{j}{x}{A}{B}{t}$, whose weak head reduction reduces $t$ until it is a weak head normal form. Hence, in the proof of \cref{thm:algorithm}, we can replace $t$ by its weak head normal form in the cases of abstractions and pairs, and obtain deep normalisation as it stands from reduction-free normalisation.
