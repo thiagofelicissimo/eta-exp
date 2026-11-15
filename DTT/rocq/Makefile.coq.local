@@ -1,0 +1,13 @@
+# HTML documentation of the formalisation: [make coqdoc] writes it to doc/coqdoc.
+COQDOCDIR = doc/coqdoc
+COQDOCHTMLFLAGS = -toc --toc-depth 0 --html --index indexpage --parse-comments -utf8
+
+coqdoc: $(GLOBFILES) $(VFILES)
+	$(SHOW)'COQDOC -d $(COQDOCDIR)'
+	$(HIDE)mkdir -p $(COQDOCDIR)
+	$(HIDE)$(COQDOC) $(COQDOCHTMLFLAGS) $(COQDOCLIBS) -d $(COQDOCDIR) $(VFILES)
+
+.PHONY: coqdoc
+
+clean::
+	$(HIDE)rm -rf $(COQDOCDIR)

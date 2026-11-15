@@ -46,3 +46,6 @@ DTT/rocq/.Makefile.coq.d
 
 # Old formalization, kept locally for reference only
 STT/rocq/old/
+
+# Rocq HTML documentation (make coqdoc in DTT/rocq)
+DTT/rocq/doc/
