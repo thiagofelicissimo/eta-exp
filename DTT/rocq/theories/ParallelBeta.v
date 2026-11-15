@@ -1,4 +1,4 @@
-(** * Parallel β-reduction (Section 6) *)
+(** * Parallel β-reduction (Section 4.7) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -16,9 +16,9 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Lemma 6.1 *)
+(** ** Lemma 4.16 *)
 
-(** Lemma 6.1(1): inversion on introductions and type formers. *)
+(** Lemma 4.16(1): inversion on introductions and type formers. *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -58,7 +58,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 6.1(2): substitution. *)
+(** Lemma 4.16(2): substitution. *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -126,7 +126,7 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 6.1(3): stacking. *)
+(** Lemma 4.16(3): stacking. *)
 
 Lemma pred_beta_eta h t t' :
   t ⇛β t' →
@@ -145,7 +145,7 @@ Proof.
   cbn. apply pred_beta_eta. assumption.
 Qed.
 
-(** ** Subject reduction (Lemma 6.2) *)
+(** ** Subject reduction (Lemma 4.17) *)
 
 Section SubjectReduction.
 
@@ -273,7 +273,7 @@ Proof.
   - eapply conv_pi2pair. all: assumption.
 Qed.
 
-(** Lemma 6.2 *)
+(** Lemma 4.17 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →
@@ -340,95 +340,5 @@ Qed.
 
 End SubjectReduction.
 
-
-(** ** Complete developments (Definition 6.3) *)
-
-Fixpoint cd (t : term) : term :=
-  match t with
-  | var x => var x
-  | Sort l => Sort l
-  | Pi i j A B => Pi i j (cd A) (cd B)
-  | lam i j A B t => lam i j (cd A) (cd B) (cd t)
-  | app i j A B (lam _ _ _ _ s) u => (cd s) <[ (cd u) .. ]
-  | app i j A B t u => app i j (cd A) (cd B) (cd t) (cd u)
-  | Sigma i j A B => Sigma i j (cd A) (cd B)
-  | pair i j A B a b => pair i j (cd A) (cd B) (cd a) (cd b)
-  | pi1 i j A B (pair _ _ _ _ a b) => cd a
-  | pi1 i j A B t => pi1 i j (cd A) (cd B) (cd t)
-  | pi2 i j A B (pair _ _ _ _ a b) => cd b
-  | pi2 i j A B t => pi2 i j (cd A) (cd B) (cd t)
-  | Unit l => Unit l
-  | star l => star l
-  | Nat => Nat
-  | zero => zero
-  | succ t => succ (cd t)
-  | rec l P zero a b => cd a
-  | rec l P (succ n) a b => (cd b) <[ (rec l (cd P) (cd n) (cd a) (cd b)) .: (cd n) .. ]
-  | rec l P n a b => rec l (cd P) (cd n) (cd a) (cd b)
-  end.
-
-Arguments cd t : simpl nomatch.
-
-(** ** Triangle property (Lemma 6.4) *)
-
-Theorem triangle t t' :
-  t ⇛β t' →
-  t' ⇛β cd t.
-Proof.
-  intros h. induction h.
-  all: try solve [ cbn ; first [ assumption | constructor ; assumption ] ].
-  - (* application *)
-    destruct t.
-    all: try solve [ cbn ; constructor ; assumption ].
-    apply pred_beta_lam_inv in h3 as (? & ? & s' & -> & _).
-    apply pred_beta_lam_inv in IHh3 as (? & ? & s'' & e & _ & _ & hs).
-    inversion e. subst.
-    cbn. constructor. all: assumption.
-  - (* first projection *)
-    destruct t.
-    all: try solve [ cbn ; constructor ; assumption ].
-    apply pred_beta_pair_inv in h3 as (? & ? & ? & ? & -> & _).
-    apply pred_beta_pair_inv in IHh3 as (? & ? & ? & ? & e & _ & _ & ? & ?).
-    inversion e. subst.
-    cbn. constructor. assumption.
-  - (* second projection *)
-    destruct t.
-    all: try solve [ cbn ; constructor ; assumption ].
-    apply pred_beta_pair_inv in h3 as (? & ? & ? & ? & -> & _).
-    apply pred_beta_pair_inv in IHh3 as (? & ? & ? & ? & e & _ & _ & ? & ?).
-    inversion e. subst.
-    cbn. constructor. assumption.
-  - (* recursor *)
-    destruct t.
-    all: try solve [ cbn ; constructor ; assumption ].
-    + apply pred_beta_atom_inv in h2. cbn in h2. subst.
-      cbn. constructor. assumption.
-    + apply pred_beta_succ_inv in h2 as (? & -> & _).
-      apply pred_beta_succ_inv in IHh2 as (? & e & ?).
-      inversion e. subst.
-      cbn. constructor. all: assumption.
-  - (* functional β *)
-    cbn. apply pred_beta_subst_one. all: assumption.
-  - (* second recursor β *)
-    cbn. apply pred_beta_subst_two. 1,2: assumption.
-    constructor. all: assumption.
-Qed.
-
-Corollary pred_beta_cd t :
-  t ⇛β cd t.
-Proof.
-  apply triangle. apply pred_beta_refl.
-Qed.
-
-(** ** Diamond property (Theorem 6.5) *)
-
-Theorem pred_beta_diamond t t1 t2 :
-  t ⇛β t1 →
-  t ⇛β t2 →
-  ∃ t3, t1 ⇛β t3 ∧ t2 ⇛β t3.
-Proof.
-  intros h1 h2.
-  exists (cd t). split. all: apply triangle. all: assumption.
-Qed.
 
 End Make.

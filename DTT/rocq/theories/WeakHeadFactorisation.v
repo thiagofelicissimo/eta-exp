@@ -1,4 +1,4 @@
-(** * Weak head factorisation (Section 12)
+(** * Weak head factorisation (Section 5)
 
   This section only concerns β-reduction, and is untyped. It adapts the
   development of the simply typed report: annotations and arguments of type
@@ -8,11 +8,11 @@
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require WeakHeadNormalForms.
+From DTT Require ParallelBeta.
 
 Module Make (Import L : Levels).
 
-Include WeakHeadNormalForms.Make L.
+Include ParallelBeta.Make L.
 
 
 Import ListNotations.
@@ -228,7 +228,7 @@ Qed.
 (** ** Parallel β-reduction with sizes
 
   [t ⇛β u # k] means that there is a derivation of [t ⇛β u] of size [k], in the sense
-  of Section 12.2. *)
+  of Section 5.2. *)
 
 Reserved Notation "t ⇛β u # k" (at level 70, u at next level, k at next level).
 
@@ -363,7 +363,7 @@ Ltac pbs_ih hσ :=
     destruct (IH _ _ _ hσ) as (k & d & hk) ; clear IH
   end.
 
-(** Substitution with size (Lemma 12.4). The sizes of the derivations relating the
+(** Substitution with size (Lemma 5.4). The sizes of the derivations relating the
   values of the substitutions are given by [e]. *)
 Theorem pbs_subst σ τ e t t' k :
   t ⇛β t' # k →
@@ -428,7 +428,7 @@ Proof.
   - rewrite <- (occ_zero t') at 1. apply occ_ext. intros []. all: reflexivity.
 Qed.
 
-(** ** Weak head reduction (Definition 12.1) *)
+(** ** Weak head reduction (Definition 5.1) *)
 
 Reserved Notation "t →w u" (at level 70).
 
@@ -492,7 +492,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Internal parallel reduction (Definition 12.2) *)
+(** ** Internal parallel reduction (Definition 5.2) *)
 
 Reserved Notation "t ⇛ι u" (at level 70).
 
@@ -525,7 +525,7 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 12.3(1) *)
+(** Lemma 5.3(1) *)
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
   t ⇛β u.
@@ -543,7 +543,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 12.3(2) *)
+(** Lemma 5.3(2) *)
 Definition iota_inv (s u : term) : Prop :=
   match u with
   | var _ | Sort _ | Unit _ | star _ | Nat | zero => s = u
@@ -585,7 +585,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Lemma 12.5, by induction on the size of the derivation and then on its height. *)
+(** Lemma 5.5, by induction on the size of the derivation and then on its height. *)
 Lemma w_factorisation_pbs k :
   ∀ t u j,
     t ⇛β u # j →
@@ -667,7 +667,7 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 12.6 *)
+(** Lemma 5.6 *)
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
   s →w s' →
@@ -682,7 +682,7 @@ Proof.
   all: econstructor. all: eauto.
 Qed.
 
-(** Lemma 12.7 *)
+(** Lemma 5.7 *)
 Lemma pred_iota_red_w_star t a a' :
   t ⇛ι a →
   a →w* a' →
@@ -698,7 +698,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Theorem 12.8 *)
+(** Theorem 5.8 *)
 Theorem w_factorisation t u :
   t ⇛β* u →
   ∃ s, t →w* s ∧ s ⇛ι* u.
@@ -712,6 +712,159 @@ Proof.
     + eapply rt_trans. all: eassumption.
     + eapply rt_trans. 2: eassumption.
       apply rt_step. assumption.
+Qed.
+
+(** ** Weak head normal forms and weak head normalisation
+
+  Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
+  has no [→w]-step. Weak head reduction is deterministic, so weak head normal forms are
+  unique, and the weak head normal forms of Section 3.3 have no [→w]-step. *)
+Definition wnf (t : term) : Prop :=
+  ∀ c, ¬ t →w c.
+
+Definition red_w_nf (t u : term) : Prop :=
+  t →w* u ∧ wnf u.
+
+Notation "t ↘w u" := (red_w_nf t u) (at level 70).
+
+Lemma red_w_det t a b :
+  t →w a →
+  t →w b →
+  a = b.
+Proof.
+  intros h1. induction h1 in b |- *. all: intros h2. all: inversion h2. all: subst.
+  all: try reflexivity.
+  all: try solve [ match goal with h : _ →w _ |- _ => solve [ inversion h ] end ].
+  all: f_equal. all: auto.
+Qed.
+
+Lemma whnf_refl C C' :
+  (∀ C'', ¬ C →w C'') →
+  C →w* C' →
+  C' = C.
+Proof.
+  intros hC h. apply clos_rt_rt1n_iff in h. destruct h as [| y z h1 _].
+  - reflexivity.
+  - exfalso. eapply hC. eassumption.
+Qed.
+
+Lemma whnf_unique t a b :
+  t →w* a →
+  t →w* b →
+  (∀ c, ¬ a →w c) →
+  (∀ c, ¬ b →w c) →
+  a = b.
+Proof.
+  intros ha. apply clos_rt_rt1n_iff in ha.
+  induction ha as [t | t t1 a h1 h ih] in b |- *. all: intros hb na nb.
+  - symmetry. eapply whnf_refl. all: eassumption.
+  - apply clos_rt_rt1n_iff in hb. destruct hb as [| t2 b h2 hb].
+    + exfalso. eapply nb. eassumption.
+    + pose proof (red_w_det _ _ _ h1 h2). subst.
+      apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
+Qed.
+
+Lemma red_w_nf_det t a b :
+  t ↘w a →
+  t ↘w b →
+  a = b.
+Proof.
+  intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
+Qed.
+
+(** ** Weak head reduction of shapes and spines *)
+
+Lemma pred_iota_star_shape s u :
+  s ⇛ι* u →
+  shape s = shape u.
+Proof.
+  intros h. induction h as [s u h | | ]. 2: reflexivity.
+  - destruct h. all: reflexivity.
+  - congruence.
+Qed.
+
+Lemma shape_red_w C C' s :
+  shape C = Some s →
+  ¬ C →w C'.
+Proof.
+  intros e h. destruct h. all: discriminate.
+Qed.
+
+Lemma spine_red_w C C' :
+  spine C →
+  ¬ C →w C'.
+Proof.
+  intros h. induction h in C' |- *. all: intros hw. all: inversion hw. all: subst.
+  all: try solve [ inversion h ].
+  all: eapply IHh ; eassumption.
+Qed.
+
+Lemma wnf_zero : wnf zero.
+Proof.
+  intros c h. inversion h.
+Qed.
+
+Lemma wnf_succ m : wnf (succ m).
+Proof.
+  intros c h. inversion h.
+Qed.
+
+Lemma wnf_shape t s :
+  shape t = Some s →
+  wnf t.
+Proof.
+  intros e c. eapply shape_red_w. eassumption.
+Qed.
+
+Lemma wnf_spine t :
+  spine t →
+  wnf t.
+Proof.
+  intros h c. apply spine_red_w. assumption.
+Qed.
+
+Lemma pred_iota_star_spine s u :
+  s ⇛ι* u →
+  spine u →
+  spine s.
+Proof.
+  intros h hu. induction hu in s, h |- *.
+  all: apply pred_iota_star_inv in h ; cbn in h.
+  - subst. constructor.
+  - destruct h as (? & ? & ? & ? & -> & _ & _ & h & _). constructor. auto.
+  - destruct h as (? & ? & ? & -> & _ & _ & h). constructor. auto.
+  - destruct h as (? & ? & ? & -> & _ & _ & h). constructor. auto.
+  - destruct h as (? & ? & ? & ? & -> & _ & h & _). constructor. auto.
+Qed.
+
+Lemma pred_iota_star_whnf s u :
+  s ⇛ι* u →
+  whnf u →
+  whnf s.
+Proof.
+  intros h hu. destruct hu as [C hC | | | | | | t hs].
+  - apply whnf_can. destruct (canonical_shape _ hC) as (sh & e).
+    eapply shape_canonical. rewrite (pred_iota_star_shape _ _ h). exact e.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & -> & _). apply whnf_lam.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & ? & -> & _). apply whnf_pair.
+  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_star.
+  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_zero.
+  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & -> & _). apply whnf_succ.
+  - apply whnf_ne. eapply pred_iota_star_spine. all: eassumption.
+Qed.
+
+Lemma wnf_whnf t :
+  whnf t →
+  wnf t.
+Proof.
+  intros h. destruct h as [C hC | | | | | | t hs].
+  - destruct (canonical_shape _ hC) as (sh & e). eapply wnf_shape. eassumption.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - apply wnf_zero.
+  - apply wnf_succ.
+  - apply wnf_spine. assumption.
 Qed.
 
 End Make.

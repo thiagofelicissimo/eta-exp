@@ -1,4 +1,4 @@
-(** * Parallel η-expansion (Section 5) *)
+(** * Parallel η-expansion (Section 4.6) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators Operators_Properties.
@@ -17,7 +17,13 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Substitution (Lemma 5.4) *)
+Lemma ren_up_subst_var0 s :
+  (up_ren S ⋅ s) <[ (var 0) .. ] = s.
+Proof.
+  rasimpl. apply subst_var0_shift.
+Qed.
+
+(** ** Substitution (Lemma 4.14) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)
 Reserved Notation "Γ ⊢s σ ⇛η τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -145,7 +151,10 @@ Ltac peta_subst_ih :=
     eapply meta_conv_peta ; [ eapply IH ; eauto with binders | eqtac ]
   end.
 
-(** Lemma 5.4 *)
+Ltac peta_subst_conv :=
+  eapply subst_conv ; [ eauto with binders | eauto with binders | eassumption | try reflexivity ].
+
+(** Lemma 4.14 *)
 Lemma peta_subst Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ σ τ,
@@ -153,12 +162,12 @@ Lemma peta_subst Γ l t u T :
     Δ ⊢s σ ⇛η τ : Γ →
     Δ ⊢< l > t <[ σ ] ⇛η u <[ τ ] : T <[ σ ].
 Proof.
-  induction 1 ; intros Δ σ τ hΔ hσ ; peta_typing ; cbn.
+  induction 1 ; intros Δ σ τ hΔ hσ ; peta_typing ; conv_typing ; cbn.
   all: pose proof (PSubst_conv _ _ _ _ hσ).
   all: pose proof (PSubst_typing _ _ _ _ hσ).
   all: try solve [ eauto using varty_ps_subst ].
   all: try solve [ econstructor ; eauto ].
-  all: try solve [ eapply meta_conv_peta ; [ econstructor ; peta_subst_ih | eqtac ] ].
+  all: try solve [ eapply meta_conv_peta ; [ econstructor ; first [ peta_subst_ih | peta_subst_conv ] | eqtac ] ].
   - assert (⊢ Δ ,, (lzero , Nat)) by eauto using ctx_cons, typing.
     assert (Δ ,, (lzero , Nat) ⊢< lsucc l > P <[ up_term σ ] : Sort l) by eauto with binders.
     assert (⊢ Δ ,, (lzero , Nat) ,, (l, P <[ up_term σ ])) by eauto using ctx_cons.
@@ -200,6 +209,32 @@ Proof.
 Qed.
 
 
+Lemma PSubst_id Γ :
+  ⊢ Γ →
+  Γ ⊢s var ⇛η var : Γ.
+Proof.
+  intros h. apply PSubst_id_conv. apply ctx_conv_refl. assumption.
+Qed.
+
+Lemma PSubst_one Γ l A u u' :
+  Γ ⊢< l > u ⇛η u' : A →
+  Γ ⊢s u .. ⇛η u' .. : Γ ,, (l , A).
+Proof.
+  intros h. apply ps_scons_alt.
+  - apply PSubst_id. eauto using peta_ctx.
+  - rasimpl. assumption.
+Qed.
+
+Lemma PSubst_two Γ l P n n' r r' :
+  Γ ⊢< lzero > n ⇛η n' : Nat →
+  Γ ⊢< l > r ⇛η r' : P <[ n .. ] →
+  Γ ⊢s (r .: n ..) ⇛η (r' .: n' ..) : Γ ,, (lzero , Nat) ,, (l , P).
+Proof.
+  intros hn hr. apply ps_scons_alt.
+  - apply PSubst_one. assumption.
+  - rasimpl. assumption.
+Qed.
+
 Lemma peta_conv_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t ⇛η u : T →
   Γ ⊢< lsucc i > A ≡ A' : Sort i →
@@ -225,9 +260,9 @@ Proof.
   intros. eapply peta_conv. 1: eassumption. apply conv_sym. assumption.
 Qed.
 
-(** ** Stacking expansions (Lemma 5.1) *)
+(** ** Stacking expansions (Lemma 4.12) *)
 
-(** Lemma 5.1(1) *)
+(** Lemma 4.12(1) *)
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -251,10 +286,10 @@ Proof.
   destruct hh as [i j A B | i j A B | k].
   - cbn in *. destruct hcomp as [hAty hBty].
     assert (hΓA : ⊢ Γ ,, (i , A)) by eauto using ctx_cons, validity_ty_ctx.
-    econstructor. 1,2: apply peta_refl ; assumption.
+    econstructor. 1,2: apply conv_refl ; assumption.
     eapply meta_conv_peta. 1: econstructor.
-    + apply peta_refl. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
-    + apply peta_refl. eapply type_ren. 1: eassumption.
+    + apply conv_refl. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
+    + apply conv_refl. eapply type_ren. 1: eassumption.
       * econstructor. 1: assumption. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
       * eapply WellRen_up. 2: reflexivity. apply WellRen_S.
       * reflexivity.
@@ -263,13 +298,13 @@ Proof.
       constructor.
     + rasimpl. apply subst_var0_shift.
   - cbn in *. destruct hcomp as [hAty hBty].
-    econstructor. 1,2: apply peta_refl ; assumption.
-    + econstructor. 1,2: apply peta_refl ; assumption. assumption.
-    + econstructor. 1,2: apply peta_refl ; assumption. assumption.
+    econstructor. 1,2: apply conv_refl ; assumption.
+    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
+    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
   - apply peta_refl. constructor. eauto using peta_ctx.
 Qed.
 
-(** Lemma 5.1(2) *)
+(** Lemma 4.12(2) *)
 Lemma peta_stack Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -279,7 +314,7 @@ Proof.
   cbn. apply peta_eta. all: assumption.
 Qed.
 
-(** ** Inversion (Lemma 5.2)
+(** ** Inversion (Lemma 4.13)
 
   [pcong Γ l t c T] states that [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence
   rule followed by conversion rules: [c] has the same constructor and levels as [t],
@@ -304,15 +339,15 @@ Inductive pcong (Γ : ctx) (l : level) : term → term → term → Prop :=
     Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     pcong Γ l (Pi i j A B) (Pi i j A' B') T
 | pc_lam i j A B t A' B' t' T :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     Γ ,, (i , A) ⊢< j > t ⇛η t' : B →
     l = lmax i j →
     Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j) →
     pcong Γ l (lam i j A B t) (lam i j A' B' t') T
 | pc_app i j A B t u A' B' t' u' T :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B →
     Γ ⊢< i > u ⇛η u' : A →
     l = j →
@@ -325,23 +360,23 @@ Inductive pcong (Γ : ctx) (l : level) : term → term → term → Prop :=
     Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)) →
     pcong Γ l (Sigma i j A B) (Sigma i j A' B') T
 | pc_pair i j A B a b A' B' a' b' T :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     Γ ⊢< i > a ⇛η a' : A →
     Γ ⊢< j > b ⇛η b' : B <[ a .. ] →
     l = lmax i j →
     Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j) →
     pcong Γ l (pair i j A B a b) (pair i j A' B' a' b') T
 | pc_pi1 i j A B t A' B' t' T :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     l = i →
     Γ ⊢< lsucc i > T ≡ A : Sort i →
     pcong Γ l (pi1 i j A B t) (pi1 i j A' B' t') T
 | pc_pi2 i j A B t A' B' t' T :
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i →
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j →
+    Γ ⊢< lsucc i > A ≡ A' : Sort i →
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
     Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B →
     l = j →
     Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j →
@@ -397,7 +432,7 @@ Proof.
   all: econstructor ; eauto using conv_trans, conv_sym.
 Qed.
 
-(** Lemma 5.2 *)
+(** Lemma 4.13 *)
 Lemma peta_inv Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
   ∃ H c, v = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l t c T.
@@ -417,174 +452,13 @@ Proof.
   all: econstructor ; eauto using conv_refl.
 Qed.
 
-(** ** Congruence rules at convertible terms
-
-  The congruence rules of [⇛η] can be applied to a term whose immediate subterms are
-  convertible to the ones of a term [t], with reductions at the premises of [t]: as
-  explained after Definition 2.6, the premises of the former are the ones of [t] up to
-  conversion. *)
-
-Lemma peta_pi_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< lsucc (lmax i j) > Pi i j A1 B1 ⇛η Pi i j A3 B3 : Sort (lmax i j).
-Proof.
-  intros hA hA1 hB1. constructor. 1: assumption.
-  eapply peta_conv_ext. all: eassumption.
-Qed.
-
-Lemma peta_sigma_at Γ i j A A1 A3 B1 B3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< lsucc (lmax i j) > Sigma i j A1 B1 ⇛η Sigma i j A3 B3 : Sort (lmax i j).
-Proof.
-  intros hA hA1 hB1. constructor. 1: assumption.
-  eapply peta_conv_ext. all: eassumption.
-Qed.
-
-Lemma peta_lam_at Γ i j A B A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ,, (i , A) ⊢< j > t1 ⇛η t3 : B →
-  Γ ⊢< lmax i j > lam i j A1 B1 t1 ⇛η lam i j A3 B3 t3 : Pi i j A B.
-Proof.
-  intros hA hB hA1 hB1 ht1.
-  eapply peta_conv_ty_sym. 2: (apply conv_pi' ; eassumption).
-  constructor. 1: assumption.
-  - eapply peta_conv_ext. all: eassumption.
-  - eapply peta_conv_ext. 2: eassumption.
-    eapply peta_conv_ty. all: eassumption.
-Qed.
-
-Lemma peta_app_at Γ i j A B u A1 B1 t1 u1 A3 B3 t3 u3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  Γ ⊢< i > u ≡ u1 : A →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< lmax i j > t1 ⇛η t3 : Pi i j A B →
-  Γ ⊢< i > u1 ⇛η u3 : A →
-  Γ ⊢< j > app i j A1 B1 t1 u1 ⇛η app i j A3 B3 t3 u3 : B <[ u .. ].
-Proof.
-  intros hA hB hu hA1 hB1 ht1 hu1.
-  eapply peta_conv_ty_sym. 2: (eapply conv_subst1 ; eassumption).
-  constructor.
-  - assumption.
-  - eapply peta_conv_ext. all: eassumption.
-  - eapply peta_conv_ty. 1: eassumption. apply conv_pi'. all: assumption.
-  - eapply peta_conv_ty. all: eassumption.
-Qed.
-
-Lemma peta_pair_at Γ i j A B a A1 B1 a1 b1 A3 B3 a3 b3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  Γ ⊢< i > a ≡ a1 : A →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< i > a1 ⇛η a3 : A →
-  Γ ⊢< j > b1 ⇛η b3 : B <[ a .. ] →
-  Γ ⊢< lmax i j > pair i j A1 B1 a1 b1 ⇛η pair i j A3 B3 a3 b3 : Sigma i j A B.
-Proof.
-  intros hA hB ha ha1 hB1 ha1' hb1.
-  eapply peta_conv_ty_sym. 2: (apply conv_sigma' ; eassumption).
-  constructor.
-  - assumption.
-  - eapply peta_conv_ext. all: eassumption.
-  - eapply peta_conv_ty. all: eassumption.
-  - eapply peta_conv_ty. 1: eassumption. eapply conv_subst1. all: eassumption.
-Qed.
-
-Lemma peta_pi1_at Γ i j A B A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< lmax i j > t1 ⇛η t3 : Sigma i j A B →
-  Γ ⊢< i > pi1 i j A1 B1 t1 ⇛η pi1 i j A3 B3 t3 : A.
-Proof.
-  intros hA hB hA1 hB1 ht1.
-  eapply peta_conv_ty_sym. 2: eassumption.
-  constructor.
-  - assumption.
-  - eapply peta_conv_ext. all: eassumption.
-  - eapply peta_conv_ty. 1: eassumption. apply conv_sigma'. all: assumption.
-Qed.
-
-Lemma peta_pi2_at Γ i j A B t A1 B1 t1 A3 B3 t3 :
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  Γ ⊢< lmax i j > t ≡ t1 : Sigma i j A B →
-  Γ ⊢< lsucc i > A1 ⇛η A3 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B1 ⇛η B3 : Sort j →
-  Γ ⊢< lmax i j > t1 ⇛η t3 : Sigma i j A B →
-  Γ ⊢< j > pi2 i j A1 B1 t1 ⇛η pi2 i j A3 B3 t3 : B <[ (pi1 i j A B t) .. ].
-Proof.
-  intros hA hB ht hA1 hB1 ht1.
-  assert (hp : Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A1 B1 t1 : A).
-  { econstructor. all: eauto using validity_conv_left. }
-  eapply peta_conv_ty_sym. 2: (eapply conv_subst1 ; eassumption).
-  constructor.
-  - assumption.
-  - eapply peta_conv_ext. all: eassumption.
-  - eapply peta_conv_ty. 1: eassumption. apply conv_sigma'. all: assumption.
-Qed.
-
-Lemma peta_rec_at Γ l P t P1 t1 a1 b1 P3 t3 a3 b3 :
-  Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P1 : Sort l →
-  Γ ⊢< lzero > t ≡ t1 : Nat →
-  Γ ,, (lzero , Nat) ⊢< lsucc l > P1 ⇛η P3 : Sort l →
-  Γ ⊢< lzero > t1 ⇛η t3 : Nat →
-  Γ ⊢< l > a1 ⇛η a3 : P <[ zero .. ] →
-  Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b1 ⇛η b3 : P <[ psucc ] →
-  Γ ⊢< l > rec l P1 t1 a1 b1 ⇛η rec l P3 t3 a3 b3 : P <[ t .. ].
-Proof.
-  intros hP ht hP1 ht1 ha1 hb1.
-  eapply peta_conv_ty_sym. 2: (eapply conv_subst1 ; eassumption).
-  constructor.
-  - assumption.
-  - assumption.
-  - eapply peta_conv_ty. 1: eassumption.
-    eapply conv_subst1. 1: eassumption.
-    apply conv_refl. constructor. eauto using validity_conv_ctx, ctx_nat_inv.
-  - eapply peta_conv_ext. 2: eassumption.
-    eapply peta_conv_ty. 1: eassumption. apply conv_psucc. assumption.
-Qed.
-
-(** ** The diamond property (Theorem 5.3) *)
-
 (** Inversion of [pcong] for each constructor. *)
-
-Lemma pc_pi_inv Γ l i j A B c T :
-  pcong Γ l (Pi i j A B) c T →
-  ∃ A' B', c = Pi i j A' B' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
-    l = lsucc (lmax i j) ∧
-    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)).
-Proof.
-  intros h. inversion h. subst. eauto 10.
-Qed.
-
-Lemma pc_sigma_inv Γ l i j A B c T :
-  pcong Γ l (Sigma i j A B) c T →
-  ∃ A' B', c = Sigma i j A' B' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
-    l = lsucc (lmax i j) ∧
-    Γ ⊢< lsucc (lsucc (lmax i j)) > T ≡ Sort (lmax i j) : Sort (lsucc (lmax i j)).
-Proof.
-  intros h. inversion h. subst. eauto 10.
-Qed.
 
 Lemma pc_lam_inv Γ l i j A B t c T :
   pcong Γ l (lam i j A B t) c T →
   ∃ A' B' t', c = lam i j A' B' t' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
     Γ ,, (i , A) ⊢< j > t ⇛η t' : B ∧
     l = lmax i j ∧
     Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j).
@@ -595,8 +469,8 @@ Qed.
 Lemma pc_app_inv Γ l i j A B t u c T :
   pcong Γ l (app i j A B t u) c T →
   ∃ A' B' t' u', c = app i j A' B' t' u' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
     Γ ⊢< lmax i j > t ⇛η t' : Pi i j A B ∧
     Γ ⊢< i > u ⇛η u' : A ∧
     l = j ∧
@@ -608,8 +482,8 @@ Qed.
 Lemma pc_pair_inv Γ l i j A B a b c T :
   pcong Γ l (pair i j A B a b) c T →
   ∃ A' B' a' b', c = pair i j A' B' a' b' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
     Γ ⊢< i > a ⇛η a' : A ∧
     Γ ⊢< j > b ⇛η b' : B <[ a .. ] ∧
     l = lmax i j ∧
@@ -621,8 +495,8 @@ Qed.
 Lemma pc_pi1_inv Γ l i j A B t c T :
   pcong Γ l (pi1 i j A B t) c T →
   ∃ A' B' t', c = pi1 i j A' B' t' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
     Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B ∧
     l = i ∧
     Γ ⊢< lsucc i > T ≡ A : Sort i.
@@ -633,21 +507,11 @@ Qed.
 Lemma pc_pi2_inv Γ l i j A B t c T :
   pcong Γ l (pi2 i j A B t) c T →
   ∃ A' B' t', c = pi2 i j A' B' t' ∧
-    Γ ⊢< lsucc i > A ⇛η A' : Sort i ∧
-    Γ ,, (i , A) ⊢< lsucc j > B ⇛η B' : Sort j ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+    Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
     Γ ⊢< lmax i j > t ⇛η t' : Sigma i j A B ∧
     l = j ∧
     Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j.
-Proof.
-  intros h. inversion h. subst. eauto 10.
-Qed.
-
-Lemma pc_succ_inv Γ l t c T :
-  pcong Γ l (succ t) c T →
-  ∃ t', c = succ t' ∧
-    Γ ⊢< lzero > t ⇛η t' : Nat ∧
-    l = lzero ∧
-    Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero.
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -675,109 +539,11 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Theorem 5.3 *)
-Theorem peta_diamond Γ l t t1 t2 T :
-  Γ ⊢< l > t ⇛η t1 : T →
-  Γ ⊢< l > t ⇛η t2 : T →
-  ∃ t3, Γ ⊢< l > t1 ⇛η t3 : T ∧ Γ ⊢< l > t2 ⇛η t3 : T.
-Proof.
-  induction t in Γ, l, T, t1, t2 |- * ; intros h1 h2.
-  all: destruct (peta_inv _ _ _ _ _ h1) as (H1 & c1 & -> & hH1 & hc1).
-  all: destruct (peta_inv _ _ _ _ _ h2) as (H2 & c2 & -> & hH2 & hc2).
-  all: enough (hc3 : ∃ c3, Γ ⊢< l > c1 ⇛η c3 : T ∧ Γ ⊢< l > c2 ⇛η c3 : T) by (
-    destruct hc3 as (c3 & h13 & h23) ;
-    exists (etas H2 (etas H1 c3)) ; split ; [
-      apply peta_stack_r ; [ apply peta_stack | ] ; assumption
-    | apply peta_stack ; [ apply peta_stack_r | ] ; assumption ]).
-  all: try solve [
-    pose proof (pc_atom_inv _ _ _ _ _ hc1) as e1 ; pose proof (pc_atom_inv _ _ _ _ _ hc2) as e2 ;
-    cbn in e1, e2 ; subst ; eexists ; split ; eapply pcong_peta ; eassumption ].
-  - (* Π *)
-    destruct (pc_pi_inv _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & -> & hA1 & hB1 & -> & hT).
-    destruct (pc_pi_inv _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & -> & hA2 & hB2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_pi_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* λ *)
-    destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & s1 & -> & hA1 & hB1 & hs1 & -> & hT).
-    destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & s2 & -> & hA2 & hB2 & hs2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    destruct (IHt3 _ _ _ _ _ hs1 hs2) as (s3 & hs13 & hs23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_lam_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* application *)
-    destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & s1 & u1 & -> & hA1 & hB1 & hs1 & hu1 & -> & hT).
-    destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & s2 & u2 & -> & hA2 & hB2 & hs2 & hu2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    destruct (IHt3 _ _ _ _ _ hs1 hs2) as (s3 & hs13 & hs23).
-    destruct (IHt4 _ _ _ _ _ hu1 hu2) as (u3 & hu13 & hu23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_app_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* Σ *)
-    destruct (pc_sigma_inv _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & -> & hA1 & hB1 & -> & hT).
-    destruct (pc_sigma_inv _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & -> & hA2 & hB2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_sigma_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* pair *)
-    destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & a1 & b1 & -> & hA1 & hB1 & ha1 & hb1 & -> & hT).
-    destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & a2 & b2 & -> & hA2 & hB2 & ha2 & hb2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    destruct (IHt3 _ _ _ _ _ ha1 ha2) as (a3 & ha13 & ha23).
-    destruct (IHt4 _ _ _ _ _ hb1 hb2) as (b3 & hb13 & hb23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_pair_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* first projection *)
-    destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & s1 & -> & hA1 & hB1 & hs1 & -> & hT).
-    destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & s2 & -> & hA2 & hB2 & hs2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    destruct (IHt3 _ _ _ _ _ hs1 hs2) as (s3 & hs13 & hs23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_pi1_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* second projection *)
-    destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc1) as (A1 & B1 & s1 & -> & hA1 & hB1 & hs1 & -> & hT).
-    destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc2) as (A2 & B2 & s2 & -> & hA2 & hB2 & hs2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hA1 hA2) as (A3 & hA13 & hA23).
-    destruct (IHt2 _ _ _ _ _ hB1 hB2) as (B3 & hB13 & hB23).
-    destruct (IHt3 _ _ _ _ _ hs1 hs2) as (s3 & hs13 & hs23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_pi2_at | eassumption ].
-    all: eauto using peta_conv_sound.
-  - (* successor *)
-    destruct (pc_succ_inv _ _ _ _ _ hc1) as (s1 & -> & hs1 & -> & hT).
-    destruct (pc_succ_inv _ _ _ _ _ hc2) as (s2 & -> & hs2 & _ & _).
-    destruct (IHt _ _ _ _ _ hs1 hs2) as (s3 & hs13 & hs23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ constructor ; eassumption | eassumption ].
-  - (* recursor *)
-    destruct (pc_rec_inv _ _ _ _ _ _ _ _ _ hc1) as (P1 & n1 & a1 & b1 & -> & hP1 & hn1 & ha1 & hb1 & -> & hT).
-    destruct (pc_rec_inv _ _ _ _ _ _ _ _ _ hc2) as (P2 & n2 & a2 & b2 & -> & hP2 & hn2 & ha2 & hb2 & _ & _).
-    destruct (IHt1 _ _ _ _ _ hP1 hP2) as (P3 & hP13 & hP23).
-    destruct (IHt2 _ _ _ _ _ hn1 hn2) as (n3 & hn13 & hn23).
-    destruct (IHt3 _ _ _ _ _ ha1 ha2) as (a3 & ha13 & ha23).
-    destruct (IHt4 _ _ _ _ _ hb1 hb2) as (b3 & hb13 & hb23).
-    eexists. split.
-    all: eapply peta_conv_ty_sym ; [ eapply peta_rec_at | eassumption ].
-    all: eauto using peta_conv_sound.
-Qed.
+(** ** Further properties (Section 4.6)
 
-(** ** Further properties (Section 5.3)
+  Substitution (Lemma 4.14) is shown at the beginning of this file. *)
 
-  Substitution (Lemma 5.4) is shown at the beginning of this file. *)
-
-(** ** No expansions at [Nat] (Remark 5.5) *)
+(** ** No expansions at [Nat] (Remark 4.15) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
@@ -823,24 +589,6 @@ Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< 
 Definition is_intro (t : term) : bool :=
   match t with
   | lam _ _ _ _ _ | pair _ _ _ _ _ _ | star _ => true
-  | _ => false
-  end.
-
-Definition is_lam (t : term) : bool :=
-  match t with
-  | lam _ _ _ _ _ => true
-  | _ => false
-  end.
-
-Definition is_pair (t : term) : bool :=
-  match t with
-  | pair _ _ _ _ _ _ => true
-  | _ => false
-  end.
-
-Definition is_nat_intro (t : term) : bool :=
-  match t with
-  | zero | succ _ => true
   | _ => false
   end.
 
@@ -917,19 +665,6 @@ Section EtaStar.
 Context `{HI : Injectivity}.
 
 
-(** ** Expansions of spines (Lemma 5.6) *)
-
-Lemma pred_beta_star_congr (f : term → term) t t' :
-  (∀ u u', u ⇛β u' → f u ⇛β f u') →
-  t ⇛β* t' →
-  f t ⇛β* f t'.
-Proof.
-  intros hf h. induction h.
-  - apply rt_step. auto.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
 Lemma neg_forms_pi Γ i j A B H :
   neg_forms Γ (Pi i j A B) H →
   Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j) →
@@ -952,64 +687,6 @@ Proof.
   assert (hc : canonical_conv Γ (Sigma i j A B) h).
   { eapply neg_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
   inversion hc. eauto.
-Qed.
-
-(** Lemma 5.6: a parallel η-expansion of a spine is an iterated expansion of a term
-  that β-reduces to a spine. *)
-Lemma peta_spine_etas Γ l S u T :
-  spine S →
-  Γ ⊢< l > S ⇛η u : T →
-  ∃ H c S', u = etas H c ∧ neg_forms Γ T H ∧ spine S' ∧ c ⇛β* S'.
-Proof.
-  intros hS. induction hS in Γ, l, u, T |- *. all: intros h.
-  all: destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  all: exists H, c.
-  - pose proof (pc_atom_inv _ _ _ _ _ hc) as e. cbn in e. subst.
-    exists (var x). refine (conj eq_refl (conj hH (conj _ _))).
-    + constructor.
-    + apply rt_refl.
-  - inversion hc. subst.
-    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
-    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)).
-    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
-    destruct (app_etas H1 c1 i j A' B' u' (neg_forms_pi _ _ _ _ _ _ hH1 hPi))
-      as (i' & j' & A'' & B'' & happ).
-    exists (app i' j' A'' B'' S1 u'). refine (conj eq_refl (conj hH (conj _ _))).
-    + constructor. assumption.
-    + eapply rt_trans. 1: exact happ.
-      apply (pred_beta_star_congr (λ x, app i' j' A'' B'' x u')). 2: assumption.
-      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
-  - inversion hc. subst.
-    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
-    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
-    destruct (pi1_etas H1 c1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
-      as (i' & j' & A'' & B'' & hp).
-    exists (pi1 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
-    + constructor. assumption.
-    + eapply rt_trans. 1: exact hp.
-      apply (pred_beta_star_congr (λ x, pi1 i' j' A'' B'' x)). 2: assumption.
-      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
-  - inversion hc. subst.
-    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
-    { eapply validity_ty_ty. eapply peta_typing_l. eassumption. }
-    destruct (pi2_etas H1 c1 i j A' B' (neg_forms_sigma _ _ _ _ _ _ hH1 hSig))
-      as (i' & j' & A'' & B'' & hp).
-    exists (pi2 i' j' A'' B'' S1). refine (conj eq_refl (conj hH (conj _ _))).
-    + constructor. assumption.
-    + eapply rt_trans. 1: exact hp.
-      apply (pred_beta_star_congr (λ x, pi2 i' j' A'' B'' x)). 2: assumption.
-      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
-  - inversion hc. subst.
-    destruct (IHhS _ _ _ _ ltac:(eassumption)) as (H1 & c1 & S1 & -> & hH1 & hS1 & hc1).
-    destruct hH1 as [| h1 H1 hh1 _].
-    2:{ exfalso. eapply neg_nat. 1: exact hh1.
-        apply conv_refl. constructor. eapply validity_ty_ctx. eapply peta_typing_l. eassumption. }
-    eexists (rec _ _ S1 _ _). refine (conj eq_refl (conj hH (conj _ _))).
-    + constructor. assumption.
-    + cbn [etas]. apply (pred_beta_star_congr (λ x, rec _ _ x _ _)). 2: eassumption.
-      intros. constructor. all: first [ assumption | apply pred_beta_refl ].
 Qed.
 
 End EtaStar.

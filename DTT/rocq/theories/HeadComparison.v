@@ -1,4 +1,4 @@
-(** * Head comparison (Section 3.4) *)
+(** * Head comparison (Section 3.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -19,7 +19,7 @@ Set Default Goal Selector "!".
 (** ** Weak head normal forms
 
   Weak head normal forms, defined syntactically: canonical types, introductions and
-  spines. In Section 12, the well-typed terms without weak head reduction step are shown
+  spines. In Section 5, the well-typed terms without weak head reduction step are shown
   to be exactly these. *)
 
 Inductive whnf : term → Prop :=
@@ -33,7 +33,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Spine comparison and head comparison (Definition 3.10)
+(** ** Spine comparison and head comparison (Definition 3.5)
 
   Spine comparison relates spines: their principal arguments are compared by spine
   comparison, and their other immediate subterms by conversion, at the premises of the
@@ -129,7 +129,7 @@ Proof.
   - pose proof (spine_cmp_spine_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
-(** ** Basic properties (Lemma 3.11) *)
+(** ** Basic properties (Lemma 3.6) *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -216,28 +216,8 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
-Lemma annirr_spine_cmp Γ l s s' T :
-  spine s →
-  Γ ⊢< l > s ≈ s' : T →
-  Γ ⊢ s ∼ne s'.
-Proof.
-  intros hs. induction hs in l, s', T |- *. all: intros h.
-  - apply ai_var_inv in h. subst. constructor.
-  - eapply ai_app_inv in h as (A' & B' & t' & u' & -> & hA & hB & ht & hu & _ & _).
-    constructor. 1,2: assumption.
-    + eauto.
-    + apply annirr_conv. assumption.
-  - eapply ai_pi1_inv in h as (A' & B' & t' & -> & hA & hB & ht & _ & _).
-    constructor. 1,2: assumption. eauto.
-  - eapply ai_pi2_inv in h as (A' & B' & t' & -> & hA & hB & ht & _ & _).
-    constructor. 1,2: assumption. eauto.
-  - eapply ai_rec_inv in h as (P' & t' & a' & b' & -> & hP & ht & ha & hb & _ & _).
-    constructor. 2: eauto.
-    all: apply annirr_conv. all: assumption.
-Qed.
-
 (** Symmetry, transitivity and soundness of componentwise conversion, used for the
-  canonical types in Lemma 3.11(2) and (3). *)
+  canonical types in Lemma 3.6(2) and (3). *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -271,7 +251,7 @@ Proof.
   all: econstructor. all: eauto.
 Qed.
 
-(** Lemma 3.11(1) *)
+(** Lemma 3.6(1) *)
 
 Lemma head_cmp_spine Γ t u :
   Γ ⊢ t ∼ u →
@@ -302,7 +282,7 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 3.11(2) *)
+(** Lemma 3.6(2) *)
 Lemma head_cmp_sym Γ t u :
   Γ ⊢ t ∼ u →
   Γ ⊢ u ∼ t.
@@ -358,7 +338,7 @@ Proof.
   - constructor. eapply conv_trans. all: eassumption.
 Qed.
 
-(** Lemma 3.11(3): head comparison implies conversion. *)
+(** Lemma 3.6(3): head comparison implies conversion. *)
 Lemma head_cmp_sound Γ l t u T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ∼ u →
@@ -371,32 +351,6 @@ Proof.
   all: apply type_inv in ht. all: inversion ht. all: subst.
   all: eapply conv_conv ; [ | apply conv_sym ; eassumption ].
   all: econstructor. all: eauto.
-Qed.
-
-(** Lemma 3.11(4): annotation irrelevance implies head comparison. *)
-Lemma annirr_head_cmp Γ l s s' T :
-  whnf s →
-  Γ ⊢< l > s ≈ s' : T →
-  Γ ⊢ s ∼ s'.
-Proof.
-  intros hs h. destruct hs as [C hC | | | | | | ].
-  - apply hc_can. destruct hC.
-    + pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
-    + eapply ai_pi_inv in h as (A' & B' & -> & hA & hB & _ & _).
-      constructor. all: apply annirr_conv. all: assumption.
-    + eapply ai_sigma_inv in h as (A' & B' & -> & hA & hB & _ & _).
-      constructor. all: apply annirr_conv. all: assumption.
-    + pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
-    + pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
-  - eapply ai_lam_inv in h as (A' & B' & t' & -> & hA & hB & ht & _ & _).
-    constructor. 1,2: assumption. apply annirr_conv. assumption.
-  - eapply ai_pair_inv in h as (A' & B' & a' & b' & -> & hA & hB & ha & hb & _ & _).
-    constructor. 1,2: assumption. all: apply annirr_conv. all: assumption.
-  - pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
-  - pose proof (ai_atom_inv _ _ _ _ _ h) as e. cbn in e. subst. constructor.
-  - eapply ai_succ_inv in h as (t' & -> & ht & _ & _).
-    constructor. apply annirr_conv. assumption.
-  - apply hc_ne. eapply annirr_spine_cmp. all: eassumption.
 Qed.
 
 End Make.

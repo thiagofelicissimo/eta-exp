@@ -129,7 +129,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(** Iterated expansions (Definition 4.7): [etas [h1 ; … ; hn] t] is
+(** Iterated expansions (Definition 4.6): [etas [h1 ; … ; hn] t] is
   [η_{h1}(… η_{hn}(t) …)]. *)
 Fixpoint etas (H : list term) (t : term) : term :=
   match H with
@@ -140,7 +140,7 @@ Fixpoint etas (H : list term) (t : term) : term :=
 Definition neg_forms Γ T (H : list term) : Prop :=
   Forall (neg Γ T) H.
 
-(** Lemma 4.8 *)
+(** Lemma 4.7 *)
 
 Lemma etas_app H H' t :
   etas H (etas H' t) = etas (H ++ H') t.

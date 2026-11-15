@@ -114,7 +114,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
   The proof rests on a rewriting theory of $\beta$-reduction and unrestricted type-directed $\eta$-expansion, which only concerns weak head reduction, and thus needs neither confluence nor complete developments: weak head factorisation, the commutation of weak head reduction with $\beta$-reduction and with $\eta$-expansion, and the postponement of $\eta$-expansions after weak head steps, from which we deduce that weak head reduction of a term convertible to a weak head normal form, at a type which is not negative, terminates with a weak head normal form with the same head.
   The main difficulty specific to dependent types is that the type of a term is only known up to conversion, so its $\eta$-expansion is not determined by it. We therefore expand terms along \emph{negative canonical types} convertible to their type, and show that, by injectivity and non-confusion, two such expansions of a term only differ in their type annotations, which are convertible. Accordingly, $\eta$-expansion compares type annotations up to conversion, and the uniqueness of $\eta$-long $\beta$-normal forms, whose annotations are arbitrary, and the completeness of the algorithm hold up to the erasure of annotations.
-  A previous version of this proof, which goes through confluence and $\eta$-postponement and states its results up to a typed relation on annotations, is formalised in the Rocq proof assistant; the present version is not formalised yet.
+  The results are formalised in the Rocq proof assistant.
 \end{abstract}
 
 \tableofcontents
@@ -170,8 +170,8 @@ Typed conversion and its relationship with an untyped reduction have been studie
 Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-directed algorithms used to decide conversion in type theory~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}, whose completeness is usually shown with logical relations, which require normalisation, rather than through a rewriting theory.
 
 \paragraph{Formalisation.}
-The results of this report are formalised in the Rocq proof assistant, with the exceptions listed below, using de Bruijn indices and the Autosubst framework, following the design of the formalisation of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}. The formalisation contains no axioms; \cref{hyp:injectivity} is an explicit assumption of the results that use it.
-The formalisation follows the paper closely; the correspondence between the two is described in the accompanying \texttt{README}. \emph{In this draft, the formalisation follows the previous version of this report: it derives \cref{lem:known-head-whnf} from confluence and $\eta$-postponement, for a parallel $\eta$-expansion whose congruence rules also expand annotations, and it states the completeness of the algorithm and the uniqueness of long normal forms up to a typed relation of annotation irrelevance, instead of erasure. The proofs of \cref{sec:known-head}, and the statements up to erasure of \cref{prop:erasure,thm:algorithm,cor:long-unique}, are not formalised yet.}
+All the results of this report are formalised in the Rocq proof assistant, using de Bruijn indices and the Autosubst framework, following the design of the formalisation of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}. The formalisation contains no axioms; \cref{hyp:injectivity} is an explicit assumption of the results that use it.
+The formalisation follows the paper closely; the correspondence between the two is described in the accompanying \texttt{README}.
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
 \paragraph{Outline.}

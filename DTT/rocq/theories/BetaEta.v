@@ -1,4 +1,4 @@
-(** * βη-reduction and conversion (Section 4.5: Definition 4.11 and Lemma 4.12) *)
+(** * βη-reduction and conversion (Section 4.5: Definition 4.10 and Lemma 4.11) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -29,7 +29,7 @@ Definition rtc (R : trel) Γ l T : relation term :=
 Definition rstc (R : trel) Γ l T : relation term :=
   clos_refl_sym_trans term (λ t u, R Γ l t u T).
 
-(** ** βη-reduction (Definition 4.11)
+(** ** βη-reduction (Definition 4.10)
 
   A β-step is a parallel β-reduction between convertible terms of type [T], and an
   η-step is a parallel η-expansion. *)
@@ -80,26 +80,16 @@ Qed.
 
 (** A step of [⇛βη] on one immediate subterm is a step on the whole term, by the
   congruence rules of the parallel reductions, with reflexivity for the other
-  immediate subterms, whose typing premises are in the context. *)
+  immediate subterms, whose typing premises are in the context; an η-step on an
+  annotation is a conversion. *)
 Ltac pb_cong :=
   match goal with
   | h : pred_be _ _ _ _ _ |- pred_be _ _ _ _ _ =>
     destruct h as [[? ?] | ?] ; [
       left ; split ; [ econstructor ; eauto using conv_refl, validity_conv_left | constructor ; first [ assumption | apply pred_beta_refl ] ]
-    | right ; econstructor ; first [ eassumption | apply peta_refl ; eassumption ] ]
+    | right ; econstructor ; first [ eassumption | apply peta_refl ; eassumption
+        | apply conv_refl ; eassumption | apply peta_conv_sound ; eassumption ] ]
   end.
-
-Lemma rtc_be_sound Γ l T t u :
-  Γ ⊢< l > t : T →
-  Γ ⊢< l > t ⇛βη* u : T →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  intros ht h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h ih].
-  - apply conv_refl. assumption.
-  - eapply conv_trans. 1: (eapply pred_be_sound ; eassumption).
-    apply ih. eapply validity_conv_right. eapply pred_be_sound. eassumption.
-Qed.
 
 (** ** Congruence of the equivalence closure of [⇛βη]
 
@@ -368,7 +358,7 @@ Proof.
   apply rst_refl.
 Qed.
 
-(** ** Conversion is the equivalence closure of βη-reduction (Lemma 4.12)
+(** ** Conversion is the equivalence closure of βη-reduction (Lemma 4.11)
 
   By induction on conversion, using the congruence rules of the
   equivalence closure of [⇛βη]. *)
@@ -433,7 +423,7 @@ Proof.
     intros. eapply rstc_conv. all: eassumption.
 Qed.
 
-(** Lemma 4.12 *)
+(** Lemma 4.11 *)
 Lemma conv_convr Γ l t u T :
   Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t : T ∧ Γ ⊢< l > t =βη u : T.
 Proof.
