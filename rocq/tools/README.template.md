@@ -51,7 +51,7 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollaries 4.13 and 4.14 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollary 4.13 (reduction-free normalisation) is taken as an assumption.
 
 ## Extra results
 

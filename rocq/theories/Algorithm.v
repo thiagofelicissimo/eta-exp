@@ -1077,7 +1077,7 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Corollary 4.13 *)
+(** Corollary 4.13(1) *)
 Corollary algo_total :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t T,
@@ -1085,26 +1085,20 @@ Corollary algo_total :
     ∃ v,
       Γ ⊢ t ↘nf v : T ∧
       (∀ v', Γ ⊢ t ↘nf v' : T → v' = v) ∧
-      Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T ∧
-      (∀ u, Γ ⊢nf< l > u : T → (Γ ⊢< l > t ≡ u : T ↔ erase u = erase v)).
+      Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T.
 Proof.
   intros hnorm Γ l t T ht.
   destruct (hnorm _ _ _ _ ht) as (u & hu & htu).
   destruct (algo_complete _ _ _ _ _ htu hu) as (v & hv & hvu).
   destruct (algo_sound _ _ _ _ _ ht hv) as (hvnf & htv).
-  exists v. split. 2: split. 3: split. 4: split.
+  exists v. split. 2: split. 3: split.
   - assumption.
   - intros v' hv'. symmetry. eapply (proj1 algo_det). all: eassumption.
   - assumption.
   - assumption.
-  - intros u' hu'. split.
-    + intros htu'. eapply long_unique. 1,2: eassumption.
-      eapply conv_trans. 2: eassumption. apply conv_sym. assumption.
-    + intros hu'v. eapply conv_trans. 1: eassumption.
-      apply conv_sym. eapply erase_nf. all: eassumption.
 Qed.
 
-(** Corollary 4.14 *)
+(** Corollary 4.13(2) *)
 Corollary decide_conversion :
   (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
   ∀ Γ l t t' T,
@@ -1116,8 +1110,8 @@ Corollary decide_conversion :
       (Γ ⊢< l > t ≡ t' : T ↔ erase v = erase v').
 Proof.
   intros hnorm Γ l t t' T ht ht'.
-  destruct (algo_total hnorm _ _ _ _ ht) as (v & hv & huv & hvnf & htv & _).
-  destruct (algo_total hnorm _ _ _ _ ht') as (v' & hv' & huv' & hvnf' & htv' & _).
+  destruct (algo_total hnorm _ _ _ _ ht) as (v & hv & huv & hvnf & htv).
+  destruct (algo_total hnorm _ _ _ _ ht') as (v' & hv' & huv' & hvnf' & htv').
   exists v, v'. repeat split. 1-4: assumption.
   - intros h. apply (proj1 (erasure_conv _ _ _ _ _ hvnf hvnf')).
     eapply conv_trans. 1: (apply conv_sym ; eassumption).
