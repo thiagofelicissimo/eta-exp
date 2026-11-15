@@ -78,7 +78,7 @@ TABLE = [
   ('Lemma 7.7 (commutation, to weak head normal forms)', [('WeakHeadNormalForms.v', 'w_eta_comm')]),
   ('Lemma 7.8 (postponement of congruence steps of ⇛η after →w)', [('WeakHeadNormalForms.v', 'pc_app_inv_r'), ('WeakHeadNormalForms.v', 'w_peta')]),
   ('Lemma 7.9 (postponement, to weak head normal forms)', [('WeakHeadNormalForms.v', 'w_eta_post')]),
-  ('Section 8.1 (bonus): injectivity of spines at non-negative types', None),
+  ('Section 8.1 (bonus): type-directed checkers', None),
   ('Proposition 8.1 (injectivity of spines at non-negative types)', [('SpineInjectivity.v', 'spine_injectivity')]),
 ]
 
