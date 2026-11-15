@@ -41,7 +41,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. In Lemma 7.3, the annotations of the result are those of the original elimination if `H` is empty, and the components of an element of `H` otherwise; `app_etas_w_conv` and its variants deduce that they are convertible to the components of the type.
 - **Parallel reductions with sizes.** In Section 6, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 6.3 are weighted counts `occ e t`, so that they can be pushed under binders.
-- **The algorithm.** The four judgements of Definition 3.2 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation is written `t ↘w u` (`red_w_nf`); the reflexive closure of weak head reduction, in Lemmas 7.2 and 7.7, is written `t →w= u`. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
+- **The algorithm.** The four judgements of Definition 3.2 are written as in the paper, `Γ ⊢ t ↘nf v : T`, `Γ ⊢ t ↘nfw v : C`, `Γ ⊢ m ↘ne n : T` and `Γ ⊢ m ↘new n : C` (the inductive types `algo`, `algow`, `algo_ne` and `algo_new`), and weak head normalisation is written `t ↘w u` (`red_w_nf`); the reflexive closure of weak head reduction, in Lemmas 7.2 and 7.8, is written `t →w= u`. In the rule for dependent function types, the fresh variable is `var 0`, and the term is weakened. The side condition of the rule for neutral terms is `whnf_ntype C`.
 
 The following table links the definitions and results of the paper to the formalisation.
 Line numbers refer to the current version of the files.
@@ -115,10 +115,10 @@ Line numbers refer to the current version of the files.
 | Lemma 7.2 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/WeakHeadNormalForms.v#L78), [`w_pbeta_star`](rocq/theories/WeakHeadNormalForms.v#L153) |
 | Lemma 7.3 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/WeakHeadNormalForms.v#L175), [`pi1_etas_w`](rocq/theories/WeakHeadNormalForms.v#L192), [`pi2_etas_w`](rocq/theories/WeakHeadNormalForms.v#L207), [`app_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L405), [`pi1_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L424), [`pi2_etas_w_conv`](rocq/theories/WeakHeadNormalForms.v#L443) |
 | Lemma 7.4 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/WeakHeadNormalForms.v#L480) |
-| Lemma 7.5 (expansions of spines) | [`spine_expansions`](rocq/theories/WeakHeadNormalForms.v#L601) |
-| Lemma 7.6 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/WeakHeadNormalForms.v#L651) |
-| Lemma 7.7 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
-| Lemma 7.8 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L945) |
+| Lemma 7.6 (expansions of spines) | [`spine_expansions`](rocq/theories/WeakHeadNormalForms.v#L601) |
+| Lemma 7.7 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/WeakHeadNormalForms.v#L651) |
+| Lemma 7.8 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/WeakHeadNormalForms.v#L711), [`w_peta`](rocq/theories/WeakHeadNormalForms.v#L802) |
+| Lemma 7.9 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L945) |
 | **Section 8.1 (bonus): injectivity of spines at non-negative types** | |
 | Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 

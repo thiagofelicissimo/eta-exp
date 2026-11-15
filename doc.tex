@@ -1629,6 +1629,10 @@ We use this lemma when the elements of $\overline{\nu}$ are canonical forms of a
 
 At a type which is not negative, every step of $\Rede$ is a congruence step, by \cref{lem:peta-inversion}, so this lemma applies to all the $\eta$-steps between terms of such a type.
 
+\begin{remark}[Non-confusion is needed]\label{rem:peta-w-hyp}
+  \Cref{lem:peta-w} uses \cref{hyp:injectivity} in the cases of the $\beta$-redexes, to know that the expansions of the principal argument are along canonical types of the same type former, and it fails without it. Leaving annotations and levels implicit, consider an extension of the type theory in which $\Pi(x : A).\,A \equiv \Unit$ for some type $A$, so that $\Pi(x : A).\,A$ is negative with canonical form $\Unit$, and let $\Gamma := y : A$. Then $\Gamma \vdash \lambda x.\,x \Rede \tunit : \Pi(x : A).\,A$ by the expansion rule along $\Unit$, so $\Gamma \vdash (\lambda x.\,x)\,y \Redec \tunit\,y : A$ by the congruence rule for applications. Now $(\lambda x.\,x)\,y \red_{\mathsf{w}} y$, but $\tunit\,y$ has no $\red_{\mathsf{w}}$-step, and $\Gamma \vdash y \Rede \tunit\,y : A$ does not hold: by \cref{lem:peta-inversion}, the $\Rede$-reducts of $y$ are $y$ and its expansions, which are abstractions, pairs or $\tunit$, but never applications.
+\end{remark}
+
 When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, of $\zero$ or of a successor keep its constructor, but the expansions of a spine need not be spines, since its principal arguments can be expanded. They reduce to spines by weak head reduction, as in the example above.
 
 \begin{lemma}[Expansions of spines]\label{lem:spine-expansions} \rocq{spine_expansions}
