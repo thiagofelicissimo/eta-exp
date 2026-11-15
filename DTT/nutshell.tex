@@ -107,7 +107,7 @@ The heart of the proof of completeness of the algorithm is a result on terms con
     s \arrow[ur, dashed, no head, "\sim"', sloped] &
   \end{tikzcd}
 \]
-Its proof uses neither confluence nor $\eta$-postponement. We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once, and with weak head reduction $\red_{\mathsf{w}}$, which contracts the redex in head position. Conversion is the equivalence closure of $\Redb$ and $\Rede$ on well-typed terms, so $t$ and $w$ are related by a finite zigzag of such steps, and we show, by induction on its length, that each step preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. If the first step relates $t$ to a term $a$, the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ with $s_a \sim w$, and there are four cases:
+Its proof does not use confluence, and only involves properties of weak head reduction. We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once, and with weak head reduction $\red_{\mathsf{w}}$, which contracts the redex in head position. Conversion is the equivalence closure of $\Redb$ and $\Rede$ on well-typed terms, so $t$ and $w$ are related by a finite zigzag of such steps, and we show, by induction on its length, that each step preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. If the first step relates $t$ to a term $a$, the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ with $s_a \sim w$, and there are four cases:
 \[
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
     t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{weak head\\factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
@@ -115,18 +115,18 @@ Its proof uses neither confluence nor $\eta$-postponement. We work with parallel
   \end{tikzcd}
   \qquad
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
-    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize commutation}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
+    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{commutation\\with $\beta$}}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
     s & s_a \arrow[l, Rightarrow, dashed, "\beta"]
   \end{tikzcd}
 \]
 \[
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
-    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{forward\\simulation}}"] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, "\mathsf{w}^*"] \\
+    t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{commutation\\with $\eta$}}"] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, "\mathsf{w}^*"] \\
     s & s_a \arrow[l, dashed, no head, "\sim"]
   \end{tikzcd}
   \qquad
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{backward\\simulation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{postponement\\of $\eta$}}"] & a \arrow[d, "\mathsf{w}^*"] \\
     s \arrow[r, dashed, no head, "\sim"'] & s_a
   \end{tikzcd}
 \]
@@ -136,21 +136,21 @@ In each case, $s$ is a weak head normal form with $s \sim s_a$, hence $s \sim w$
 A forward $\beta$-step is handled by weak head factorisation, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps $\iota$, which preserve the top-level constructor. A backward $\beta$-step is handled by the classical commutation of weak head reduction and parallel $\beta$-reduction: if $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t$ reduces to $t'$ in at most one weak head step.
 
 \paragraph{Weak head reduction and $\eta$-expansion.}
-The $\eta$-steps are handled by two simulations of weak head reduction, which hold up to annotation irrelevance $\annirr$:
+The $\eta$-steps are handled by the commutation of weak head reduction with parallel $\eta$-expansion, and by the postponement of $\eta$-expansions after weak head steps. These are the properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction, which makes them much simpler: a weak head step contracts a single redex, which is not below a binder. They hold up to annotation irrelevance $\annirr$:
 \[
   \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
-    a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] \arrow[dr, phantom, "\text{\scriptsize forward}"] & c \arrow[d, dashed, "\mathsf{w}^*"] & \\
+    a \arrow[rr, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] \arrow[drr, phantom, "\text{\scriptsize commutation}"{yshift=4pt}] & & c \arrow[d, dashed, "\mathsf{w}^*"] \\
     a' \arrow[r, Rightarrow, dashed, "\eta"'] & c'' \arrow[r, dashed, no head, "\annirr"'] & c'
   \end{tikzcd}
   \qquad\qquad
   \begin{tikzcd}[row sep=2.8em, column sep=3.6em]
-    t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] \arrow[dr, phantom, "\text{\scriptsize backward}"] & a \arrow[d, "\mathsf{w}"] & \\
+    t \arrow[rr, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] \arrow[drr, phantom, "\text{\scriptsize postponement}"{yshift=4pt}] & & a \arrow[d, "\mathsf{w}"] \\
     t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'' \arrow[r, dashed, no head, "\annirr"'] & a'
   \end{tikzcd}
 \]
-They apply to expansions that do not take place at the root, which is always the case at a non-negative type. Expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$, and weak head reduction contracts them, here in two steps to $s[u/x]$. Annotation irrelevance cannot be avoided: if $f$ has a $\Pi$-type with canonical form $\Pi(x : A').\,B'$, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the reduct is annotated with $A'$ and $B'$, which are only convertible to the original annotations. We therefore also transport weak head reduction along annotation irrelevance, step by step, and iterate the simulations along weak head reductions. When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, $\zero$ or a successor keep its head, and the expansions of a spine, whose principal arguments can be expanded as in $f\,u \Rede (\lambda y.\,f\,y)\,u$, reduce by weak head reduction to spines. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
+They apply to expansions that do not take place at the root, which is always the case at a non-negative type. Expansions create redexes, as in $(\lambda x.s)\,u \Rede (\lambda z.(\lambda x.s)\,z)\,u$, and weak head reduction contracts them, here in two steps to $s[u/x]$. Annotation irrelevance cannot be avoided: if $f$ has a $\Pi$-type with canonical form $\Pi(x : A').\,B'$, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the reduct is annotated with $A'$ and $B'$, which are only convertible to the original annotations. We therefore also transport weak head reduction along annotation irrelevance, step by step, and iterate the two properties along weak head reductions. When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, $\zero$ or a successor keep its head, and the expansions of a spine, whose principal arguments can be expanded as in $f\,u \Rede (\lambda y.\,f\,y)\,u$, reduce by weak head reduction to spines. The restriction on the type is needed: a variable of unit type expands to $\tunit$.
 
-The simulations also rely on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term:
+These properties also rely on injectivity and non-confusion. For instance, if a $\Pi$-type were convertible to a unit type, the abstraction of a redex could be expanded into $\tunit$, giving a stuck term:
 \[
   \begin{tikzcd}[row sep=2em, column sep=3em]
     (\lambda x.s)\,u \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}"'] & \tunit\,u \\
