@@ -585,7 +585,7 @@ Qed.
 
 (** Strengthening of spine comparison, by Lemma 8.6, for spines whose arguments are
   reduction-free normalisable: the annotations are compared by uniqueness of types and
-  Hypothesis 2.8. *)
+  Hypothesis 2.9. *)
 Lemma spine_cmp_strengthen Γ Δ ρ S :
   spine S →
   ren_inv Γ Δ ρ →

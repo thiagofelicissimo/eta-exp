@@ -162,7 +162,7 @@ Proof.
   eapply neg_conv. all: eassumption.
 Qed.
 
-(** Assuming Hypothesis 2.8, no type convertible to [Nat] is negative. *)
+(** Assuming Hypothesis 2.9, no type convertible to [Nat] is negative. *)
 
 Section Injectivity.
 

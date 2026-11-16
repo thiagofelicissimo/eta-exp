@@ -60,7 +60,7 @@ Module TypeInTypeExample.
 End TypeInTypeExample.
 
 (** The main results are closed under the global context, in all instances:
-  no axioms. Hypothesis 2.8 appears as the argument [HI]. *)
+  no axioms. Hypothesis 2.9 appears as the argument [HI]. *)
 
 Print Assumptions DTTNat.algo_complete.
 Print Assumptions DTTNat.algo_sound.

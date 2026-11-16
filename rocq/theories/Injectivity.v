@@ -1,8 +1,8 @@
-(** * Injectivity and non-confusion of type formers (Section 2.4, Definition 2.7 and Hypothesis 2.8)
+(** * Injectivity and non-confusion of type formers (Section 2.4, Definition 2.8 and Hypothesis 2.9)
 
   The hypothesis is stated as a class, so that the results that rely on it take an
   instance as argument, in the same way as the paper starts them with
-  "Assume Hypothesis 2.8". *)
+  "Assume Hypothesis 2.9". *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -38,7 +38,7 @@ Inductive is_neg_canonical : term → Prop :=
 
 #[export] Hint Constructors is_neg_canonical : core.
 
-(** Componentwise conversion of canonical types (Definition 2.7). *)
+(** Componentwise conversion of canonical types (Definition 2.8). *)
 Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
 | cc_pi i j A B A' B' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
@@ -52,7 +52,7 @@ Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
 | cc_unit k : canonical_conv Γ (Unit k) (Unit k)
 | cc_nat : canonical_conv Γ Nat Nat.
 
-(** Hypothesis 2.8 *)
+(** Hypothesis 2.9 *)
 Class Injectivity : Prop :=
   injectivity :
     ∀ Γ l C C',
@@ -61,7 +61,7 @@ Class Injectivity : Prop :=
       Γ ⊢< lsucc l > C ≡ C' : Sort l →
       canonical_conv Γ C C'.
 
-(** Applies Hypothesis 2.8 to a conversion between canonical types in the hypothesis
+(** Applies Hypothesis 2.9 to a conversion between canonical types in the hypothesis
   [h], and inverts the result: contradictory cases are discharged, and the levels are
   identified. *)
 Ltac inj h :=

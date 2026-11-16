@@ -37,7 +37,7 @@ Inductive whnf : term → Prop :=
   Spine comparison relates spines: their principal arguments are compared by spine
   comparison, and their other immediate subterms by conversion, at the premises of the
   typing rule. Head comparison relates weak head normal forms: spines are compared by
-  spine comparison, canonical types by componentwise conversion (Definition 2.7), and
+  spine comparison, canonical types by componentwise conversion (Definition 2.8), and
   introductions by converting their immediate subterms, at the premises of the typing
   rule. *)
 

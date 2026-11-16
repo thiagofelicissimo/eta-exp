@@ -976,7 +976,7 @@ Proof.
 Qed.
 
 (** Along two canonical forms of the same type, which are componentwise
-  convertible by Hypothesis 2.8. *)
+  convertible by Hypothesis 2.9. *)
 Lemma annirr_eta_inj `{Injectivity} Γ l t u T h h' :
   Γ ⊢< l > t ≈ u : T →
   neg Γ T h →
