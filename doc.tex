@@ -1038,11 +1038,12 @@ Finally, if the type system enjoys reduction-free normalisation, then the algori
 \begin{corollary}[Deciding conversion]\label{cor:decide-conversion} \rocq{decide_conversion}
   Assume \cref{hyp:injectivity}, and let $t$ and $t'$ be reduction-free normalisable terms of type $T$ in $\Gamma$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. They are long normal forms convertible to $t$ and $t'$ respectively, and $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
+
+Under global normalisation, the algorithm thus allows deciding conversion globally in the type theory, for all well-typed terms of the same type.
+
 \begin{proof}
   Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique}, if and only if $|v| = |v'|$.
 \end{proof}
-
-Under global normalisation, this applies to all the well-typed terms of type $T$ in $\Gamma$: the algorithm computes their normal forms, and decides their conversion.
 
 \paragraph{Omitting annotations in implementations.}\label{par:omit-annotations}
 In a practical implementation of the algorithm, the type and level annotations of abstractions, applications, pairs and projections can be omitted from the representation of terms altogether. Indeed, the algorithm never reads them in its input: the annotations of the terms it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts (\cref{sec:algo-def}); only the motives of recursors are read, and they are not annotations. Moreover, by \cref{cor:decide-conversion}, conversion is decided by comparing normal forms after erasing these annotations. The annotations are thus needed to state the typing rules and to prove the correctness of the algorithm, but not to run it.
