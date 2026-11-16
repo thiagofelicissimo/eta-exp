@@ -3,8 +3,8 @@
   The results of Section 8 about the conversion checkers of proof assistants: the
   failure of the injectivity of spines at all types with unit types (Section 8.2), and,
   in the variant without unit types ([unit_on = false], Levels.v), weak head
-  normalisation (Theorem 8.4), strengthening (Lemma 8.5) and the injectivity of spines at
-  all types (Proposition 8.6). The checkers themselves are not formalised. *)
+  normalisation (Theorem 8.5), strengthening (Lemma 8.6) and the injectivity of spines at
+  all types (Proposition 8.7). The checkers themselves are not formalised. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -154,10 +154,10 @@ Proof.
     eapply rt_trans. 2: eassumption. apply rt_step. assumption.
 Qed.
 
-(** ** Weak head normalisation without unit types (Theorem 8.4) *)
+(** ** Weak head normalisation without unit types (Theorem 8.5) *)
 
 (** A term is weak head normalising if it has a weak head normal form
-  (Definition 8.3). *)
+  (Definition 8.4). *)
 Definition whn (t : term) : Prop := ∃ s, t ↘w s.
 
 (** An elimination whose weak head reduction terminates has a principal argument whose
@@ -180,7 +180,7 @@ Proof.
     + exists t. split. 1: apply rt_refl. assumption.
 Qed.
 
-(** The claim in the proof of Theorem 8.4: without unit types, a term with a derivation
+(** The claim in the proof of Theorem 8.5: without unit types, a term with a derivation
   of the algorithm is weak head normalising. *)
 Lemma algo_whn :
   unit_on = false →
@@ -216,7 +216,7 @@ Proof.
       inversion hsp. subst. apply whnf_ne. assumption.
 Qed.
 
-(** Theorem 8.4 *)
+(** Theorem 8.5 *)
 Theorem whn_no_unit `{HI : Injectivity} Γ l t u T :
   unit_on = false →
   Γ ⊢< l > t ≡ u : T →
@@ -228,7 +228,7 @@ Proof.
   eapply (proj1 (algo_whn hoff)). eassumption.
 Qed.
 
-(** ** Strengthening (Lemma 8.5)
+(** ** Strengthening (Lemma 8.6)
 
   The algorithm only reads the types of the variables that occur in the terms it
   normalises, and weak head reduction creates no free variables, so a derivation of the
@@ -482,7 +482,7 @@ Proof.
   exists v. split. all: assumption.
 Qed.
 
-(** Lemma 8.5(1) *)
+(** Lemma 8.6(1) *)
 Lemma strengthening_norm Γ Δ ρ l q A u :
   ren_inv Γ Δ ρ →
   Γ ⊢< l > q : A →
@@ -495,7 +495,7 @@ Proof.
   exists v. eapply algo_sound. all: eassumption.
 Qed.
 
-(** Lemma 8.5(2) *)
+(** Lemma 8.6(2) *)
 Lemma strengthening_conv Γ Δ ρ l q q' A u :
   ren_inv Γ Δ ρ →
   Γ ⊢< l > q : A →
@@ -526,7 +526,7 @@ Qed.
 
 End Strengthening.
 
-(** ** Injectivity of spines at all types, without unit types (Proposition 8.6) *)
+(** ** Injectivity of spines at all types, without unit types (Proposition 8.7) *)
 
 (** Reduction-free normalisable terms. *)
 Definition rfn Γ l t T := ∃ v, Γ ⊢< l > t ≡ v : T ∧ Γ ⊢nf< l > v : T.
@@ -583,7 +583,7 @@ Proof.
   exists v. split. all: assumption.
 Qed.
 
-(** Strengthening of spine comparison, by Lemma 8.5, for spines whose arguments are
+(** Strengthening of spine comparison, by Lemma 8.6, for spines whose arguments are
   reduction-free normalisable: the annotations are compared by uniqueness of types and
   Hypothesis 2.8. *)
 Lemma spine_cmp_strengthen Γ Δ ρ S :
@@ -690,7 +690,7 @@ Proof.
   intros h. induction h in ρ |- *. all: cbn. all: constructor. all: auto.
 Qed.
 
-(** Proposition 8.6, with the arguments of [S] reduction-free normalisable. By
+(** Proposition 8.7, with the arguments of [S] reduction-free normalisable. By
   induction on the long normal form of [S]. *)
 Lemma spine_injectivity_all_gen :
   unit_on = false →
@@ -762,7 +762,7 @@ Proof.
     all: eapply conv_conv. 1,3: eassumption. all: apply conv_sym. all: exact hTT'.
 Qed.
 
-(** Proposition 8.6 *)
+(** Proposition 8.7 *)
 Theorem spine_injectivity_all Γ l T S S' u :
   unit_on = false →
   spine S →

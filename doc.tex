@@ -1782,6 +1782,17 @@ The \emph{term-first} checker first reduces the terms, and only reduces the type
 \end{mathpar}
 The rule for successors never reduces $T$, and the others only reduce it after the terms, and at a unit type, the term-first checker reduces both terms before it finds out that the type is $\Unitl{l}$.
 
+\begin{remark}[Lazy types]\label{rem:lazy-types}
+  In a lazy implementation, the term-first checker need not compute the weak head normal form of $T$ before it is needed, in all the rules where one of the two terms is an abstraction or a pair: those comparing two abstractions or two pairs, and those comparing an abstraction or a pair with a spine, in either order. In these rules, the premise $T \wnf \Pit{i}{j}{x}{A}{B}$ or $T \wnf \Sigt{i}{j}{x}{A}{B}$ does not select the rule, which is selected by the weak head normal forms of the terms. It only provides the types $A$ and $B$, which are not needed to build the $\eta$-expansion of a spine either, since its annotations can be omitted. These types are only needed later:
+  \begin{itemize}
+    \item $A$, when the bound variable heads a spine with an elimination, whose synthesised type must then be reduced;
+    \item $B$, when the comparison of the bodies, or of the components, reaches two spines whose type comes from $B$.
+  \end{itemize}
+  For instance, comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never reduces $T$.
+  Delaying this computation changes neither the answers of the checker nor its termination, since the delayed computation always terminates: $T$ is the type of an abstraction or a pair, so it is convertible to a $\Pi$-type or a $\Sigma$-type, by inversion of typing, and therefore reduces to one, by \cref{lem:known-head-whnf}, since universes are non-negative. This needs no normalisation assumption.
+  By contrast, in the rules comparing two spines, the weak head normal form of $T$ selects the rule, deciding whether to $\eta$-expand the spines, so it must be computed.
+\end{remark}
+
 \paragraph{Soundness and injectivity of spines at non-negative types.}
 Positive soundness only relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations of the terms to the types read off $T$ and off the synthesised types. Negative soundness relies on injectivity properties: two canonical types, or two introductions, with different heads are not convertible, by \cref{hyp:injectivity} and \cref{lem:known-head-whnf}, and two spines that are not related by spine comparison (\cref{def:spine-cmp}), the declarative counterpart of $\approx_{\mathsf{ne}}$, are not convertible. Both checkers $\eta$-expand spines at negative types, so they only compare spines at non-negative types, and only need the latter property there. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
