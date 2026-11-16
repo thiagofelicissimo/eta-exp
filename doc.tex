@@ -564,7 +564,7 @@ We call \emph{weak head normal forms} the canonical types (\cref{sec:injectivity
     {n \red_{\mathsf{w}} n'}
     {\rec{l}{z}{P}{n}{a}{x}{y}{b} \red_{\mathsf{w}} \rec{l}{z}{P}{n'}{a}{x}{y}{b}}
   \end{mathpar}
-  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure.
+  We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure, and $\red_{\mathsf{w}}^{=}$ for its reflexive closure.
 \end{definition}
 
 Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. By induction on spines, weak head normal forms have no $\red_{\mathsf{w}}$-step.
@@ -1522,7 +1522,7 @@ Item (2) fails at negative types, since the weak head normal form can be an expa
 Weak head reduction commutes with parallel $\beta$-reduction. The proof is the same case analysis as for the diamond property of parallel reduction, but simpler, since a weak head step contracts a single redex.
 
 \begin{lemma}[Commutation of $\red_{\mathsf{w}}$ and $\Redb$]\label{lem:w-pbeta} \rocq{w_pbeta,w_pbeta_star}
-  If $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t \red_{\mathsf{w}}^{=} t'$ for some $t'$, where $\red_{\mathsf{w}}^{=}$ is the reflexive closure of $\red_{\mathsf{w}}$. Hence, if $a \red_{\mathsf{w}}^* s$ and $a \Redb t$, then $s \Redb t'$ and $t \red_{\mathsf{w}}^* t'$ for some $t'$.
+  If $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t \red_{\mathsf{w}}^{=} t'$ for some $t'$. Hence, if $a \red_{\mathsf{w}}^* s$ and $a \Redb t$, then $s \Redb t'$ and $t \red_{\mathsf{w}}^* t'$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
       a \arrow[r, Rightarrow, "\beta"] \arrow[d, "\mathsf{w}"'] & t \arrow[d, dashed, "\mathsf{w}^{=}"] \\
