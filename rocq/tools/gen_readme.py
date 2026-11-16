@@ -60,7 +60,7 @@ TABLE = [
   ('Congruence steps ⇛η° (Section 5.4)', [('ParallelEta.v', 'pcong')]),
   ('Lemma 5.12 (inversion for ⇛η)', [ ('ParallelEta.v', 'peta_inv')]),
   ('Lemma 5.13 (substitution for ⇛η)', [('ParallelEta.v', 'peta_subst')]),
-  ('Remark 5.14 (no expansions at ℕ)', [('ParallelEta.v', 'peta_nat_cong'), ('ParallelEta.v', 'peta_zero_inv'), ('ParallelEta.v', 'peta_succ_inv')]),
+  ('Lemma 5.14 (no expansions at ℕ)', [('ParallelEta.v', 'peta_nat_cong'), ('ParallelEta.v', 'peta_zero_inv'), ('ParallelEta.v', 'peta_succ_inv')]),
   ('Definition 5.15 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'rstc')]),
   ('Lemma 5.16 (conversion equals βη-equality)', [('BetaEta.v', 'conv_convr_gen'), ('BetaEta.v', 'conv_convr')]),
   ('Section 6: weak head factorisation', None),

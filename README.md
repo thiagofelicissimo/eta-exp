@@ -100,7 +100,7 @@ Line numbers refer to the current version of the files.
 | Congruence steps ⇛η° (Section 5.4) | [`pcong`](rocq/theories/ParallelEta.v#L282) |
 | Lemma 5.12 (inversion for ⇛η) | [`peta_inv`](rocq/theories/ParallelEta.v#L396) |
 | Lemma 5.13 (substitution for ⇛η) | [`peta_subst`](rocq/theories/ParallelEta.v#L158) |
-| Remark 5.14 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L508), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L520), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L532) |
+| Lemma 5.14 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L508), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L520), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L532) |
 | Definition 5.15 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
 | Lemma 5.16 (conversion equals βη-equality) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L366), [`conv_convr`](rocq/theories/BetaEta.v#L427) |
 | **Section 6: weak head factorisation** | |
