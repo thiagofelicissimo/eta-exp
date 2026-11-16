@@ -1,4 +1,4 @@
-# From Reduction-Free Normalisation to the Certification of Normalisation Algorithms
+# From Reduction-Free to Algorithmic Normalisation in Dependent Type Theory
 
 Proof assistants rely on type-directed normalisation algorithms, which compute weak head normal forms and η-expand at negative types. This project shows, by purely syntactic means and without assuming that reduction is normalising, that such an algorithm is correct as soon as the type theory enjoys *reduction-free* normalisation and the injectivity and non-confusion of type formers: if a term is convertible to an η-long β-normal form, then the algorithm terminates on it and returns this normal form. Reduction-free normalisation is the kind of property obtained by semantic methods, such as the algebraic approach to normalisation proofs, so the result connects these methods with the algorithms used in proof assistants.
 
