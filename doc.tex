@@ -1720,7 +1720,7 @@ In practice, however, computing types is costly, and implementations avoid it wh
 Which of these checkers our results certify depends on the presence of unit types. We therefore also consider the variant of our type theory without unit types (\cref{rem:unit}), for which all the results of the previous sections hold. Without unit types, $\Pi$ and $\Sigma$ are the only negative type formers, and since $\Unitl{l}$ is not well typed, no well-typed type reduces to it by weak head reduction (\cref{lem:w-sr}). The results of this section are formalised, except the statements about the checkers themselves, which we do not define formally.
 
 \paragraph{Local and global normalisation.}
-We distinguish \emph{local normalisation}, the hypothesis that the terms being compared are reduction-free normalisable (\cref{def:rfn}), from \emph{global normalisation}, that is, reduction-free normalisation of the type theory. Global normalisation fails for type-in-type (\cref{rem:type-in-type}), while local normalisation makes sense in any level structure. Like \cref{thm:algorithm}, our results only assume local normalisation, except in \cref{sec:unit-whnf}. Assuming \cref{hyp:injectivity}, we obtain the following picture.
+We distinguish \emph{local normalisation}, the hypothesis that the terms being compared are reduction-free normalisable (\cref{def:rfn}), from \emph{global normalisation}, the hypothesis that every well-typed term is reduction-free normalisable, that is, the reduction-free normalisation of the type theory. Global normalisation fails for type-in-type (\cref{rem:type-in-type}), while local normalisation makes sense in any level structure. Like \cref{thm:algorithm}, our results only assume local normalisation, except in \cref{sec:unit-whnf}. Assuming \cref{hyp:injectivity}, we obtain the following picture.
 \begin{center}
   \renewcommand{\arraystretch}{1.2}
   \begin{tabular}{@{}lccc@{}}
@@ -1916,7 +1916,7 @@ Hence, without unit types, assuming \cref{hyp:injectivity}, our results give the
 With unit types, reduction-free normalisable terms need not be weak head normalising, as \cref{ex:hurkens} shows. This leaves the following question, which is the question mark of the table at the beginning of this section.
 
 \begin{question}\label{q:whn}
-  With unit types, for an arbitrary level structure, assume \cref{hyp:injectivity} and global normalisation, that is, reduction-free normalisation (\cref{def:rfn}). Is every well-typed term weak head normalising? Equivalently, does the term-first checker terminate on all well-typed terms?
+  With unit types, for an arbitrary level structure, assume \cref{hyp:injectivity} and global normalisation, that is, that every well-typed term is reduction-free normalisable. Is every well-typed term weak head normalising? Equivalently, does the term-first checker terminate on all well-typed terms?
 \end{question}
 
 The two formulations are equivalent: weak head normalisation implies the termination of the term-first checker, by \cref{sec:term-first}, and conversely, comparing a term with itself, the term-first checker first reduces it to a weak head normal form.
