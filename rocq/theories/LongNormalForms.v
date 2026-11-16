@@ -54,6 +54,7 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢nf< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)
 
 | nf_unit Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢nf< lsucc l > Unit l : Sort l
 
@@ -62,6 +63,7 @@ Inductive nf : ctx → level → term → term → Prop :=
     Γ ⊢nf< lsucc lzero > Nat : Sort lzero
 
 | nf_star Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢nf< l > star l : Unit l
 

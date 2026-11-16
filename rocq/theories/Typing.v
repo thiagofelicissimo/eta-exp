@@ -119,11 +119,13 @@ Inductive typing : ctx → level → term → term → Prop :=
 
 | type_unit :
     ∀ Γ l,
+      unit_on = true →
       ⊢ Γ →
       Γ ⊢< lsucc l > Unit l : Sort l
 
 | type_star :
     ∀ Γ l,
+      unit_on = true →
       ⊢ Γ →
       Γ ⊢< l > star l : Unit l
 
@@ -289,6 +291,7 @@ with conversion : ctx → level → term → term → term → Prop :=
 
 | conv_eta_unit :
     ∀ Γ l t,
+      unit_on = true →
       Γ ⊢< l > t : Unit l →
       Γ ⊢< l > t ≡ star l : Unit l
 

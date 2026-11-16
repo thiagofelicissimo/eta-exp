@@ -24,6 +24,7 @@ theories/WeakHeadFactorisation.v
 theories/WeakHeadNormalForms.v
 theories/Algorithm.v
 theories/SpineInjectivity.v
+theories/LazyChecking.v
 theories/Instances.v
 theories/Extra/AbstractRewriting.v
 theories/Extra/AnnotIrr.v

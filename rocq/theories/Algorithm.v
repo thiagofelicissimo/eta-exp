@@ -46,6 +46,7 @@ with algow : ctx → term → term → term → Prop :=
     Γ ,, (i , A) ⊢ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0) ↘nf v : B →
     Γ ⊢ t ↘nfw lam i j A B v : Pi i j A B
 | algow_unit Γ l t :
+    unit_on = true →
     Γ ⊢ t ↘nfw star l : Unit l
 | algow_sigma Γ i j A B t v1 v2 :
     Γ ⊢ pi1 i j A B t ↘nf v1 : A →
@@ -62,6 +63,7 @@ with algow : ctx → term → term → term → Prop :=
     t ↘w Sort k →
     Γ ⊢ t ↘nfw Sort k : Sort l
 | algow_unit_ty Γ l t k :
+    unit_on = true →
     t ↘w Unit k →
     Γ ⊢ t ↘nfw Unit k : Sort l
 | algow_nat Γ l t :
@@ -347,12 +349,12 @@ Proof.
     + econstructor. 1: eassumption. econstructor. all: eassumption.
     + cbn. congruence.
   - (* unit type *)
-    intros Γ l hΓ Δ T t hΓΔ hT ht.
+    intros Γ l hon hΓ Δ T t hΓΔ hT ht.
     pose proof (whnf_sort _ _ _ _ hT) as hTw.
     assert (ht' : Δ ⊢< lsucc l > t ≡ Unit l : Sort l) by (eapply conv_conv ; eassumption).
     pose proof (whnf_unit _ _ _ _ ht') as htw.
     exists (Unit l). split.
-    + econstructor. 1: eassumption. constructor. assumption.
+    + econstructor. 1: eassumption. constructor. all: assumption.
     + reflexivity.
   - (* natural numbers *)
     intros Γ hΓ Δ T t hΓΔ hT ht.
@@ -363,10 +365,10 @@ Proof.
     + econstructor. 1: eassumption. constructor. assumption.
     + reflexivity.
   - (* unit *)
-    intros Γ l hΓ Δ T t hΓΔ hT ht.
+    intros Γ l hon hΓ Δ T t hΓΔ hT ht.
     pose proof (whnf_unit _ _ _ _ hT) as hTw.
     exists (star l). split.
-    + econstructor. 1: eassumption. constructor.
+    + econstructor. 1: eassumption. constructor. assumption.
     + reflexivity.
   - (* zero *)
     intros Γ hΓ Δ T t hΓΔ hT ht.
@@ -677,12 +679,12 @@ Proof.
       * apply conv_refl. assumption.
       * exact htv.
   - (* unit *)
-    intros Γ k t l ht.
+    intros Γ k t hon l ht.
     pose proof (validity_ty_ty _ _ _ _ ht) as hU.
     apply type_inv in hU. inversion hU. subst. apply lsucc_inj in lvl_eq. subst.
     split.
-    + constructor. eapply validity_ty_ctx. eassumption.
-    + apply conv_eta_unit. assumption.
+    + constructor. 1: assumption. eapply validity_ty_ctx. eassumption.
+    + apply conv_eta_unit. all: assumption.
   - (* Σ *)
     intros Γ i j A B t v1 v2 h1 ih1 h2 ih2 l ht.
     pose proof (validity_ty_ty _ _ _ _ ht) as hSig.
@@ -730,13 +732,13 @@ Proof.
     + constructor. eapply validity_ty_ctx. eassumption.
     + assumption.
   - (* unit type *)
-    intros Γ k t k' hw l ht.
+    intros Γ k t k' hon hw l ht.
     assert (hts : Γ ⊢< l > t ≡ Unit k' : Sort k) by (eapply red_w_nf_conv ; eassumption).
     pose proof (validity_conv_right _ _ _ _ _ hts) as hs.
     apply type_inv in hs. inversion hs. subst.
     match goal with h : _ ⊢< _ > Sort k ≡ Sort _ : _ |- _ => inj h end.
     split.
-    + constructor. eapply validity_ty_ctx. eassumption.
+    + constructor. 1: assumption. eapply validity_ty_ctx. eassumption.
     + assumption.
   - (* natural numbers *)
     intros Γ k t hw l ht.
@@ -943,7 +945,7 @@ Proof.
     inversion h'. 2: not_ntype.
     subst. f_equal. auto.
   - (* unit *)
-    intros Γ l t v' h'.
+    intros Γ l t hon v' h'.
     inversion h'. 1: reflexivity.
     not_ntype.
   - (* Σ *)
@@ -969,7 +971,7 @@ Proof.
     end.
     reflexivity.
   - (* unit type *)
-    intros Γ l t k hw v' h'.
+    intros Γ l t k hon hw v' h'.
     inversion h'. all: subst. all: try wcontra.
     match goal with h1 : t ↘w Unit _ |- _ =>
       pose proof (red_w_nf_det _ _ _ hw h1) as e ; injection e as <-

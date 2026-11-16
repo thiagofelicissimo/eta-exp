@@ -153,10 +153,12 @@ Inductive peta : ctx → level → term → term → term → Prop :=
     Γ ⊢< j > pi2 i j A B t ⇛η pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ]
 
 | peta_unit Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢< lsucc l > Unit l ⇛η Unit l : Sort l
 
 | peta_star Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢< l > star l ⇛η star l : Unit l
 
@@ -331,6 +333,7 @@ Proof.
     eapply peta_conv. 2: exact hA'.
     constructor. 2: exact hx. eapply validity_ctx_conv_right. eassumption. }
   all: econstructor.
+  all: try (match goal with |- unit_on = true => assumption end).
   all: try (eapply validity_ctx_conv_right ; eassumption).
   all: try (eapply neg_conv_ctx ; eassumption).
   all: try (eapply conv_in_ctx_conv ; eassumption).

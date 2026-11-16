@@ -15,4 +15,8 @@ Module Type Levels.
   Parameter lsucc : level → level.
   Parameter lmax : level → level → level.
   Axiom lsucc_inj : ∀ l l', lsucc l = lsucc l' → l = l'.
+  (** Whether the type theory has unit types (Section 8): without them, the typing rules
+    for [Unit] and [star], the η-rule for the unit types, and the corresponding rules of
+    the algorithm and of long normal forms are removed. *)
+  Parameter unit_on : bool.
 End Levels.

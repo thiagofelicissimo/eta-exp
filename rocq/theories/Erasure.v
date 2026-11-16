@@ -108,15 +108,15 @@ Proof.
     eapply nf_conv_ctx. 1: eassumption.
     apply ctx_conv_ext. apply conv_sym. assumption.
   - (* unit type *)
-    intros Γ l hΓ v' hv' e. symmetry in e. erase_inv.
-    apply conv_refl. constructor. assumption.
+    intros Γ l hon hΓ v' hv' e. symmetry in e. erase_inv.
+    apply conv_refl. constructor. all: assumption.
   - (* natural numbers *)
     intros Γ hΓ v' hv' e. symmetry in e. erase_inv.
     apply conv_refl. constructor. assumption.
   - (* star *)
-    intros Γ l hΓ v' hv' e. symmetry in e. erase_inv.
+    intros Γ l hon hΓ v' hv' e. symmetry in e. erase_inv.
     nf_invert hv'.
-    apply conv_refl. constructor. assumption.
+    apply conv_refl. constructor. all: assumption.
   - (* zero *)
     intros Γ hΓ v' hv' e. symmetry in e. erase_inv.
     apply conv_refl. constructor. assumption.

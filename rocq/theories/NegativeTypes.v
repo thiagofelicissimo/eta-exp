@@ -98,7 +98,7 @@ Proof.
   { destruct hh as [i j A B | i j A B | k]. all: cbn in *.
     - destruct hc. eapply conv_eta_pi. all: assumption.
     - destruct hc. eapply conv_eta_sigma. all: assumption.
-    - eapply conv_eta_unit. assumption. }
+    - eapply conv_eta_unit. 2: assumption. eapply unit_on_unit_type. eassumption. }
   assert (h2 : Γ ⊢< nlvl h > t ≡ eta_exp h t : T) by eauto using conv_conv, conv_sym.
   split. 2: assumption.
   eapply validity_conv_right. eassumption.

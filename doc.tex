@@ -1742,7 +1742,7 @@ In practice, however, computing types is costly, and implementations avoid it wh
 \emph{Untyped} checkers, also called term-directed, are the extreme case: they never compute types, only $\eta$-expand a term when it is compared to an introduction, and compare two spines directly, whatever their type~\cite{lennonbertrand2025certify}.
 
 \paragraph{Unit types.}
-Which of these checkers our results certify depends on the presence of unit types. We therefore also consider the variant of our type theory \emph{without unit types}, obtained by removing the typing rules for $\Unitl{l}$ and $\tunitl{l}$, the $\eta$-rule for the unit types, and the corresponding rules of the algorithm (\cref{def:algorithm}) and of long normal forms (\cref{def:long-nf}). All the results of \cref{sec:spec,sec:algorithm,sec:completeness,sec:reduction,sec:w,sec:known-head} hold for this variant, with the same proofs, in which the cases of the unit types disappear. Without unit types, $\Pi$ and $\Sigma$ are the only negative type formers, and since $\Unitl{l}$ is not well typed, no well-typed type reduces to it by weak head reduction (\cref{lem:w-sr}). The results of this section about the variant without unit types are not formalised yet.
+Which of these checkers our results certify depends on the presence of unit types. We therefore also consider the variant of our type theory \emph{without unit types}, obtained by removing the typing rules for $\Unitl{l}$ and $\tunitl{l}$, the $\eta$-rule for the unit types, and the corresponding rules of the algorithm (\cref{def:algorithm}) and of long normal forms (\cref{def:long-nf}). All the results of \cref{sec:spec,sec:algorithm,sec:completeness,sec:reduction,sec:w,sec:known-head} hold for this variant, with the same proofs, in which the cases of the unit types disappear. Without unit types, $\Pi$ and $\Sigma$ are the only negative type formers, and since $\Unitl{l}$ is not well typed, no well-typed type reduces to it by weak head reduction (\cref{lem:w-sr}). In the formalisation, this variant is obtained by a boolean of the level structures, which guards the rules for the unit types \rocq{Levels,NatLevelsNoUnit,DTTNatNoUnit}. The results of this section are formalised, except the statements about the checkers themselves, which we do not define formally.
 
 \paragraph{Local and global normalisation.}
 We say that a term $t$ of type $T$ in $\Gamma$ is \emph{reduction-free normalisable} if $\Gamma \vdash_l t \equiv u : T$ for some long normal form $\Gamma \vdashnf_l u : T$. We distinguish \emph{local normalisation}, the hypothesis that the terms being compared are reduction-free normalisable, from \emph{global normalisation}, that is, reduction-free normalisation of the whole type theory: every well-typed term is reduction-free normalisable. Global normalisation fails for type-in-type (\cref{rem:type-in-type}), while local normalisation makes sense in any level structure. Like \cref{thm:algorithm}, our results only assume local normalisation, except in \cref{sec:unit-whnf}. Assuming \cref{hyp:injectivity}, we obtain the following picture.
@@ -1840,7 +1840,7 @@ The term-first checker reduces terms to weak head normal forms without knowing w
 
 The term-first checker therefore needs a stronger property than the completeness of the algorithm, and we only obtain it in the variant without unit types.
 
-\begin{definition}[Weak head normalisation]\label{def:whn}
+\begin{definition}[Weak head normalisation]\label{def:whn} \rocq{whn}
   A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$.
 \end{definition}
 
@@ -1848,7 +1848,7 @@ If $t$ and $t'$ are reduction-free normalisable, and all the reduction-free norm
 
 Without unit types, reduction-free normalisable terms are weak head normalising.
 
-\begin{theorem}[Weak head normalisation without unit types]\label{thm:whn}
+\begin{theorem}[Weak head normalisation without unit types]\label{thm:whn} \rocq{algo_whn,whn_no_unit}
   In the variant without unit types, assume \cref{hyp:injectivity}. Every reduction-free normalisable term is weak head normalising.
 \end{theorem}
 \begin{proof}
@@ -1882,9 +1882,9 @@ The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} 
 Its termination needs weak head normalisation, as for the term-first checker, and the same argument applies, with one more ingredient: since the untyped checker compares spines at negative types without $\eta$-expanding them, the induction on the long normal forms of their expansions, which live in contexts extended with fresh variables, needs a strengthening property, to come back to the original context, as in the termination proof of Lennon-Bertrand~\cite[Proposition~21]{lennonbertrand2025certify}. Hence, by \cref{thm:whn}, without unit types, assuming \cref{hyp:injectivity}, the untyped checker terminates on reduction-free normalisable terms.
 
 \paragraph{Negative soundness and injectivity of spines at all types.}
-Since the untyped checker compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible. Without unit types, it holds for reduction-free normalisable spines. Its proof applies the spines to fresh variables, and needs the following strengthening property, which holds for reduction-free normalisable terms.
+Since the untyped checker compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_spine_cmp}. Without unit types, it holds for reduction-free normalisable spines. Its proof applies the spines to fresh variables, and needs the following strengthening property, which holds for reduction-free normalisable terms.
 
-\begin{lemma}[Strengthening for reduction-free normalisable terms]\label{lem:strengthening}
+\begin{lemma}[Strengthening for reduction-free normalisable terms]\label{lem:strengthening} \rocq{algo_ren_inv,strengthening_norm,strengthening_conv}
   Assume \cref{hyp:injectivity}, let $\Delta := \Gamma, x :_k C, \Gamma'$, where $x$ occurs neither in $\Gamma'$, nor in $q$ and $A$, and let $\Gamma, \Gamma' \vdash_l q : A$.
   \begin{enumerate}
     \item If $q$ is reduction-free normalisable at $A$ in $\Delta$, then $q$ is reduction-free normalisable at $A$ in $\Gamma, \Gamma'$.
@@ -1898,7 +1898,7 @@ Since the untyped checker compares spines directly, without $\eta$-expanding the
 \end{proof}
 
 
-\begin{proposition}[Injectivity of spines at all types, without unit types]\label{prop:spine-injectivity-all}
+\begin{proposition}[Injectivity of spines at all types, without unit types]\label{prop:spine-injectivity-all} \rocq{spine_injectivity_all_gen,spine_injectivity_all}
   In the variant without unit types, assume \cref{hyp:injectivity}. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, and $S$ is reduction-free normalisable, then $\Gamma \vdash S \simne S'$.
 \end{proposition}
 \begin{proof}

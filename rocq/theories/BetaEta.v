@@ -410,9 +410,9 @@ Proof.
     eapply (peta_expand _ _ _ _ _ (Sigma i j A B)). 1: (apply peta_refl ; assumption).
     split. 1: constructor. apply conv_refl. constructor. all: assumption.
   - (* η for the unit type *)
-    intros Γ l t ht _. apply rst_step. right.
+    intros Γ l t hon ht _. apply rst_step. right.
     eapply (peta_expand _ _ _ _ _ (Unit l)). 1: (apply peta_refl ; assumption).
-    split. 1: constructor. apply conv_refl. constructor. eauto using validity_ty_ctx.
+    split. 1: constructor. apply conv_refl. constructor. 1: assumption. eauto using validity_ty_ctx.
   - (* reflexivity *)
     intros. apply rst_refl.
   - (* symmetry *)

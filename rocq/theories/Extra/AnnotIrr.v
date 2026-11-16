@@ -78,10 +78,12 @@ Inductive annirr : ctx → level → term → term → term → Prop :=
     Γ ⊢< j > pi2 i j A B t ≈ pi2 i j A' B' t' : B <[ (pi1 i j A B t) .. ]
 
 | ai_unit Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢< lsucc l > Unit l ≈ Unit l : Sort l
 
 | ai_star Γ l :
+    unit_on = true →
     ⊢ Γ →
     Γ ⊢< l > star l ≈ star l : Unit l
 
@@ -861,7 +863,8 @@ Proof.
     + eapply annirr_conv_ty. 1: (econstructor ; eassumption).
       apply conv_refl. eapply ty_subst1. 1: eassumption.
       eapply annirr_typing_l. eassumption.
-  - apply annirr_refl. constructor. eauto using annirr_ctx.
+  - apply annirr_refl. constructor. 2: eauto using annirr_ctx.
+    eapply unit_on_unit_type. eapply annirr_typing_l. eassumption.
 Qed.
 
 (** Along a single negative canonical type. *)

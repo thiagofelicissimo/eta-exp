@@ -301,7 +301,8 @@ Proof.
     econstructor. 1,2: apply conv_refl ; assumption.
     + econstructor. 1,2: apply conv_refl ; assumption. assumption.
     + econstructor. 1,2: apply conv_refl ; assumption. assumption.
-  - apply peta_refl. constructor. eauto using peta_ctx.
+  - apply peta_refl. constructor. 2: eauto using peta_ctx.
+    eapply unit_on_unit_type. eapply peta_typing_l. eassumption.
 Qed.
 
 (** Lemma 5.11(2) *)
@@ -383,11 +384,13 @@ Inductive pcong (Γ : ctx) (l : level) : term → term → term → Prop :=
     Γ ⊢< lsucc j > T ≡ B <[ (pi1 i j A B t) .. ] : Sort j →
     pcong Γ l (pi2 i j A B t) (pi2 i j A' B' t') T
 | pc_unit k T :
+    unit_on = true →
     ⊢ Γ →
     l = lsucc k →
     Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
     pcong Γ l (Unit k) (Unit k) T
 | pc_star k T :
+    unit_on = true →
     ⊢ Γ →
     l = k →
     Γ ⊢< lsucc k > T ≡ Unit k : Sort k →

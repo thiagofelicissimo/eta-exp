@@ -80,6 +80,13 @@ TABLE = [
   ('Lemma 7.9 (postponement, to weak head normal forms)', [('WeakHeadNormalForms.v', 'w_eta_post')]),
   ('Section 8.1: type-directed checkers', None),
   ('Proposition 8.1 (injectivity of spines at non-negative types)', [('SpineInjectivity.v', 'spine_injectivity')]),
+  ('Section 8 (the variant without unit types)', [('Levels.v', 'Levels'), ('Instances.v', 'NatLevelsNoUnit'), ('Instances.v', 'DTTNatNoUnit')]),
+  ('Definition 8.3 (weak head normalisation)', [('LazyChecking.v', 'whn')]),
+  ('Theorem 8.4 (weak head normalisation without unit types)', [('LazyChecking.v', 'algo_whn'), ('LazyChecking.v', 'whn_no_unit')]),
+  ('Section 8.2: untyped checker', None),
+  ('Section 8.2 (injectivity of spines fails with unit types)', [('LazyChecking.v', 'x_app_conv'), ('LazyChecking.v', 'x_app_not_spine_cmp')]),
+  ('Lemma 8.5 (strengthening for reduction-free normalisable terms)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'strengthening_norm'), ('LazyChecking.v', 'strengthening_conv')]),
+  ('Proposition 8.6 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'spine_injectivity_all_gen'), ('LazyChecking.v', 'spine_injectivity_all')]),
 ]
 
 DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'

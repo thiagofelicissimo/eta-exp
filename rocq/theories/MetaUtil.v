@@ -200,4 +200,29 @@ Create HintDb binders.
   conv_substs_up_nat WellSubst_up_nat : binders.
 #[export] Hint Extern 10 (_ = _) => reflexivity : binders.
 
+(** ** Unit types are present as soon as they are used (Section 8) *)
+
+Lemma unit_on_unit Γ l k T :
+  Γ ⊢< l > Unit k : T →
+  unit_on = true.
+Proof.
+  intros h. remember (Unit k) as u eqn:e. induction h. all: try discriminate.
+  all: auto.
+Qed.
+
+Lemma unit_on_star Γ l k T :
+  Γ ⊢< l > star k : T →
+  unit_on = true.
+Proof.
+  intros h. remember (star k) as u eqn:e. induction h. all: try discriminate.
+  all: auto.
+Qed.
+
+Lemma unit_on_unit_type Γ l t k :
+  Γ ⊢< l > t : Unit k →
+  unit_on = true.
+Proof.
+  intros h. apply validity_ty_ty in h. eapply unit_on_unit. eassumption.
+Qed.
+
 End Make.

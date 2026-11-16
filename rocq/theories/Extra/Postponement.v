@@ -239,7 +239,8 @@ Proof.
     + apply cd_refl. assumption.
     + apply cd_refl. assumption.
   - (* star *)
-    apply annirr_refl. constructor. eauto using validity_ty_ctx.
+    apply annirr_refl. constructor. 2: eauto using validity_ty_ctx.
+    eapply unit_on_star. eassumption.
 Qed.
 
 Lemma cd_eta_nointro_eq h m :
