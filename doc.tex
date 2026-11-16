@@ -1687,9 +1687,16 @@ We can now prove the key lemma, which we recall.
 \lemknownhead*
 \begin{proof}
   Since weak head normal forms have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some weak head normal form $s$ with $\Gamma \vdash s \sim w$.
-  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We proceed by induction on the length of this sequence, generalising over $t$.
+  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
   If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:spine-cmp-reducts}(1).
-  Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$. There are four cases, depicted below, where the induction hypothesis is on the right of each diagram.
+  Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
+  \[
+    \begin{tikzcd}[column sep=8em, row sep=3.6em]
+      t \arrow[r, Leftrightarrow, "\beta\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{one of the four\\cases below}}"] & a \arrow[r, Leftrightarrow, "(\beta\eta)^{n-1}"] \arrow[d, "\mathsf{w}^*"'] \arrow[r, phantom, "\text{\scriptsize\shortstack{induction\\hypothesis}}"{yshift=-15pt, xshift=-20pt}] & w \\
+      s \arrow[r, dashed, no head, "\sim"'] & s_a \arrow[ur, no head, "\sim"', sloped] &
+    \end{tikzcd}
+  \]
+  There are four cases, depicted below.
   \[
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
       t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:iota-w-star}}"] & a \arrow[d, "\mathsf{w}^*"] \\
