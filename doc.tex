@@ -677,7 +677,7 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 \subsection{$\eta$-long $\beta$-normal forms}\label{sec:nf}\label{sec:long-nf-def}
 
-The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As explained above, their annotations are arbitrary well-typed terms, which are not required to be normal, so that long normal forms are only unique up to their annotations. The motives of recursors, on the other hand, are required to be long normal forms, as they are normalised by the algorithm; this plays a role only in \cref{sec:erasure}.
+The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As explained above, their annotations are arbitrary, whereas the motives of recursors are long normal forms.
 
 \begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf} \rocq{spine,pos_or_spine,nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
@@ -984,7 +984,7 @@ Our main result is the completeness of the algorithm with respect to $\eta$-long
 \begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_gen,algo_complete}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
 \end{theorem}
-In other words, the algorithm terminates on every reduction-free normalisable term, and returns its long normal form, up to erasure. The hypothesis is local: it only concerns $t$, and not the whole type theory.
+In other words, the algorithm terminates on every reduction-free normalisable term, and returns its long normal form, up to erasure. The hypothesis is local: it only concerns $t$, and not the whole type theory. In particular, $T$ need not be reduction-free normalisable: the annotations of $u$ are arbitrary, and so are the arguments of a spine at which a neutral subterm of $u$ is typed.
 \begin{proof}
   We simultaneously show the following two statements, by induction on the derivations of $\Gamma \vdashnf_l u : T_0$ and $\Gamma \vdashne_l n : T_0$.
   \begin{enumerate}
@@ -1017,7 +1017,6 @@ In other words, the algorithm terminates on every reduction-free normalisable te
   \end{itemize}
 \end{proof}
 
-In other words, if a term is convertible to an $\eta$-long $\beta$-normal form, then the algorithm terminates on it and returns this normal form, up to the erasure of its annotations.
 The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
 
 \begin{remark}[Type-in-type]\label{rem:type-in-type} \rocq{DTTTypeInType}
@@ -1051,7 +1050,7 @@ Under global normalisation, the algorithm thus allows deciding conversion global
 \end{proof}
 
 \paragraph{Omitting annotations in implementations.}\label{par:omit-annotations}
-In a practical implementation of the algorithm, the type and level annotations of abstractions, applications, pairs and projections can be omitted from the representation of terms altogether. Indeed, the algorithm never reads them in its input: the annotations of the terms it produces come from the weak head normal forms of types, and weak head reduction ignores the annotations of the redexes it contracts (\cref{sec:algo-def}); only the motives of recursors are read, and they are not annotations. Moreover, by \cref{cor:decide-conversion}, conversion is decided by comparing normal forms after erasing these annotations. The annotations are thus needed to state the typing rules and to prove the correctness of the algorithm, but not to run it.
+Neither the algorithm nor weak head reduction reads the type and level annotations of abstractions, applications, pairs and projections (\cref{sec:algo-def}). In a practical implementation, these annotations can thus be omitted from the representation of terms altogether, and, by \cref{cor:decide-conversion}, conversion is then decided by comparing normal forms without annotations. The annotations are needed to state the typing rules and to prove the correctness of the algorithm, but not to run it.
 
 \paragraph{Comparing terms directly.}
 Instead of normalising $t$ and $t'$ separately and comparing the results, an implementation can compare the two terms at their type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
@@ -1139,7 +1138,7 @@ We now show the basic properties of parallel $\beta$-reduction, and its preserva
   The proofs are standard: (1) only one rule applies to introductions and type formers; (2) by induction on the derivation of $t \Redb t'$, using that $t'[u'/x][\sigma'] = t'[\sigma'][u'[\sigma']/x]$ for the functional $\beta$-rule, and similarly for the second recursor $\beta$-rule.
 \end{proof}
 
-Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity. This use of \cref{hyp:injectivity} is not essential, as explained in \cref{rem:confluence-hyp} below.
+Since the $\beta$-rules ignore annotations, preservation of typing relies on injectivity.
 
 \begin{lemma}[Subject reduction]\label{lem:pbeta-sr} \rocq{pred_beta_conv}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \Redb t'$, then $\Gamma \vdash_l t \equiv t' : T$.
@@ -1171,7 +1170,7 @@ In dependent type theory, two difficulties arise.
 First, a term does not have a unique type, but only a unique type up to conversion, and this type need not be syntactically a type former: a term $t : T$ can be $\eta$-expanded as a function as soon as $T$ is \emph{convertible} to a dependent function type $\Pit{i}{j}{x}{A}{B}$.
 Second, the expansion $\lam{i}{j}{x}{A}{B}{(\app{i}{j}{x}{A}{B}{t}{x})}$ of $t$ mentions the domain $A$ and codomain $B$ in its annotations, and these are only determined up to conversion by $T$.
 We therefore parametrise $\eta$-expansion by a negative canonical type $\nu$ (\cref{sec:injectivity}), and we only allow expanding a term of type $T$ along $\nu$ if $T$ is negative with canonical form $\nu$ (\cref{def:heads}).
-Assuming injectivity and non-confusion of type formers, any two canonical forms $\nu, \nu'$ of the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible (\cref{rem:eta-irrelevance}).
+Assuming injectivity and non-confusion of type formers, any two canonical forms $\nu, \nu'$ of the same type have the same type former and convertible arguments. As a consequence, two expansions of the same term only differ in their type annotations, which are convertible: they have the same erasure (\cref{def:erasure}), namely $\lambda x.\,|t|\,x$, $\pair{\pi_1\,|t|}{\pi_2\,|t|}$ or $\tunit$.
 
 \begin{definition}[$\eta$-expansion of a term along a negative canonical type]\label{def:eta-exp} \rocq{eta_exp}
   For a negative canonical type $\nu$ and a term $t$, we define the term $\etaexp{\nu}{t}$ by
@@ -1196,15 +1195,10 @@ This extends to all canonical forms of the type of $t$.
   The cases of dependent pairs and of the unit type are similar.
 \end{proof}
 
-Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\cconv{\Gamma}{\nu}{\nu'}$, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
+Since negative canonical types are canonical types, \cref{hyp:injectivity} applies to them: assuming it, if $\negh{\Gamma}{T}{\nu}$ and $\negh{\Gamma}{T}{\nu'}$, then $\cconv{\Gamma}{\nu}{\nu'}$, which gives the convertibility of the annotations of two expansions mentioned above, and no type convertible to $\Nat$ is negative, so that, as in the simply typed setting, terms of type $\Nat$ cannot be $\eta$-expanded.
 
-\begin{remark}[Choice of the canonical form]\label{rem:eta-irrelevance}
-  The erasure (\cref{def:erasure}) of an expansion $\etaexp{\nu}{t}$ only depends on $|t|$ and on the type former of $\nu$: it is $\lambda x.\,|t|\,x$, $\pair{\pi_1\,|t|}{\pi_2\,|t|}$ or $\tunit$.
-  Assuming \cref{hyp:injectivity}, two canonical forms $\nu$ and $\nu'$ of the same type are built with the same type former and levels, with convertible components. Hence two expansions $\etaexp{\nu}{t}$ and $\etaexp{\nu'}{t}$ of the same term have the same erasure: they only differ in their type annotations, which are convertible. This is the sense in which the choice of a canonical form does not matter.
-\end{remark}
 
-\subsection{Substitution and iterated expansions}\label{sec:iterated}
-
+\paragraph{Substitution and iterated expansions.}\label{sec:iterated}
 Negative canonical types are stable under substitution, with $l_{\nu[\sigma]} = l_\nu$, and $\etaexp{\nu}{t}[\sigma] = \etaexp{\nu[\sigma]}{t[\sigma]}$: if $\nu = \Pit{i}{j}{x}{A}{B}$, the bound variable $x$ of $\etaexp{\nu}{t}$ is fresh for $\sigma$, so the substitution goes below the binder and only acts on $A$, $B$ and $t$. So are canonical forms: if $\negh{\Gamma}{T}{\nu}$ and $\Delta \vdash \sigma : \Gamma$, then $\negh{\Delta}{T[\sigma]}{\nu[\sigma]}$, by stability of conversion under substitution (\cref{prop:metatheory}), since $l_{\nu[\sigma]} = l_\nu$. \rocq{eta_exp_subst,neg_subst}
 
 Parallel $\eta$-expansion (\cref{def:peta}) can expand the same position several times in a row, so we need iterated expansions. Each expansion is along a negative canonical type, and different canonical forms of the same type can be used at each step, so iterated expansions are indexed by lists of negative canonical types.
@@ -1505,8 +1499,7 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
 \end{remark}
 
 \begin{remark}[Comparison with Takahashi's proof]\label{rem:takahashi}
-  Takahashi's proof~\cite[Lemmas~2.2 to~2.4]{takahashi1995parallel} proceeds by induction on the term. It strengthens the statement to head reductions $t_0 \red_{\mathsf{h}} \cdots \red_{\mathsf{h}} t_m$ followed by an internal parallel step to the target $u$, such that $t_j \Redb u$ for every $j$, and relies on the closure of such reductions under application to a parallel step and under substitution; the latter is shown by a case analysis on the shape of the source of an internal parallel step, a head normal form or a head redex. The proof of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, which we follow, instead rests on the substitutivity of an indexed variant of parallel $\beta$-reduction, which holds by a routine induction, and needs no invariant on intermediate terms and no analysis of the shape of terms.
-  Both methods apply to weak head reduction: like head reduction, weak head reduction and internal parallel reduction are stable under substitution. We follow Accattoli, Faggian and Guerrieri because their proof is uniform in the constructors: with Takahashi's method, the closure under application would be needed for each of the four eliminations, and the closure under substitution would require a case analysis on all the shapes of the sources of internal parallel steps. The price of the indexed approach is concentrated in the weights of the $\beta$-rules that copy subterms, in particular the second recursor $\beta$-rule, and in \cref{lem:subst-size}.
+  Takahashi's proof~\cite[Lemmas~2.2 to~2.4]{takahashi1995parallel} proceeds by induction on the term, with a strengthened invariant on the intermediate terms of the head reduction, and relies on the closure of the factorised reductions under application and under substitution, the latter shown by a case analysis on the shape of the source of an internal parallel step. It would also apply to weak head reduction, but would need this closure under application for each of the four eliminations, and a case analysis on all the shapes of the sources of internal steps. The indexed proof of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, which we follow, is instead uniform in the constructors: its price is concentrated in the weights of the $\beta$-rules that copy subterms, and in \cref{lem:subst-size}.
 \end{remark}
 
 The proof of the key lemma does not use \cref{prop:w-factorisation} itself, but \cref{lem:iota-w-star}, from which it is derived: it follows a single parallel step $t \Redb a$ along a weak head reduction of $a$.
@@ -1536,7 +1529,7 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
 \end{proof}
 
 In particular, by reflexivity of $\Redb$, $\Gamma \vdash w \sim w$ for every well-typed weak head normal form $w$.
-Item (2) fails at negative types, since the weak head normal form can be an expansion: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$.
+Like the key lemma, item (2) fails at negative types, where $f \Rede \lambda x.\,f\,x$.
 
 \subsection{Commutation with parallel $\beta$-reduction}\label{sec:w-beta}
 
@@ -1640,7 +1633,7 @@ We now iterate \cref{lem:peta-w} along a weak head reduction to a weak head norm
   Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:peta-w}, $b \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a_1 \Rede c' : T$ for some $c'$, and we conclude by the induction hypothesis applied to $a_1$ and $c'$.
 \end{proof}
 
-This fails at negative types, since a weak head normal form can be expanded at its root: if $f$ has a $\Pi$-type, then $f \Rede \lambda x.\,f\,x$, which is a weak head normal form not related to $f$ by head comparison.
+Like the key lemma, this fails at negative types.
 
 \subsection{Postponement of parallel $\eta$-expansion}\label{sec:w-post}
 
@@ -1687,7 +1680,7 @@ As for \cref{lem:peta-w}, this lemma applies to all the $\eta$-steps between ter
   Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:w-peta}, $t \red_{\mathsf{w}}^{=} t_1$ and $\Gamma \vdash_l t_1 \Rede a_1 : T$ for some $t_1$, and we conclude by the induction hypothesis applied to $t_1$ and $a_1$.
 \end{proof}
 
-Like \cref{lem:w-eta-comm}, this fails at negative types, by the same example.
+Like the key lemma, this fails at negative types.
 
 \subsection{Terms convertible to a weak head normal form}
 
@@ -1763,7 +1756,7 @@ With unit types and local normalisation, the term-first checker fails in type-in
 
 \subsection{The type-first checker}\label{sec:typed-checkers}\label{sec:spine-injectivity}
 
-We describe the checkers by representative rules. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. As the algorithm (\cref{par:omit-annotations}), the checkers never read the type and level annotations of the terms they compare: they read types off $T$ and off the synthesised types, and build the annotations of the $\eta$-expansions from them, so that an implementation can omit annotations. The two type-directed checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
+We describe the checkers by representative rules. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Like the algorithm, the checkers never read the type and level annotations of the terms they compare, so that an implementation can omit them (\cref{par:omit-annotations}). The two type-directed checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
 \begin{mathpar}
   \inferrule
   {(x :_l A) \in \Gamma}
@@ -1852,7 +1845,11 @@ The term-first checker therefore needs a stronger property than the completeness
   A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$.
 \end{definition}
 
-If $t$ and $t'$ are reduction-free normalisable, and all the reduction-free normalisable terms are weak head normalising, then the term-first checker comparing $t$ and $t'$ at $T$ terminates, by induction on the long normal form $u$ of $t$, as in the proof of \cref{thm:algorithm}. The terms it reduces are reduction-free normalisable, since they are convertible to subterms of the long normal forms of $t$ and $t'$, or to their expansions, and the types it reduces are convertible to the ones reduced by the algorithm, so that they have weak head normal forms, by \cref{lem:known-head-whnf}, since universes are non-negative. At a non-negative type, the weak head normal form of $t$ is related to the one of $u$ by head comparison, by \cref{lem:known-head-whnf}, so that the recursive calls are on subterms convertible to the corresponding subterms of $u$. At a negative type, $u$ is an abstraction, a pair or $\tunitl{l}$, and the weak head normal form of $t$ is an abstraction, a pair, $\tunitl{l}$ or a spine, by \cref{hyp:injectivity}; the recursive calls on its body, its components or its expansions are on terms convertible to the body or the components of $u$.
+If $t$ and $t'$ are reduction-free normalisable, and all the reduction-free normalisable terms are weak head normalising, then the term-first checker comparing $t$ and $t'$ at $T$ terminates. The proof is by induction on the long normal form $u$ of $t$, as in the proof of \cref{thm:algorithm}. The terms the checker reduces are reduction-free normalisable, since they are convertible to subterms of the long normal forms of $t$ and $t'$, or to their expansions, so they have weak head normal forms. The types it reduces are convertible to the ones reduced by the algorithm, so they have weak head normal forms too, by \cref{lem:known-head-whnf}, since universes are non-negative. It remains to check that the recursive calls follow the subterms of $u$:
+\begin{itemize}
+  \item at a non-negative type, the weak head normal form of $t$ is related to the one of $u$ by head comparison, by \cref{lem:known-head-whnf}, so the recursive calls are on subterms convertible to the corresponding subterms of $u$;
+  \item at a negative type, $u$ is an abstraction, a pair or $\tunitl{l}$, and the weak head normal form of $t$ is an abstraction, a pair, $\tunitl{l}$ or a spine, by \cref{hyp:injectivity}, so the recursive calls on its body, its components or its expansions are on terms convertible to the body or the components of $u$.
+\end{itemize}
 
 Without unit types, reduction-free normalisable terms are weak head normalising.
 
@@ -1886,9 +1883,6 @@ The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} 
   {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
   {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
 \end{mathpar}
-\paragraph{Termination of the untyped checker.}
-Its termination needs weak head normalisation, as for the term-first checker, and the same argument applies, with one more ingredient: since the untyped checker compares spines at negative types without $\eta$-expanding them, the induction on the long normal forms of their expansions, which live in contexts extended with fresh variables, needs a strengthening property, to come back to the original context, as in the termination proof of Lennon-Bertrand~\cite[Proposition~21]{lennonbertrand2025certify}. For reduction-free normalisable terms, it follows from the fact that the algorithm only looks up the types of the variables that occur in the terms it normalises, as in the proof of \cref{prop:spine-injectivity-all}. Hence, by \cref{thm:whn}, without unit types, assuming \cref{hyp:injectivity}, the untyped checker terminates on reduction-free normalisable terms.
-
 \paragraph{Negative soundness and injectivity of spines at all types.}
 Since the untyped checker compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_spine_cmp}. Without unit types, it holds for reduction-free normalisable spines. We derive it from the algorithm, using the following property of the normalisation of neutral terms.
 
@@ -1921,7 +1915,10 @@ Lennon-Bertrand~\cite[Lemma~23]{lennonbertrand2025certify} proves the completene
   The proof of \cref{prop:spine-injectivity-all} uses the reduction-free normalisability of $S$, through the derivations of the algorithm, whereas the injectivity of spines at non-negative types (\cref{cor:whnf-injectivity}) only relies on \cref{hyp:injectivity}. One can wonder whether, without unit types, the injectivity of spines at all types also follows from \cref{hyp:injectivity} alone. We conjecture that it does, but it is not clear to us how to show it.
 \end{remark}
 
-Hence, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
+\paragraph{Termination of the untyped checker.}
+Termination needs weak head normalisation, as for the term-first checker, and the same argument applies, with one more ingredient: since the untyped checker compares spines at negative types without $\eta$-expanding them, the induction on the long normal forms of their expansions, which live in contexts extended with fresh variables, needs a strengthening property, to come back to the original context, as in the termination proof of Lennon-Bertrand~\cite[Proposition~21]{lennonbertrand2025certify}. For reduction-free normalisable terms, it follows from the fact that the algorithm only looks up the types of the variables that occur in the terms it normalises, as in the proof of \cref{prop:spine-injectivity-all}. Hence, by \cref{thm:whn}, without unit types, assuming \cref{hyp:injectivity}, the untyped checker terminates on reduction-free normalisable terms.
+
+Therefore, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
 
 \subsection{Weak head normalisation from global normalisation}\label{sec:unit-whnf}\label{rem:unit-whnf}
 
