@@ -66,13 +66,13 @@ Print Assumptions DTTNat.algo_complete.
 Print Assumptions DTTNat.algo_sound.
 Print Assumptions DTTNat.algo_total.
 Print Assumptions DTTNat.decide_conversion.
-Print Assumptions DTTNat.spine_injectivity.
+Print Assumptions DTTNat.whnf_injectivity.
 
 Print Assumptions DTTTypeInType.algo_complete.
 Print Assumptions DTTTypeInType.algo_sound.
 Print Assumptions DTTTypeInType.algo_total.
 Print Assumptions DTTTypeInType.decide_conversion.
-Print Assumptions DTTTypeInType.spine_injectivity.
+Print Assumptions DTTTypeInType.whnf_injectivity.
 
 Print Assumptions DTTNat.x_app_not_spine_cmp.
 

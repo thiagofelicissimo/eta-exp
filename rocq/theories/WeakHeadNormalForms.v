@@ -967,7 +967,24 @@ Proof.
   split. all: assumption.
 Qed.
 
-(** ** Non-confusion of spines and canonical types (Corollary 4.5) *)
+(** ** Injectivity of weak head normal forms (Corollary 4.5) *)
+
+(** Corollary 4.5 *)
+Corollary whnf_injectivity Γ l T w w' :
+  (∀ h, ¬ neg Γ T h) →
+  whnf w →
+  whnf w' →
+  Γ ⊢< l > w ≡ w' : T →
+  Γ ⊢ w ∼ w'.
+Proof.
+  intros hT hw hw' h.
+  destruct (known_head_whnf _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
+  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
+  exact hsw'.
+Qed.
+
+(** Non-confusion of spines and canonical types, a consequence of Corollary 4.5
+  (Section 4.2). *)
 
 Lemma nonneg_sort Γ k :
   ⊢ Γ →
@@ -983,10 +1000,9 @@ Lemma spine_canonical_conv Γ l S C :
   False.
 Proof.
   intros h hS hC.
-  destruct (known_head_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_can _ hC) h)
-    as (s & [hSs _] & hsC).
-  pose proof (whnf_refl _ _ (wnf_spine _ hS) hSs). subst.
-  pose proof (proj1 (head_cmp_spine _ _ _ hsC) hS) as hs.
+  pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
+    (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
+  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
   destruct hs. all: inversion hC.
 Qed.
 

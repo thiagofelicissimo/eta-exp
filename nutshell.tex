@@ -132,6 +132,7 @@ Assuming injectivity and non-confusion, if $t \equiv w$ at a non-negative type a
 \]
 For $w = \suc\,u'$, this gives exactly what the second rule needs: $t \red_{\mathsf{w}}^* \suc\,m$ with $m \equiv u'$.
 The restriction on the type is necessary: a variable $f$ of $\Pi$-type is convertible to its expansion $\lambda x.\,f\,x$, and both are weak head normal forms with different heads.
+When $t$ is itself a weak head normal form, this says that convertible weak head normal forms at a non-negative type are related by head comparison: the property extends injectivity and non-confusion from type formers to all weak head normal forms at such types.
 
 \paragraph{Proof of the key property.}
 We work with parallel $\beta$-reduction $\Redb$ and parallel $\eta$-expansion $\Rede$, which reduce or expand several positions at once. Conversion is the equivalence closure of these two relations on well-typed terms. Writing $t \Step a$ for a single step between $t$ and $a$ of either kind, in either direction, that is, for one of $t \Redb a$, $a \Redb t$, $t \Rede a$ and $a \Rede t$, we thus have $t \equiv w$ exactly when $t$ and $w$ are related by $n$ such steps, for some $n$. We proceed by induction on $n$. If $n = 0$, then $t = w$. Otherwise, the first step relates $t$ to some $a$, and the induction hypothesis applies to $a$:
