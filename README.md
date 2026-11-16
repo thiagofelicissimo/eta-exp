@@ -84,7 +84,7 @@ Line numbers refer to the current version of the files.
 | Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L296), [`algo_complete`](rocq/theories/Algorithm.v#L570) |
 | Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
 | Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1022), [`erasure_conv`](rocq/theories/Algorithm.v#L1037) |
-| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1050), [`decide_conversion`](rocq/theories/Algorithm.v#L1071) |
+| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1051), [`decide_conversion`](rocq/theories/Algorithm.v#L1070) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |

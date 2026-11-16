@@ -1046,18 +1046,17 @@ Qed.
 
 (** ** Corollaries *)
 
-(** Normalisation by the algorithm, used in the proof of Corollary 4.12. *)
-Corollary algo_total :
-  (∀ Γ l t T, Γ ⊢< l > t : T → rfn Γ l t T) →
-  ∀ Γ l t T,
-    Γ ⊢< l > t : T →
+(** Normalisation by the algorithm of a reduction-free normalisable term, used in the
+  proof of Corollary 4.12. *)
+Corollary algo_total Γ l t T :
+    rfn Γ l t T →
     ∃ v,
       Γ ⊢ t ↘nf v : T ∧
       (∀ v', Γ ⊢ t ↘nf v' : T → v' = v) ∧
       Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T.
 Proof.
-  intros hnorm Γ l t T ht.
-  destruct (hnorm _ _ _ _ ht) as (u & hu & htu).
+  intros (u & hu & htu).
+  pose proof (validity_conv_left _ _ _ _ _ htu) as ht.
   destruct (algo_complete _ _ _ _ _ htu hu) as (v & hv & hvu).
   destruct (algo_sound _ _ _ _ _ ht hv) as (hvnf & htv).
   exists v. split. 2: split. 3: split.
@@ -1068,19 +1067,17 @@ Proof.
 Qed.
 
 (** Corollary 4.12 *)
-Corollary decide_conversion :
-  (∀ Γ l t T, Γ ⊢< l > t : T → rfn Γ l t T) →
-  ∀ Γ l t t' T,
-    Γ ⊢< l > t : T →
-    Γ ⊢< l > t' : T →
+Corollary decide_conversion Γ l t t' T :
+    rfn Γ l t T →
+    rfn Γ l t' T →
     ∃ v v',
       Γ ⊢ t ↘nf v : T ∧ (∀ w, Γ ⊢ t ↘nf w : T → w = v) ∧
       Γ ⊢ t' ↘nf v' : T ∧ (∀ w, Γ ⊢ t' ↘nf w : T → w = v') ∧
       (Γ ⊢< l > t ≡ t' : T ↔ erase v = erase v').
 Proof.
-  intros hnorm Γ l t t' T ht ht'.
-  destruct (algo_total hnorm _ _ _ _ ht) as (v & hv & huv & hvnf & htv).
-  destruct (algo_total hnorm _ _ _ _ ht') as (v' & hv' & huv' & hvnf' & htv').
+  intros ht ht'.
+  destruct (algo_total _ _ _ _ ht) as (v & hv & huv & hvnf & htv).
+  destruct (algo_total _ _ _ _ ht') as (v' & hv' & huv' & hvnf' & htv').
   exists v, v'. repeat split. 1-4: assumption.
   - intros h. apply (proj1 (erasure_conv _ _ _ _ _ hvnf hvnf')).
     eapply conv_trans. 1: (apply conv_sym ; eassumption).
