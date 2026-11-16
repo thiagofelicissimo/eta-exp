@@ -143,6 +143,13 @@ Scheme nf_mut := Induction for nf Sort Prop
 with ne_mut := Induction for ne Sort Prop.
 Combined Scheme nf_mutind from nf_mut, ne_mut.
 
+(** ** Reduction-free normalisation (Definition 3.4)
+
+  A term is reduction-free normalisable if it is convertible to a long normal form; the
+  type theory satisfies reduction-free normalisation if every well-typed term is. *)
+
+Definition rfn Γ l t T := ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T.
+
 (** Long normal forms and neutral forms are well typed. *)
 Lemma nf_ne_typing :
   (∀ Γ l v T, Γ ⊢nf< l > v : T → Γ ⊢< l > v : T) ∧

@@ -1021,7 +1021,7 @@ Qed.
 
 (** Normalisation by the algorithm, used in the proof of Corollary 4.12. *)
 Corollary algo_total :
-  (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
+  (∀ Γ l t T, Γ ⊢< l > t : T → rfn Γ l t T) →
   ∀ Γ l t T,
     Γ ⊢< l > t : T →
     ∃ v,
@@ -1042,7 +1042,7 @@ Qed.
 
 (** Corollary 4.12 *)
 Corollary decide_conversion :
-  (∀ Γ l t T, Γ ⊢< l > t : T → ∃ u, Γ ⊢nf< l > u : T ∧ Γ ⊢< l > t ≡ u : T) →
+  (∀ Γ l t T, Γ ⊢< l > t : T → rfn Γ l t T) →
   ∀ Γ l t t' T,
     Γ ⊢< l > t : T →
     Γ ⊢< l > t' : T →

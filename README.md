@@ -68,8 +68,9 @@ Line numbers refer to the current version of the files.
 | Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadFactorisation.v#L674), [`wnf_whnf`](rocq/theories/WeakHeadFactorisation.v#L742), [`red_w_det`](rocq/theories/WeakHeadFactorisation.v#L682), [`red_w_nf`](rocq/theories/WeakHeadFactorisation.v#L677), [`red_w_nf_det`](rocq/theories/WeakHeadFactorisation.v#L756) |
 | Definition 3.2 (normalisation algorithm) | [`algo`](rocq/theories/Algorithm.v#L35) |
 | Definition 3.3 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
-| Definition 3.5 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
-| Proposition 3.6 | [`erase_nf_ne`](rocq/theories/Erasure.v#L83), [`erase_nf`](rocq/theories/Erasure.v#L256), [`erase_ne`](rocq/theories/Erasure.v#L266) |
+| Definition 3.4 (reduction-free normalisation) | [`rfn`](rocq/theories/LongNormalForms.v#L151) |
+| Definition 3.6 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
+| Proposition 3.7 | [`erase_nf_ne`](rocq/theories/Erasure.v#L83), [`erase_nf`](rocq/theories/Erasure.v#L256), [`erase_ne`](rocq/theories/Erasure.v#L266) |
 | **Section 4: completeness of the algorithm** | |
 | Definition 4.1 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
 | Definition 4.2 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L44), [`head_cmp`](rocq/theories/HeadComparison.v#L84), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L120) |
@@ -126,8 +127,8 @@ Line numbers refer to the current version of the files.
 | Theorem 8.5 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
 | **Section 8.3: untyped checker** | |
 | Section 8.3 (injectivity of spines fails with unit types) | [`x_app_conv`](rocq/theories/LazyChecking.v#L67), [`x_app_not_spine_cmp`](rocq/theories/LazyChecking.v#L80) |
-| Lemma 8.6 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L491) |
-| Proposition 8.7 (injectivity of spines at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L293), [`algo_spine_ne`](rocq/theories/LazyChecking.v#L591), [`spine_injectivity_all`](rocq/theories/LazyChecking.v#L662) |
+| Lemma 8.6 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L490) |
+| Proposition 8.7 (injectivity of spines at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L292), [`algo_spine_ne`](rocq/theories/LazyChecking.v#L590), [`spine_injectivity_all`](rocq/theories/LazyChecking.v#L661) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollary 4.12 (reduction-free normalisation) is taken as an assumption.

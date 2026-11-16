@@ -217,13 +217,12 @@ Proof.
 Qed.
 
 (** Theorem 8.5 *)
-Theorem whn_no_unit `{HI : Injectivity} Γ l t u T :
+Theorem whn_no_unit `{HI : Injectivity} Γ l t T :
   unit_on = false →
-  Γ ⊢< l > t ≡ u : T →
-  Γ ⊢nf< l > u : T →
+  rfn Γ l t T →
   whn t.
 Proof.
-  intros hoff h hu.
+  intros hoff (u & hu & h).
   destruct (algo_complete _ _ _ _ _ h hu) as (v & hv & _).
   eapply (proj1 (algo_whn hoff)). eassumption.
 Qed.
@@ -659,16 +658,15 @@ Proof.
 Qed.
 
 (** Proposition 8.7 *)
-Theorem spine_injectivity_all Γ l T S S' u :
+Theorem spine_injectivity_all Γ l T S S' :
   unit_on = false →
   spine S →
   spine S' →
   Γ ⊢< l > S ≡ S' : T →
-  Γ ⊢< l > S ≡ u : T →
-  Γ ⊢nf< l > u : T →
+  rfn Γ l S T →
   Γ ⊢ S ∼ne S'.
 Proof.
-  intros hon hS hS' h hSu hu.
+  intros hon hS hS' h (u & hu & hSu).
   destruct (algo_complete _ _ _ _ _ hSu hu) as (v & hv & ev).
   assert (hS'u : Γ ⊢< l > S' ≡ u : T).
   { eapply conv_trans. 2: exact hSu. apply conv_sym. exact h. }
