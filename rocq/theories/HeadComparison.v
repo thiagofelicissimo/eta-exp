@@ -19,8 +19,7 @@ Set Default Goal Selector "!".
 (** ** Weak head normal forms
 
   Weak head normal forms, defined syntactically: canonical types, introductions and
-  spines. In Lemma 4.7, the well-typed terms without weak head reduction step are shown
-  to be exactly these. *)
+  spines. They have no weak head reduction step ([wnf_whnf]). *)
 
 Inductive whnf : term → Prop :=
 | whnf_can C : canonical C → whnf C
@@ -216,8 +215,8 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
-(** Symmetry, transitivity and soundness of componentwise conversion, used for the
-  canonical types in Lemma 4.3(2) and (3). *)
+(** Symmetry and transitivity of componentwise conversion, used for the canonical
+  types in Lemma 4.3(2). *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -237,18 +236,6 @@ Proof.
   all: try (eapply conv_trans ; eassumption).
   all: eapply conv_trans ; [ eassumption | ].
   all: eapply conv_conv_ext ; [ eassumption | apply conv_sym ; assumption ].
-Qed.
-
-Lemma canonical_conv_sound Γ l C C' T :
-  Γ ⊢< l > C : T →
-  canonical_conv Γ C C' →
-  Γ ⊢< l > C ≡ C' : T.
-Proof.
-  intros ht h. destruct h.
-  all: try solve [ apply conv_refl ; assumption ].
-  all: apply type_inv in ht. all: inversion ht. all: subst.
-  all: eapply conv_conv ; [ | apply conv_sym ; eassumption ].
-  all: econstructor. all: eauto.
 Qed.
 
 (** Lemma 4.3(1) *)
@@ -336,21 +323,6 @@ Proof.
       eapply conv_conv. 1: eassumption. apply conv_sym.
       eapply conv_subst1. all: eassumption.
   - constructor. eapply conv_trans. all: eassumption.
-Qed.
-
-(** Lemma 4.3(3): head comparison implies conversion. *)
-Lemma head_cmp_sound Γ l t u T :
-  Γ ⊢< l > t : T →
-  Γ ⊢ t ∼ u →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  intros ht h. destruct h.
-  7: (eapply spine_cmp_sound ; eassumption).
-  6: (eapply canonical_conv_sound ; eassumption).
-  all: try solve [ apply conv_refl ; assumption ].
-  all: apply type_inv in ht. all: inversion ht. all: subst.
-  all: eapply conv_conv ; [ | apply conv_sym ; eassumption ].
-  all: econstructor. all: eauto.
 Qed.
 
 End Make.

@@ -66,7 +66,7 @@ The results are stated for the relations of Section 5 of the report: parallel β
 
 **Confluence.** If `t ⇛βη* t1` and `t ⇛βη* t2` (at a fixed context and type), then `t1` and `t2` have a common reduct.
 It follows from the Hindley–Rosen lemma: `⇛β` and `⇛η` both have the diamond property, by complete developments for `⇛β`, and they commute.
-Since conversion is the equivalence closure of βη-reduction (Lemma 5.10), convertible terms have a common reduct (Church–Rosser).
+Since conversion is the equivalence closure of βη-reduction (Lemma 5.16), convertible terms have a common reduct (Church–Rosser).
 
 **η-postponement.** η-expansions can be postponed after β-reductions, but only up to type annotations, since the two orders of reduction do not produce the same annotations: β-rules ignore the annotations of the redexes they contract, while η-expansions choose the annotations of the terms they create.
 The results are therefore stated up to *annotation irrelevance* `Γ ⊢< l > t ≈ u : T` ([`AnnotIrr.v`](AnnotIrr.v)), which relates terms with the same structure whose annotations of abstractions, applications, pairs and projections are convertible, and the reductions are transported along it ([`Simulation.v`](Simulation.v)).

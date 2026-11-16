@@ -33,7 +33,7 @@ Definition nlvl (h : term) : level :=
 Definition neg Γ T h : Prop :=
   is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
 
-(** ** η-expansion along a negative canonical type (Definition 5.2) *)
+(** ** η-expansion along a negative canonical type (Definition 5.8) *)
 
 Definition eta_exp (h t : term) : term :=
   match h with
@@ -78,7 +78,7 @@ Proof.
   all: apply type_inv in hT ; inversion hT ; auto.
 Qed.
 
-(** Lemma 5.3 *)
+(** Lemma 5.6 *)
 Lemma eta_typing Γ l t T h :
   Γ ⊢< l > t : T →
   neg Γ T h →
@@ -129,7 +129,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(** Iterated expansions (Definition 5.5): [etas [h1 ; … ; hn] t] is
+(** Iterated expansions (Definition 5.8): [etas [h1 ; … ; hn] t] is
   [η_{h1}(… η_{hn}(t) …)]. *)
 Fixpoint etas (H : list term) (t : term) : term :=
   match H with
@@ -139,24 +139,6 @@ Fixpoint etas (H : list term) (t : term) : term :=
 
 Definition neg_forms Γ T (H : list term) : Prop :=
   Forall (neg Γ T) H.
-
-(** Lemma 5.6 *)
-
-Lemma etas_app H H' t :
-  etas H (etas H' t) = etas (H ++ H') t.
-Proof.
-  induction H as [| h H ih]. 1: reflexivity.
-  cbn. rewrite ih. reflexivity.
-Qed.
-
-Lemma etas_subst H t σ :
-  Forall is_neg_canonical H →
-  (etas H t) <[ σ ] = etas (map (subst_term σ) H) (t <[ σ ]).
-Proof.
-  intros hH. induction hH as [| h H hh hH ih]. 1: reflexivity.
-  cbn. rewrite eta_exp_subst. 2: assumption.
-  rewrite ih. reflexivity.
-Qed.
 
 Lemma neg_subst Γ Δ σ T h :
   neg Γ T h →
@@ -171,31 +153,6 @@ Proof.
     exact hT.
 Qed.
 
-Lemma neg_forms_subst Γ Δ σ T H :
-  neg_forms Γ T H →
-  ⊢ Δ →
-  Δ ⊢s σ : Γ →
-  neg_forms Δ (T <[ σ ]) (map (subst_term σ) H).
-Proof.
-  intros hH hΔ hσ. unfold neg_forms in *.
-  induction hH. all: cbn. all: constructor.
-  all: eauto using neg_subst.
-Qed.
-
-Lemma etas_typing Γ l t T H :
-  Γ ⊢< l > t : T →
-  neg_forms Γ T H →
-  Γ ⊢< l > etas H t : T ∧
-  Γ ⊢< l > t ≡ etas H t : T.
-Proof.
-  intros ht hH. induction hH as [| h H hh hH ih].
-  - cbn. split. 1: assumption. apply conv_refl. assumption.
-  - cbn. destruct ih as [ih1 ih2].
-    destruct (eta_typing _ _ _ _ _ ih1 hh) as (_ & h1 & h2).
-    split. 1: assumption.
-    eapply conv_trans. all: eassumption.
-Qed.
-
 Lemma neg_forms_conv Γ T T' H l :
   neg_forms Γ T H →
   Γ ⊢< lsucc l > T ≡ T' : Sort l →
@@ -205,28 +162,11 @@ Proof.
   eapply neg_conv. all: eassumption.
 Qed.
 
-(** Assuming Hypothesis 2.8, two canonical forms of the same type have the same type
-  former and levels, and convertible components, and no type convertible to [Nat] is
-  negative. *)
+(** Assuming Hypothesis 2.8, no type convertible to [Nat] is negative. *)
 
 Section Injectivity.
 
 Context `{Injectivity}.
-
-Lemma neg_unique Γ T h h' :
-  neg Γ T h →
-  neg Γ T h' →
-  canonical_conv Γ h h'.
-Proof.
-  intros [hh hT] [hh' hT'].
-  assert (e : nlvl h = nlvl h').
-  { eapply validity_conv_left in hT, hT'. eapply sort_unique in hT. 2: exact hT'. lvl. }
-  rewrite e in hT.
-  eapply injectivity.
-  - destruct hh. all: constructor.
-  - destruct hh'. all: constructor.
-  - eapply conv_trans. 1: apply conv_sym. all: eassumption.
-Qed.
 
 Lemma neg_nat Γ T h :
   neg Γ T h →

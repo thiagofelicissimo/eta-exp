@@ -19,6 +19,99 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** ** Auxiliary lemmas
+
+  Properties of iterated expansions which the report does not use: their typing, their
+  stacking under [⇛β] and [⇛η], and the uniqueness of canonical forms. *)
+
+Lemma etas_typing Γ l t T H :
+  Γ ⊢< l > t : T →
+  neg_forms Γ T H →
+  Γ ⊢< l > etas H t : T ∧
+  Γ ⊢< l > t ≡ etas H t : T.
+Proof.
+  intros ht hH. induction hH as [| h H hh hH ih].
+  - cbn. split. 1: assumption. apply conv_refl. assumption.
+  - cbn. destruct ih as [ih1 ih2].
+    destruct (eta_typing _ _ _ _ _ ih1 hh) as (_ & h1 & h2).
+    split. 1: assumption.
+    eapply conv_trans. all: eassumption.
+Qed.
+
+Lemma pred_beta_eta h t t' :
+  t ⇛β t' →
+  eta_exp h t ⇛β eta_exp h t'.
+Proof.
+  intros ht. destruct h. all: cbn. all: try assumption.
+  all: repeat constructor. all: try apply pred_beta_refl.
+  all: try apply pred_beta_ren. all: assumption.
+Qed.
+
+Lemma pred_beta_etas H t t' :
+  t ⇛β t' →
+  etas H t ⇛β etas H t'.
+Proof.
+  intros ht. induction H. 1: assumption.
+  cbn. apply pred_beta_eta. assumption.
+Qed.
+
+Lemma peta_eta Γ l t t' T h :
+  Γ ⊢< l > t ⇛η t' : T →
+  neg Γ T h →
+  Γ ⊢< l > eta_exp h t ⇛η eta_exp h t' : T.
+Proof.
+  intros htt hTh.
+  pose proof (neg_inv _ _ _ hTh) as hcomp.
+  destruct (eta_typing _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as (-> & _ & _).
+  destruct hTh as [hh hT].
+  eapply peta_conv_ty_sym. 2: eassumption.
+  eapply peta_conv_ty in htt. 2: eassumption.
+  destruct hh as [i j A B | i j A B | k].
+  - cbn in *. destruct hcomp as [hAty hBty].
+    assert (hΓA : ⊢ Γ ,, (i , A)) by eauto using ctx_cons, validity_ty_ctx.
+    econstructor. 1,2: apply conv_refl ; assumption.
+    eapply meta_conv_peta. 1: econstructor.
+    + apply conv_refl. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
+    + apply conv_refl. eapply type_ren. 1: eassumption.
+      * econstructor. 1: assumption. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
+      * eapply WellRen_up. 2: reflexivity. apply WellRen_S.
+      * reflexivity.
+    + eapply peta_weak in htt. 2: exact hAty. exact htt.
+    + constructor. 1: eauto using ctx_cons, ty_weak.
+      constructor.
+    + rasimpl. apply subst_var0_shift.
+  - cbn in *. destruct hcomp as [hAty hBty].
+    econstructor. 1,2: apply conv_refl ; assumption.
+    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
+    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
+  - apply peta_refl. constructor. 2: eauto using peta_ctx.
+    eapply unit_on_unit_type. eapply peta_typing_l. eassumption.
+Qed.
+
+Lemma peta_stack Γ l t t' T H :
+  Γ ⊢< l > t ⇛η t' : T →
+  neg_forms Γ T H →
+  Γ ⊢< l > etas H t ⇛η etas H t' : T.
+Proof.
+  intros h hH. induction hH. 1: assumption.
+  cbn. apply peta_eta. all: assumption.
+Qed.
+
+Lemma neg_unique `{Injectivity} Γ T h h' :
+  neg Γ T h →
+  neg Γ T h' →
+  canonical_conv Γ h h'.
+Proof.
+  intros [hh hT] [hh' hT'].
+  assert (e : nlvl h = nlvl h').
+  { eapply validity_conv_left in hT, hT'. eapply sort_unique in hT. 2: exact hT'. lvl. }
+  rewrite e in hT.
+  eapply injectivity.
+  - destruct hh. all: constructor.
+  - destruct hh'. all: constructor.
+  - eapply conv_trans. 1: apply conv_sym. all: eassumption.
+Qed.
+
 Reserved Notation "Γ ⊢< l > t ≈ u : T" (at level 50, l, t, u, T at next level).
 
 (** The annotations of abstractions, applications, pairs and

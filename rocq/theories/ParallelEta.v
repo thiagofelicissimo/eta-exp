@@ -1,4 +1,4 @@
-(** * Parallel η-expansion (Section 5.6) *)
+(** * Properties of parallel η-expansion (Section 5.4) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators Operators_Properties.
@@ -262,7 +262,6 @@ Qed.
 
 (** ** Stacking expansions (Lemma 5.11) *)
 
-(** Lemma 5.11(1) *)
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
   neg_forms Γ T H →
@@ -272,56 +271,13 @@ Proof.
   cbn. eapply peta_expand. all: assumption.
 Qed.
 
-Lemma peta_eta Γ l t t' T h :
-  Γ ⊢< l > t ⇛η t' : T →
-  neg Γ T h →
-  Γ ⊢< l > eta_exp h t ⇛η eta_exp h t' : T.
-Proof.
-  intros htt hTh.
-  pose proof (neg_inv _ _ _ hTh) as hcomp.
-  destruct (eta_typing _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as (-> & _ & _).
-  destruct hTh as [hh hT].
-  eapply peta_conv_ty_sym. 2: eassumption.
-  eapply peta_conv_ty in htt. 2: eassumption.
-  destruct hh as [i j A B | i j A B | k].
-  - cbn in *. destruct hcomp as [hAty hBty].
-    assert (hΓA : ⊢ Γ ,, (i , A)) by eauto using ctx_cons, validity_ty_ctx.
-    econstructor. 1,2: apply conv_refl ; assumption.
-    eapply meta_conv_peta. 1: econstructor.
-    + apply conv_refl. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
-    + apply conv_refl. eapply type_ren. 1: eassumption.
-      * econstructor. 1: assumption. exact (ty_weak _ _ _ (Sort i) _ _ hAty hAty).
-      * eapply WellRen_up. 2: reflexivity. apply WellRen_S.
-      * reflexivity.
-    + eapply peta_weak in htt. 2: exact hAty. exact htt.
-    + constructor. 1: eauto using ctx_cons, ty_weak.
-      constructor.
-    + rasimpl. apply subst_var0_shift.
-  - cbn in *. destruct hcomp as [hAty hBty].
-    econstructor. 1,2: apply conv_refl ; assumption.
-    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
-    + econstructor. 1,2: apply conv_refl ; assumption. assumption.
-  - apply peta_refl. constructor. 2: eauto using peta_ctx.
-    eapply unit_on_unit_type. eapply peta_typing_l. eassumption.
-Qed.
-
-(** Lemma 5.11(2) *)
-Lemma peta_stack Γ l t t' T H :
-  Γ ⊢< l > t ⇛η t' : T →
-  neg_forms Γ T H →
-  Γ ⊢< l > etas H t ⇛η etas H t' : T.
-Proof.
-  intros h hH. induction hH. 1: assumption.
-  cbn. apply peta_eta. all: assumption.
-Qed.
-
 (** ** Inversion (Lemma 5.12)
 
-  [pcong Γ l t c T] is the congruence step [Γ ⊢< l > t ⇛η° c : T] of Section 5.6:
+  [pcong Γ l t c T] is the congruence step [Γ ⊢< l > t ⇛η° c : T] of Section 5.4:
   [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence rule followed by conversion
   rules: [c] has the same constructor and levels as [t],
   its immediate subterms are reducts of the ones of [t] at the premises of [t], and
-  [T] is convertible to the canonical type of [t]. *)
+  [T] is convertible to the inferred type of [t]. *)
 
 Inductive pcong (Γ : ctx) (l : level) : term → term → term → Prop :=
 | pc_var x A T :
@@ -543,7 +499,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** ** Further properties (Section 5.6)
+(** ** Further properties (Section 5.4)
 
   Substitution (Lemma 5.13) is shown at the beginning of this file. *)
 

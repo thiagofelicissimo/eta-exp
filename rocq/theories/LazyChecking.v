@@ -94,16 +94,6 @@ End Counterexample.
 
 (** ** Weak head reduction and renamings *)
 
-Lemma red_w_ren ρ t u :
-  t →w u →
-  ρ ⋅ t →w ρ ⋅ u.
-Proof.
-  induction 1 in ρ |- *. all: cbn.
-  all: try solve [ constructor ; auto ].
-  - eapply red_w_eq. 1: constructor. asimpl. reflexivity.
-  - eapply red_w_eq. 1: constructor. asimpl. reflexivity.
-Qed.
-
 Lemma red_w_ren_inv ρ t u :
   ρ ⋅ t →w u →
   ∃ u0, t →w u0 ∧ u = ρ ⋅ u0.
@@ -121,21 +111,43 @@ Proof.
     end.
 Qed.
 
-Lemma wnf_ren ρ t :
-  wnf (ρ ⋅ t) →
-  wnf t.
+Lemma spine_ren_inv ρ t :
+  spine (ρ ⋅ t) →
+  spine t.
 Proof.
-  intros h c hc. eapply h. apply red_w_ren. exact hc.
+  induction t in ρ |- *. all: cbn. all: intros h. all: inversion h ; subst.
+  all: constructor. all: eauto.
+Qed.
+
+Lemma whnf_ren_inv ρ t :
+  whnf (ρ ⋅ t) →
+  whnf t.
+Proof.
+  intros h. destruct t. all: cbn in h.
+  all: try solve [ eauto using spine, canonical ].
+  all: apply whnf_ne ; apply (spine_ren_inv ρ) ; cbn.
+  all: inversion h ; subst.
+  all: first [ assumption | match goal with hc : canonical _ |- _ => inversion hc end ].
+Qed.
+
+Lemma pos_or_spine_ren_inv ρ C :
+  pos_or_spine (ρ ⋅ C) →
+  pos_or_spine C.
+Proof.
+  intros h. destruct C. all: cbn in h.
+  all: try solve [ constructor ].
+  all: apply pos_spine ; apply (spine_ren_inv ρ) ; cbn.
+  all: inversion h ; subst ; assumption.
 Qed.
 
 Lemma red_w_star_ren_inv ρ t s :
   ρ ⋅ t →w* s →
-  wnf s →
+  whnf s →
   ∃ s0, t ↘w s0.
 Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   remember (ρ ⋅ t) as t' eqn:e. induction h in t, e |- * ; intros hs ; subst.
-  - exists t. split. 1: apply rt_refl. eapply wnf_ren. eassumption.
+  - exists t. split. 1: apply rt_refl. eapply whnf_ren_inv. eassumption.
   - destruct (red_w_ren_inv _ _ _ H) as (u0 & hu0 & ->).
     destruct (IHh u0 eq_refl hs) as (s0 & hs0 & hs0').
     exists s0. split. 2: assumption.
@@ -152,14 +164,15 @@ Definition whn (t : term) : Prop := ∃ s, t ↘w s.
   weak head reduction terminates. *)
 Lemma whn_elim (f : term → term) t s :
   (∀ m m', m →w m' → f m →w f m') →
-  (∀ m c, f m →w c → (∃ m', m →w m' ∧ c = f m') ∨ wnf m) →
+  (∀ m c, f m →w c → (∃ m', m →w m' ∧ c = f m') ∨ whnf m) →
+  (∀ m, whnf (f m) → whnf m) →
   f t →w* s →
-  wnf s →
+  whnf s →
   whn t.
 Proof.
-  intros hcong hinv h. apply clos_rt_rt1n_iff in h.
+  intros hcong hinv hwf h. apply clos_rt_rt1n_iff in h.
   remember (f t) as ft eqn:e. induction h in t, e |- * ; intros hs ; subst.
-  - exists t. split. 1: apply rt_refl. intros c hc. eapply hs. apply hcong. exact hc.
+  - exists t. split. 1: apply rt_refl. apply hwf. assumption.
   - destruct (hinv _ _ H) as [(m' & hm' & ->) | hw].
     + destruct (IHh m' eq_refl hs) as (s0 & hs0 & hs0').
       exists s0. split. 2: assumption.
@@ -182,21 +195,25 @@ Proof.
   - (* Π *)
     intros Γ i j A B t v _ (s & hs & hs').
     assert (h1 : whn (S ⋅ t)).
-    { eapply (whn_elim (λ m, app i j (S ⋅ A) (up_ren S ⋅ B) m (var 0))). 3,4: eassumption.
+    { eapply (whn_elim (λ m, app i j (S ⋅ A) (up_ren S ⋅ B) m (var 0))). 4,5: eassumption.
       - intros m m' hm. constructor. assumption.
       - intros m c hc. inversion hc. all: subst.
-        + right. intros c' hc'. eapply lam_no_red_w. eassumption.
-        + left. eexists. split. 1: eassumption. reflexivity. }
+        + right. apply whnf_lam.
+        + left. eexists. split. 1: eassumption. reflexivity.
+      - intros m hm. inversion hm as [C hC | | | | | | ? hsp]. 1: inversion hC.
+        inversion hsp. subst. apply whnf_ne. assumption. }
     destruct h1 as (s0 & hs0 & hs0'). eapply red_w_star_ren_inv. all: eassumption.
   - (* unit *)
     intros. congruence.
   - (* Σ *)
     intros Γ i j A B t v1 v2 _ (s & hs & hs') _ _.
-    eapply (whn_elim (pi1 i j A B)). 3,4: eassumption.
+    eapply (whn_elim (pi1 i j A B)). 4,5: eassumption.
     + intros m m' hm. constructor. assumption.
     + intros m c hc. inversion hc. all: subst.
-      * right. intros c' hc'. eapply pair_no_red_w. eassumption.
+      * right. apply whnf_pair.
       * left. eexists. split. 1: eassumption. reflexivity.
+    + intros m hm. inversion hm as [C hC | | | | | | ? hsp]. 1: inversion hC.
+      inversion hsp. subst. apply whnf_ne. assumption.
 Qed.
 
 (** Theorem 8.4 *)
@@ -263,7 +280,7 @@ Lemma red_w_nf_ren_inv ρ t s :
   ∃ s0, s = ρ ⋅ s0 ∧ t ↘w s0.
 Proof.
   intros [h hs]. destruct (red_w_star_ren_inv' _ _ _ h) as (s0 & -> & hs0).
-  exists s0. split. 1: reflexivity. split. 1: assumption. eapply wnf_ren. eassumption.
+  exists s0. split. 1: reflexivity. split. 1: assumption. eapply whnf_ren_inv. eassumption.
 Qed.
 
 Ltac rinv :=
@@ -363,9 +380,7 @@ Proof.
     destruct (red_w_nf_ren_inv _ _ _ hw) as (s0 & -> & hs0).
     destruct (ih Γ ρ s0 hρ eq_refl) as (n0 & T0 & -> & -> & hn0).
     exists n0. split. 1: reflexivity. econstructor. 2,3: eassumption.
-    destruct hC as [hCw hCn]. split.
-    + eapply wnf_ren. eassumption.
-    + intros hn. apply hCn. destruct hn. all: constructor.
+    eapply pos_or_spine_ren_inv. eassumption.
   - (* variables *)
     intros Δ x' l A' hx Γ ρ m [hinj hty] e. rinv.
     destruct (hty _ _ _ hx) as (A & -> & hA).

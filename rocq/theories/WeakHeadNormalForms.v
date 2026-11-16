@@ -23,18 +23,6 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** The parallel β-reducts of type formers and spines. *)
-
-Lemma pred_beta_spine t u :
-  spine t →
-  t ⇛β u →
-  spine u.
-Proof.
-  intros h. induction h in u |- *. all: intros hu. all: inversion hu. all: subst.
-  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
-  all: constructor. all: eauto.
-Qed.
-
 (** ** Commutation with parallel β-reduction (Lemma 7.2) *)
 
 Notation "t →w= u" := (clos_refl term red_w t u) (at level 70).
@@ -306,23 +294,6 @@ Proof.
   intros hs ht. eapply pbeta_head_cmp. 1,2: eassumption. apply pred_beta_refl.
 Qed.
 
-(** Lemma 7.1(1) *)
-Lemma pbeta_star_head_cmp Γ l t u T :
-  whnf t →
-  Γ ⊢< l > t : T →
-  t ⇛β* u →
-  Γ ⊢ t ∼ u.
-Proof.
-  intros hs ht h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h ih].
-  - eapply head_cmp_refl. all: eassumption.
-  - pose proof (pbeta_head_cmp _ _ _ _ _ hs ht h1) as c.
-    eapply head_cmp_trans. 1: exact c.
-    apply ih.
-    + exact (proj2 (head_cmp_whnf _ _ _ c)).
-    + eapply pred_beta_typing. all: eassumption.
-Qed.
-
 (** A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
@@ -353,22 +324,6 @@ Proof.
   all: inversion h ; subst.
   all: first [ apply hc_can ; econstructor | econstructor ].
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
-Qed.
-
-(** Lemma 7.1(2) *)
-Lemma peta_star_head_cmp Γ l v s T :
-  (∀ h, ¬ neg Γ T h) →
-  whnf s →
-  Γ ⊢< l > v : T →
-  Γ ⊢< l > v ⇛η* s : T →
-  Γ ⊢ v ∼ s.
-Proof.
-  intros hT hw hv h. apply clos_rt_rt1n_iff in h.
-  induction h as [v | v y s hvy hys ih] in hv, hw |- *.
-  - apply (peta_head_cmp _ l _ _ _ hT hw). apply peta_refl. assumption.
-  - pose proof (ih hw (peta_typing_r _ _ _ _ _ hvy)) as hy.
-    eapply head_cmp_trans. 2: exact hy.
-    exact (peta_head_cmp _ _ _ _ _ hT (proj1 (head_cmp_whnf _ _ _ hy)) hvy).
 Qed.
 
 (** ** Commutation with parallel η-expansion (Lemmas 7.4 to 7.7) *)
@@ -986,15 +941,15 @@ Proof.
       { destruct hs as (s & hts & hs & hssa). exists s. split. 1: assumption. split. 1: assumption.
         eapply head_cmp_trans. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
-      + (* β-step from t to a: weak head factorisation *)
-        assert (htsa : t ⇛β* sa).
-        { eapply rt_trans. 1: (apply rt_step ; exact hb). apply red_w_star_pred_beta_star. assumption. }
-        destruct (w_factorisation _ _ htsa) as (s & hts & hssa).
-        assert (hs : whnf s) by (eapply pred_iota_star_whnf ; eassumption).
+      + (* β-step from t to a: Lemmas 6.4 and 6.6, from weak head factorisation *)
+        destruct (w_factorisation_pred_beta _ _ hb) as (t0 & htt0 & ht0a).
+        destruct (pred_iota_red_w_star _ _ _ ht0a has) as (s & ht0s & hssa).
+        assert (hts : t →w* s) by (eapply rt_trans ; eassumption).
+        assert (hs : whnf s) by (eapply pred_iota_whnf ; eassumption).
         exists s. split. 1: assumption. split. 1: assumption.
-        eapply pbeta_star_head_cmp. 1: assumption.
+        eapply pbeta_head_cmp. 1: assumption.
         * eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
-        * apply pred_iota_star_pred_beta_star. assumption.
+        * apply pred_iota_pred_beta. assumption.
       + (* η-step from t to a: postponement *)
         eapply w_eta_post. all: eassumption.
       + (* β-step from a to t: commutation of →w and ⇛β *)
@@ -1009,7 +964,7 @@ Proof.
         apply head_cmp_sym. assumption. }
   destruct hgen as (s & hts & hs & hsw).
   exists s. split. 2: assumption.
-  split. 1: assumption. apply wnf_whnf. assumption.
+  split. all: assumption.
 Qed.
 
 (** ** Non-confusion of spines and canonical types (Corollary 4.5) *)

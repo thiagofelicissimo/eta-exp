@@ -1,4 +1,4 @@
-(** * Parallel β-reduction (Section 5.7) *)
+(** * Parallel β-reduction (Section 5.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -16,9 +16,9 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Lemma 5.15 *)
+(** ** Lemma 5.2 *)
 
-(** Lemma 5.15(1): inversion on introductions and type formers. *)
+(** Lemma 5.2(1): inversion on introductions and type formers. *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -30,13 +30,6 @@ Qed.
 Lemma pred_beta_pair_inv i j A B a b v :
   pair i j A B a b ⇛β v →
   ∃ A' B' a' b', v = pair i j A' B' a' b' ∧ A ⇛β A' ∧ B ⇛β B' ∧ a ⇛β a' ∧ b ⇛β b'.
-Proof.
-  intros h. inversion h. subst. eauto 10.
-Qed.
-
-Lemma pred_beta_pi_inv i j A B v :
-  Pi i j A B ⇛β v →
-  ∃ A' B', v = Pi i j A' B' ∧ A ⇛β A' ∧ B ⇛β B'.
 Proof.
   intros h. inversion h. subst. eauto 10.
 Qed.
@@ -58,7 +51,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 5.15(2): substitution. *)
+(** Lemma 5.2(2): substitution. *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -126,26 +119,7 @@ Proof.
   - constructor.
 Qed.
 
-(** Lemma 5.15(3): stacking. *)
-
-Lemma pred_beta_eta h t t' :
-  t ⇛β t' →
-  eta_exp h t ⇛β eta_exp h t'.
-Proof.
-  intros ht. destruct h. all: cbn. all: try assumption.
-  all: repeat constructor. all: try apply pred_beta_refl.
-  all: try apply pred_beta_ren. all: assumption.
-Qed.
-
-Lemma pred_beta_etas H t t' :
-  t ⇛β t' →
-  etas H t ⇛β etas H t'.
-Proof.
-  intros ht. induction H. 1: assumption.
-  cbn. apply pred_beta_eta. assumption.
-Qed.
-
-(** ** Subject reduction (Lemma 5.16) *)
+(** ** Subject reduction (Lemma 5.3) *)
 
 Section SubjectReduction.
 
@@ -273,7 +247,7 @@ Proof.
   - eapply conv_pi2pair. all: assumption.
 Qed.
 
-(** Lemma 5.16 *)
+(** Lemma 5.3 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →

@@ -535,56 +535,6 @@ Proof.
   intros h. induction h. all: constructor. all: assumption.
 Qed.
 
-Lemma pred_iota_star_pred_beta_star t u :
-  t ⇛ι* u →
-  t ⇛β* u.
-Proof.
-  intros h. induction h.
-  - apply rt_step. apply pred_iota_pred_beta. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
-
-(** Lemma 6.2(2) *)
-Definition iota_inv (s u : term) : Prop :=
-  match u with
-  | var _ | Sort _ | Unit _ | star _ | Nat | zero => s = u
-  | Pi i j A B => ∃ A0 B0, s = Pi i j A0 B0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B
-  | Sigma i j A B => ∃ A0 B0, s = Sigma i j A0 B0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B
-  | lam i j A B t => ∃ A0 B0 t0, s = lam i j A0 B0 t0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B ∧ t0 ⇛β* t
-  | pair i j A B a b =>
-    ∃ A0 B0 a0 b0, s = pair i j A0 B0 a0 b0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B ∧ a0 ⇛β* a ∧ b0 ⇛β* b
-  | succ t => ∃ t0, s = succ t0 ∧ t0 ⇛β* t
-  | app i j A B t u =>
-    ∃ A0 B0 t0 u0, s = app i j A0 B0 t0 u0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B ∧ t0 ⇛ι* t ∧ u0 ⇛β* u
-  | pi1 i j A B t => ∃ A0 B0 t0, s = pi1 i j A0 B0 t0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B ∧ t0 ⇛ι* t
-  | pi2 i j A B t => ∃ A0 B0 t0, s = pi2 i j A0 B0 t0 ∧ A0 ⇛β* A ∧ B0 ⇛β* B ∧ t0 ⇛ι* t
-  | rec l P t a b =>
-    ∃ P0 t0 a0 b0, s = rec l P0 t0 a0 b0 ∧ P0 ⇛β* P ∧ t0 ⇛ι* t ∧ a0 ⇛β* a ∧ b0 ⇛β* b
-  end.
-
-Lemma pred_iota_star_inv s u :
-  s ⇛ι* u →
-  iota_inv s u.
-Proof.
-  intros h. induction h as [s u h | s | s v u h1 ih1 h2 ih2].
-  - destruct h. all: cbn. all: try reflexivity.
-    all: repeat eexists.
-    all: try (apply rt_step ; assumption).
-  - destruct s. all: cbn. all: try reflexivity.
-    all: repeat eexists. all: apply rt_refl.
-  - destruct u. all: cbn in ih2 |- *.
-    all: try (subst ; assumption).
-    all: repeat match goal with h : ∃ _, _ |- _ => destruct h end.
-    all: repeat match goal with h : _ ∧ _ |- _ => destruct h end.
-    all: subst. all: cbn in ih1.
-    all: repeat match goal with h : ∃ _, _ |- _ => destruct h end.
-    all: repeat match goal with h : _ ∧ _ |- _ => destruct h end.
-    all: subst.
-    all: repeat eexists.
-    all: eapply rt_trans. all: eassumption.
-Qed.
-
 (** ** Factorisation *)
 
 (** Lemma 6.4, by induction on the size of the derivation and then on its height. *)
@@ -716,16 +666,16 @@ Proof.
       apply rt_step. assumption.
 Qed.
 
-(** ** Weak head normal forms and weak head normalisation
+(** ** Weak head normalisation (Section 3.1)
 
-  Terms without [→w]-steps, and weak head normalisation [t ↘w u]: [t →w* u] where [u]
-  has no [→w]-step. Weak head reduction is deterministic, so weak head normal forms are
-  unique, and the weak head normal forms of Section 3.1 have no [→w]-step. *)
+  Weak head normal forms have no [→w]-step, and weak head reduction is deterministic.
+  Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a weak head normal form, so
+  the weak head normal form of a term is unique. *)
 Definition wnf (t : term) : Prop :=
   ∀ c, ¬ t →w c.
 
 Definition red_w_nf (t u : term) : Prop :=
-  t →w* u ∧ wnf u.
+  t →w* u ∧ whnf u.
 
 Notation "t ↘w u" := (red_w_nf t u) (at level 70).
 
@@ -766,25 +716,6 @@ Proof.
       apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
 Qed.
 
-Lemma red_w_nf_det t a b :
-  t ↘w a →
-  t ↘w b →
-  a = b.
-Proof.
-  intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
-Qed.
-
-(** ** Weak head reduction of shapes and spines *)
-
-Lemma pred_iota_star_shape s u :
-  s ⇛ι* u →
-  shape s = shape u.
-Proof.
-  intros h. induction h as [s u h | | ]. 2: reflexivity.
-  - destruct h. all: reflexivity.
-  - congruence.
-Qed.
-
 Lemma shape_red_w C C' s :
   shape C = Some s →
   ¬ C →w C'.
@@ -801,23 +732,6 @@ Proof.
   all: eapply IHh ; eassumption.
 Qed.
 
-Lemma wnf_zero : wnf zero.
-Proof.
-  intros c h. inversion h.
-Qed.
-
-Lemma wnf_succ m : wnf (succ m).
-Proof.
-  intros c h. inversion h.
-Qed.
-
-Lemma wnf_shape t s :
-  shape t = Some s →
-  wnf t.
-Proof.
-  intros e c. eapply shape_red_w. eassumption.
-Qed.
-
 Lemma wnf_spine t :
   spine t →
   wnf t.
@@ -825,48 +739,62 @@ Proof.
   intros h c. apply spine_red_w. assumption.
 Qed.
 
-Lemma pred_iota_star_spine s u :
-  s ⇛ι* u →
-  spine u →
-  spine s.
-Proof.
-  intros h hu. induction hu in s, h |- *.
-  all: apply pred_iota_star_inv in h ; cbn in h.
-  - subst. constructor.
-  - destruct h as (? & ? & ? & ? & -> & _ & _ & h & _). constructor. auto.
-  - destruct h as (? & ? & ? & -> & _ & _ & h). constructor. auto.
-  - destruct h as (? & ? & ? & -> & _ & _ & h). constructor. auto.
-  - destruct h as (? & ? & ? & ? & -> & _ & h & _). constructor. auto.
-Qed.
-
-Lemma pred_iota_star_whnf s u :
-  s ⇛ι* u →
-  whnf u →
-  whnf s.
-Proof.
-  intros h hu. destruct hu as [C hC | | | | | | t hs].
-  - apply whnf_can. destruct (canonical_shape _ hC) as (sh & e).
-    eapply shape_canonical. rewrite (pred_iota_star_shape _ _ h). exact e.
-  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & -> & _). apply whnf_lam.
-  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & ? & ? & ? & -> & _). apply whnf_pair.
-  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_star.
-  - apply pred_iota_star_inv in h. cbn in h. subst. apply whnf_zero.
-  - apply pred_iota_star_inv in h. cbn in h. destruct h as (? & -> & _). apply whnf_succ.
-  - apply whnf_ne. eapply pred_iota_star_spine. all: eassumption.
-Qed.
-
 Lemma wnf_whnf t :
   whnf t →
   wnf t.
 Proof.
   intros h. destruct h as [C hC | | | | | | t hs].
-  - destruct (canonical_shape _ hC) as (sh & e). eapply wnf_shape. eassumption.
+  - destruct (canonical_shape _ hC) as (sh & e). intros c. eapply shape_red_w. eassumption.
   - intros c hc. inversion hc.
   - intros c hc. inversion hc.
   - intros c hc. inversion hc.
-  - apply wnf_zero.
-  - apply wnf_succ.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
   - apply wnf_spine. assumption.
+Qed.
+
+Lemma red_w_nf_det t a b :
+  t ↘w a →
+  t ↘w b →
+  a = b.
+Proof.
+  intros [ha na] [hb nb]. eapply whnf_unique. 1,2: eassumption.
+  all: apply wnf_whnf. all: assumption.
+Qed.
+
+(** ** Sources of internal steps to weak head normal forms (Lemma 6.2(2)) *)
+
+Lemma pred_iota_shape s u :
+  s ⇛ι u →
+  shape s = shape u.
+Proof.
+  intros h. destruct h. all: reflexivity.
+Qed.
+
+Lemma pred_iota_spine s u :
+  s ⇛ι u →
+  spine u →
+  spine s.
+Proof.
+  intros h hu. induction hu in s, h |- *.
+  all: inversion h ; subst.
+  all: constructor. all: auto.
+Qed.
+
+Lemma pred_iota_whnf s u :
+  s ⇛ι u →
+  whnf u →
+  whnf s.
+Proof.
+  intros h hu. destruct hu as [C hC | | | | | | t hs].
+  - apply whnf_can. destruct (canonical_shape _ hC) as (sh & e).
+    eapply shape_canonical. rewrite (pred_iota_shape _ _ h). exact e.
+  - inversion h. subst. apply whnf_lam.
+  - inversion h. subst. apply whnf_pair.
+  - inversion h. subst. apply whnf_star.
+  - inversion h. subst. apply whnf_zero.
+  - inversion h. subst. apply whnf_succ.
+  - apply whnf_ne. eapply pred_iota_spine. all: eassumption.
 Qed.
 
 End Make.

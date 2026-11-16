@@ -27,9 +27,6 @@ Set Default Goal Selector "!".
   typing premises. In the rule for dependent function types, the fresh variable is
   [var 0], and the term is weakened. *)
 
-Definition whnf_ntype (C : term) : Prop :=
-  wnf C ∧ ¬ is_neg_canonical C.
-
 Reserved Notation "Γ ⊢ t ↘nf v : A" (at level 50, t, v, A at next level).
 Reserved Notation "Γ ⊢ t ↘nfw v : A" (at level 50, t, v, A at next level).
 Reserved Notation "Γ ⊢ t ↘ne v : A" (at level 50, t, v, A at next level).
@@ -80,7 +77,7 @@ with algow : ctx → term → term → term → Prop :=
     Γ ,, (i , A) ⊢ B ↘nf vB : Sort j →
     Γ ⊢ t ↘nfw Sigma i j vA vB : Sort l
 | algow_ne Γ t s n C T :
-    whnf_ntype C →
+    pos_or_spine C →
     t ↘w s →
     Γ ⊢ s ↘ne n : T →
     Γ ⊢ t ↘nfw n : C
@@ -207,22 +204,17 @@ Qed.
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
-  ∃ C, T ↘w C ∧ whnf_ntype C.
+  ∃ C, T ↘w C ∧ pos_or_spine C.
 Proof.
   intros h hV. destruct hV as [| k | V hs].
   - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
-    inversion hCV. subst. exists Nat. split. 1: assumption.
-    split. 2: (intros hh ; inversion hh).
-    intros C' hC'. inversion hC'.
+    inversion hCV. subst. exists Nat. split. 1: assumption. constructor.
   - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
-    inversion hCV. subst. exists (Sort k). split. 1: assumption.
-    split. 2: (intros hh ; inversion hh).
-    intros C' hC'. inversion hC'.
+    inversion hCV. subst. exists (Sort k). split. 1: assumption. constructor.
   - destruct (spine_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) h hs)
       as (C & hTC & hCs).
-    exists C. split. 1: assumption. split. 1: apply hTC.
-    pose proof (proj2 (head_cmp_spine _ _ _ hCs) hs) as hC.
-    intros hh. destruct hh. all: inversion hC.
+    exists C. split. 1: assumption.
+    apply pos_spine. exact (proj2 (head_cmp_spine _ _ _ hCs) hs).
 Qed.
 
 Lemma whnf_sort Γ l T k :
@@ -595,58 +587,6 @@ Proof.
   intros h. eapply validity_conv_left. apply ebody_conv. apply conv_refl. assumption.
 Qed.
 
-Definition intro_head (t : term) : Prop :=
-  match t with
-  | lam _ _ _ _ _ | pair _ _ _ _ _ _ | star _ | zero | succ _ => True
-  | _ => False
-  end.
-
-(** A well-typed term without [→w]-steps is a spine, a type former or an
-  introduction. *)
-Lemma wnf_typed Γ l t T :
-  Γ ⊢< l > t : T →
-  (∀ c, ¬ t →w c) →
-  spine t ∨ (∃ s, shape t = Some s) ∨ intro_head t.
-Proof.
-  induction t in Γ, l, T |- *. all: intros ht hw.
-  all: try solve [ left ; constructor ].
-  all: try solve [ right ; left ; eexists ; reflexivity ].
-  all: try solve [ right ; right ; exact I ].
-  all: pose proof ht as ht' ; apply type_inv in ht' ; inversion ht' ; subst.
-  all: left ; constructor.
-  all: match goal with
-    | hm : _ ⊢< _ > ?m : _, IH : ∀ _ _ _, _ ⊢< _ > ?m : _ → _ |- spine ?m =>
-      assert (hwm : ∀ c, ¬ m →w c) by (intros c hc ; eapply hw ; econstructor ; exact hc) ;
-      destruct (IH _ _ _ hm hwm) as [hs | [[s hs] | hi]] ; [ assumption | exfalso | exfalso ] ;
-      destruct m ; try (cbn in hs ; discriminate) ; try (cbn in hi ; contradiction)
-    end.
-  all: try solve [ eapply hw ; econstructor ].
-  all: match goal with
-    | hm : _ ⊢< _ > ?m : _ |- False =>
-      let h := fresh in
-      pose proof hm as h ; apply type_inv in h ; inversion h ; subst ;
-      match goal with hc : _ ⊢< _ > _ ≡ _ : _ |- _ => solve [ inj hc ] end
-    end.
-Qed.
-
-(** A well-typed weak head normal type which is not a negative canonical type is a
-  positive canonical type or a spine. *)
-Lemma whnf_ntype_pos_or_spine Γ k C :
-  Γ ⊢< lsucc k > C : Sort k →
-  whnf_ntype C →
-  pos_or_spine C.
-Proof.
-  intros hC [hw hneg].
-  destruct (wnf_typed _ _ _ _ hC hw) as [hs | [[s hs] | hi]].
-  - apply pos_spine. assumption.
-  - destruct C. all: cbn in hs. all: try discriminate.
-    all: try solve [ constructor ].
-    all: exfalso ; apply hneg ; constructor.
-  - destruct C. all: cbn in hi. all: try contradiction.
-    all: exfalso ; apply type_inv in hC ; inversion hC ; subst.
-    all: match goal with hc : _ ⊢< _ > _ ≡ _ : _ |- _ => solve [ inj hc ] end.
-Qed.
-
 Lemma algo_sound_gen :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ l, Γ ⊢< l > t : T →
     Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T) ∧
@@ -779,7 +719,7 @@ Proof.
     destruct (ih l C) as (_ & hn & hsn). 1: (eapply validity_conv_right ; eassumption).
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
     split.
-    + apply nf_ne. 1: assumption. eapply whnf_ntype_pos_or_spine. all: eassumption.
+    + apply nf_ne. all: assumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
     intros Γ x k A hx l T0 hm.
@@ -925,7 +865,7 @@ Ltac wcontra :=
   end.
 
 Ltac not_ntype :=
-  exfalso ; match goal with h : whnf_ntype _ |- _ => apply (proj2 h) end ; constructor.
+  exfalso ; match goal with h : pos_or_spine _ |- _ => inversion h as [ | | ? hsp ] ; inversion hsp end.
 
 (** Lemma 4.8 *)
 Lemma algo_det :
