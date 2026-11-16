@@ -1726,8 +1726,6 @@ We can now prove the key lemma, which we recall.
   \end{itemize}
 \end{proof}
 
-The proof does not use confluence: the $\beta$-steps are handled by weak head factorisation along weak head reductions and by the commutation of weak head reduction with parallel $\beta$-reduction, and the $\eta$-steps by its commutation with parallel $\eta$-expansion and by the postponement of $\eta$-expansions after weak head steps. The two $\eta$-cases are where the restriction to non-negative types is needed.
-
 \section{From algorithmic normalisation to lazy conversion checking}\label{sec:lazy}
 
 Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute weak head normal forms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way, so that they fail as soon as they find two different heads, without normalising the terms fully. Certifying such a checker means showing its \emph{positive soundness} (if it answers that two terms are convertible, they are), its \emph{negative soundness} (if it answers that they are not, they are not) and its \emph{termination}, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}. In this section, we discuss which of these properties follow from our results, for three kinds of checkers, which we describe in the subsections below. The results stated as lemmas, propositions and theorems are formalised; we do not formalise the checkers themselves, and only sketch the arguments about them, which follow the proofs of \cref{sec:completeness}.
