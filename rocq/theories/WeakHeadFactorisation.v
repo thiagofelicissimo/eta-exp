@@ -635,17 +635,17 @@ Proof.
 Qed.
 
 (** Lemma 6.6 *)
-Lemma pred_iota_red_w_star t a a' :
-  t ⇛ι a →
+Lemma pred_beta_red_w_star t a a' :
+  t ⇛β a →
   a →w* a' →
   ∃ t', t →w* t' ∧ t' ⇛ι a'.
 Proof.
   intros ht h. apply clos_rt_rt1n_iff in h.
   induction h as [| a a1 a' h _ IH] in t, ht |- *.
-  - exists t. split. 1: apply rt_refl. assumption.
-  - pose proof (pred_iota_red_w _ _ _ ht h) as h1.
-    apply w_factorisation_pred_beta in h1 as (t1 & ht1 & ht1').
-    destruct (IH _ ht1') as (t' & ht' & ht'').
+  - apply w_factorisation_pred_beta. assumption.
+  - apply w_factorisation_pred_beta in ht as (t0 & ht0 & ht0a).
+    pose proof (pred_iota_red_w _ _ _ ht0a h) as h1.
+    destruct (IH _ h1) as (t' & ht' & ht'').
     exists t'. split. 2: assumption.
     eapply rt_trans. all: eassumption.
 Qed.
@@ -658,12 +658,10 @@ Proof.
   intros h. apply clos_rt_rt1n_iff in h.
   induction h as [| t a u h _ (a' & ha' & ha'')].
   - eexists. split. all: apply rt_refl.
-  - apply w_factorisation_pred_beta in h as (t' & ht' & ht'').
-    destruct (pred_iota_red_w_star _ _ _ ht'' ha') as (s & hs & hs').
-    exists s. split.
-    + eapply rt_trans. all: eassumption.
-    + eapply rt_trans. 2: eassumption.
-      apply rt_step. assumption.
+  - destruct (pred_beta_red_w_star _ _ _ h ha') as (s & hs & hs').
+    exists s. split. 1: assumption.
+    eapply rt_trans. 2: eassumption.
+    apply rt_step. assumption.
 Qed.
 
 (** ** Weak head normalisation (Section 3.1)

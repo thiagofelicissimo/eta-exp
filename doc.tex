@@ -1070,7 +1070,7 @@ We directly define parallel versions of both relations, which reduce or expand s
   \begin{tikzcd}[column sep=1.2em, row sep=2em, ampersand replacement=\&]
     \& \& \dn{lem:known-head-whnf}{key lemma} \& \& \\
     \dn{lem:conv-red}{conversion equals\\$\beta\eta$-equality} \arrow[urr]
-    \& \dn{lem:iota-w-star}{merge along\\weak head steps} \arrow[ur]
+    \& \dn{lem:iota-w-star}{factorisation along\\weak head steps} \arrow[ur]
     \& \dn{lem:w-pbeta}{commutation\\with $\Redb$} \arrow[u]
     \& \dn{lem:w-eta-comm}{commutation\\with $\Rede$} \arrow[ul]
     \& \dn{lem:w-eta-post}{postponement\\of $\Rede$} \arrow[ull] \\
@@ -1475,12 +1475,12 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
   \end{itemize}
 \end{proof}
 
-\begin{lemma}[Merge along weak head reductions]\label{lem:iota-w-star} \rocq{pred_iota_red_w_star}
-  If $t \mathrel{\Red_\iota} a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
+\begin{lemma}[Factorisation along weak head reductions]\label{lem:iota-w-star} \rocq{pred_beta_red_w_star}
+  If $t \Redb a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
 \end{lemma}
 \begin{proof}
-  By induction on the length of $a \red_{\mathsf{w}}^* a'$. If it is zero, we take $t' := t$.
-  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* a'$. By \cref{lem:iota-w}, $t \Redb a_1$, so by \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_1 \mathrel{\Red_\iota} a_1$ for some $t_1$, and we conclude by the induction hypothesis applied to $t_1 \mathrel{\Red_\iota} a_1 \red_{\mathsf{w}}^* a'$.
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$, generalising over $t$. If it is zero, we conclude by \cref{lem:w-factorisation}.
+  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* a'$. By \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_0 \mathrel{\Red_\iota} a$ for some $t_0$, and by \cref{lem:iota-w}, $t_0 \Redb a_1$. By the induction hypothesis applied to $t_0 \Redb a_1 \red_{\mathsf{w}}^* a'$, $t_0 \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$, and $t \red_{\mathsf{w}}^* t'$.
 \end{proof}
 
 \begin{proposition}[Weak head factorisation]\label{prop:w-factorisation} \rocq{w_factorisation}
@@ -1489,8 +1489,7 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
 \begin{proof}
   We have $t \mathrel{\Red_\beta^n} u$ for some $n$. We proceed by induction on $n$. If $n = 0$, we take $s := t$.
   Otherwise, $t \Redb a \mathrel{\Red_\beta^{n-1}} u$, and by the induction hypothesis, $a \red_{\mathsf{w}}^* a' \mathrel{\Red_\iota^*} u$ for some $a'$.
-  By \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a$ for some $t'$, and by \cref{lem:iota-w-star}, $t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a'$ for some $s$.
-  Hence $t \red_{\mathsf{w}}^* t' \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a' \mathrel{\Red_\iota^*} u$.
+  By \cref{lem:iota-w-star}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} a'$ for some $s$, so $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$.
 \end{proof}
 
 \begin{remark}[Relation with the proof of Accattoli, Faggian and Guerrieri]\label{rem:afg}
@@ -1503,7 +1502,7 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
   Both methods apply to weak head reduction: like head reduction, weak head reduction and internal parallel reduction are stable under substitution. We follow Accattoli, Faggian and Guerrieri because their proof is uniform in the constructors: with Takahashi's method, the closure under application would be needed for each of the four eliminations, and the closure under substitution would require a case analysis on all the shapes of the sources of internal parallel steps. The price of the indexed approach is concentrated in the weights of the $\beta$-rules that copy subterms, in particular the second recursor $\beta$-rule, and in \cref{lem:subst-size}.
 \end{remark}
 
-The proof of the key lemma does not use \cref{prop:w-factorisation} itself, but the two lemmas from which it is derived: it follows a single parallel step $t \Redb a$ along a weak head reduction of $a$, by \cref{lem:w-factorisation,lem:iota-w-star}.
+The proof of the key lemma does not use \cref{prop:w-factorisation} itself, but \cref{lem:iota-w-star}, from which it is derived: it follows a single parallel step $t \Redb a$ along a weak head reduction of $a$.
 
 \section{Proof of the key lemma}\label{sec:known-head}
 
@@ -1692,7 +1691,7 @@ We can now prove the key lemma, which we recall.
   Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$. There are four cases, depicted below, where the induction hypothesis is on the right of each diagram.
   \[
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:w-factorisation},\,\labelcref{lem:iota-w-star}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:iota-w-star}}"] & a \arrow[d, "\mathsf{w}^*"] \\
       s \arrow[r, Rightarrow, dashed, "\iota"'] & s_a
     \end{tikzcd}
     \quad
@@ -1712,14 +1711,14 @@ We can now prove the key lemma, which we recall.
     \end{tikzcd}
   \]
   \begin{itemize}
-    \item If $t \Redb a$, then by \cref{lem:w-factorisation}, $t \red_{\mathsf{w}}^* t_0 \mathrel{\Red_\iota} a$ for some $t_0$, and by \cref{lem:iota-w-star}, $t_0 \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} s_a$ for some $s$. By \cref{lem:iota-basic}, $s$ is a weak head normal form and $s \Redb s_a$, so $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1).
+    \item If $t \Redb a$, then by \cref{lem:iota-w-star}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} s_a$ for some $s$. By \cref{lem:iota-basic}, $s$ is a weak head normal form and $s \Redb s_a$, so $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1).
     \item If $a \Redb t$, then by \cref{lem:w-pbeta}, $t \red_{\mathsf{w}}^* s$ and $s_a \Redb s$ for some $s$, which is a weak head normal form since $s_a$ is one, and $\Gamma \vdash s_a \sim s$ by \cref{lem:spine-cmp-reducts}(1).
     \item If $\Gamma \vdash_l a \Rede t : T$, then by \cref{lem:w-eta-comm}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s_a \sim s$.
     \item If $\Gamma \vdash_l t \Rede a : T$, then by \cref{lem:w-eta-post}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s \sim s_a$. \qedhere
   \end{itemize}
 \end{proof}
 
-The proof does not use confluence: the $\beta$-steps are handled by the lemmas of weak head factorisation and by the commutation of weak head reduction with parallel $\beta$-reduction, and the $\eta$-steps by its commutation with parallel $\eta$-expansion and by the postponement of $\eta$-expansions after weak head steps. The two $\eta$-cases are where the restriction to non-negative types is needed.
+The proof does not use confluence: the $\beta$-steps are handled by weak head factorisation along weak head reductions and by the commutation of weak head reduction with parallel $\beta$-reduction, and the $\eta$-steps by its commutation with parallel $\eta$-expansion and by the postponement of $\eta$-expansions after weak head steps. The two $\eta$-cases are where the restriction to non-negative types is needed.
 
 \section{From algorithmic normalisation to lazy conversion checking}\label{sec:lazy}
 

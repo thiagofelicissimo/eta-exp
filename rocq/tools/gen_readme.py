@@ -69,7 +69,7 @@ TABLE = [
   ('Lemma 6.3 (substitution with size)', [('WeakHeadFactorisation.v', 'pbs_subst'), ('WeakHeadFactorisation.v', 'pbs_subst_one')]),
   ('Lemma 6.4 (weak head factorisation of ⇛β)', [('WeakHeadFactorisation.v', 'w_factorisation_pbs'), ('WeakHeadFactorisation.v', 'w_factorisation_pred_beta')]),
   ('Lemma 6.5 (merge)', [('WeakHeadFactorisation.v', 'pred_iota_red_w')]),
-  ('Lemma 6.6 (merge along weak head reductions)', [('WeakHeadFactorisation.v', 'pred_iota_red_w_star')]),
+  ('Lemma 6.6 (factorisation along weak head reductions)', [('WeakHeadFactorisation.v', 'pred_beta_red_w_star')]),
   ('Proposition 6.7 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_factorisation')]),
   ('Section 7: proof of the key lemma', None),
   ('Weak head normal forms at non-negative types', [('WeakHeadNormalForms.v', 'whnf_nonneg')]),

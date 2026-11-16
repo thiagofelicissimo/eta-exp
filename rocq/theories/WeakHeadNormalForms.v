@@ -941,10 +941,8 @@ Proof.
       { destruct hs as (s & hts & hs & hssa). exists s. split. 1: assumption. split. 1: assumption.
         eapply head_cmp_trans. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
-      + (* β-step from t to a: Lemmas 6.4 and 6.6, from weak head factorisation *)
-        destruct (w_factorisation_pred_beta _ _ hb) as (t0 & htt0 & ht0a).
-        destruct (pred_iota_red_w_star _ _ _ ht0a has) as (s & ht0s & hssa).
-        assert (hts : t →w* s) by (eapply rt_trans ; eassumption).
+      + (* β-step from t to a: Lemma 6.6, from weak head factorisation *)
+        destruct (pred_beta_red_w_star _ _ _ hb has) as (s & hts & hssa).
         assert (hs : whnf s) by (eapply pred_iota_whnf ; eassumption).
         exists s. split. 1: assumption. split. 1: assumption.
         eapply pbeta_head_cmp. 1: assumption.
