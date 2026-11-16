@@ -1481,7 +1481,6 @@ The weights account for the copies of the derivations of $n \Redb n'$ and of $\r
 \end{remark}
 
 The proof of the key lemma does not use \cref{prop:w-factorisation} itself, but the two lemmas from which it is derived: it follows a single parallel step $t \Redb a$ along a weak head reduction of $a$, by \cref{lem:w-factorisation,lem:iota-w-star}.
-The normalisation of leftmost-outermost reduction could also be derived from \cref{prop:w-factorisation}, but the algorithm only performs weak head reduction, so we do not need it.
 
 \section{Proof of the key lemma}\label{sec:known-head}
 
@@ -1671,7 +1670,7 @@ We can now prove the key lemma, which we recall.
   \[
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
       t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:w-factorisation},\,\labelcref{lem:iota-w-star}}"] & a \arrow[d, "\mathsf{w}^*"] \\
-      s \arrow[r, Rightarrow, dashed, "\iota"'] & s_a
+      s \arrow[r, Rightarrow, dashed, "\beta"'] & s_a
     \end{tikzcd}
     \quad
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
