@@ -123,12 +123,12 @@ Line numbers refer to the current version of the files.
 | **Section 8.1: type-first checker** | |
 | Proposition 8.1 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
 | **Section 8.2: term-first checker** | |
-| Definition 8.4 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
-| Theorem 8.5 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
+| Definition 8.3 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
+| Theorem 8.4 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
 | **Section 8.3: untyped checker** | |
 | Section 8.3 (injectivity of spines fails with unit types) | [`x_app_conv`](rocq/theories/LazyChecking.v#L67), [`x_app_not_spine_cmp`](rocq/theories/LazyChecking.v#L80) |
-| Lemma 8.6 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L490) |
-| Proposition 8.7 (injectivity of spines at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L292), [`algo_spine_ne`](rocq/theories/LazyChecking.v#L590), [`spine_injectivity_all`](rocq/theories/LazyChecking.v#L661) |
+| Lemma 8.5 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L490) |
+| Proposition 8.6 (injectivity of spines at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L292), [`algo_spine_ne`](rocq/theories/LazyChecking.v#L590), [`spine_injectivity_all`](rocq/theories/LazyChecking.v#L661) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollary 4.12 (reduction-free normalisation) is taken as an assumption.

@@ -3,8 +3,8 @@
   The results of Section 8 about the conversion checkers of proof assistants: the
   failure of the injectivity of spines at all types with unit types (Section 8.3), and,
   in the variant without unit types ([unit_on = false], Levels.v), weak head
-  normalisation (Theorem 8.5) and the injectivity of spines at all types (Lemma 8.6 and
-  Proposition 8.7). The checkers themselves are not formalised. *)
+  normalisation (Theorem 8.4) and the injectivity of spines at all types (Lemma 8.5 and
+  Proposition 8.6). The checkers themselves are not formalised. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -154,10 +154,10 @@ Proof.
     eapply rt_trans. 2: eassumption. apply rt_step. assumption.
 Qed.
 
-(** ** Weak head normalisation without unit types (Theorem 8.5) *)
+(** ** Weak head normalisation without unit types (Theorem 8.4) *)
 
 (** A term is weak head normalising if it has a weak head normal form
-  (Definition 8.4). *)
+  (Definition 8.3). *)
 Definition whn (t : term) : Prop := ∃ s, t ↘w s.
 
 (** An elimination whose weak head reduction terminates has a principal argument whose
@@ -180,7 +180,7 @@ Proof.
     + exists t. split. 1: apply rt_refl. assumption.
 Qed.
 
-(** The claim in the proof of Theorem 8.5: without unit types, a term with a derivation
+(** The claim in the proof of Theorem 8.4: without unit types, a term with a derivation
   of the algorithm is weak head normalising. *)
 Lemma algo_whn :
   unit_on = false →
@@ -216,7 +216,7 @@ Proof.
       inversion hsp. subst. apply whnf_ne. assumption.
 Qed.
 
-(** Theorem 8.5 *)
+(** Theorem 8.4 *)
 Theorem whn_no_unit `{HI : Injectivity} Γ l t T :
   unit_on = false →
   rfn Γ l t T →
@@ -227,7 +227,7 @@ Proof.
   eapply (proj1 (algo_whn hoff)). eassumption.
 Qed.
 
-(** ** Algorithm derivations and renamings, used in the proof of Proposition 8.7
+(** ** Algorithm derivations and renamings, used in the proof of Proposition 8.6
 
   The algorithm only reads the types of the variables that occur in the terms it
   normalises, and weak head reduction creates no free variables, so a derivation of the
@@ -464,7 +464,7 @@ Proof.
 Qed.
 
 
-(** ** Injectivity of spines at all types, without unit types (Proposition 8.7) *)
+(** ** Injectivity of spines at all types, without unit types (Proposition 8.6) *)
 
 Section SpineInjectivityAll.
 
@@ -485,7 +485,7 @@ Proof.
   apply conv_sym. exact htv'.
 Qed.
 
-(** Lemma 8.6: neutral normalisation is injective up to erasure, that is, spines whose
+(** Lemma 8.5: neutral normalisation is injective up to erasure, that is, spines whose
   neutral normal forms are equal up to erasure are related by spine comparison. *)
 Lemma algo_ne_inj Γ m :
   ∀ n T m' n' T' l U l' U',
@@ -583,7 +583,7 @@ Ltac spine_whnf_contra :=
     pose proof (whnf_refl _ _ (wnf_spine _ hs) hr1) ; subst ; inversion hs
   end.
 
-(** The claim in the proof of Proposition 8.7: without unit types, the algorithm
+(** The claim in the proof of Proposition 8.6: without unit types, the algorithm
   normalises a spine through the normalisation of the spine itself as a neutral term, so
   that two spines normalised to the same result up to erasure have neutral normal forms
   equal up to erasure. *)
@@ -657,7 +657,7 @@ Proof.
     do 4 eexists. split. 2: split. all: eassumption.
 Qed.
 
-(** Proposition 8.7 *)
+(** Proposition 8.6 *)
 Theorem spine_injectivity_all Γ l T S S' :
   unit_on = false →
   spine S →
