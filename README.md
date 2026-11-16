@@ -3,7 +3,7 @@
 Proof assistants rely on type-directed normalisation algorithms, which compute weak head normal forms and η-expand at negative types. This project shows, by purely syntactic means and without assuming that reduction is normalising, that such an algorithm is correct as soon as the type theory enjoys *reduction-free* normalisation and the injectivity and non-confusion of type formers: if a term is convertible to an η-long β-normal form, then the algorithm terminates on it and returns this normal form. Reduction-free normalisation is the kind of property obtained by semantic methods, such as the algebraic approach to normalisation proofs, so the result connects these methods with the algorithms used in proof assistants.
 
 This repository contains a technical report ([`doc.tex`](doc.tex)), a standalone overview of its proof ([`nutshell.tex`](nutshell.tex)), and its complete formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)), which contains no axioms and no admitted lemmas.
-The report treats a dependent type theory with typed conversion, a hierarchy of universes, dependent functions and pairs, a unit type and natural numbers.
+The report treats a dependent type theory with typed conversion, a hierarchy of universes, dependent functions and pairs, unit types (which can be removed, Remark 2.9) and natural numbers.
 Assuming injectivity and non-confusion of type formers, it shows, without assuming normalisation, that whenever a term is convertible to an η-long β-normal form, a type-directed normalisation algorithm terminates on it and returns this normal form, up to the erasure of its annotations; consequently, conversion can be decided by normalising and comparing normal forms after erasing their annotations.
 Its proofs rest on a rewriting theory of β-reduction together with unrestricted, type-directed η-expansion, and on the interaction of these reductions with weak head reduction; they do not use confluence.
 
@@ -61,6 +61,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1121), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1136) |
 | Definition 2.7 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.8 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
+| Remark 2.9 (unit types) | [`Levels`](rocq/theories/Levels.v#L12), [`NatLevelsNoUnit`](rocq/theories/Instances.v#L28), [`DTTNatNoUnit`](rocq/theories/Instances.v#L38) |
 | **Section 3: algorithmic normalisation** | |
 | Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L24) |
 | Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L437), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L465) |
@@ -120,7 +121,6 @@ Line numbers refer to the current version of the files.
 | Lemma 7.9 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/WeakHeadNormalForms.v#L900) |
 | **Section 8.1: type-directed checkers** | |
 | Proposition 8.2 (injectivity of spines at non-negative types) | [`spine_injectivity`](rocq/theories/SpineInjectivity.v#L29) |
-| Section 8 (the variant without unit types) | [`Levels`](rocq/theories/Levels.v#L12), [`NatLevelsNoUnit`](rocq/theories/Instances.v#L28), [`DTTNatNoUnit`](rocq/theories/Instances.v#L38) |
 | Definition 8.4 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.5 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
 | **Section 8.2: untyped checker** | |
