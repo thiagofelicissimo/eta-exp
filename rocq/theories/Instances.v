@@ -77,6 +77,5 @@ Print Assumptions DTTTypeInType.spine_injectivity.
 Print Assumptions DTTNat.x_app_not_spine_cmp.
 
 Print Assumptions DTTNatNoUnit.whn_no_unit.
-Print Assumptions DTTNatNoUnit.strengthening_norm.
-Print Assumptions DTTNatNoUnit.strengthening_conv.
+Print Assumptions DTTNatNoUnit.algo_ne_inj.
 Print Assumptions DTTNatNoUnit.spine_injectivity_all.

@@ -3,8 +3,8 @@
   The results of Section 8 about the conversion checkers of proof assistants: the
   failure of the injectivity of spines at all types with unit types (Section 8.3), and,
   in the variant without unit types ([unit_on = false], Levels.v), weak head
-  normalisation (Theorem 8.5), strengthening (Lemma 8.6) and the injectivity of spines at
-  all types (Proposition 8.7). The checkers themselves are not formalised. *)
+  normalisation (Theorem 8.5) and the injectivity of spines at all types (Lemma 8.6 and
+  Proposition 8.7). The checkers themselves are not formalised. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -228,7 +228,7 @@ Proof.
   eapply (proj1 (algo_whn hoff)). eassumption.
 Qed.
 
-(** ** Strengthening (Lemma 8.6)
+(** ** Algorithm derivations and renamings, used in the proof of Proposition 8.7
 
   The algorithm only reads the types of the variables that occur in the terms it
   normalises, and weak head reduction creates no free variables, so a derivation of the
@@ -464,223 +464,108 @@ Proof.
   all: reflexivity.
 Qed.
 
-Section Strengthening.
-
-Context `{HI : Injectivity}.
-
-(** A reduction-free normalisable renamed term is normalised by the algorithm to the
-  renaming of the result of the algorithm on the original term. *)
-Lemma algo_strengthen Γ Δ ρ l q A u :
-  ren_inv Γ Δ ρ →
-  Δ ⊢< l > ρ ⋅ q ≡ u : ρ ⋅ A →
-  Δ ⊢nf< l > u : ρ ⋅ A →
-  ∃ v, Γ ⊢ q ↘nf v : A ∧ Δ ⊢ ρ ⋅ q ↘nf ρ ⋅ v : ρ ⋅ A.
-Proof.
-  intros hρ h hu.
-  destruct (algo_complete _ _ _ _ _ h hu) as (v' & hv' & _).
-  destruct (proj1 algo_ren_inv _ _ _ _ hv' Γ ρ q A hρ eq_refl eq_refl) as (v & -> & hv).
-  exists v. split. all: assumption.
-Qed.
-
-(** Lemma 8.6(1) *)
-Lemma strengthening_norm Γ Δ ρ l q A u :
-  ren_inv Γ Δ ρ →
-  Γ ⊢< l > q : A →
-  Δ ⊢< l > ρ ⋅ q ≡ u : ρ ⋅ A →
-  Δ ⊢nf< l > u : ρ ⋅ A →
-  ∃ v, Γ ⊢nf< l > v : A ∧ Γ ⊢< l > q ≡ v : A.
-Proof.
-  intros hρ hq h hu.
-  destruct (algo_strengthen _ _ _ _ _ _ _ hρ h hu) as (v & hv & _).
-  exists v. eapply algo_sound. all: eassumption.
-Qed.
-
-(** Lemma 8.6(2) *)
-Lemma strengthening_conv Γ Δ ρ l q q' A u :
-  ren_inv Γ Δ ρ →
-  Γ ⊢< l > q : A →
-  Γ ⊢< l > q' : A →
-  Δ ⊢< l > ρ ⋅ q ≡ u : ρ ⋅ A →
-  Δ ⊢nf< l > u : ρ ⋅ A →
-  Δ ⊢< l > ρ ⋅ q ≡ ρ ⋅ q' : ρ ⋅ A →
-  Γ ⊢< l > q ≡ q' : A.
-Proof.
-  intros hρ hq hq' h hu hqq'.
-  assert (h' : Δ ⊢< l > ρ ⋅ q' ≡ u : ρ ⋅ A).
-  { eapply conv_trans. 2: exact h. apply conv_sym. assumption. }
-  destruct (algo_strengthen _ _ _ _ _ _ _ hρ h hu) as (v & hv & hvΔ).
-  destruct (algo_strengthen _ _ _ _ _ _ _ hρ h' hu) as (v' & hv' & hvΔ').
-  destruct (algo_sound _ _ _ _ _ hq hv) as (hvnf & hqv).
-  destruct (algo_sound _ _ _ _ _ hq' hv') as (hvnf' & hqv').
-  destruct (algo_sound _ _ _ _ _ (validity_conv_left _ _ _ _ _ h) hvΔ) as (hvnfΔ & hqvΔ).
-  destruct (algo_sound _ _ _ _ _ (validity_conv_left _ _ _ _ _ h') hvΔ') as (hvnfΔ' & hqvΔ').
-  assert (e : erase (ρ ⋅ v) = erase (ρ ⋅ v')).
-  { eapply long_unique. 1,2: eassumption.
-    eapply conv_trans. 1: (apply conv_sym ; exact hqvΔ).
-    eapply conv_trans. 1: exact hqq'. exact hqvΔ'. }
-  apply erase_ren_inj in e. 2: (destruct hρ ; assumption).
-  apply (erasure_conv _ _ _ _ _ hvnf hvnf') in e.
-  eapply conv_trans. 1: exact hqv.
-  eapply conv_trans. 1: exact e. apply conv_sym. exact hqv'.
-Qed.
-
-End Strengthening.
 
 (** ** Injectivity of spines at all types, without unit types (Proposition 8.7) *)
-
-(** Reduction-free normalisable terms. *)
-Definition rfn Γ l t T := ∃ v, Γ ⊢< l > t ≡ v : T ∧ Γ ⊢nf< l > v : T.
-
-(** The arguments of a spine (the immediate subterms of its eliminations which are
-  neither principal arguments nor annotations) are reduction-free normalisable, at the
-  types given by the typing rules. *)
-Fixpoint args_rfn Γ (S : term) : Prop :=
-  match S with
-  | app i j A B t q => args_rfn Γ t ∧ rfn Γ i q A
-  | pi1 i j A B t | pi2 i j A B t => args_rfn Γ t
-  | rec l P t a b =>
-    args_rfn Γ t ∧ rfn (Γ ,, (lzero , Nat)) (lsucc l) P (Sort l) ∧
-    rfn Γ l a (P <[ zero .. ]) ∧ rfn (Γ ,, (lzero , Nat) ,, (l , P)) l b (P <[ psucc ])
-  | _ => True
-  end.
-
-(** The arguments of a spine related to a neutral form by spine comparison are
-  convertible to the ones of the neutral form, which are long normal forms. *)
-Lemma spine_cmp_ne_args Γ S n :
-  Γ ⊢ S ∼ne n →
-  ∀ l T, Γ ⊢ne< l > n : T →
-  args_rfn Γ S.
-Proof.
-  intros h. induction h. all: intros l0 T0 hn. all: apply ne_inv in hn. all: inversion hn. all: subst.
-  all: cbn.
-  - exact I.
-  - split. 1: eauto.
-    eexists. split. 1: eassumption. eapply nf_conv. 1: eassumption. apply conv_sym. assumption.
-  - eauto.
-  - eauto.
-  - split. 1: eauto. split. 2: split.
-    + eexists. split. all: eassumption.
-    + eexists. split. 1: eassumption. eapply nf_conv. 1: eassumption.
-      apply conv_zero_subst. apply conv_sym. assumption.
-    + eexists. split. 1: eassumption. eapply nf_conv_ctx.
-      2: (apply ctx_conv_rec ; apply conv_sym ; eassumption).
-      eapply nf_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption.
-Qed.
 
 Section SpineInjectivityAll.
 
 Context `{HI : Injectivity}.
 
-Lemma strengthening_rfn Γ Δ ρ l q A u :
-  ren_inv Γ Δ ρ →
-  Δ ⊢< l > ρ ⋅ q ≡ u : ρ ⋅ A →
-  Δ ⊢nf< l > u : ρ ⋅ A →
-  Γ ⊢< l > q : A →
-  rfn Γ l q A.
+(** Two terms convertible to long normal forms equal up to erasure are convertible. *)
+Lemma nf_erase_conv Γ l t t' v v' T :
+  Γ ⊢< l > t ≡ v : T →
+  Γ ⊢< l > t' ≡ v' : T →
+  Γ ⊢nf< l > v : T →
+  Γ ⊢nf< l > v' : T →
+  erase v = erase v' →
+  Γ ⊢< l > t ≡ t' : T.
 Proof.
-  intros hρ h hu hq.
-  destruct (strengthening_norm _ _ _ _ _ _ _ hρ hq h hu) as (v & hv & hqv).
-  exists v. split. all: assumption.
+  intros htv htv' hv hv' e.
+  eapply conv_trans. 1: exact htv.
+  eapply conv_trans. 1: (eapply erase_nf ; eassumption).
+  apply conv_sym. exact htv'.
 Qed.
 
-(** Strengthening of spine comparison, by Lemma 8.6, for spines whose arguments are
-  reduction-free normalisable: the annotations are compared by uniqueness of types and
-  Hypothesis 2.9. *)
-Lemma spine_cmp_strengthen Γ Δ ρ S :
-  spine S →
-  ren_inv Γ Δ ρ →
-  ∀ l T S' l' T',
-  Γ ⊢< l > S : T →
-  Γ ⊢< l' > S' : T' →
-  args_rfn Δ (ρ ⋅ S) →
-  Δ ⊢ ρ ⋅ S ∼ne ρ ⋅ S' →
-  Γ ⊢ S ∼ne S' ∧ args_rfn Γ S.
+(** Lemma 8.6: neutral normalisation is injective up to erasure, that is, spines whose
+  neutral normal forms are equal up to erasure are related by spine comparison. *)
+Lemma algo_ne_inj Γ m :
+  ∀ n T m' n' T' l U l' U',
+  Γ ⊢ m ↘ne n : T →
+  Γ ⊢ m' ↘ne n' : T' →
+  Γ ⊢< l > m : U →
+  Γ ⊢< l' > m' : U' →
+  erase n = erase n' →
+  Γ ⊢ m ∼ne m'.
 Proof.
-  intros hS hρ. induction hS as [x | i j A B t q hS ih | i j A B t hS ih | i j A B t hS ih | k P t a b hS ih].
-  all: intros l T S' l' T' hSt hS't hargs hc.
-  all: destruct S'. all: cbn in hc. all: inversion hc. all: subst.
-  - pose proof hρ as [hinj _].
-    match goal with e : ρ _ = ρ _ |- _ => apply hinj in e end. subst.
-    split. 1: constructor. exact I.
-  - cbn in hargs. destruct hargs as [hargs (u & hqu & hu)].
-    apply type_inv in hSt, hS't. inversion hSt. inversion hS't. subst.
-    match goal with
-    | hc' : Δ ⊢ ρ ⋅ t ∼ne ρ ⋅ ?t', ht : Γ ⊢< _ > t : _, ht' : Γ ⊢< _ > ?t' : _ |- _ =>
-      destruct (ih _ _ _ _ _ ht ht' hargs hc') as [ihc iha] ;
-      pose proof (spine_cmp_sound _ _ _ _ _ ht ihc) as htt
-    end.
-    match goal with ht' : Γ ⊢< _ > _ : Pi _ _ ?A' ?B' |- _ =>
-      pose proof (type_unique _ _ _ _ _ (validity_conv_right _ _ _ _ _ htt) ht') as hPi
-    end.
-    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (_ & _ & hAA & hBB).
-    split.
-    + constructor. 1,2,3: assumption.
-      eapply strengthening_conv. 1: exact hρ. 1: assumption. 3: exact hu.
-      * eapply type_conv. 1: eassumption. apply conv_sym. assumption.
-      * exact hqu.
-      * assumption.
-    + split. 1: assumption.
-      eapply strengthening_rfn. 1: exact hρ. 1: exact hqu. 1: exact hu. assumption.
-  - cbn in hargs.
-    apply type_inv in hSt, hS't. inversion hSt. inversion hS't. subst.
-    match goal with
-    | hc' : Δ ⊢ ρ ⋅ t ∼ne ρ ⋅ ?t', ht : Γ ⊢< _ > t : _, ht' : Γ ⊢< _ > ?t' : _ |- _ =>
-      destruct (ih _ _ _ _ _ ht ht' hargs hc') as [ihc iha] ;
-      pose proof (spine_cmp_sound _ _ _ _ _ ht ihc) as htt
-    end.
-    match goal with ht' : Γ ⊢< _ > _ : Sigma _ _ ?A' ?B' |- _ =>
-      pose proof (type_unique _ _ _ _ _ (validity_conv_right _ _ _ _ _ htt) ht') as hSig
-    end.
-    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (_ & _ & hAA & hBB).
-    split. 2: assumption. constructor. all: assumption.
-  - cbn in hargs.
-    apply type_inv in hSt, hS't. inversion hSt. inversion hS't. subst.
-    match goal with
-    | hc' : Δ ⊢ ρ ⋅ t ∼ne ρ ⋅ ?t', ht : Γ ⊢< _ > t : _, ht' : Γ ⊢< _ > ?t' : _ |- _ =>
-      destruct (ih _ _ _ _ _ ht ht' hargs hc') as [ihc iha] ;
-      pose proof (spine_cmp_sound _ _ _ _ _ ht ihc) as htt
-    end.
-    match goal with ht' : Γ ⊢< _ > _ : Sigma _ _ ?A' ?B' |- _ =>
-      pose proof (type_unique _ _ _ _ _ (validity_conv_right _ _ _ _ _ htt) ht') as hSig
-    end.
-    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (_ & _ & hAA & hBB).
-    split. 2: assumption. constructor. all: assumption.
-  - cbn in hargs. destruct hargs as (hargs & (uP & hPu & huP) & (ua & hau & hua) & (ub & hbu & hub)).
-    apply type_inv in hSt, hS't. inversion hSt. inversion hS't. subst.
-    match goal with
-    | hc' : Δ ⊢ ρ ⋅ t ∼ne ρ ⋅ ?t', ht : Γ ⊢< _ > t : _, ht' : Γ ⊢< _ > ?t' : _ |- _ =>
-      destruct (ih _ _ _ _ _ ht ht' hargs hc') as [ihc iha]
-    end.
-    pose proof (ren_inv_up _ _ _ lzero Nat hρ) as hρ1. cbn in hρ1.
-    match goal with h : _ ,, (?k , P) ⊢< _ > b : _ |- _ => pose proof (ren_inv_up _ _ _ k P hρ1) as hρ2 end.
-    assert (e1 : (upRen_term_term ρ ⋅ P) <[ zero .. ] = ρ ⋅ (P <[ zero .. ])) by (asimpl ; reflexivity).
-    assert (e2 : (upRen_term_term ρ ⋅ P) <[ psucc ] = upRen_term_term (upRen_term_term ρ) ⋅ (P <[ psucc ])).
-    { unfold psucc. asimpl. reflexivity. }
-    rewrite e1 in hau, hua. rewrite e2 in hbu, hub.
-    match goal with
-    | h : Δ ,, _ ⊢< _ > _ ⋅ P ≡ _ ⋅ _ : _ |- _ => rename h into hP
-    end.
-    match goal with
-    | h : Δ ⊢< _ > ρ ⋅ a ≡ ρ ⋅ _ : _ |- _ => rename h into ha
-    end.
-    match goal with
-    | h : Δ ,, _ ,, _ ⊢< _ > _ ⋅ b ≡ _ ⋅ _ : _ |- _ => rename h into hb
-    end.
-    match type of P_Wt with _ ⊢< ?k > _ : ?U =>
-      assert (hPP : Γ ,, (lzero , Nat) ⊢< k > P ≡ S'1 : U) end.
-    { eapply strengthening_conv with (A := Sort _).
-      1: exact hρ1. 1: exact P_Wt. 1: exact P_Wt0. 1: exact hPu. 1: exact huP. exact hP. }
-    rewrite e1 in ha. rewrite e2 in hb.
-    split. 1: constructor. 1,2: assumption.
-    + eapply strengthening_conv. 1: exact hρ. 1: exact a_Wt. 2: exact hau. 2: exact hua. 2: exact ha.
-      eapply type_conv. 1: exact a_Wt0. apply conv_zero_subst. apply conv_sym. exact hPP.
-    + eapply strengthening_conv. 1: exact hρ2. 1: exact b_Wt. 2: exact hbu. 2: exact hub. 2: exact hb.
-      eapply conv_in_ctx_ty. 1: (apply ctx_conv_rec ; apply conv_sym ; exact hPP).
-      eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. exact hPP.
-    + split. 1: assumption. split. 2: split.
-      * eapply strengthening_rfn with (A := Sort _). 1: exact hρ1. 1: exact hPu. 1: exact huP. assumption.
-      * eapply strengthening_rfn. 1: exact hρ. 1: exact hau. 1: exact hua. assumption.
-      * eapply strengthening_rfn. 1: exact hρ2. 1: exact hbu. 1: exact hub. assumption.
+  induction m in Γ |- *.
+  all: intros N T M' N' T' lv U lv' U' h h' hm hm' e.
+  all: inversion h ; subst.
+  all: inversion h' ; subst.
+  all: cbn in e ; try discriminate.
+  all: injection e as ; subst.
+  - constructor.
+  - (* application *)
+    rename H8 into hp, H9 into hq, H into hp', H0 into hq'.
+    apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
+    inversion hp as [? ? ? T1 ? h1 _]. inversion hp' as [? ? ? T2 ? h2 _]. subst.
+    pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H1) as ih.
+    destruct ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp _ _ t_Wt) as (hC & _).
+    destruct ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp' _ _ t_Wt0) as (hC' & _).
+    apply pi_inj in hC as (-> & -> & hA & _). apply pi_inj in hC' as (-> & -> & hA' & _).
+    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hPi & _).
+    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (<- & <- & hAA & hBB).
+    constructor. 1-3: assumption.
+    destruct (algo_sound _ _ _ _ _ (type_conv _ _ _ _ _ u_Wt (conv_sym _ _ _ _ _ hA)) hq) as (hv & huv).
+    assert (hq0 : Γ ⊢< l > q : A0).
+    { eapply type_conv. 1: exact u_Wt0. apply conv_sym. exact hA'. }
+    destruct (algo_sound _ _ _ _ _ hq0 hq') as (hv' & huv').
+    assert (hAA0 : Γ ⊢< lsucc l > A ≡ A0 : Sort l).
+    { eapply conv_trans. 1: exact hA. eapply conv_trans. 1: exact hAA. apply conv_sym. exact hA'. }
+    eapply conv_conv. 2: exact hA.
+    refine (nf_erase_conv _ _ _ _ _ _ _ huv _ hv _ H2).
+    + eapply conv_conv. 1: exact huv'. apply conv_sym. exact hAA0.
+    + eapply nf_conv. 1: exact hv'. apply conv_sym. exact hAA0.
+  - (* first projection *)
+    apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
+    inversion H7 as [? ? ? T1 ? h1 _]. inversion H as [? ? ? T2 ? h2 _]. subst.
+    pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H0) as ih.
+    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hSig & _).
+    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
+    constructor. all: assumption.
+  - (* second projection *)
+    apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
+    inversion H7 as [? ? ? T1 ? h1 _]. inversion H as [? ? ? T2 ? h2 _]. subst.
+    pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H0) as ih.
+    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hSig & _).
+    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
+    constructor. all: assumption.
+  - (* recursor *)
+    apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
+    inversion H7 as [? ? ? T1 ? h1 _]. inversion H as [? ? ? T2 ? h2 _]. subst.
+    pose proof (IHm2 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H5) as ih.
+    destruct (algo_sound _ _ _ _ _ P_Wt H8) as (hV & hPV).
+    destruct (algo_sound _ _ _ _ _ P_Wt0 H0) as (hV0 & hPV0).
+    pose proof (nf_erase_conv _ _ _ _ _ _ _ hPV hPV0 hV hV0 H4) as hPP.
+    constructor. 1,2: assumption.
+    + destruct (algo_sound _ _ _ _ _ a_Wt H9) as (hv1 & hav1).
+      destruct (algo_sound _ _ _ _ _ a_Wt0 H1) as (hv0 & hav0).
+      assert (hz : Γ ⊢< lsucc l0 > P <[ zero .. ] ≡ m1 <[ zero .. ] : Sort l0).
+      { apply conv_zero_subst. apply conv_sym. exact hPP. }
+      refine (nf_erase_conv _ _ _ _ _ _ _ hav1 _ hv1 _ H6).
+      * eapply conv_conv. 1: exact hav0. exact hz.
+      * eapply nf_conv. 1: exact hv0. exact hz.
+    + destruct (algo_sound _ _ _ _ _ b_Wt H10) as (hv2 & hbv2).
+      destruct (algo_sound _ _ _ _ _ b_Wt0 H2) as (hv3 & hbv3).
+      assert (hctx : ⊢ Γ ,, (lzero , Nat) ,, (l0 , P) ≡ Γ ,, (lzero , Nat) ,, (l0 , m1)).
+      { apply ctx_conv_rec. apply conv_sym. exact hPP. }
+      assert (hs : Γ ,, (lzero , Nat) ,, (l0 , P) ⊢< lsucc l0 > P <[ psucc ] ≡ m1 <[ psucc ] : Sort l0).
+      { apply conv_psucc. apply conv_sym. exact hPP. }
+      refine (nf_erase_conv _ _ _ _ _ _ _ hbv2 _ hv2 _ H11).
+      * eapply conv_in_ctx_conv. 1: exact hctx. eapply conv_conv. 1: exact hbv3. exact hs.
+      * eapply nf_conv_ctx. 2: exact hctx. eapply nf_conv. 1: exact hv3. exact hs.
 Qed.
 
 Lemma spine_ren ρ t :
@@ -690,76 +575,87 @@ Proof.
   intros h. induction h in ρ |- *. all: cbn. all: constructor. all: auto.
 Qed.
 
-(** Proposition 8.7, with the arguments of [S] reduction-free normalisable. By
-  induction on the long normal form of [S]. *)
-Lemma spine_injectivity_all_gen :
+(** A spine is its own weak head normal form. *)
+Ltac spine_whnf_contra :=
+  match goal with
+  | hs : spine ?t, hr : ?t ↘w _ |- _ =>
+    let hr1 := fresh "hr" in
+    destruct hr as [hr1 _] ;
+    pose proof (whnf_refl _ _ (wnf_spine _ hs) hr1) ; subst ; inversion hs
+  end.
+
+(** The claim in the proof of Proposition 8.7: without unit types, the algorithm
+  normalises a spine through the normalisation of the spine itself as a neutral term, so
+  that two spines normalised to the same result up to erasure have neutral normal forms
+  equal up to erasure. *)
+Lemma algo_spine_ne :
   unit_on = false →
-  ∀ Γ l u T, Γ ⊢nf< l > u : T →
-  ∀ S S', spine S → spine S' →
-  Γ ⊢< l > S ≡ S' : T →
-  Γ ⊢< l > S ≡ u : T →
-  Γ ⊢ S ∼ne S' ∧ args_rfn Γ S.
+  (∀ Γ t v T, Γ ⊢ t ↘nf v : T →
+    ∀ t' v', spine t → spine t' → Γ ⊢ t' ↘nf v' : T → erase v = erase v' →
+    ∃ n T0 n' T0', Γ ⊢ t ↘ne n : T0 ∧ Γ ⊢ t' ↘ne n' : T0' ∧ erase n = erase n') ∧
+  (∀ Γ t v C, Γ ⊢ t ↘nfw v : C →
+    ∀ t' v', spine t → spine t' → Γ ⊢ t' ↘nfw v' : C → erase v = erase v' →
+    ∃ n T0 n' T0', Γ ⊢ t ↘ne n : T0 ∧ Γ ⊢ t' ↘ne n' : T0' ∧ erase n = erase n') ∧
+  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → True) ∧
+  (∀ Γ m n C, Γ ⊢ m ↘new n : C → True).
 Proof.
-  intros hon Γ l u T h.
-  induction h as [Γ k hΓ | Γ i j A B hA ihA hB ihB | Γ i j A B hA ihA hB ihB | Γ k hu hΓ | Γ hΓ
-    | Γ k hu hΓ | Γ hΓ | Γ v hv ih | Γ i j A B v hA hB hv ih | Γ i j A B v1 v2 hA hB hv1 ih1 hv2 ih2
-    | Γ k n T hn hT | Γ k v T T' hv ih hTT'].
-  all: intros S0 S0' hS hS' hSS' hSu.
-  (* canonical types: not convertible to a spine *)
-  1-3,5: exfalso ; eapply spine_canonical_conv ; [ exact hSu | exact hS | constructor ].
-  (* no unit types *)
-  1,2: congruence.
-  (* zero and successors: not convertible to a spine *)
-  - exfalso. destruct (zero_whnf _ _ hSu) as [hred _].
-    pose proof (whnf_refl _ _ (wnf_spine _ hS) hred). subst. inversion hS.
-  - exfalso. destruct (succ_whnf _ _ _ hSu) as (s & [hred _] & _).
-    pose proof (whnf_refl _ _ (wnf_spine _ hS) hred). subst. inversion hS.
-  (* abstractions: apply to a fresh variable, and strengthen *)
-  - pose proof (ebody_conv _ _ _ _ _ _ _ hSS') as h1.
-    pose proof (ebody_conv _ _ _ _ _ _ _ hSu) as h2.
-    assert (h3 : Γ ,, (i , A) ⊢< j > ebody i j A B S0 ≡ v : B).
-    { eapply conv_trans. 1: exact h2. eapply pred_beta_star_conv.
-      - eapply validity_conv_right. exact h2.
-      - apply rt_step. apply ebody_lam. }
-    destruct (ih (ebody i j A B S0) (ebody i j A B S0')) as [hc hargs].
-    1,2: (constructor ; apply spine_ren ; assumption).
-    1,2: assumption.
-    unfold ebody in hc, hargs. cbn in hargs. destruct hargs as [hargs _].
-    inversion hc. subst.
-    eapply spine_cmp_strengthen.
-    1: exact hS. 1: apply ren_inv_S.
-    1: (eapply validity_conv_left ; exact hSS').
-    1: (eapply validity_conv_right ; exact hSS').
-    1: exact hargs. assumption.
-  (* pairs: take the first projections *)
-  - assert (hp : ∀ t t', Γ ⊢< lmax i j > t ≡ t' : Sigma i j A B →
-      Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A B t' : A).
-    { intros t t' htt'. econstructor.
-      - exact hA.
-      - apply conv_refl. exact hA.
-      - apply conv_refl. exact hB.
-      - exact htt'. }
-    assert (h3 : Γ ⊢< i > pi1 i j A B S0 ≡ v1 : A).
-    { eapply conv_trans. 1: exact (hp _ _ hSu).
-      eapply pred_beta_star_conv. 2: (apply rt_step ; constructor ; apply pred_beta_refl).
-      eapply validity_conv_right. exact (hp _ _ hSu). }
-    destruct (ih1 (pi1 i j A B S0) (pi1 i j A B S0')) as [hc hargs].
-    1,2: (constructor ; assumption).
-    1: (apply hp ; exact hSS').
-    1: exact h3.
-    inversion hc. subst. split. 1: assumption. exact hargs.
-  (* neutral forms: non-negative types *)
-  - assert (hnn : ∀ h, ¬ neg Γ T h).
-    { eapply pos_or_spine_nonneg. 2: exact hT. apply conv_refl.
-      eapply validity_ty_ty. eapply validity_conv_left. exact hSu. }
-    split. 1: (eapply spine_injectivity ; eassumption).
-    destruct (spine_whnf _ _ _ _ _ hnn hSu (ne_spine _ _ _ _ hn)) as (s & [hred _] & hsn).
-    pose proof (whnf_refl _ _ (wnf_spine _ hS) hred). subst.
-    eapply spine_cmp_ne_args. 2: exact hn.
-    apply head_cmp_spine_cmp. 1: exact hS. exact hsn.
-  (* conversion *)
-  - apply ih. 1,2: assumption.
-    all: eapply conv_conv. 1,3: eassumption. all: apply conv_sym. all: exact hTT'.
+  intros hon. apply algo_mutind.
+  all: try solve [ intros ; exact I ].
+  (* unit types *)
+  all: try solve [ intros ; congruence ].
+  (* introductions and canonical types: a spine is its own weak head normal form *)
+  all: try solve [ intros ; spine_whnf_contra ].
+  - (* weak head normal form of the type *)
+    intros Γ t v T C hTC hw ih t' v' hs hs' h' e.
+    inversion h' as [? ? ? ? C' hTC' hw']. subst.
+    pose proof (red_w_nf_det _ _ _ hTC hTC') as <-.
+    eapply ih. all: eassumption.
+  - (* Π *)
+    intros Γ i j A B t v h ih t' v' hs hs' h' e.
+    inversion h' ; subst.
+    2: match goal with hp : pos_or_spine (Pi _ _ _ _) |- _ => inversion hp ; subst end.
+    2: match goal with hp : spine (Pi _ _ _ _) |- _ => inversion hp end.
+    cbn in e. injection e as e.
+    destruct (ih _ _ (spine_app _ _ _ _ _ _ (spine_ren _ _ hs))
+      (spine_app _ _ _ _ _ _ (spine_ren _ _ hs')) ltac:(eassumption) e)
+      as (n & T0 & n' & T0' & hn & hn' & en).
+    inversion hn ; subst. inversion hn' ; subst.
+    match goal with
+    | h1 : _ ⊢ S ⋅ t ↘new _ : _, h2 : _ ⊢ S ⋅ t' ↘new _ : _ |- _ =>
+      inversion h1 as [? ? ? T1 ? h1' _] ; inversion h2 as [? ? ? T2 ? h2' _] ; subst
+    end.
+    destruct ((proj1 (proj2 (proj2 algo_ren_inv))) _ _ _ _ h1' Γ S t (ren_inv_S _ _ _) eq_refl)
+      as (k0 & U0 & -> & _ & hk0).
+    destruct ((proj1 (proj2 (proj2 algo_ren_inv))) _ _ _ _ h2' Γ S t' (ren_inv_S _ _ _) eq_refl)
+      as (k0' & U0' & -> & _ & hk0').
+    cbn in en. injection en as en _.
+    apply erase_ren_inj in en. 2: (intros x y exy ; injection exy ; auto).
+    exists k0, U0, k0', U0'. auto.
+  - (* Σ *)
+    intros Γ i j A B t v1 v2 h1 ih1 h2 ih2 t' v' hs hs' h' e.
+    inversion h' ; subst.
+    2: match goal with hp : pos_or_spine (Sigma _ _ _ _) |- _ => inversion hp ; subst end.
+    2: match goal with hp : spine (Sigma _ _ _ _) |- _ => inversion hp end.
+    cbn in e. injection e as e _.
+    destruct (ih1 _ _ (spine_pi1 _ _ _ _ _ hs) (spine_pi1 _ _ _ _ _ hs')
+      ltac:(eassumption) e) as (n & T0 & n' & T0' & hn & hn' & en).
+    inversion hn ; subst. inversion hn' ; subst.
+    match goal with
+    | h1 : _ ⊢ t ↘new _ : _, h2 : _ ⊢ t' ↘new _ : _ |- _ =>
+      inversion h1 as [? ? ? T1 ? h1' _] ; inversion h2 as [? ? ? T2 ? h2' _] ; subst
+    end.
+    cbn in en. injection en as en.
+    exists n0, T1, n, T2. split. 1: exact h1'. split. 1: exact h2'. exact en.
+  - (* neutral *)
+    intros Γ t s n C T hC hts hn _ t' v' hs hs' h' e.
+    destruct hts as [hts _]. pose proof (whnf_refl _ _ (wnf_spine _ hs) hts). subst.
+    inversion h' ; subst.
+    all: try solve [ spine_whnf_contra ].
+    all: try solve [ inversion hC ; subst ; match goal with hp : spine _ |- _ => inversion hp end ].
+    all: try congruence.
+    match goal with hr : t' ↘w _ |- _ => destruct hr as [hr _] ;
+      pose proof (whnf_refl _ _ (wnf_spine _ hs') hr) ; subst end.
+    do 4 eexists. split. 2: split. all: eassumption.
 Qed.
 
 (** Proposition 8.7 *)
@@ -773,7 +669,15 @@ Theorem spine_injectivity_all Γ l T S S' u :
   Γ ⊢ S ∼ne S'.
 Proof.
   intros hon hS hS' h hSu hu.
-  eapply spine_injectivity_all_gen. all: eassumption.
+  destruct (algo_complete _ _ _ _ _ hSu hu) as (v & hv & ev).
+  assert (hS'u : Γ ⊢< l > S' ≡ u : T).
+  { eapply conv_trans. 2: exact hSu. apply conv_sym. exact h. }
+  destruct (algo_complete _ _ _ _ _ hS'u hu) as (v' & hv' & ev').
+  destruct ((proj1 (algo_spine_ne hon)) _ _ _ _ hv _ _ hS hS' hv' ltac:(congruence))
+    as (n & T0 & n' & T0' & hn & hn' & en).
+  eapply algo_ne_inj. 1,2: eassumption. 3: exact en.
+  - eapply validity_conv_left. exact h.
+  - eapply validity_conv_right. exact h.
 Qed.
 
 End SpineInjectivityAll.

@@ -86,8 +86,8 @@ TABLE = [
   ('Theorem 8.5 (weak head normalisation without unit types)', [('LazyChecking.v', 'algo_whn'), ('LazyChecking.v', 'whn_no_unit')]),
   ('Section 8.3: untyped checker', None),
   ('Section 8.3 (injectivity of spines fails with unit types)', [('LazyChecking.v', 'x_app_conv'), ('LazyChecking.v', 'x_app_not_spine_cmp')]),
-  ('Lemma 8.6 (strengthening for reduction-free normalisable terms)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'strengthening_norm'), ('LazyChecking.v', 'strengthening_conv')]),
-  ('Proposition 8.7 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'spine_injectivity_all_gen'), ('LazyChecking.v', 'spine_injectivity_all')]),
+  ('Lemma 8.6 (injectivity of neutral normalisation)', [('LazyChecking.v', 'algo_ne_inj')]),
+  ('Proposition 8.7 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'algo_spine_ne'), ('LazyChecking.v', 'spine_injectivity_all')]),
 ]
 
 DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'
