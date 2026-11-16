@@ -1730,7 +1730,7 @@ With unit types and local normalisation, the term-first checker fails in type-in
 
 \subsection{Type-directed checkers}\label{sec:typed-checkers}\label{sec:spine-injectivity}
 
-We describe the two type-directed checkers by representative rules, for judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Both checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
+We describe the two type-directed checkers by representative rules, for judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. As the algorithm (\cref{par:omit-annotations}), the checkers never read the type and level annotations of the terms they compare: they read types off $T$ and off the synthesised types, and build the annotations of the $\eta$-expansions from them, so that an implementation can omit annotations. Both checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
 \begin{mathpar}
   \inferrule
   {(x :_l A) \in \Gamma}
@@ -1758,10 +1758,10 @@ The \emph{type-first} checker follows our algorithm: it first reduces the type, 
   {T \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U}
   {\Gamma \vdash t \approx t' : T}
 \end{mathpar}
-The \emph{term-first} checker first reduces the terms, and only reduces the type when it compares two spines, to decide whether to $\eta$-expand them. When the two terms are introductions or canonical types with the same constructor and levels, it compares their subterms at the types given by the typing rule of this constructor and by the annotations of the first one, and when one of them is an introduction and the other one a spine, it $\eta$-expands the spine along the annotations of the introduction. For instance, its rules for abstractions and successors, and for spines, are
+The \emph{term-first} checker first reduces the terms, and only reduces the type when it compares two spines, to decide whether to $\eta$-expand them. When the two terms are introductions or canonical types with the same constructor, and the same levels for canonical types, it compares their subterms at the types given by the typing rule of this constructor. For abstractions and pairs, whose annotations it does not read, these types are read off the weak head normal form of $T$, so it reduces $T$; for the other constructors, the typing rule gives them directly. When one of the terms is an introduction and the other one a spine, it $\eta$-expands the spine along the weak head normal form of $T$. For instance, its rules for abstractions and successors, and for spines, are
 \begin{mathpar}
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ \Gamma, x :_i A \vdash m \approx m' : B}
+  {t \wnf \lam{i'}{j'}{x}{A'}{B'}{m} \\ t' \wnf \lam{i''}{j''}{x}{A''}{B''}{m'} \\ T \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma, x :_i A \vdash m \approx m' : B}
   {\Gamma \vdash t \approx t' : T}
   \and
   \inferrule
@@ -1769,7 +1769,7 @@ The \emph{term-first} checker first reduces the terms, and only reduces the type
   {\Gamma \vdash t \approx t' : T}
   \\
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ \Gamma, x :_i A \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+  {t \wnf \lam{i'}{j'}{x}{A'}{B'}{m} \\ t' \wnf S' \\ T \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma, x :_i A \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
   {\Gamma \vdash t \approx t' : T}
   \\
   \inferrule
@@ -1780,10 +1780,10 @@ The \emph{term-first} checker first reduces the terms, and only reduces the type
   {t \wnf S \\ t' \wnf S' \\ T \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' \rhd U}
   {\Gamma \vdash t \approx t' : T}
 \end{mathpar}
-The first and the third rules never reduce $T$, and at a unit type, the term-first checker reduces both terms before it finds out that the type is $\Unitl{l}$.
+The rule for successors never reduces $T$, and the others only reduce it after the terms, and at a unit type, the term-first checker reduces both terms before it finds out that the type is $\Unitl{l}$.
 
 \paragraph{Soundness and injectivity of spines at non-negative types.}
-Positive soundness only relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations read by the checkers to the types. Negative soundness relies on injectivity properties: two canonical types, or two introductions, with different heads are not convertible, by \cref{hyp:injectivity} and \cref{lem:known-head-whnf}, and two spines that are not related by spine comparison (\cref{def:spine-cmp}), the declarative counterpart of $\approx_{\mathsf{ne}}$, are not convertible. Both checkers $\eta$-expand spines at negative types, so they only compare spines at non-negative types, and only need the latter property there. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
+Positive soundness only relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations of the terms to the types read off $T$ and off the synthesised types. Negative soundness relies on injectivity properties: two canonical types, or two introductions, with different heads are not convertible, by \cref{hyp:injectivity} and \cref{lem:known-head-whnf}, and two spines that are not related by spine comparison (\cref{def:spine-cmp}), the declarative counterpart of $\approx_{\mathsf{ne}}$, are not convertible. Both checkers $\eta$-expand spines at negative types, so they only compare spines at non-negative types, and only need the latter property there. Assuming \cref{hyp:injectivity}, $\Nat$ and the universes are non-negative, and so are spines, since a spine is not convertible to a canonical type (\cref{cor:spine-canonical}).
 
 \begin{proposition}[Injectivity of spines at non-negative types]\label{prop:spine-injectivity} \rocq{spine_injectivity}
   Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, then $\Gamma \vdash S \simne S'$.
@@ -1826,7 +1826,7 @@ With unit types, the theorem fails in general, by \cref{ex:hurkens}.
 
 \subsection{The untyped checker}\label{sec:untyped-checkers}
 
-The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two spines directly, whatever their type, and compares the arguments of spines without their types. For instance, its rules for abstractions and for spines are
+The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two spines directly, whatever their type, and compares the arguments of spines without their types. Having no type to read, it $\eta$-expands a spine compared to an abstraction along the annotations of the abstraction, which it only copies into the expansion and never reads, so that they can be omitted as well. For instance, its rules for abstractions and for spines are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
@@ -1875,10 +1875,13 @@ Since the untyped checker compares spines directly, without $\eta$-expanding the
   If $u$ is a pair $\pairt{i}{j}{x}{A}{B}{u_1}{u_2}$, then $T = \Sigt{i}{j}{x}{A}{B}$ and $\Gamma \vdashnf_i u_1 : A$. Then $\proj{1}{i}{j}{x}{A}{B}{S}$ and $\proj{1}{i}{j}{x}{A}{B}{S'}$ are spines, convertible at type $A$ in $\Gamma$, and $\Gamma \vdash_i \proj{1}{i}{j}{x}{A}{B}{S} \equiv \proj{1}{i}{j}{x}{A}{B}{u} \equiv u_1 : A$. By the induction hypothesis for $u_1$, $\Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{S} \simne \proj{1}{i}{j}{x}{A}{B}{S'}$, hence $\Gamma \vdash S \simne S'$ by inversion, and the arguments of $S$, which are the ones of $\proj{1}{i}{j}{x}{A}{B}{S}$, are reduction-free normalisable. No strengthening is needed here, since the context does not change.
 \end{proof}
 
-Hence, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
+This proof follows the same steps as the proof of the completeness of neutral comparison at all types of Lennon-Bertrand~\cite[Lemma~23]{lennonbertrand2025certify}, by induction on the long normal form of the spine instead of a deep normalisation property proved with a logical relation.
 
-\paragraph{Comparison with Lennon-Bertrand.}
-Lennon-Bertrand~\cite{lennonbertrand2025certify} certifies a type-directed checker, which reduces terms before $\eta$-expanding them, and an untyped checker, for a type theory with a predicative hierarchy of universes, without unit types, but with an empty type and identity types. He assumes injectivity of type formers, the completeness of neutral comparison, at non-negative types for the former and at all types for the latter, and a property of \emph{deep normalisation} of all well-typed terms, and proves them with a logical relation. His deep normalisation follows the recursion of his checkers: it combines weak head normalisation with the induction used above. His proof of the completeness of neutral comparison at all types~\cite[Lemma~23]{lennonbertrand2025certify} follows the same steps as the one of \cref{prop:spine-injectivity-all}, by induction on the deep normalisation of the type instead of the long normal form of the term.
+\begin{remark}[Injectivity of spines without normalisation]\label{rem:spine-injectivity-all}
+  The proof of \cref{prop:spine-injectivity-all} uses the reduction-free normalisability of $S$, by induction on its long normal form, whereas \cref{prop:spine-injectivity} only relies on \cref{hyp:injectivity}. One can wonder whether, without unit types, the injectivity of spines at all types also follows from \cref{hyp:injectivity} alone. We conjecture that it does, but it is not clear to us how to show it.
+\end{remark}
+
+Hence, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
 
 \subsection{Weak head normalisation from global normalisation}\label{sec:unit-whnf}\label{rem:unit-whnf}
 
