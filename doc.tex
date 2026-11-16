@@ -208,6 +208,7 @@ In the paper, we use named variables and leave the usual details of capture-avoi
 \Cref{sec:completeness} states the key lemma, and deduces from it the soundness, determinism and completeness of the algorithm, and their consequences.
 \Cref{sec:reduction,sec:w,sec:known-head} prove the key lemma: they define $\beta$-reduction and parallel $\eta$-expansion, show the weak head factorisation of $\beta$-reduction, and the commutation and postponement properties of weak head reduction.
 Finally, \cref{sec:lazy} discusses the lazy conversion checkers of proof assistants. Those that reduce terms before their types need weak head normalisation, which holds for reduction-free normalisable terms without unit types; with unit types, it fails for some of them in type-in-type, and we do not know whether global normalisation implies it.
+\Cref{sec:summary} summarises the relations between the local normalisation properties of a term and of its type.
 
 \section{The type system}\label{sec:spec}
 
@@ -1926,6 +1927,40 @@ The two formulations are equivalent: weak head normalisation implies the termina
 For specific type theories, such as the predicative hierarchy, weak head normalisation is expected to hold, and can be proved with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}. The question is whether it can be derived from global normalisation, as the other properties of this section are derived from local normalisation.
 
 Either a positive or a negative answer would be surprising. A positive answer would mean that, with unit types, the link between reduction-free normalisation and weak head normalisation is no longer local to a term, as it is without unit types (\cref{thm:whn}), but depends on the rest of the type theory. A negative answer would put into question the use of algebraic methods to establish the correctness properties of the optimised checkers that are actually used in practice, such as the termination of the term-first checker. Indeed, algebraic methods consider terms up to conversion, so they cannot talk about the termination of reduction, and reduction-free normalisation seems to be the best property they can establish; a negative answer would mean that it does not suffice.
+
+\section{Summary: local and global normalisation}\label{sec:summary}
+
+Throughout, $\Gamma \vdash_l t : T$ and \cref{hyp:injectivity} is assumed. We write $\mathsf{rfn}(t)$ when $t$ is reduction-free normalisable, $\mathsf{alg}(t)$ when the algorithm terminates on $t$ at $T$, and $\mathsf{whn}(t)$ when $t$ is weak head normalising; similarly for $T$, at its universe. These properties are local: they concern a single term, and make sense in any type theory, including type-in-type. \Cref{fig:summary} shows how they are related.
+
+\begin{figure}[h]
+  \centering
+  \begin{tikzcd}[column sep=6em, row sep=4em, ampersand replacement=\&]
+    \mathsf{rfn}(T) \arrow[d, Rightarrow, "\text{\labelcref{lem:known-head-whnf}}"']
+      \& \mathsf{rfn}(t) \arrow[l, Rightarrow, "/" marking, "\text{\labelcref{rem:nf-choices}}"']
+                 \arrow[r, Rightarrow, shift left=1.2, "\text{\labelcref{thm:algorithm}}"]
+                 \arrow[dl, Rightarrow, "\text{\labelcref{thm:algorithm}}"']
+                 \arrow[dr, Rightarrow, "\text{(a)}"]
+      \& \mathsf{alg}(t) \arrow[l, Rightarrow, shift left=1.2, "\text{\labelcref{lem:algorithm-soundness}}"] \\
+    \mathsf{whn}(T) \& \& \mathsf{whn}(t)
+  \end{tikzcd}
+
+  \vspace{1.2em}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    & without unit types & with unit types \\
+    \midrule
+    (a) $\mathsf{rfn}(t) \Rightarrow \mathsf{whn}(t)$, for $T$ non-negative & \checkmark\ (\labelcref{lem:known-head-whnf}) & \checkmark\ (\labelcref{lem:known-head-whnf}) \\
+    (a) $\mathsf{rfn}(t) \Rightarrow \mathsf{whn}(t)$, for all $T$ & \checkmark\ (\labelcref{thm:whn}) & $\times$ (\labelcref{ex:hurkens}) \\
+    $\mathsf{rfn}(S) \Rightarrow$ injectivity of the spine $S$ at all types & \checkmark\ (\labelcref{prop:spine-injectivity-all}) & $\times$ (\S\labelcref{sec:untyped-checkers}) \\
+    \midrule
+    global $\mathsf{rfn} \Rightarrow$ global $\mathsf{whn}$ & \checkmark\ (\labelcref{thm:whn}) & ? (\labelcref{q:whn}) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Local normalisation properties of a term $t : T$. A crossed arrow is an implication that fails in general. Labels refer to the results, or counterexamples, of the report; the arrow (a) depends on the type and on the presence of unit types, as detailed in the table. Injectivity of weak head normal forms at non-negative types (\cref{cor:whnf-injectivity}) needs no normalisation at all.}\label{fig:summary}
+\end{figure}
+
+In particular, for a single term, reduction-free and algorithmic normalisation coincide, and both force the type of the term to have a weak head normal form, but not to be reduction-free normalisable. All the counterexamples live in type-in-type, where global normalisation fails; under global normalisation, the crossed arrows become vacuous, which is why the question of the last row is the one that remains open.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
