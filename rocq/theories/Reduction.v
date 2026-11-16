@@ -90,7 +90,7 @@ Proof.
   induction t. all: constructor. all: assumption.
 Qed.
 
-(** ** Parallel η-expansion (Definition 5.9) *)
+(** ** Parallel η-expansion (Definition 5.8) *)
 
 Reserved Notation "Γ ⊢< l > t ⇛η u : T" (at level 50, l, t, u, T at next level).
 
@@ -193,9 +193,9 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 where "Γ ⊢< l > t ⇛η u : T" := (peta Γ l t u T).
 
-(** ** Basic properties of parallel η-expansion (Lemma 5.10) *)
+(** ** Basic properties of parallel η-expansion (Lemma 5.9) *)
 
-(** Lemma 5.10(1) *)
+(** Lemma 5.9(1) *)
 Lemma peta_refl Γ l t T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t ⇛η t : T.
@@ -204,7 +204,7 @@ Proof.
   all: eauto using peta, conv_refl.
 Qed.
 
-(** Lemma 5.10(2) *)
+(** Lemma 5.9(2) *)
 Lemma peta_conv_sound Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   Γ ⊢< l > t ≡ u : T.
@@ -264,7 +264,7 @@ Ltac conv_typing :=
     end
   end.
 
-(** ** Weakening and context conversion (Lemma 5.10(3)) *)
+(** ** Weakening and context conversion (Lemma 5.9(3)) *)
 
 Lemma neg_ren Γ Δ ρ T h :
   neg Γ T h →
@@ -291,7 +291,7 @@ Ltac peta_ren_side :=
   solve [ eauto using conv_ren, type_ren with sidecond
         | eapply meta_conv_peta ; [ eauto using conv_ren, type_ren with sidecond | eqtac ] ].
 
-(** Lemma 5.10(3), weakening, as stability under well-typed renamings. *)
+(** Lemma 5.9(3), weakening, as stability under well-typed renamings. *)
 Lemma peta_ren Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ ρ,
@@ -310,18 +310,8 @@ Proof.
     eapply neg_ren. all: eassumption.
 Qed.
 
-Lemma peta_weak Γ l t u T i A :
-  Γ ⊢< l > t ⇛η u : T →
-  Γ ⊢< lsucc i > A : Sort i →
-  Γ ,, (i , A) ⊢< l > S ⋅ t ⇛η S ⋅ u : S ⋅ T.
-Proof.
-  intros h hA. eapply peta_ren. 1: eassumption.
-  - econstructor. all: eauto using validity_ty_ctx.
-  - apply WellRen_S.
-Qed.
 
-
-(** Lemma 5.10(3), context conversion. *)
+(** Lemma 5.9(3), context conversion. *)
 Lemma peta_conv_ctx Γ Δ l t u T :
   ⊢ Γ ≡ Δ →
   Γ ⊢< l > t ⇛η u : T →

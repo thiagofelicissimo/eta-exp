@@ -20,6 +20,24 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** Auxiliary lemmas, used only in this part of the development. *)
+
+Lemma ctx_nat_inv Γ :
+  ⊢ Γ ,, (lzero , Nat) →
+  ⊢ Γ.
+Proof.
+  intros h. inversion h. assumption.
+Qed.
+
+Lemma peta_conv_ext Γ i A A' l t u T :
+  Γ ,, (i , A) ⊢< l > t ⇛η u : T →
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A') ⊢< l > t ⇛η u : T.
+Proof.
+  intros h hA. eapply peta_conv_ctx. 2: eassumption.
+  apply ctx_conv_ext. assumption.
+Qed.
+
 (** ** Complete developments *)
 
 Fixpoint cd (t : term) : term :=

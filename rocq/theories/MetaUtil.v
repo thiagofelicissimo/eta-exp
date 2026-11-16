@@ -37,16 +37,6 @@ Proof.
   intros hΔ hσ h. exact (proj2 typing_conversion_subst _ _ _ _ _ h _ _ hΔ hσ).
 Qed.
 
-Lemma ty_subst1 Γ i j A B u :
-  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
-  Γ ⊢< i > u : A →
-  Γ ⊢< lsucc j > B <[ u .. ] : Sort j.
-Proof.
-  intros hB hu. eapply subst_ty_sort. 3: eassumption.
-  - eauto using validity_ty_ctx.
-  - apply subst_one. assumption.
-Qed.
-
 (** [B[u/x]] and [B'[u'/x]] are convertible when [B] and [B'] are, and [u] and [u']
   are. *)
 Lemma conv_subst1 Γ i j A B B' u u' :
@@ -85,13 +75,6 @@ Proof.
   intros h. eapply subst_conv_sort. 3: eassumption.
   - econstructor. all: eauto using validity_conv_ctx, validity_conv_left.
   - apply subst_psucc. eauto using validity_conv_left.
-Qed.
-
-Lemma ctx_nat_inv Γ :
-  ⊢ Γ ,, (lzero , Nat) →
-  ⊢ Γ.
-Proof.
-  intros h. inversion h. assumption.
 Qed.
 
 (** Context conversions for the premises under binders. *)
@@ -207,14 +190,6 @@ Lemma unit_on_unit Γ l k T :
   unit_on = true.
 Proof.
   intros h. remember (Unit k) as u eqn:e. induction h. all: try discriminate.
-  all: auto.
-Qed.
-
-Lemma unit_on_star Γ l k T :
-  Γ ⊢< l > star k : T →
-  unit_on = true.
-Proof.
-  intros h. remember (star k) as u eqn:e. induction h. all: try discriminate.
   all: auto.
 Qed.
 

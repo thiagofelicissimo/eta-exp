@@ -19,6 +19,28 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** Auxiliary lemmas, used only in this part of the development. *)
+
+Lemma ty_subst1 Γ i j A B u :
+  Γ ,, (i , A) ⊢< lsucc j > B : Sort j →
+  Γ ⊢< i > u : A →
+  Γ ⊢< lsucc j > B <[ u .. ] : Sort j.
+Proof.
+  intros hB hu. eapply subst_ty_sort. 3: eassumption.
+  - eauto using validity_ty_ctx.
+  - apply subst_one. assumption.
+Qed.
+
+Lemma peta_weak Γ l t u T i A :
+  Γ ⊢< l > t ⇛η u : T →
+  Γ ⊢< lsucc i > A : Sort i →
+  Γ ,, (i , A) ⊢< l > S ⋅ t ⇛η S ⋅ u : S ⋅ T.
+Proof.
+  intros h hA. eapply peta_ren. 1: eassumption.
+  - econstructor. all: eauto using validity_ty_ctx.
+  - apply WellRen_S.
+Qed.
+
 (** ** Auxiliary lemmas
 
   Properties of iterated expansions which the report does not use: their typing, their

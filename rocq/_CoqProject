@@ -21,7 +21,7 @@ theories/BetaEta.v
 theories/ParallelEta.v
 theories/ParallelBeta.v
 theories/WeakHeadFactorisation.v
-theories/WeakHeadNormalForms.v
+theories/KeyLemma.v
 theories/Algorithm.v
 theories/LazyChecking.v
 theories/Instances.v

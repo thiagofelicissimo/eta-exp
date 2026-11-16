@@ -20,6 +20,16 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** Auxiliary lemmas, used only in this part of the development. *)
+
+Lemma unit_on_star Γ l k T :
+  Γ ⊢< l > star k : T →
+  unit_on = true.
+Proof.
+  intros h. remember (star k) as u eqn:e. induction h. all: try discriminate.
+  all: auto.
+Qed.
+
 (** ** Complete developments and renamings *)
 
 Definition is_lam (t : term) : bool :=

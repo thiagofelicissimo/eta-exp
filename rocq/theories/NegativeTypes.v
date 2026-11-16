@@ -1,4 +1,4 @@
-(** * Negative types and η-expansion (Definition 4.1 and Sections 5.2 and 5.3) *)
+(** * Negative types and η-expansion (Definition 4.1 and Section 5.2) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -33,7 +33,7 @@ Definition nlvl (h : term) : level :=
 Definition neg Γ T h : Prop :=
   is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
 
-(** ** η-expansion along a negative canonical type (Definition 5.8) *)
+(** ** η-expansion along a negative canonical type (Definition 5.7) *)
 
 Definition eta_exp (h t : term) : term :=
   match h with
@@ -109,7 +109,7 @@ Proof.
   eauto using conv_conv, conv_sym.
 Qed.
 
-(** ** Substitution and iterated expansions (Section 5.3) *)
+(** ** Substitution and iterated expansions (Section 5.2) *)
 
 Lemma is_neg_canonical_subst h σ :
   is_neg_canonical h →
@@ -134,7 +134,7 @@ Proof.
   - reflexivity.
 Qed.
 
-(** Iterated expansions (Definition 5.8): [etas [h1 ; … ; hn] t] is
+(** Iterated expansions (Definition 5.7): [etas [h1 ; … ; hn] t] is
   [η_{h1}(… η_{hn}(t) …)]. *)
 Fixpoint etas (H : list term) (t : term) : term :=
   match H with
