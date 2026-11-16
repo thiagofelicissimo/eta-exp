@@ -897,7 +897,7 @@ Spine comparison thus relates spines with the same head variable and the same el
 
 \subsection{The key lemma}\label{sec:key}
 
-The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$ and at universes, and of the types at which it normalises them. In a simply typed setting, types are normal, but here they are arbitrary terms, which are only known to be convertible to canonical types or to spines. The key lemma gives the weak head normal forms we need.
+The algorithm computes weak head normal forms of two kinds: those of the types at which it normalises terms, and those of the terms it normalises at the non-negative types, that is, at $\Nat$, at universes and at spines. To show its completeness, we need these weak head normal forms to exist, knowing only that the types and terms are convertible to weak head normal forms, such as long normal forms. In a simply typed setting, types are normal, so only the terms raise this question, but here types are arbitrary terms too. The key lemma answers it for both.
 
 \begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
@@ -910,7 +910,7 @@ The algorithm computes the weak head normal forms of the terms it normalises at 
 \end{restatable}
 
 We prove this lemma in \cref{sec:known-head}. It fails at negative types: if $f$ has a $\Pi$-type, then $f$ is convertible to $\lambda x.\,f\,x$, which is a weak head normal form, but $f$ has no $\red_{\mathsf{w}}$-step, and is not related to $\lambda x.\,f\,x$ by head comparison.
-We use this lemma in the following form: if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since universes are non-negative, and head comparison is componentwise conversion on canonical types.
+For terms, the lemma gives a weak head normal form with the same head as the long normal form, up to head comparison. For types, we use it in the following form: if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since universes are non-negative, and head comparison is componentwise conversion on canonical types.
 
 Applied to a term that is itself a weak head normal form, the key lemma gives the following injectivity property.
 
