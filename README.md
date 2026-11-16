@@ -70,7 +70,7 @@ Line numbers refer to the current version of the files.
 | Definition 3.3 (η-long β-normal forms) | [`spine`](rocq/theories/LongNormalForms.v#L21), [`pos_or_spine`](rocq/theories/LongNormalForms.v#L30), [`nf`](rocq/theories/LongNormalForms.v#L40) |
 | Definition 3.4 (reduction-free normalisation) | [`rfn`](rocq/theories/LongNormalForms.v#L151) |
 | Definition 3.6 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
-| Proposition 3.7 | [`erase_nf_ne`](rocq/theories/Erasure.v#L83), [`erase_nf`](rocq/theories/Erasure.v#L256), [`erase_ne`](rocq/theories/Erasure.v#L266) |
+| Proposition 3.7 | [`erase_nf_ne`](rocq/theories/Erasure.v#L93), [`erase_nf`](rocq/theories/Erasure.v#L246), [`erase_ne`](rocq/theories/Erasure.v#L256) |
 | **Section 4: completeness of the algorithm** | |
 | Definition 4.1 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
 | Definition 4.2 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L44), [`head_cmp`](rocq/theories/HeadComparison.v#L84), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L120) |
@@ -79,20 +79,20 @@ Line numbers refer to the current version of the files.
 | Instances of Lemma 4.4 used in Theorem 4.9 | [`canonical_whnf`](rocq/theories/Algorithm.v#L150), [`zero_whnf`](rocq/theories/Algorithm.v#L168), [`succ_whnf`](rocq/theories/Algorithm.v#L181), [`spine_whnf`](rocq/theories/Algorithm.v#L194) |
 | Corollary 4.5 (non-confusion of spines and canonical types) | [`spine_canonical_conv`](rocq/theories/WeakHeadNormalForms.v#L979), [`pos_or_spine_nonneg`](rocq/theories/WeakHeadNormalForms.v#L995) |
 | Lemma 4.6 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadNormalForms.v#L419), [`red_w_star_conv`](rocq/theories/WeakHeadNormalForms.v#L747) |
-| Lemma 4.7 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L590), [`algo_sound`](rocq/theories/Algorithm.v#L843) |
-| Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L871) |
+| Lemma 4.7 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L615), [`algo_sound`](rocq/theories/Algorithm.v#L870) |
+| Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L898) |
 | Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L296), [`algo_complete`](rocq/theories/Algorithm.v#L570) |
 | Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
-| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L995), [`erasure_conv`](rocq/theories/Algorithm.v#L1010) |
-| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1023), [`decide_conversion`](rocq/theories/Algorithm.v#L1044) |
+| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1022), [`erasure_conv`](rocq/theories/Algorithm.v#L1037) |
+| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1050), [`decide_conversion`](rocq/theories/Algorithm.v#L1071) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |
-| Lemma 5.3 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L251), [`pred_beta_typing`](rocq/theories/ParallelBeta.v#L293) |
+| Lemma 5.3 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L251) |
 | Definition 5.5 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
-| Lemma 5.6 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L82) |
-| Stability under substitution (Section 5.3) | [`eta_exp_subst`](rocq/theories/NegativeTypes.v#L123), [`neg_subst`](rocq/theories/NegativeTypes.v#L143) |
-| Definition 5.8 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L134), [`neg_forms`](rocq/theories/NegativeTypes.v#L140) |
+| Lemma 5.6 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L94) |
+| Stability under substitution (Section 5.3) | [`eta_exp_subst`](rocq/theories/NegativeTypes.v#L128), [`neg_subst`](rocq/theories/NegativeTypes.v#L148) |
+| Definition 5.8 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L139), [`neg_forms`](rocq/theories/NegativeTypes.v#L145) |
 | Definition 5.9 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L102) |
 | Lemma 5.10 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L199), [`peta_conv_sound`](rocq/theories/Reduction.v#L208), [`peta_ren`](rocq/theories/Reduction.v#L295), [`peta_conv_ctx`](rocq/theories/Reduction.v#L325) |
 | Lemma 5.11 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L265) |

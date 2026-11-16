@@ -80,12 +80,22 @@ Ltac erase_inv :=
   | e : erase ?t = _ |- _ => destruct t ; cbn in e ; try discriminate e ; try injection e as ; subst
   end.
 
+(** Convertible terms have convertible types, at the same level. *)
+Lemma conv_unique Γ l l' t t' T T' :
+  Γ ⊢< l > t ≡ t' : T →
+  Γ ⊢< l' > t' : T' →
+  l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l.
+Proof.
+  intros h h'. destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ h) h') as [hT ->].
+  split. 1: reflexivity. assumption.
+Qed.
+
 Lemma erase_nf_ne :
   (∀ Γ l v T, Γ ⊢nf< l > v : T →
     ∀ v', Γ ⊢nf< l > v' : T → erase v = erase v' → Γ ⊢< l > v ≡ v' : T) ∧
   (∀ Γ l n T, Γ ⊢ne< l > n : T →
     ∀ l' n' T', Γ ⊢ne< l' > n' : T' → erase n = erase n' →
-    Γ ⊢< l > n ≡ n' : T ∧ l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l).
+    Γ ⊢< l > n ≡ n' : T).
 Proof.
   apply nf_mutind.
   - (* universe *)
@@ -156,8 +166,7 @@ Proof.
     intros Γ l n T hn ihn hT v' hv' e.
     pose proof (erase_spine _ _ (ne_spine _ _ _ _ hn) e) as hs.
     destruct (nf_inv_spine _ _ _ _ hv' hs) as (T0 & hn' & hTT0 & _).
-    destruct (ihn _ _ _ hn' e) as (h & _ & _).
-    assumption.
+    exact (ihn _ _ _ hn' e).
   - (* conversion *)
     intros Γ l v T T' hv ih hT v' hv' e.
     eapply conv_conv. 2: eassumption.
@@ -170,57 +179,46 @@ Proof.
     | h : Γ ∋< l' > _ : ?A' |- _ =>
       destruct (var_unique _ _ _ _ _ _ hx h) as (-> & ->)
     end.
-    split. 2: split.
-    + econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
-    + reflexivity.
-    + apply conv_sym. assumption.
+    econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
   - (* application *)
     intros Γ i j A B n w hA hB hn ihn hw ihw l' n' T' hn' e. symmetry in e. erase_inv.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
     | h : Γ ⊢ne< lmax i' j' > ?m : Pi i' j' ?A' ?B' |- _ =>
-      destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hPi)
+      pose proof (ihn _ _ _ h ltac:(auto)) as hnn ;
+      destruct (conv_unique _ _ _ _ _ _ _ hnn (ne_typing _ _ _ _ h)) as (el & hPi)
     end.
-    rewrite el in hPi.
+    subst.
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (-> & -> & hAA & hBB).
     assert (hww : Γ ⊢< i' > w ≡ n'4 : A).
     { apply ihw. 2: auto. eapply nf_conv. 1: eassumption. apply conv_sym. assumption. }
-    split. 2: split.
-    + econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
-    + reflexivity.
-    + eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: eassumption. assumption.
+    econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
   - (* first projection *)
     intros Γ i j A B n hA hB hn ihn l' n' T' hn' e. symmetry in e. erase_inv.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
     | h : Γ ⊢ne< lmax i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
-      destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hSig)
+      pose proof (ihn _ _ _ h ltac:(auto)) as hnn ;
+      destruct (conv_unique _ _ _ _ _ _ _ hnn (ne_typing _ _ _ _ h)) as (el & hSig)
     end.
-    rewrite el in hSig.
+    subst.
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (-> & -> & hAA & hBB).
-    split. 2: split.
-    + econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
-    + reflexivity.
-    + eapply conv_trans. 1: eassumption. apply conv_sym. assumption.
+    econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
   - (* second projection *)
     intros Γ i j A B n hA hB hn ihn l' n' T' hn' e. symmetry in e. erase_inv.
     apply ne_inv in hn'. inversion hn'. subst.
     rename l into i', l0 into j'.
     match goal with
     | h : Γ ⊢ne< lmax i' j' > ?m : Sigma i' j' ?A' ?B' |- _ =>
-      destruct (ihn _ _ _ h ltac:(auto)) as (hnn & el & hSig)
+      pose proof (ihn _ _ _ h ltac:(auto)) as hnn ;
+      destruct (conv_unique _ _ _ _ _ _ _ hnn (ne_typing _ _ _ _ h)) as (el & hSig)
     end.
-    rewrite el in hSig.
+    subst.
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (-> & -> & hAA & hBB).
     assert (hp : Γ ⊢< i' > pi1 i' j' A B n ≡ pi1 i' j' n'1 n'2 n'3 : A) by (econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing).
-    split. 2: split.
-    + econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
-    + reflexivity.
-    + eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: eassumption. assumption.
+    econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
   - (* recursor *)
     intros Γ l P n w1 w2 hP ihP hn ihn hw1 ihw1 hw2 ihw2 l' n' T' hn' e. symmetry in e. erase_inv.
     apply ne_inv in hn'. inversion hn'. subst.
@@ -228,28 +226,20 @@ Proof.
     assert (hPc : Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ n'1 : Sort l) by assumption.
     match goal with
     | h : Γ ⊢ne< lzero > n'2 : Nat |- _ =>
-      destruct (ihn _ _ _ h ltac:(auto)) as (hnn & _ & _)
+      pose proof (ihn _ _ _ h ltac:(auto)) as hnn
     end.
-    split. 2: split.
-    + econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
-      * apply ihw1. 2: auto.
-        eapply nf_conv. 1: eassumption.
-        apply conv_sym. eapply conv_subst1. 1: eassumption.
-        apply conv_refl. constructor. eauto using validity_ty_ctx, nf_typing.
-      * apply ihw2. 2: auto.
-        eapply nf_conv_ctx. 2: (apply ctx_conv_ext ; apply conv_sym ; eassumption).
-        eapply nf_conv. 1: eassumption.
-        apply conv_sym. eapply conv_conv_ext. 2: eassumption. apply conv_psucc. assumption.
-    + reflexivity.
-    + eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: eassumption. assumption.
+    econstructor ; eauto using validity_conv_left, nf_typing, ne_typing, typing.
+    + apply ihw1. 2: auto.
+      eapply nf_conv. 1: eassumption.
+      apply conv_sym. eapply conv_subst1. 1: eassumption.
+      apply conv_refl. constructor. eauto using validity_ty_ctx, nf_typing.
+    + apply ihw2. 2: auto.
+      eapply nf_conv_ctx. 2: (apply ctx_conv_ext ; apply conv_sym ; eassumption).
+      eapply nf_conv. 1: eassumption.
+      apply conv_sym. eapply conv_conv_ext. 2: eassumption. apply conv_psucc. assumption.
   - (* conversion *)
     intros Γ l n T T'' hn ihn hT l' n' T' hn' e.
-    destruct (ihn _ _ _ hn' e) as (h & -> & hTT).
-    split. 2: split.
-    + eapply conv_conv. all: eassumption.
-    + reflexivity.
-    + eapply conv_trans. 2: eassumption. apply conv_sym. assumption.
+    eapply conv_conv. 2: eassumption. exact (ihn _ _ _ hn' e).
 Qed.
 
 (** Proposition 3.7(1) *)
@@ -267,7 +257,7 @@ Lemma erase_ne Γ l l' n n' T T' :
   Γ ⊢ne< l > n : T →
   Γ ⊢ne< l' > n' : T' →
   erase n = erase n' →
-  Γ ⊢< l > n ≡ n' : T ∧ l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l.
+  Γ ⊢< l > n ≡ n' : T.
 Proof.
   intros. eapply (proj2 erase_nf_ne). all: eassumption.
 Qed.

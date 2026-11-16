@@ -198,7 +198,7 @@ Lemma cd_eta_intro Γ l m T h :
 Proof.
   intros hm hTh hi.
   pose proof (neg_inv _ _ _ hTh) as hc.
-  destruct (eta_typing _ _ _ _ _ hm hTh) as (-> & _ & _).
+  pose proof (neg_lvl _ _ _ _ _ hm hTh) as ->.
   destruct hTh as [hh hT].
   eapply annirr_conv_ty_sym. 2: eassumption.
   eapply type_conv in hm. 2: eassumption.

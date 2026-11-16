@@ -78,30 +78,35 @@ Proof.
   all: apply type_inv in hT ; inversion hT ; auto.
 Qed.
 
+(** The level of a negative type is the level of its canonical forms (stated after
+  Definition 4.1). *)
+Lemma neg_lvl Γ l t T h :
+  Γ ⊢< l > t : T →
+  neg Γ T h →
+  l = nlvl h.
+Proof.
+  intros ht [hh hT].
+  apply validity_ty_ty in ht. eapply validity_conv_left in hT.
+  eapply sort_unique in ht. 2: exact hT. lvl.
+Qed.
+
 (** Lemma 5.6 *)
 Lemma eta_typing Γ l t T h :
   Γ ⊢< l > t : T →
   neg Γ T h →
-  l = nlvl h ∧
-  Γ ⊢< l > eta_exp h t : T ∧
   Γ ⊢< l > t ≡ eta_exp h t : T.
 Proof.
   intros ht hh.
+  pose proof (neg_lvl _ _ _ _ _ ht hh) as ->.
   pose proof (neg_inv _ _ _ hh) as hc.
   destruct hh as [hh hT].
-  assert (l = nlvl h) as ->.
-  { apply validity_ty_ty in ht. eapply validity_conv_left in hT.
-    eapply sort_unique in ht. 2: exact hT. lvl. }
-  split. 1: reflexivity.
   assert (ht' : Γ ⊢< nlvl h > t : h) by eauto using type_conv.
   assert (h1 : Γ ⊢< nlvl h > t ≡ eta_exp h t : h).
   { destruct hh as [i j A B | i j A B | k]. all: cbn in *.
     - destruct hc. eapply conv_eta_pi. all: assumption.
     - destruct hc. eapply conv_eta_sigma. all: assumption.
     - eapply conv_eta_unit. 2: assumption. eapply unit_on_unit_type. eassumption. }
-  assert (h2 : Γ ⊢< nlvl h > t ≡ eta_exp h t : T) by eauto using conv_conv, conv_sym.
-  split. 2: assumption.
-  eapply validity_conv_right. eassumption.
+  eauto using conv_conv, conv_sym.
 Qed.
 
 (** ** Substitution and iterated expansions (Section 5.3) *)

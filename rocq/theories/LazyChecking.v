@@ -508,8 +508,8 @@ Proof.
     apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
     inversion hp as [? ? ? T1 ? h1 _]. inversion hp' as [? ? ? T2 ? h2 _]. subst.
     pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H1) as ih.
-    destruct ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp _ _ t_Wt) as (hC & _).
-    destruct ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp' _ _ t_Wt0) as (hC' & _).
+    destruct (sound_ne_retype _ _ _ _ _ _ ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp _ _ t_Wt) t_Wt) as (hC & _).
+    destruct (sound_ne_retype _ _ _ _ _ _ ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp' _ _ t_Wt0) t_Wt0) as (hC' & _).
     apply pi_inj in hC as (-> & -> & hA & _). apply pi_inj in hC' as (-> & -> & hA' & _).
     pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hPi & _).

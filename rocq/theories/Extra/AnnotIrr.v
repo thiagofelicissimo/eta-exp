@@ -33,7 +33,7 @@ Proof.
   intros ht hH. induction hH as [| h H hh hH ih].
   - cbn. split. 1: assumption. apply conv_refl. assumption.
   - cbn. destruct ih as [ih1 ih2].
-    destruct (eta_typing _ _ _ _ _ ih1 hh) as (_ & h1 & h2).
+    pose proof (eta_typing _ _ _ _ _ ih1 hh) as h2. pose proof (validity_conv_right _ _ _ _ _ h2) as h1.
     split. 1: assumption.
     eapply conv_trans. all: eassumption.
 Qed.
@@ -62,7 +62,7 @@ Lemma peta_eta Γ l t t' T h :
 Proof.
   intros htt hTh.
   pose proof (neg_inv _ _ _ hTh) as hcomp.
-  destruct (eta_typing _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as (-> & _ & _).
+  pose proof (neg_lvl _ _ _ _ _ (peta_typing_l _ _ _ _ _ htt) hTh) as ->.
   destruct hTh as [hh hT].
   eapply peta_conv_ty_sym. 2: eassumption.
   eapply peta_conv_ty in htt. 2: eassumption.
@@ -933,7 +933,7 @@ Lemma annirr_eta_gen Γ l t u T h h' :
 Proof.
   intros hh htu hTh hc.
   pose proof (neg_inv _ _ _ hTh) as hcomp.
-  destruct (eta_typing _ _ _ _ _ (annirr_typing_l _ _ _ _ _ htu) hTh) as (-> & _ & _).
+  pose proof (neg_lvl _ _ _ _ _ (annirr_typing_l _ _ _ _ _ htu) hTh) as ->.
   destruct hTh as [_ hT].
   eapply annirr_conv_ty_sym. 2: eassumption.
   eapply annirr_conv_ty in htu. 2: eassumption.

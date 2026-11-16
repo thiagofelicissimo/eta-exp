@@ -48,7 +48,7 @@ TABLE = [
   ('Section 5: reduction', None),
   ('Definition 5.1 (parallel β-reduction)', [('Reduction.v', 'pred_beta'), ('Reduction.v', 'pred_beta_refl')]),
   ('Lemma 5.2 (basic properties of ⇛β)', [('ParallelBeta.v', 'pred_beta_lam_inv'), ('ParallelBeta.v', 'pred_beta_subst')]),
-  ('Lemma 5.3 (subject reduction)', [('ParallelBeta.v', 'pred_beta_conv'), ('ParallelBeta.v', 'pred_beta_typing')]),
+  ('Lemma 5.3 (subject reduction)', [('ParallelBeta.v', 'pred_beta_conv')]),
   ('Definition 5.5 (η-expansion of a term along a negative canonical type)', [('NegativeTypes.v', 'eta_exp')]),
   ('Lemma 5.6 (typing of η-expansions)', [('NegativeTypes.v', 'eta_typing')]),
   ('Stability under substitution (Section 5.3)', [('NegativeTypes.v', 'eta_exp_subst'), ('NegativeTypes.v', 'neg_subst')]),

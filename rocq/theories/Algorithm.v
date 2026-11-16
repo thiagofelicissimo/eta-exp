@@ -587,15 +587,40 @@ Proof.
   intros h. eapply validity_conv_left. apply ebody_conv. apply conv_refl. assumption.
 Qed.
 
+(** The type of a neutral normal form is convertible to any type of the spine. *)
+Lemma sound_ne_retype Γ l m n C T0 :
+  Γ ⊢ne< l > n : C ∧ Γ ⊢< l > m ≡ n : C →
+  Γ ⊢< l > m : T0 →
+  Γ ⊢< lsucc l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0.
+Proof.
+  intros (hn & hmn) hm.
+  destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_left _ _ _ _ _ hmn) hm) as [hC _].
+  split. 2: split.
+  - exact hC.
+  - eapply ne_conv. all: eassumption.
+  - eapply conv_conv. all: eassumption.
+Qed.
+
+(** Reduces a goal at the synthesised type to the same goal at the given type [T0]. *)
+Ltac via_T0 T0 :=
+  match goal with
+  | |- ?Γ ⊢ne< ?l > ?n : ?T ∧ ?Γ ⊢< ?l > ?m ≡ ?n : ?T =>
+    cut (Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0) ;
+    [ let hT := fresh in let hn := fresh in let hmn := fresh in
+      intros (hT & hn & hmn) ; split ;
+      [ eapply ne_conv ; [ exact hn | apply conv_sym ; exact hT ]
+      | eapply conv_conv ; [ exact hmn | apply conv_sym ; exact hT ] ] | ]
+  end.
+
 Lemma algo_sound_gen :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ l, Γ ⊢< l > t : T →
     Γ ⊢nf< l > v : T ∧ Γ ⊢< l > t ≡ v : T) ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ l, Γ ⊢< l > t : C →
     Γ ⊢nf< l > v : C ∧ Γ ⊢< l > t ≡ v : C) ∧
   (∀ Γ m n T, Γ ⊢ m ↘ne n : T → ∀ l T0, Γ ⊢< l > m : T0 →
-    Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0) ∧
+    Γ ⊢ne< l > n : T ∧ Γ ⊢< l > m ≡ n : T) ∧
   (∀ Γ m n C, Γ ⊢ m ↘new n : C → ∀ l T0, Γ ⊢< l > m : T0 →
-    Γ ⊢< lsucc l > C ≡ T0 : Sort l ∧ Γ ⊢ne< l > n : T0 ∧ Γ ⊢< l > m ≡ n : T0).
+    Γ ⊢ne< l > n : C ∧ Γ ⊢< l > m ≡ n : C).
 Proof.
   apply algo_mutind.
   - (* weak head normal form of the type *)
@@ -716,13 +741,14 @@ Proof.
   - (* neutral *)
     intros Γ t s n C T hC hts hs ih l ht.
     assert (hts' : Γ ⊢< l > t ≡ s : C) by (eapply red_w_nf_conv ; eassumption).
-    destruct (ih l C) as (_ & hn & hsn). 1: (eapply validity_conv_right ; eassumption).
+    assert (hsC : Γ ⊢< l > s : C) by (eapply validity_conv_right ; eassumption).
+    destruct (sound_ne_retype _ _ _ _ _ _ (ih l C hsC) hsC) as (_ & hn & hsn).
     pose proof (validity_ty_ty _ _ _ _ ht) as hCt.
     split.
     + apply nf_ne. all: assumption.
     + eapply conv_trans. all: eassumption.
   - (* variable *)
-    intros Γ x k A hx l T0 hm.
+    intros Γ x k A hx l T0 hm. via_T0 T0.
     pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst.
     destruct (var_unique _ _ _ _ _ _ hx var_in_ctx) as [-> ->].
     split. 2: split.
@@ -730,9 +756,9 @@ Proof.
     + eapply ne_conv. 1: (constructor ; eauto using validity_ty_ctx). apply conv_sym. assumption.
     + apply conv_refl. assumption.
   - (* application *)
-    intros Γ i j A B i' j' A' B' m q n v hm ihm hq ihq l T0 ht.
+    intros Γ i j A B i' j' A' B' m q n v hm ihm hq ihq l T0 ht. via_T0 T0.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
-    destruct (ihm _ _ t_Wt) as (hPi & hn & hmn).
+    destruct (sound_ne_retype _ _ _ _ _ _ (ihm _ _ t_Wt) t_Wt) as (hPi & hn & hmn).
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (<- & <- & hAA & hBB).
     destruct (ihq i) as (hv & hqv). 1: (eapply type_conv ; [ eassumption | apply conv_sym ; assumption ]).
     assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
@@ -758,9 +784,9 @@ Proof.
       * assumption.
       * eapply conv_conv. 1: eassumption. exact hAA.
   - (* first projection *)
-    intros Γ i j A B i' j' A' B' m n hm ihm l T0 ht.
+    intros Γ i j A B i' j' A' B' m n hm ihm l T0 ht. via_T0 T0.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
-    destruct (ihm _ _ t_Wt) as (hSig & hn & hmn).
+    destruct (sound_ne_retype _ _ _ _ _ _ (ihm _ _ t_Wt) t_Wt) as (hSig & hn & hmn).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
     assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
     assert (hB : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; eassumption).
@@ -778,9 +804,9 @@ Proof.
       * assumption.
       * assumption.
   - (* second projection *)
-    intros Γ i j A B i' j' A' B' m n hm ihm l T0 ht.
+    intros Γ i j A B i' j' A' B' m n hm ihm l T0 ht. via_T0 T0.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
-    destruct (ihm _ _ t_Wt) as (hSig & hn & hmn).
+    destruct (sound_ne_retype _ _ _ _ _ _ (ihm _ _ t_Wt) t_Wt) as (hSig & hn & hmn).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
     assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
     assert (hB : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; eassumption).
@@ -810,9 +836,9 @@ Proof.
       * assumption.
       * assumption.
   - (* recursor *)
-    intros Γ k P m a b n V v1 v2 hm ihm hP ihP ha iha hb ihb l T0 ht.
+    intros Γ k P m a b n V v1 v2 hm ihm hP ihP ha iha hb ihb l T0 ht. via_T0 T0.
     pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst. clear ht'.
-    destruct (ihm _ _ t_Wt) as (_ & hn & hmn).
+    destruct (sound_ne_retype _ _ _ _ _ _ (ihm _ _ t_Wt) t_Wt) as (_ & hn & hmn).
     destruct (ihP (lsucc k) P_Wt) as (hV' & hPV).
     destruct (iha k a_Wt) as (hv1 & hav1).
     destruct (ihb k b_Wt) as (hv2 & hbv2).
@@ -832,11 +858,12 @@ Proof.
       econstructor. all: eassumption.
   - (* weak head normal form of the synthesised type *)
     intros Γ m n T C hm ihm hTC l T0 ht.
-    destruct (ihm _ _ ht) as (hT & hn & hmn).
-    split. 2: split. 2,3: assumption.
-    eapply conv_trans. 2: eassumption.
-    apply conv_sym. eapply red_w_nf_conv. 2: eassumption.
-    eapply validity_conv_left. eassumption.
+    destruct (ihm _ _ ht) as (hn & hmn).
+    assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
+    { eapply red_w_nf_conv. 2: eassumption. eapply validity_ty_ty. eapply validity_conv_left. eassumption. }
+    split.
+    + eapply ne_conv. all: eassumption.
+    + eapply conv_conv. all: eassumption.
 Qed.
 
 (** Lemma 4.7 *)
