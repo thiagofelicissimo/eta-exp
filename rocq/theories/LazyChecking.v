@@ -1,7 +1,7 @@
 (** * Lazy conversion checking (Section 8)
 
   The results of Section 8 about the conversion checkers of proof assistants: the
-  failure of the injectivity of spines at all types with unit types (Section 8.2), and,
+  failure of the injectivity of spines at all types with unit types (Section 8.3), and,
   in the variant without unit types ([unit_on = false], Levels.v), weak head
   normalisation (Theorem 8.5), strengthening (Lemma 8.6) and the injectivity of spines at
   all types (Proposition 8.7). The checkers themselves are not formalised. *)
@@ -23,7 +23,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Injectivity of spines fails at unit types (Section 8.2)
+(** ** Injectivity of spines fails at unit types (Section 8.3)
 
   In the context [x : ℕ → 𝟏₀], the spines [x 0] and [x 1] are convertible, by the
   η-rule for the unit type, but not related by spine comparison, since [0] and [1] are

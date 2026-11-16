@@ -21,11 +21,11 @@ Section SpineInjectivity.
 
 Context `{HI : Injectivity}.
 
-(** ** Injectivity of spines at non-negative types (Proposition 8.2)
+(** ** Injectivity of spines at non-negative types (Proposition 8.1)
 
   A type is non-negative when it has no negative canonical form. *)
 
-(** Proposition 8.2 *)
+(** Proposition 8.1 *)
 Theorem spine_injectivity Γ l T S S' :
   (∀ h, ¬ neg Γ T h) →
   spine S →
