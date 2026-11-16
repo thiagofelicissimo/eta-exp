@@ -1848,18 +1848,11 @@ If $t$ and $t'$ are normalisable, and all the normalisable terms are weak head n
 
 Without unit types, normalisable terms are weak head normalising.
 
-\begin{lemma}[Weak head normalisation from the algorithm]\label{lem:algo-whnf}
-  In the variant without unit types, if $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$, then $t$ is weak head normalising.
-\end{lemma}
-\begin{proof}
-  By induction on the derivation. The rule for $\nf{\Gamma}{t}{v}{T}$ follows from the induction hypothesis. At $\Nat$ and at universes, and for the rule for neutral terms, the rules compute a weak head normal form of $t$. At a $\Pi$-type, the premise gives, by the induction hypothesis, a weak head normal form of $\app{i}{j}{x}{A}{B}{t}{x}$. Since $\red_{\mathsf{w}}$ is deterministic, the weak head reduction of $\app{i}{j}{x}{A}{B}{t}{x}$ first reduces $t$ by the congruence rule, as long as $t$ has a $\red_{\mathsf{w}}$-step, so $t$ reaches a term without $\red_{\mathsf{w}}$-step. At a $\Sigma$-type, the same argument applies to $\proj{1}{i}{j}{x}{A}{B}{t}$.
-\end{proof}
-
 \begin{theorem}[Weak head normalisation without unit types]\label{thm:whn}
   In the variant without unit types, assume \cref{hyp:injectivity}. Every normalisable term is weak head normalising.
 \end{theorem}
 \begin{proof}
-  Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, and we conclude by \cref{lem:algo-whnf}.
+  Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. It thus suffices to show that if $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$, then $t$ is weak head normalising, which we do by induction on the derivation. The rule for $\nf{\Gamma}{t}{v}{T}$ follows from the induction hypothesis. At $\Nat$ and at universes, and for the rule for neutral terms, the rules compute a weak head normal form of $t$. At a $\Pi$-type, the premise gives, by the induction hypothesis, a weak head normal form of $\app{i}{j}{x}{A}{B}{t}{x}$. Since $\red_{\mathsf{w}}$ is deterministic, the weak head reduction of $\app{i}{j}{x}{A}{B}{t}{x}$ first reduces $t$ by the congruence rule, as long as $t$ has a $\red_{\mathsf{w}}$-step, so $t$ reaches a term without $\red_{\mathsf{w}}$-step. At a $\Sigma$-type, the same argument applies to $\proj{1}{i}{j}{x}{A}{B}{t}$. There is no rule for unit types, which would return $\tunitl{l}$ without reducing $t$.
 \end{proof}
 
 Hence, without unit types, assuming \cref{hyp:injectivity}, the term-first checker terminates on normalisable terms.
@@ -1932,7 +1925,7 @@ With unit types, normalisable terms need not be weak head normalising, as \cref{
 The two formulations are equivalent: weak head normalisation implies the termination of the term-first checker, by \cref{sec:typed-checkers}, and conversely, comparing a term with itself, the term-first checker first reduces it to a weak head normal form.
 
 For specific type theories, such as the predicative hierarchy, weak head normalisation is expected to hold, and can be proved with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}. The question is whether it can be derived from global normalisation, as the other properties of this section are derived from local normalisation. A positive answer would mean that all the properties needed by type-directed checkers, including the optimisation of not computing types when they are not needed, follow from a reduction-free normalisation proof, which can be given by algebraic methods.
-By \cref{ex:hurkens}, a positive answer must use the normalisation of other terms than the ones being reduced. With our method, weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types, and from \cref{lem:algo-whnf}, which only holds without unit types. At $\Unitl{l}$, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$: the difficulty lies exactly in the $\eta$-rule for the unit types.
+By \cref{ex:hurkens}, a positive answer must use the normalisation of other terms than the ones being reduced. With our method, weak head normal forms come from \cref{lem:known-head-whnf}, which only applies at non-negative types, and from the proof of \cref{thm:whn}, which only works without unit types. At $\Unitl{l}$, which is negative, the long normal form $\tunitl{l}$ is reached by an $\eta$-expansion $t \Rede \tunitl{l}$, which says nothing about the weak head reduction of $t$: the difficulty lies exactly in the $\eta$-rule for the unit types.
 
 \bibliographystyle{alpha}
 \bibliography{ref}
