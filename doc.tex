@@ -897,7 +897,7 @@ Spine comparison thus relates spines with the same head variable and the same el
 
 \subsection{The key lemma}\label{sec:key}
 
-The algorithm computes weak head normal forms of two kinds: those of the types at which it normalises terms, and those of the terms it normalises at the non-negative types, that is, at $\Nat$, at universes and at spines. To show its completeness, we need these weak head normal forms to exist, knowing only that the types and terms are convertible to weak head normal forms, such as long normal forms. In a simply typed setting, types are normal, so only the terms raise this question, but here types are arbitrary terms too. The key lemma answers it for both.
+The algorithm computes weak head normal forms of two kinds: those of the types at which it normalises terms, and those of the terms it normalises at the non-negative types, that is, at $\Nat$, at universes and at spines. To show its completeness, we need these weak head normal forms to exist, knowing only that the types and terms are convertible to weak head normal forms, such as long normal forms. The key lemma answers it for both.
 
 \begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
