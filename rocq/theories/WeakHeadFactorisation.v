@@ -795,4 +795,18 @@ Proof.
   - apply whnf_ne. eapply pred_iota_spine. all: eassumption.
 Qed.
 
+(** Lemma 6.2, along a sequence of steps *)
+Lemma pred_iota_star_whnf s u :
+  s ⇛ι* u →
+  whnf u →
+  whnf s ∧ s ⇛β* u.
+Proof.
+  intros h hu. apply clos_rt_rtn1_iff in h.
+  induction h as [| v u h _ ih].
+  - split. 1: assumption. apply rt_refl.
+  - pose proof (pred_iota_whnf _ _ h hu) as hv.
+    destruct (ih hv) as [hs hsv]. split. 1: assumption.
+    eapply rt_trans. 1: eassumption. apply rt_step. apply pred_iota_pred_beta. assumption.
+Qed.
+
 End Make.

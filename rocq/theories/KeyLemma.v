@@ -286,6 +286,23 @@ Proof.
   all: constructor. all: eapply pred_beta_conv. all: eassumption.
 Qed.
 
+(** Lemma 7.1(1), along a sequence of steps *)
+Lemma pbeta_star_head_cmp Γ l t u T :
+  whnf t →
+  Γ ⊢< l > t : T →
+  t ⇛β* u →
+  Γ ⊢ t ∼ u.
+Proof.
+  intros hw ht h. apply clos_rt_rt1n_iff in h.
+  induction h as [t | t a u h _ ih] in hw, ht |- *.
+  - eapply pbeta_head_cmp. 1,2: eassumption. apply pred_beta_refl.
+  - pose proof (pbeta_head_cmp _ _ _ _ _ hw ht h) as c.
+    assert (ha : Γ ⊢< l > a : T).
+    { eapply validity_conv_right. eapply pred_beta_conv. all: eassumption. }
+    eapply head_cmp_trans. 1: exact c.
+    apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
+Qed.
+
 Lemma head_cmp_refl Γ l t T :
   whnf t →
   Γ ⊢< l > t : T →
@@ -941,13 +958,14 @@ Proof.
       { destruct hs as (s & hts & hs & hssa). exists s. split. 1: assumption. split. 1: assumption.
         eapply head_cmp_trans. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
-      + (* β-step from t to a: Lemma 6.6, from weak head factorisation *)
-        destruct (pred_beta_red_w_star _ _ _ hb has) as (s & hts & hssa).
-        assert (hs : whnf s) by (eapply pred_iota_whnf ; eassumption).
+      + (* β-step from t to a: weak head factorisation (Proposition 6.7) *)
+        assert (htsa : t ⇛β* sa).
+        { eapply rt_trans. 1: apply rt_step ; exact hb. apply red_w_star_pred_beta_star. assumption. }
+        destruct (w_factorisation _ _ htsa) as (s & hts & hssa).
+        destruct (pred_iota_star_whnf _ _ hssa hsa) as [hs hssa'].
         exists s. split. 1: assumption. split. 1: assumption.
-        eapply pbeta_head_cmp. 1: assumption.
-        * eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
-        * apply pred_iota_pred_beta. assumption.
+        eapply pbeta_star_head_cmp. 1: assumption. 2: eassumption.
+        eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
       + (* η-step from t to a: postponement *)
         eapply w_eta_post. all: eassumption.
       + (* β-step from a to t: commutation of →w and ⇛β *)

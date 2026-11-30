@@ -75,11 +75,11 @@ Line numbers refer to the current version of the files.
 | Definition 4.1 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
 | Definition 4.2 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L44), [`head_cmp`](rocq/theories/HeadComparison.v#L84), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L120) |
 | Lemma 4.3 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L143), [`spine_cmp_sym`](rocq/theories/HeadComparison.v#L150), [`spine_cmp_trans`](rocq/theories/HeadComparison.v#L173), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L203), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L243), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L253), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L262), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L221), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L230), [`head_cmp_sym`](rocq/theories/HeadComparison.v#L273), [`head_cmp_trans`](rocq/theories/HeadComparison.v#L295) |
-| Lemma 4.4 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L920) |
+| Lemma 4.4 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L937) |
 | Instances of Lemma 4.4 used in Theorem 4.9 | [`canonical_whnf`](rocq/theories/Algorithm.v#L150), [`zero_whnf`](rocq/theories/Algorithm.v#L168), [`succ_whnf`](rocq/theories/Algorithm.v#L181), [`spine_whnf`](rocq/theories/Algorithm.v#L194) |
-| Corollary 4.5 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/KeyLemma.v#L971) |
-| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/KeyLemma.v#L994), [`pos_or_spine_nonneg`](rocq/theories/KeyLemma.v#L1009) |
-| Lemma 4.6 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/KeyLemma.v#L419), [`red_w_star_conv`](rocq/theories/KeyLemma.v#L747) |
+| Corollary 4.5 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/KeyLemma.v#L989) |
+| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/KeyLemma.v#L1012), [`pos_or_spine_nonneg`](rocq/theories/KeyLemma.v#L1027) |
+| Lemma 4.6 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/KeyLemma.v#L436), [`red_w_star_conv`](rocq/theories/KeyLemma.v#L764) |
 | Lemma 4.7 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L320), [`algo_sound`](rocq/theories/Algorithm.v#L575) |
 | Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L603) |
 | Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L734), [`algo_complete`](rocq/theories/Algorithm.v#L1008) |
@@ -105,7 +105,7 @@ Line numbers refer to the current version of the files.
 | Lemma 5.15 (conversion equals βη-equality) | [`conv_convr_gen`](rocq/theories/BetaEta.v#L366), [`conv_convr`](rocq/theories/BetaEta.v#L427) |
 | **Section 6: weak head factorisation** | |
 | Definition 6.1 (internal parallel reduction) | [`pred_iota`](rocq/theories/WeakHeadFactorisation.v#L501) |
-| Lemma 6.2 (basic properties of ⇛ι) | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L531), [`pred_iota_spine`](rocq/theories/WeakHeadFactorisation.v#L772), [`pred_iota_whnf`](rocq/theories/WeakHeadFactorisation.v#L782) |
+| Lemma 6.2 (basic properties of ⇛ι) | [`pred_iota_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L531), [`pred_iota_spine`](rocq/theories/WeakHeadFactorisation.v#L772), [`pred_iota_whnf`](rocq/theories/WeakHeadFactorisation.v#L782), [`pred_iota_star_whnf`](rocq/theories/WeakHeadFactorisation.v#L799) |
 | Lemma 6.3 (substitution with size) | [`pbs_subst`](rocq/theories/WeakHeadFactorisation.v#L370), [`pbs_subst_one`](rocq/theories/WeakHeadFactorisation.v#L416) |
 | Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L541), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L613) |
 | Lemma 6.5 (merge) | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L623) |
@@ -113,14 +113,14 @@ Line numbers refer to the current version of the files.
 | Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L654) |
 | **Section 7: proof of the key lemma** | |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L231) |
-| Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/KeyLemma.v#L252), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L275), [`head_cmp_refl`](rocq/theories/KeyLemma.v#L289), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L298), [`peta_head_cmp`](rocq/theories/KeyLemma.v#L312) |
+| Lemma 7.1 (head comparison of reducts) | [`pbeta_spine_cmp`](rocq/theories/KeyLemma.v#L252), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L275), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L290), [`head_cmp_refl`](rocq/theories/KeyLemma.v#L306), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L315), [`peta_head_cmp`](rocq/theories/KeyLemma.v#L329) |
 | Lemma 7.2 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/KeyLemma.v#L66), [`w_pbeta_star`](rocq/theories/KeyLemma.v#L141) |
-| Lemma 7.3 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L163), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L180), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L195), [`app_etas_w_conv`](rocq/theories/KeyLemma.v#L360), [`pi1_etas_w_conv`](rocq/theories/KeyLemma.v#L379), [`pi2_etas_w_conv`](rocq/theories/KeyLemma.v#L398) |
-| Lemma 7.4 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L435) |
-| Lemma 7.6 (expansions of spines) | [`spine_expansions`](rocq/theories/KeyLemma.v#L556) |
-| Lemma 7.7 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/KeyLemma.v#L606) |
-| Lemma 7.8 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L666), [`w_peta`](rocq/theories/KeyLemma.v#L757) |
-| Lemma 7.9 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/KeyLemma.v#L900) |
+| Lemma 7.3 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L163), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L180), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L195), [`app_etas_w_conv`](rocq/theories/KeyLemma.v#L377), [`pi1_etas_w_conv`](rocq/theories/KeyLemma.v#L396), [`pi2_etas_w_conv`](rocq/theories/KeyLemma.v#L415) |
+| Lemma 7.4 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L452) |
+| Lemma 7.6 (expansions of spines) | [`spine_expansions`](rocq/theories/KeyLemma.v#L573) |
+| Lemma 7.7 (commutation, to weak head normal forms) | [`w_eta_comm`](rocq/theories/KeyLemma.v#L623) |
+| Lemma 7.8 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L683), [`w_peta`](rocq/theories/KeyLemma.v#L774) |
+| Lemma 7.9 (postponement, to weak head normal forms) | [`w_eta_post`](rocq/theories/KeyLemma.v#L917) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |

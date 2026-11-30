@@ -1070,7 +1070,7 @@ We directly define parallel versions of both relations, which reduce or expand s
   \begin{tikzcd}[column sep=1.2em, row sep=2em, ampersand replacement=\&]
     \& \& \dn{lem:known-head-whnf}{key lemma} \& \& \\
     \dn{lem:conv-red}{conversion equals\\$\beta\eta$-equality} \arrow[urr]
-    \& \dn{lem:iota-w-star}{factorisation along\\weak head steps} \arrow[ur]
+    \& \dn{prop:w-factorisation}{weak head\\factorisation} \arrow[ur]
     \& \dn{lem:w-pbeta}{commutation\\with $\Redb$} \arrow[u]
     \& \dn{lem:w-eta-comm}{commutation\\with $\Rede$} \arrow[ul]
     \& \dn{lem:w-eta-post}{postponement\\of $\Rede$} \arrow[ull] \\
@@ -1391,7 +1391,7 @@ Since $\beta$-reduction is untyped and ignores the annotations of redexes, the d
 In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted. Annotations and arguments of type formers are reduced by $\Redb$, since they are never in weak head position.
 Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-level constructor and the same levels, so the rules can be inverted from both sides.
 
-\begin{lemma}[Basic properties of $\mathrel{\Red_\iota}$]\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_whnf}~
+\begin{lemma}[Basic properties of $\mathrel{\Red_\iota}$]\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_whnf,pred_iota_star_whnf}~
   \begin{enumerate}
     \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
     \item If $s \mathrel{\Red_\iota} u$ and $u$ is a weak head normal form, then $s$ is a weak head normal form with the same top-level constructor and the same levels, and $s$ is a spine if $u$ is.
@@ -1502,8 +1502,6 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
   Takahashi's proof~\cite[Lemmas~2.2 to~2.4]{takahashi1995parallel} proceeds by induction on the term, with a strengthened invariant on the intermediate terms of the head reduction, and relies on the closure of the factorised reductions under application and under substitution, the latter shown by a case analysis on the shape of the source of an internal parallel step. It would also apply to weak head reduction, but would need this closure under application for each of the four eliminations, and a case analysis on all the shapes of the sources of internal steps. The indexed proof of Accattoli, Faggian and Guerrieri~\cite{accattoli2019factorization}, which we follow, is instead uniform in the constructors: its price is concentrated in the weights of the $\beta$-rules that copy subterms, and in \cref{lem:subst-size}.
 \end{remark}
 
-The proof of the key lemma does not use \cref{prop:w-factorisation} itself, but \cref{lem:iota-w-star}, from which it is derived: it follows a single parallel step $t \Redb a$ along a weak head reduction of $a$.
-
 \section{Proof of the key lemma}\label{sec:known-head}
 
 We now prove the key lemma (\cref{lem:known-head-whnf}): a term convertible to a weak head normal form $w$, at a non-negative type, reduces by weak head reduction to a weak head normal form related to $w$ by head comparison (\cref{def:spine-cmp}).
@@ -1515,15 +1513,15 @@ These are the commutation and postponement properties used in proofs of confluen
 Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
 The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
-\begin{lemma}[Head comparison of reducts]\label{lem:spine-cmp-reducts} \rocq{pbeta_head_cmp,peta_head_cmp}
+\begin{lemma}[Head comparison of reducts]\label{lem:spine-cmp-reducts} \rocq{pbeta_head_cmp,pbeta_star_head_cmp,peta_head_cmp}
   Assume \cref{hyp:injectivity}.
   \begin{enumerate}
-    \item If $w$ is a weak head normal form, $\Gamma \vdash_l w : T$ and $w \Redb w'$, then $\Gamma \vdash w \sim w'$.
+    \item If $w$ is a weak head normal form, $\Gamma \vdash_l w : T$ and $w \Reddb w'$, then $\Gamma \vdash w \sim w'$.
     \item If $T$ is non-negative, $w$ is a weak head normal form and $\Gamma \vdash_l v \Rede w : T$, then $\Gamma \vdash v \sim w$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  (1) The step is given by a congruence rule, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms.
+  (1) Consider first a single step $w \Redb w'$. It is given by a congruence rule, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms. In general, we proceed by induction on the number of steps: after a step, $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and it is well typed by \cref{lem:pbeta-sr}, so we conclude by transitivity (\cref{lem:spine-cmp-basic}(2)).
   (2) By \cref{lem:peta-inversion}, $w = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Redec c : T$. Since $T$ is not negative, $w$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = w$. Hence $v$ is built with the same constructor and levels as $w$, and its immediate subterms are related to the ones of $w$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $w$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim w$.
   If $w$ is a spine, we show $\Gamma \vdash v \simne w$ by induction on $w$, for every type at which $\Gamma \vdash_l v \Rede w : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $w$, its principal argument is related to the one of $w$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $w$.
 \end{proof}
@@ -1699,8 +1697,8 @@ We can now prove the key lemma, which we recall.
   There are four cases, depicted below.
   \[
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:iota-w-star}}"] & a \arrow[d, "\mathsf{w}^*"] \\
-      s \arrow[r, Rightarrow, dashed, "\iota"'] & s_a
+      t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{prop:w-factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
+      s \arrow[r, Rightarrow, dashed, "\iota^*"'] & s_a
     \end{tikzcd}
     \quad
     \begin{tikzcd}[column sep=2.4em, row sep=2.4em]
@@ -1719,7 +1717,7 @@ We can now prove the key lemma, which we recall.
     \end{tikzcd}
   \]
   \begin{itemize}
-    \item If $t \Redb a$, then by \cref{lem:iota-w-star}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} s_a$ for some $s$. By \cref{lem:iota-basic}, $s$ is a weak head normal form and $s \Redb s_a$, so $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1).
+    \item If $t \Redb a$, then $t \Reddb s_a$, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. By \cref{prop:w-factorisation}, $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} s_a$ for some $s$. By \cref{lem:iota-basic}, applied to each step, $s$ is a weak head normal form and $s \Reddb s_a$, so $\Gamma \vdash s \sim s_a$ by \cref{lem:spine-cmp-reducts}(1).
     \item If $a \Redb t$, then by \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s_a$, $t \red_{\mathsf{w}}^* s$ and $s_a \Redb s$ for some $s$, which is a weak head normal form since $s_a$ is one, and $\Gamma \vdash s_a \sim s$ by \cref{lem:spine-cmp-reducts}(1).
     \item If $\Gamma \vdash_l a \Rede t : T$, then by \cref{lem:w-eta-comm}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s_a \sim s$.
     \item If $\Gamma \vdash_l t \Rede a : T$, then by \cref{lem:w-eta-post}, $t \red_{\mathsf{w}}^* s$ for a weak head normal form $s$ with $\Gamma \vdash s \sim s_a$. \qedhere
