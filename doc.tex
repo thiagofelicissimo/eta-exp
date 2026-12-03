@@ -1485,9 +1485,9 @@ We now prove the key lemma (\cref{lem:known-head-whnf}): a term convertible to a
 By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. A $\beta$-step is handled by weak head factorisation (\cref{sec:w}), through its typed consequence of \cref{sec:w-fact-whnf}, or by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), and an $\eta$-step by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}) or by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
 These are the commutation and postponement properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction. This makes them much simpler: a weak head step contracts a single redex, which is not below a binder, so no complete developments are needed.
 
-\subsection{Factorisation, to weak head normal forms}\label{sec:w-fact-whnf}
+\subsection{Postponement of parallel $\beta$-reduction}\label{sec:w-fact-whnf}
 
-Weak head factorisation (\cref{sec:w}) does not involve typing. The key lemma needs it in a typed form, which relates the weak head normal forms it produces by head comparison. We first compare weak head normal forms with their $\beta$-reducts.
+Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$-reduction after its weak head steps, and does not involve typing. The key lemma needs it in a typed form, which relates the weak head normal forms it produces by head comparison. We first compare weak head normal forms with their $\beta$-reducts.
 The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
 
 \begin{lemma}[Head comparison of $\beta$-reducts]\label{lem:head-cmp-pbeta} \rocq{pbeta_head_cmp,pbeta_star_head_cmp}
