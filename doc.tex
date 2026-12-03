@@ -1609,9 +1609,7 @@ At a type which is not negative, every step of $\Rede$ is a congruence step, by 
   By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:peta-w} for each step, whose resulting $\Rede$-step at type $T$ is a congruence step, by \cref{lem:peta-inversion}.
 \end{proof}
 
-To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, \cref{cor:peta-w-star} gives $t \red_{\mathsf{w}}^* c$ with $s \Redec c$. It remains to reduce $c$ to a weak head normal form related to $s$ by head comparison, which is the purpose of the next lemma.
-Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
-If $s$ is a canonical type, $\zero$ or a successor, no reduction is needed: $c$ has the same constructor as $s$, and the two are related by head comparison. If $s$ is a spine, however, its principal arguments may have negative types and be expanded at the root, so that $c$ need not be a spine, as in the example at the beginning of this section. It reduces to a spine by contracting the redexes created by these expansions.
+To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, \cref{cor:peta-w-star} gives $t \red_{\mathsf{w}}^* c$ with $s \Redec c$. It remains to reduce $c$ to a weak head normal form related to $s$ by head comparison. Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. The next lemma treats these two cases: its first item for canonical types, $\zero$ and successors, and its second item for spines.
 
 \begin{lemma}[Expansions of weak head normal forms]\label{lem:spine-expansions} \rocq{pcong_head_cmp_l,spine_expansions}
   Assume \cref{hyp:injectivity}.
@@ -1692,7 +1690,7 @@ Unlike \cref{lem:peta-w}, this lemma applies to all the steps of $\Rede$, so it 
   By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:w-peta} for each step.
 \end{proof}
 
-Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, \cref{cor:w-peta-star} gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$, and it remains to relate $t'$ to $s$ by head comparison. Here, no reduction is needed, since the expansions are on the side of $s$. If $s$ is a canonical type, $\zero$ or a successor, the step $t' \Rede s$ is a congruence step, since the type is not negative (\cref{lem:peta-inversion}), so $t'$ has the same constructor as $s$. If $s$ is a spine, the step is a congruence step at any type, since a spine is not an introduction, and so are the steps between the principal arguments, which are spines too.
+Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, \cref{cor:w-peta-star} gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$, and it remains to relate $t'$ to $s$ by head comparison. The next lemma does so, with the same two cases as \cref{lem:spine-expansions}: its first item for canonical types, $\zero$ and successors, where the step is a congruence step since the type is not negative (\cref{lem:peta-inversion}), and its second item for spines.
 
 \begin{lemma}[Expansions to weak head normal forms]\label{lem:head-cmp-peta} \rocq{pcong_head_cmp_r,peta_spine_cmp}
   Assume \cref{hyp:injectivity}.
