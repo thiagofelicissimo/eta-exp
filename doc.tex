@@ -1565,7 +1565,7 @@ In this example, the redex created by the expansion is contracted by one weak he
   \end{itemize}
 \end{lemma}
 \begin{proof}
-  By induction on $\overline{\nu}$, generalising over $A$, $B$, $u$ and $T$. If $\overline{\nu}$ is empty, we take $A' := A$ and $B' := B$. Otherwise, $\overline{\nu} = \nu\,\overline{\nu}_0$, and let $s := \etaexp{\overline{\nu}_0}{t}$. By inversion of typing, $\etaexp{\nu}{s}$ has type $\Pit{i}{j}{x}{A}{B}$, so by \cref{hyp:injectivity}, it is not a pair or $\tunitl{l'}$, and $\nu = \Pit{i}{j}{y}{A_1}{B_1}$ with $A_1$ and $B_1$ convertible to $A$ and $B$, where $y$ is fresh. Then
+  By induction on $\overline{\nu}$, generalising over $A$, $B$, $u$ and $T$. If $\overline{\nu}$ is empty, we take $A' := A$ and $B' := B$. Otherwise, $\overline{\nu} = \nu\,\overline{\nu}_0$, and let $s := \etaexp{\overline{\nu}_0}{t}$. By inversion of typing, $\etaexp{\nu}{s}$ has type $\Pit{i}{j}{x}{A}{B}$, so by \cref{hyp:injectivity}, we must have $\nu = \Pit{i}{j}{y}{A_1}{B_1}$ with $A_1$ and $B_1$ convertible to $A$ and $B$, where $y$ is fresh. Then
   \[
     \app{i}{j}{x}{A}{B}{(\lam{i}{j}{y}{A_1}{B_1}{(\app{i}{j}{y}{A_1}{B_1}{s}{y})})}{u} \red_{\mathsf{w}} \app{i}{j}{y}{A_1}{B_1}{s}{u},
   \]
