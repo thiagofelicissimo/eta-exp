@@ -1558,7 +1558,11 @@ This commutation is the reason why the congruence rules of $\Rede$ compare annot
 In this example, the redex created by the expansion is contracted by one weak head step. In general, a principal argument can be expanded several times, and there is one such step for each expansion.
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas} \rocq{app_etas_w,pi1_etas_w,pi2_etas_w}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} : T$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i}{j}{x}{A'}{B'}{t}{u}$ for some $A'$ and $B'$ convertible to $A$ and $B$. Likewise, if $\Gamma \vdash_l \proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} : T$, where $k \in \{1, 2\}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i}{j}{x}{A'}{B'}{t}$ for some $A'$ and $B'$ convertible to $A$ and $B$.
+  Assume \cref{hyp:injectivity}. In each of the following cases, the reduction holds for some $A'$ and $B'$ convertible to $A$ and $B$.
+  \begin{itemize}
+    \item If $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} : T$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i}{j}{x}{A'}{B'}{t}{u}$.
+    \item If $\Gamma \vdash_l \proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} : T$, where $k \in \{1, 2\}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i}{j}{x}{A'}{B'}{t}$.
+  \end{itemize}
 \end{lemma}
 \begin{proof}
   By induction on $\overline{\nu}$, generalising over $A$, $B$, $u$ and $T$. If $\overline{\nu}$ is empty, we take $A' := A$ and $B' := B$. Otherwise, $\overline{\nu} = \nu\,\overline{\nu}_0$, and let $s := \etaexp{\overline{\nu}_0}{t}$. By inversion of typing, $\etaexp{\nu}{s}$ has type $\Pit{i}{j}{x}{A}{B}$, so by \cref{hyp:injectivity}, it is not a pair or $\tunitl{l'}$, and $\nu = \Pit{i}{j}{y}{A_1}{B_1}$ with $A_1$ and $B_1$ convertible to $A$ and $B$, where $y$ is fresh. Then
