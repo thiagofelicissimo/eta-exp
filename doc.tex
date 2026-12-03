@@ -1558,10 +1558,10 @@ This commutation is the reason why the congruence rules of $\Rede$ compare annot
 In this example, the redex created by the expansion is contracted by one weak head step. In general, a principal argument can be expanded several times, and there is one such step for each expansion.
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas} \rocq{app_etas_w,pi1_etas_w,pi2_etas_w}
-  Assume \cref{hyp:injectivity}. In each of the following cases, the reduction holds for some $A'$ and $B'$ convertible to $A$ and $B$.
+  Assume \cref{hyp:injectivity}.
   \begin{itemize}
-    \item If $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} : T$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i}{j}{x}{A'}{B'}{t}{u}$.
-    \item If $\Gamma \vdash_l \proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} : T$, where $k \in \{1, 2\}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i}{j}{x}{A'}{B'}{t}$.
+    \item If $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} : T$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i}{j}{x}{A'}{B'}{t}{u}$ for some $A'$ and $B'$ with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$.
+    \item If $\Gamma \vdash_l \proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} : T$, where $k \in \{1, 2\}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i}{j}{x}{A'}{B'}{t}$ for some $A'$ and $B'$ with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$.
   \end{itemize}
 \end{lemma}
 \begin{proof}
