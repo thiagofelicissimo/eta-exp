@@ -152,62 +152,6 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** ** Eliminations of iterated expansions (Lemma 7.3)
-
-  An application of an iterated expansion along Π-types reduces by weak head
-  reduction to an application of the expanded term, with one step at the root for each
-  element of the list; its annotations are the ones of the original application if the
-  list is empty, and the components of an element of the list otherwise. Similarly for
-  projections and Σ-types. *)
-
-Lemma app_etas_w H X i j A B a :
-  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H →
-  ∃ i' j' A' B', app i j A B (etas H X) a →w* app i' j' A' B' X a ∧
-    ((H = [] ∧ i' = i ∧ j' = j ∧ A' = A ∧ B' = B) ∨ In (Pi i' j' A' B') H).
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. split. 1: apply rt_refl. left. auto.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h' & hl).
-    exists i', j', A', B'. split.
-    + eapply rt_trans. 2: exact h'.
-      apply rt_step. cbn. eapply red_w_eq. 1: constructor.
-      rasimpl. rewrite subst_var0_shift. reflexivity.
-    + right. destruct hl as [(-> & -> & -> & -> & ->) | hl].
-      * left. reflexivity.
-      * right. assumption.
-Qed.
-
-Lemma pi1_etas_w H X i j A B :
-  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
-  ∃ i' j' A' B', pi1 i j A B (etas H X) →w* pi1 i' j' A' B' X ∧
-    ((H = [] ∧ i' = i ∧ j' = j ∧ A' = A ∧ B' = B) ∨ In (Sigma i' j' A' B') H).
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. split. 1: apply rt_refl. left. auto.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h' & hl).
-    exists i', j', A', B'. split.
-    + eapply rt_trans. 2: exact h'. apply rt_step. cbn. constructor.
-    + right. destruct hl as [(-> & -> & -> & -> & ->) | hl].
-      * left. reflexivity.
-      * right. assumption.
-Qed.
-
-Lemma pi2_etas_w H X i j A B :
-  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H →
-  ∃ i' j' A' B', pi2 i j A B (etas H X) →w* pi2 i' j' A' B' X ∧
-    ((H = [] ∧ i' = i ∧ j' = j ∧ A' = A ∧ B' = B) ∨ In (Sigma i' j' A' B') H).
-Proof.
-  intros hH. induction hH as [| h H (i1 & j1 & A1 & B1 & ->) _ ih] in i, j, A, B |- *.
-  - exists i, j, A, B. split. 1: apply rt_refl. left. auto.
-  - destruct (ih i1 j1 A1 B1) as (i' & j' & A' & B' & h' & hl).
-    exists i', j', A', B'. split.
-    + eapply rt_trans. 2: exact h'. apply rt_step. cbn. constructor.
-    + right. destruct hl as [(-> & -> & -> & -> & ->) | hl].
-      * left. reflexivity.
-      * right. assumption.
-Qed.
-
-
 Section Injectivity.
 
 Context `{HI : Injectivity}.
@@ -371,66 +315,6 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemma 7.3, for iterated expansions along the canonical forms of a type: the
-  annotations of the result are convertible to the components of the type. *)
-
-Lemma app_etas_w_conv Γ i j A B A1 B1 H X u :
-  neg_forms Γ (Pi i j A B) H →
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  ∃ A2 B2, app i j A1 B1 (etas H X) u →w* app i j A2 B2 X u ∧
-    Γ ⊢< lsucc i > A ≡ A2 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B2 : Sort j.
-Proof.
-  intros hH hA hB.
-  assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j)).
-  { constructor. all: eauto using validity_conv_left. }
-  destruct (app_etas_w H X i j A1 B1 u (neg_forms_pi _ _ _ _ _ _ hH hPi))
-    as (i' & j' & A2 & B2 & hr & [(_ & -> & -> & -> & ->) | hin]).
-  - eauto.
-  - eapply Forall_forall in hH. 2: exact hin.
-    destruct hH as [_ hc]. cbn in hc.
-    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hc) as (<- & <- & hA2 & hB2).
-    eauto.
-Qed.
-
-Lemma pi1_etas_w_conv Γ i j A B A1 B1 H X :
-  neg_forms Γ (Sigma i j A B) H →
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  ∃ A2 B2, pi1 i j A1 B1 (etas H X) →w* pi1 i j A2 B2 X ∧
-    Γ ⊢< lsucc i > A ≡ A2 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B2 : Sort j.
-Proof.
-  intros hH hA hB.
-  assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
-  { constructor. all: eauto using validity_conv_left. }
-  destruct (pi1_etas_w H X i j A1 B1 (neg_forms_sigma _ _ _ _ _ _ hH hSig))
-    as (i' & j' & A2 & B2 & hr & [(_ & -> & -> & -> & ->) | hin]).
-  - eauto.
-  - eapply Forall_forall in hH. 2: exact hin.
-    destruct hH as [_ hc]. cbn in hc.
-    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hc) as (<- & <- & hA2 & hB2).
-    eauto.
-Qed.
-
-Lemma pi2_etas_w_conv Γ i j A B A1 B1 H X :
-  neg_forms Γ (Sigma i j A B) H →
-  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-  ∃ A2 B2, pi2 i j A1 B1 (etas H X) →w* pi2 i j A2 B2 X ∧
-    Γ ⊢< lsucc i > A ≡ A2 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B2 : Sort j.
-Proof.
-  intros hH hA hB.
-  assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
-  { constructor. all: eauto using validity_conv_left. }
-  destruct (pi2_etas_w H X i j A1 B1 (neg_forms_sigma _ _ _ _ _ _ hH hSig))
-    as (i' & j' & A2 & B2 & hr & [(_ & -> & -> & -> & ->) | hin]).
-  - eauto.
-  - eapply Forall_forall in hH. 2: exact hin.
-    destruct hH as [_ hc]. cbn in hc.
-    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hc) as (<- & <- & hA2 & hB2).
-    eauto.
-Qed.
-
 (** Lemma 4.6 (subject reduction for weak head reduction), for one step; the typing of
   the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
@@ -439,6 +323,101 @@ Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t ≡ t' : T.
 Proof.
   intros ht h. eapply pred_beta_conv. 1: eassumption. apply red_w_pred_beta. assumption.
+Qed.
+
+(** Composition of conversions between annotations, the second one in the context
+  extended with the intermediate annotation. *)
+Lemma conv_annot_trans Γ i j A B A1 B1 A2 B2 :
+  Γ ⊢< lsucc i > A ≡ A1 : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+  Γ ⊢< lsucc i > A1 ≡ A2 : Sort i →
+  Γ ,, (i , A1) ⊢< lsucc j > B1 ≡ B2 : Sort j →
+  Γ ⊢< lsucc i > A ≡ A2 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B2 : Sort j.
+Proof.
+  intros hA hB hA' hB'. split. 1: (eapply conv_trans ; eassumption).
+  eapply conv_trans. 1: eassumption.
+  eapply conv_in_ctx_conv. 2: exact hB'.
+  econstructor. 2: (apply conv_sym ; assumption).
+  apply ctx_conv_refl. eapply validity_ty_ctx. eapply validity_conv_left. exact hA.
+Qed.
+
+(** ** Eliminations of iterated expansions (Lemma 7.3)
+
+  A well-typed application of an iterated expansion reduces by weak head reduction to
+  an application of the expanded term, with annotations convertible to the original
+  ones: by typing and Hypothesis 2.9, each element of the list is a Π-type whose
+  components are convertible to the annotations, and the redex it creates is
+  contracted by one step at the root. Elements of the list that are not negative
+  canonical types do not expand. Similarly for projections and Σ-types. *)
+
+Ltac etas_absurd h :=
+  apply type_inv in h ; inversion h ; subst ;
+  match goal with e : _ ⊢< _ > _ ≡ _ : _ |- _ => inj e end.
+
+Lemma app_etas_w Γ l i j A B H X u T :
+  Γ ⊢< l > app i j A B (etas H X) u : T →
+  ∃ A' B', app i j A B (etas H X) u →w* app i j A' B' X u ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j.
+Proof.
+  induction H as [| h H ih] in A, B, l, T |- *. all: intros ht.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    exists A, B. split. 1: apply rt_refl. split. all: apply conv_refl. all: assumption.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    destruct h. all: cbn [etas eta_exp] in *.
+    all: try solve [ eapply ih ; eassumption ].
+    all: try solve [ exfalso ; etas_absurd t_Wt ].
+    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA1 & hB1 & _).
+    assert (hr : app i j A B (lam i j h1 h2 (app i j (S ⋅ h1) (up_ren S ⋅ h2) (S ⋅ etas H X) (var 0))) u
+      →w app i j h1 h2 (etas H X) u).
+    { eapply red_w_eq. 1: constructor. rasimpl. rewrite subst_var0_shift. reflexivity. }
+    pose proof (validity_conv_right _ _ _ _ _ (red_w_conv _ _ _ _ _ ht hr)) as hr'.
+    destruct (ih _ _ _ _ hr') as (A' & B' & hr2 & hA' & hB').
+    exists A', B'. split. 1: (eapply rt_trans ; [ apply rt_step ; exact hr | exact hr2 ]).
+    eapply conv_annot_trans. all: eassumption.
+Qed.
+
+Lemma pi1_etas_w Γ l i j A B H X T :
+  Γ ⊢< l > pi1 i j A B (etas H X) : T →
+  ∃ A' B', pi1 i j A B (etas H X) →w* pi1 i j A' B' X ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j.
+Proof.
+  induction H as [| h H ih] in A, B, l, T |- *. all: intros ht.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    exists A, B. split. 1: apply rt_refl. split. all: apply conv_refl. all: assumption.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    destruct h. all: cbn [etas eta_exp] in *.
+    all: try solve [ eapply ih ; eassumption ].
+    all: try solve [ exfalso ; etas_absurd t_Wt ].
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA1 & hB1 & _).
+    assert (hr : pi1 i j A B (pair i j h1 h2 (pi1 i j h1 h2 (etas H X)) (pi2 i j h1 h2 (etas H X)))
+      →w pi1 i j h1 h2 (etas H X)).
+    { constructor. }
+    pose proof (validity_conv_right _ _ _ _ _ (red_w_conv _ _ _ _ _ ht hr)) as hr'.
+    destruct (ih _ _ _ _ hr') as (A' & B' & hr2 & hA' & hB').
+    exists A', B'. split. 1: (eapply rt_trans ; [ apply rt_step ; exact hr | exact hr2 ]).
+    eapply conv_annot_trans. all: eassumption.
+Qed.
+
+Lemma pi2_etas_w Γ l i j A B H X T :
+  Γ ⊢< l > pi2 i j A B (etas H X) : T →
+  ∃ A' B', pi2 i j A B (etas H X) →w* pi2 i j A' B' X ∧
+    Γ ⊢< lsucc i > A ≡ A' : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j.
+Proof.
+  induction H as [| h H ih] in A, B, l, T |- *. all: intros ht.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    exists A, B. split. 1: apply rt_refl. split. all: apply conv_refl. all: assumption.
+  - pose proof ht as ht'. apply type_inv in ht'. inversion ht'. subst.
+    destruct h. all: cbn [etas eta_exp] in *.
+    all: try solve [ eapply ih ; eassumption ].
+    all: try solve [ exfalso ; etas_absurd t_Wt ].
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA1 & hB1 & _).
+    assert (hr : pi2 i j A B (pair i j h1 h2 (pi1 i j h1 h2 (etas H X)) (pi2 i j h1 h2 (etas H X)))
+      →w pi2 i j h1 h2 (etas H X)).
+    { constructor. }
+    pose proof (validity_conv_right _ _ _ _ _ (red_w_conv _ _ _ _ _ ht hr)) as hr'.
+    destruct (ih _ _ _ _ hr') as (A' & B' & hr2 & hA' & hB').
+    exists A', B'. split. 1: (eapply rt_trans ; [ apply rt_step ; exact hr | exact hr2 ]).
+    eapply conv_annot_trans. all: eassumption.
 Qed.
 
 Lemma nat_refl Γ :
@@ -463,7 +442,7 @@ Proof.
     destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ hlam) as (<- & <- & hAA & hBB & hs).
     destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
     destruct (pc_lam_inv _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & t1 & -> & _ & _ & ht1 & _ & _).
-    destruct (app_etas_w_conv _ _ _ _ _ _ _ _ (lam i j A'' B'' t1) u1 hHs hA1 hB1) as (A2 & B2 & hr & _ & _).
+    destruct (app_etas_w _ _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & _ & _).
     exists (t1 <[ u1 .. ]). split.
     + eapply rt_trans. 1: exact hr. apply rt_step. constructor.
     + eapply peta_conv_ty_sym. 2: eassumption.
@@ -480,7 +459,7 @@ Proof.
     destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & _ & _).
     destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
     destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & a1 & b1 & -> & _ & _ & ha1 & _ & _ & _).
-    destruct (pi1_etas_w_conv _ _ _ _ _ _ _ _ (pair i j A'' B'' a1 b1) hHs hA1 hB1) as (A2 & B2 & hr & _ & _).
+    destruct (pi1_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & _ & _).
     exists a1. split.
     + eapply rt_trans. 1: exact hr. apply rt_step. constructor.
     + eapply peta_conv_ty_sym. 2: eassumption.
@@ -492,7 +471,7 @@ Proof.
     destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & ha1t & _).
     destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
     destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & a1 & b1 & -> & _ & _ & _ & hb1 & _ & _).
-    destruct (pi2_etas_w_conv _ _ _ _ _ _ _ _ (pair i j A'' B'' a1 b1) hHs hA1 hB1) as (A2 & B2 & hr & _ & _).
+    destruct (pi2_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & _ & _).
     exists b1. split.
     + eapply rt_trans. 1: exact hr. apply rt_step. constructor.
     + eapply peta_conv_ty_sym. 2: exact hT2.
@@ -522,7 +501,8 @@ Proof.
     destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & u1 & -> & hA1 & hB1 & hv1 & hu1 & -> & hT).
     destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & -> & hHs & hc1).
     destruct (IHh _ _ _ hc1) as (c1' & hr1 & h1').
-    destruct (app_etas_w_conv _ _ _ _ _ _ _ _ c1 u1 hHs hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (app_etas_w _ _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (app i j A2 B2 c1' u1). split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, app i j A2 B2 x u1)). 2: assumption.
@@ -533,7 +513,8 @@ Proof.
     destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & -> & hT).
     destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & -> & hHs & hc1).
     destruct (IHh _ _ _ hc1) as (c1' & hr1 & h1').
-    destruct (pi1_etas_w_conv _ _ _ _ _ _ _ _ c1 hHs hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (pi1_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi1 i j A2 B2 c1'). split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi1 i j A2 B2 x)). 2: assumption.
@@ -544,7 +525,8 @@ Proof.
     destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & -> & hT).
     destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & -> & hHs & hc1).
     destruct (IHh _ _ _ hc1) as (c1' & hr1 & h1').
-    destruct (pi2_etas_w_conv _ _ _ _ _ _ _ _ c1 hHs hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (pi2_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi2 i j A2 B2 c1'). split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi2 i j A2 B2 x)). 2: assumption.
@@ -583,7 +565,8 @@ Proof.
     split. all: constructor.
   - destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & u1 & -> & hA1 & hB1 & hv1 & hu1 & _ & _).
     destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
-    destruct (app_etas_w_conv _ _ _ _ _ _ _ _ c1 u1 hH1 hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (app_etas_w _ _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (app i j A2 B2 S1 u1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, app i j A2 B2 x u1)). 2: assumption.
@@ -592,7 +575,8 @@ Proof.
       constructor. 1-3: assumption. eapply peta_conv_sound. eassumption.
   - destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & _ & _).
     destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
-    destruct (pi1_etas_w_conv _ _ _ _ _ _ _ _ c1 hH1 hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (pi1_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi1 i j A2 B2 S1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi1 i j A2 B2 x)). 2: assumption.
@@ -601,7 +585,8 @@ Proof.
       constructor. all: assumption.
   - destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & _ & _).
     destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
-    destruct (pi2_etas_w_conv _ _ _ _ _ _ _ _ c1 hH1 hA1 hB1) as (A2 & B2 & hr & hA2 & hB2).
+    destruct (pi2_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
+    destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi2 i j A2 B2 S1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi2 i j A2 B2 x)). 2: assumption.

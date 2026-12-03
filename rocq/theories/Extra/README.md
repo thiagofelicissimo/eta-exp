@@ -40,7 +40,7 @@ Line numbers refer to the current version of the files.
 | Complete developments and the triangle property | [`cd`](Diamond.v#L43), [`triangle`](Diamond.v#L71) |
 | Diamond property of `⇛β` | [`pred_beta_diamond`](Diamond.v#L122) |
 | Diamond property of `⇛η` | [`peta_diamond`](Diamond.v#L300) |
-| Commutation of `⇛β` and `⇛η` | [`commutation`](Commutation.v#L96) |
+| Commutation of `⇛β` and `⇛η` | [`commutation`](Commutation.v#L120) |
 | **Confluence of βη-reduction** | [`confluence`](Confluence.v#L29) |
 | **Church–Rosser**: convertible terms have a common βη-reduct | [`church_rosser`](Confluence.v#L69) |
 | *η-postponement* | |

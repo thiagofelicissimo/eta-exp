@@ -611,35 +611,4 @@ Proof.
   - rewrite etas_cons_intro in hu. 1: discriminate. assumption.
 Qed.
 
-Section EtaStar.
-
-Context `{HI : Injectivity}.
-
-
-Lemma neg_forms_pi Γ i j A B H :
-  neg_forms Γ (Pi i j A B) H →
-  Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j) →
-  Forall (λ h, ∃ i' j' A' B', h = Pi i' j' A' B') H.
-Proof.
-  intros hH hT. eapply Forall_impl. 2: exact hH.
-  intros h hh.
-  assert (hc : canonical_conv Γ (Pi i j A B) h).
-  { eapply neg_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
-  inversion hc. eauto.
-Qed.
-
-Lemma neg_forms_sigma Γ i j A B H :
-  neg_forms Γ (Sigma i j A B) H →
-  Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j) →
-  Forall (λ h, ∃ i' j' A' B', h = Sigma i' j' A' B') H.
-Proof.
-  intros hH hT. eapply Forall_impl. 2: exact hH.
-  intros h hh.
-  assert (hc : canonical_conv Γ (Sigma i j A B) h).
-  { eapply neg_canonical. 1: eassumption. 1: constructor. apply conv_refl. eassumption. }
-  inversion hc. eauto.
-Qed.
-
-End EtaStar.
-
 End Make.

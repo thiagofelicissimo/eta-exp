@@ -75,7 +75,7 @@ TABLE = [
   ('Weak head normal forms at non-negative types', [('KeyLemma.v', 'whnf_nonneg')]),
   ('Lemma 7.1 (head comparison of reducts)', [('KeyLemma.v', 'pbeta_spine_cmp'), ('KeyLemma.v', 'pbeta_head_cmp'), ('KeyLemma.v', 'pbeta_star_head_cmp'), ('KeyLemma.v', 'head_cmp_refl'), ('KeyLemma.v', 'peta_spine_cmp'), ('KeyLemma.v', 'peta_head_cmp')]),
   ('Lemma 7.2 (commutation of →w and ⇛β)', [('KeyLemma.v', 'w_pbeta'), ('KeyLemma.v', 'w_pbeta_star')]),
-  ('Lemma 7.3 (eliminations of iterated expansions)', [('KeyLemma.v', 'app_etas_w'), ('KeyLemma.v', 'pi1_etas_w'), ('KeyLemma.v', 'pi2_etas_w'), ('KeyLemma.v', 'app_etas_w_conv'), ('KeyLemma.v', 'pi1_etas_w_conv'), ('KeyLemma.v', 'pi2_etas_w_conv')]),
+  ('Lemma 7.3 (eliminations of iterated expansions)', [('KeyLemma.v', 'app_etas_w'), ('KeyLemma.v', 'pi1_etas_w'), ('KeyLemma.v', 'pi2_etas_w')]),
   ('Lemma 7.4 (commutation of →w with congruence steps of ⇛η)', [('KeyLemma.v', 'peta_w')]),
   ('Lemma 7.6 (expansions of spines)', [('KeyLemma.v', 'spine_expansions')]),
   ('Lemma 7.7 (commutation, to weak head normal forms)', [('KeyLemma.v', 'w_eta_comm')]),
