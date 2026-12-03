@@ -1654,41 +1654,41 @@ The only new situation, compared with \cref{sec:w-eta}, is when the weak head st
   By \cref{lem:peta-inversion}, the abstraction is $\etaexp{\overline{\mu}}{c}$ with $\Gamma \vdash t \Redec c$ at type $\Pit{i}{j}{x}{A}{B}$. If $\overline{\mu}$ is empty, the step is a congruence step, so $t = \lam{i}{j}{x}{A''}{B''}{m}$ with $m \Rede u$, and $t$ contracts: $\app{i}{j}{x}{A}{B}{t}{q} \red_{\mathsf{w}} m[q/x]$, with $\Gamma \vdash_j m[q/x] \Rede u[q_1/x] : B[q/x]$ by \cref{lem:peta-subst} and the conversion rule. Otherwise, $\overline{\mu} = \mu\,\overline{\mu}_0$, and by typing and \cref{hyp:injectivity}, $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$ with $A_\mu$ and $B_\mu$ convertible to $A$ and $B$, so that $u = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c}$. Then $t$ does not move: by \cref{lem:stacking}, $\Gamma \vdash t \Rede \etaexp{\overline{\mu}_0}{c}$ at type $\Pit{i}{j}{x}{A}{B}$, so $\app{i}{j}{x}{A}{B}{t}{q} \Rede \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{q_1} = u[q_1/x]$ by the congruence rule, whose premises for the annotations are conversions. Pairs are similar: either $t$ is a pair, and $\proj{k}{i}{j}{x}{A}{B}{t}$ contracts to its $k$-th component, or $a_k = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}$, and $\proj{k}{i}{j}{x}{A}{B}{t}$ does not move.
 \end{proof}
 
-\begin{lemma}[Postponement of congruence steps of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Redec a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
+\begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
       t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'
     \end{tikzcd}
   \]
 \end{lemma}
 \begin{proof}
-  By induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since $\Gamma \vdash_l t \Redec a : T$, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$.
+  Since $a$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so the step $\Gamma \vdash_l t \Rede a : T$ is a congruence step, by \cref{lem:peta-inversion}. We proceed by induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since $\Gamma \vdash_l t \Redec a : T$, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$.
   \begin{itemize}
     \item Case $a = \app{i}{j}{x}{A_1}{B_1}{(\lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1})}{q_1}$ and $a' = m_1[q_1/x]$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede \lam{i_1}{j_1}{x}{A_1'}{B_1'}{m_1} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$, and $T$ is convertible to $B[q/x]$. By \cref{lem:peta-intro-w}, $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_j t' \Rede a' : B[q/x]$ for some $t'$, and we conclude by the conversion rule.
     \item Cases of the product $\beta$-redexes. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$, where $t_1$ expands to the pair of $a$, and we conclude by \cref{lem:peta-intro-w} and the conversion rule.
     \item Cases of the recursor $\beta$-redexes. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $n$ expands to $\zero$ or to $\suc\,n_1$ at type $\Nat$. By \cref{lem:peta-nat}, $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}.
-    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. Since $a_1$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so by \cref{lem:peta-inversion}, this step is a congruence step. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at this type, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$. The other eliminations are similar. \qedhere
+    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at this type, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$. The other eliminations are similar. \qedhere
   \end{itemize}
 \end{proof}
 
-As for \cref{lem:peta-w}, this lemma can be iterated along weak head reductions at a type which is not negative.
+Unlike \cref{lem:peta-w}, this lemma applies to all the steps of $\Rede$, so it can be iterated along weak head reductions at any type.
 
 \begin{corollary}[Postponement along weak head reductions]\label{cor:w-peta-star} \rocq{w_peta_star}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $\Gamma \vdash_l t \Redec a : T$. If $a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Redec a' : T$ for some $t'$.
+  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$. If $a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
-      t' \arrow[r, Rightarrow, dashed, "\eta^{\circ}"'] & a'
+      t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
+      t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'
     \end{tikzcd}
   \]
 \end{corollary}
 \begin{proof}
-  By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:w-peta} for each step, whose resulting $\Rede$-step at type $T$ is a congruence step, by \cref{lem:peta-inversion}.
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:w-peta} for each step.
 \end{proof}
 
-Applied to a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, this gives $t \red_{\mathsf{w}}^* t'$ with $\Gamma \vdash_l t' \Redec s : T$, and it remains to compare $t'$ with $s$.
+Applied to a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, this gives $t \red_{\mathsf{w}}^* t'$ with $\Gamma \vdash_l t' \Rede s : T$, and it remains to compare $t'$ with $s$.
 
 \begin{lemma}[Head comparison of $\eta$-expansions]\label{lem:head-cmp-peta} \rocq{peta_head_cmp}
   Assume \cref{hyp:injectivity}. If $T$ is non-negative, $w$ is a weak head normal form and $\Gamma \vdash_l v \Rede w : T$, then $\Gamma \vdash v \sim w$.
@@ -1710,7 +1710,7 @@ Like the key lemma, this fails at negative types, where $f \Rede \lambda x.\,f\,
   \]
 \end{lemma}
 \begin{proof}
-  Since $T$ is not negative, $\Gamma \vdash_l t \Redec a : T$, by \cref{lem:peta-inversion}. By \cref{cor:w-peta-star}, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Redec s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := t'$.
+  By \cref{cor:w-peta-star}, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := t'$.
 \end{proof}
 
 Like the key lemma, this fails at negative types.

@@ -857,8 +857,8 @@ Proof.
     apply peta_stack_r. 2: assumption. apply pcong_peta. assumption.
 Qed.
 
-(** Lemma 7.12 *)
-Lemma w_peta Γ l v a a' T :
+(** Lemma 7.12, for a congruence step; the general case follows below. *)
+Lemma w_peta_cong Γ l v a a' T :
   a →w a' →
   pcong Γ l v a T →
   ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η a' : T.
@@ -945,19 +945,28 @@ Proof.
         eapply red_w_refl_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Corollary 7.13: at a non-negative type, postponement along a weak head reduction,
-  with congruence steps of [⇛η] on both sides. *)
-Lemma w_peta_star Γ l T t a a' :
-  (∀ h, ¬ neg Γ T h) →
-  a →w* a' →
-  pcong Γ l t a T →
-  ∃ t', t →w* t' ∧ pcong Γ l t' a' T.
+(** Lemma 7.12: a term with a [→w]-step is not an introduction, so every step of
+  [⇛η] towards it is a congruence step. *)
+Lemma w_peta Γ l v a a' T :
+  a →w a' →
+  Γ ⊢< l > v ⇛η a : T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η a' : T.
 Proof.
-  intros hT h. apply clos_rt_rt1n_iff in h.
+  intros h hva. eapply w_peta_cong. 1: exact h.
+  exact (peta_nointro _ _ _ _ _ hva (red_w_is_intro _ _ h)).
+Qed.
+
+(** Corollary 7.13: postponement along a weak head reduction. *)
+Lemma w_peta_star Γ l T t a a' :
+  a →w* a' →
+  Γ ⊢< l > t ⇛η a : T →
+  ∃ t', t →w* t' ∧ Γ ⊢< l > t' ⇛η a' : T.
+Proof.
+  intros h. apply clos_rt_rt1n_iff in h.
   induction h as [a | a a1 a' h1 _ ih] in t |- *. all: intros ht.
   - exists t. split. 1: apply rt_refl. assumption.
   - destruct (w_peta _ _ _ _ _ _ h1 ht) as (t1 & htt1 & ht1).
-    destruct (ih _ (peta_nonneg_pcong _ _ _ _ _ hT ht1)) as (t' & ht1t' & ht').
+    destruct (ih _ ht1) as (t' & ht1t' & ht').
     exists t'. split. 2: assumption.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
@@ -971,8 +980,8 @@ Lemma w_eta_post Γ l T t a s :
   ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s' ∼ s.
 Proof.
   intros hT hs hta h.
-  destruct (w_peta_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hta)) as (t' & htt' & ht's).
-  pose proof (peta_head_cmp _ _ _ _ _ hT hs (pcong_peta _ _ _ _ _ ht's)) as c.
+  destruct (w_peta_star _ _ _ _ _ _ h hta) as (t' & htt' & ht's).
+  pose proof (peta_head_cmp _ _ _ _ _ hT hs ht's) as c.
   exists t'. split. 1: assumption. split. 2: assumption.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.

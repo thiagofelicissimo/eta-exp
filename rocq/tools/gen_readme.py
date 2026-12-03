@@ -83,7 +83,7 @@ TABLE = [
   ('Lemma 7.9 (expansions of spines)', [('KeyLemma.v', 'spine_expansions')]),
   ('Lemma 7.10 (transport across forward η-steps)', [('KeyLemma.v', 'w_eta_comm')]),
   ('Lemma 7.11 (eliminations of expansions of introductions)', [('KeyLemma.v', 'peta_lam_w'), ('KeyLemma.v', 'peta_pair_pi1_w'), ('KeyLemma.v', 'peta_pair_pi2_w')]),
-  ('Lemma 7.12 (postponement of congruence steps of ⇛η after →w)', [('KeyLemma.v', 'pc_app_inv_r'), ('KeyLemma.v', 'w_peta')]),
+  ('Lemma 7.12 (postponement of ⇛η after →w)', [('KeyLemma.v', 'pc_app_inv_r'), ('KeyLemma.v', 'w_peta_cong'), ('KeyLemma.v', 'w_peta')]),
   ('Corollary 7.13 (postponement along weak head reductions)', [('KeyLemma.v', 'w_peta_star')]),
   ('Lemma 7.14 (head comparison of η-expansions)', [('KeyLemma.v', 'peta_spine_cmp'), ('KeyLemma.v', 'peta_head_cmp')]),
   ('Lemma 7.15 (transport across backward η-steps)', [('KeyLemma.v', 'w_eta_post')]),
