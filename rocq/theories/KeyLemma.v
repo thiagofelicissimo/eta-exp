@@ -261,34 +261,6 @@ Proof.
   all: first [ eapply IHhS ; eassumption | eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** Lemmas 7.9(1) and 7.14(1): a congruence step of [⇛η] from or towards a canonical type,
-  [zero] or a successor relates the two terms by head comparison. *)
-Lemma pcong_head_cmp_l Γ l w u T :
-  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
-  pcong Γ l w u T →
-  Γ ⊢ w ∼ u.
-Proof.
-  intros hw h. destruct hw as [hC | [-> | (m & ->)]].
-  1: destruct hC.
-  all: inversion h ; subst.
-  all: first [ apply hc_can ; econstructor | econstructor ].
-  all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
-Qed.
-
-Lemma pcong_head_cmp_r Γ l v w T :
-  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
-  pcong Γ l v w T →
-  Γ ⊢ v ∼ w.
-Proof.
-  intros hw h. destruct hw as [hC | [-> | (m & ->)]].
-  1: destruct hC.
-  all: inversion h ; subst.
-  all: first [ apply hc_can ; econstructor | econstructor ].
-  all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
-Qed.
-
-(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.10) *)
-
 (** At a non-negative type, every step of [⇛η] is given by a congruence rule followed by
   conversions. *)
 Lemma peta_nonneg_pcong Γ l T t u :
@@ -301,6 +273,38 @@ Proof.
   - assumption.
   - exfalso. eapply hT. exact hh.
 Qed.
+
+(** Lemmas 7.9(1) and 7.14(1): at a non-negative type, a step of [⇛η] from or towards a canonical type,
+  [zero] or a successor relates the two terms by head comparison. *)
+Lemma peta_head_cmp_l Γ l w u T :
+  (∀ h, ¬ neg Γ T h) →
+  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
+  Γ ⊢< l > w ⇛η u : T →
+  Γ ⊢ w ∼ u.
+Proof.
+  intros hT hw h. apply (peta_nonneg_pcong _ _ _ _ _ hT) in h. destruct hw as [hC | [-> | (m & ->)]].
+  1: destruct hC.
+  all: inversion h ; subst.
+  all: first [ apply hc_can ; econstructor | econstructor ].
+  all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
+Qed.
+
+Lemma peta_head_cmp_r Γ l v w T :
+  (∀ h, ¬ neg Γ T h) →
+  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
+  Γ ⊢< l > v ⇛η w : T →
+  Γ ⊢ v ∼ w.
+Proof.
+  intros hT hw h. apply (peta_nonneg_pcong _ _ _ _ _ hT) in h. destruct hw as [hC | [-> | (m & ->)]].
+  1: destruct hC.
+  all: inversion h ; subst.
+  all: first [ apply hc_can ; econstructor | econstructor ].
+  all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
+Qed.
+
+(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.10) *)
+
+
 
 Lemma peta_nonneg_shape Γ l T t u s :
   (∀ h, ¬ neg Γ T h) →
@@ -604,19 +608,18 @@ Proof.
       constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
-(** Corollary 7.8: at a non-negative type, commutation along a weak head reduction,
-  with congruence steps of [⇛η] on both sides. *)
+(** Corollary 7.8: at a non-negative type, commutation along a weak head reduction. *)
 Lemma peta_w_star Γ l T a a' c :
   (∀ h, ¬ neg Γ T h) →
   a →w* a' →
-  pcong Γ l a c T →
-  ∃ c', c →w* c' ∧ pcong Γ l a' c' T.
+  Γ ⊢< l > a ⇛η c : T →
+  ∃ c', c →w* c' ∧ Γ ⊢< l > a' ⇛η c' : T.
 Proof.
   intros hT h. apply clos_rt_rt1n_iff in h.
   induction h as [a | a a1 a' h1 _ ih] in c |- *. all: intros hc.
   - exists c. split. 1: apply rt_refl. assumption.
-  - destruct (peta_w _ _ _ _ _ _ h1 hc) as (c1 & hcc1 & hc1).
-    destruct (ih _ (peta_nonneg_pcong _ _ _ _ _ hT hc1)) as (c' & hc1c' & hc').
+  - destruct (peta_w _ _ _ _ _ _ h1 (peta_nonneg_pcong _ _ _ _ _ hT hc)) as (c1 & hcc1 & hc1).
+    destruct (ih _ hc1) as (c' & hc1c' & hc').
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
@@ -629,15 +632,14 @@ Lemma w_eta_comm Γ l T a t s :
   ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
 Proof.
   intros hT hs hat h.
-  destruct (peta_w_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hat)) as (c & htc & hsc).
+  destruct (peta_w_star _ _ _ _ _ _ hT h hat) as (c & htc & hsc').
   enough (hgoal : ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s').
   { destruct hgoal as (s' & hcs' & hs' & hss'). exists s'. split. 2: auto.
     eapply rt_trans. all: eassumption. }
-  pose proof (pcong_peta _ _ _ _ _ hsc) as hsc'.
   pose proof (peta_typing_l _ _ _ _ _ hsc') as hst.
   destruct (whnf_nonneg _ _ _ _ hT hst hs) as [hC | [-> | [(m & ->) | hsp]]].
   1-3: (exists c ; split ; [ apply rt_refl | ] ;
-        assert (hcmp : Γ ⊢ _ ∼ c) by (eapply pcong_head_cmp_l ; [ | exact hsc ] ; eauto) ;
+        assert (hcmp : Γ ⊢ _ ∼ c) by (eapply peta_head_cmp_l ; [ exact hT | | exact hsc' ] ; eauto) ;
         split ; [ exact (proj2 (head_cmp_whnf _ _ _ hcmp)) | exact hcmp ]).
   - destruct (spine_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
     destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
@@ -983,7 +985,7 @@ Proof.
   assert (c : Γ ⊢ t' ∼ s).
   { destruct (whnf_nonneg _ _ _ _ hT (peta_typing_r _ _ _ _ _ ht's) hs) as [hC | [-> | [(m & ->) | hsp]]].
     4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
-    all: eapply pcong_head_cmp_r ; [ | exact (peta_nonneg_pcong _ _ _ _ _ hT ht's) ] ; eauto. }
+    all: eapply peta_head_cmp_r ; [ exact hT | | exact ht's ] ; eauto. }
   exists t'. split. 1: assumption. split. 2: assumption.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
