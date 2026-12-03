@@ -884,15 +884,15 @@ For instance, the rules for variables, applications, abstractions and successors
 and the rules for constructors without arguments, such as $\Gamma \vdash \zero \sim \zero$, have no premises. As for long normal forms and neutral forms (\cref{def:long-nf}), spine comparison relates spines, and head comparison relates weak head normal forms.
 Spine comparison thus relates spines with the same head variable and the same eliminations, whose principal arguments are related by spine comparison, and whose other immediate subterms are convertible; it is the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, except that it carries no type: the types at which the subterms are converted are given by the annotations. Head comparison relates spines by spine comparison, canonical types by componentwise conversion (\cref{def:canonical-conv}), and introductions with the same constructor and levels and convertible immediate subterms. In particular, if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$, since canonical types are not spines.
 
-\begin{lemma}[Basic properties of spine and head comparison]\label{lem:spine-cmp-basic} \rocq{head_cmp_whnf,head_cmp_sym,head_cmp_trans,spine_cmp_sound}~
+\begin{lemma}[Basic properties of spine and head comparison]\label{lem:spine-cmp-basic} \rocq{head_cmp_whnf,head_cmp_sym,head_cmp_trans,head_cmp_refl,spine_cmp_sound}~
   \begin{enumerate}
     \item If $\Gamma \vdash S \simne S'$, then $S$ and $S'$ are spines. If $\Gamma \vdash w \sim w'$, then $w$ and $w'$ are weak head normal forms with the same constructor and levels, $w$ is a spine if and only if $w'$ is, and in this case $\Gamma \vdash w \simne w'$.
-    \item Spine comparison and head comparison are symmetric and transitive.
+    \item Spine comparison and head comparison are symmetric and transitive. If $w$ is a weak head normal form and $\Gamma \vdash_l w : T$, then $\Gamma \vdash w \sim w$.
     \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \simne S'$, then $\Gamma \vdash_l S \equiv S' : T$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  For spine comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$. For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$, using the results for spine comparison in the case of the inclusion rule. In the case of the rule for canonical types, the arguments below apply to the conversions of \cref{def:canonical-conv}. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
+  For spine comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$. For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$, using the results for spine comparison in the case of the inclusion rule. In the case of the rule for canonical types, the arguments below apply to the conversions of \cref{def:canonical-conv}. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. Reflexivity follows from the inversion of typing and the reflexivity of conversion, by induction on $w$ if it is a spine. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
 \end{proof}
 
 \subsection{The key lemma}\label{sec:key}
@@ -1497,8 +1497,6 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
   Consider first a single step $w \Redb w'$. It is given by a congruence rule, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms. In general, we proceed by induction on the number of steps: after a step, $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and it is well typed by \cref{lem:pbeta-sr}, so we conclude by transitivity (\cref{lem:spine-cmp-basic}(2)).
 \end{proof}
 
-In particular, by reflexivity of $\Redb$, $\Gamma \vdash w \sim w$ for every well-typed weak head normal form $w$.
-
 \begin{lemma}[Factorisation, to weak head normal forms]\label{lem:w-fact-whnf} \rocq{w_factorisation_whnf}
   Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
   \[
@@ -1697,7 +1695,7 @@ We can now prove the key lemma, which we recall.
 \begin{proof}
   Since weak head normal forms have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some weak head normal form $s$ with $\Gamma \vdash s \sim w$.
   By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
-  If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:head-cmp-pbeta}.
+  If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:spine-cmp-basic}(2).
   Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
   \[
     \begin{tikzcd}[column sep=8em, row sep=3.6em]

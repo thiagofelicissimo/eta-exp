@@ -325,4 +325,29 @@ Proof.
   - constructor. eapply conv_trans. all: eassumption.
 Qed.
 
+(** Spine comparison and head comparison are reflexive on well-typed terms. *)
+Lemma spine_cmp_refl Γ l t T :
+  spine t →
+  Γ ⊢< l > t : T →
+  Γ ⊢ t ∼ne t.
+Proof.
+  intros hs. induction hs in l, T |- *. all: intros ht.
+  all: apply type_inv in ht. all: inversion ht. all: subst.
+  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  all: constructor. all: eauto using conv_refl.
+Qed.
+
+Lemma head_cmp_refl Γ l t T :
+  whnf t →
+  Γ ⊢< l > t : T →
+  Γ ⊢ t ∼ t.
+Proof.
+  intros hw. destruct hw as [C hC | | | | | | t hs].
+  7:{ intros ht. apply hc_ne. eapply spine_cmp_refl. all: eassumption. }
+  1: (destruct hC ; intros ht ; apply type_inv in ht ; inversion ht ; subst ; apply hc_can).
+  all: try (intros ht ; apply type_inv in ht ; inversion ht ; subst).
+  all: constructor. all: eauto using conv_refl.
+Qed.
+
+
 End Make.

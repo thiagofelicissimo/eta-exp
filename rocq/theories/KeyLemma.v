@@ -248,14 +248,6 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-Lemma head_cmp_refl Γ l t T :
-  whnf t →
-  Γ ⊢< l > t : T →
-  Γ ⊢ t ∼ t.
-Proof.
-  intros hs ht. eapply pbeta_head_cmp. 1,2: eassumption. apply pred_beta_refl.
-Qed.
-
 (** Lemma 7.5. A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
