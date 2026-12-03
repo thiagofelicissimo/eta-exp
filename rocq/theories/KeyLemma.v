@@ -192,7 +192,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemmas 7.1, 7.8(1) and 7.12) *)
+(** ** Head comparison of reducts (Lemmas 7.1, 7.8 and 7.12) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
   spine t →
@@ -248,7 +248,7 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.12(2). A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
+(** The claim in the proof of Lemma 7.12: a step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
   Γ ⊢< l > v ⇛η S : T →
@@ -274,7 +274,7 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemmas 7.8(1) and 7.12(1): at a non-negative type, a step of [⇛η] from or towards a canonical type,
+(** The non-spine cases of Lemmas 7.8 and 7.12: at a non-negative type, a step of [⇛η] from or towards a canonical type,
   [zero] or a successor relates the two terms by head comparison. *)
 Lemma peta_head_cmp_l Γ l w u T :
   (∀ h, ¬ neg Γ T h) →
@@ -555,7 +555,7 @@ Proof.
         eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.8(2) *)
+(** The claim in the proof of Lemma 7.8, for any step from a spine. *)
 Lemma spine_expansions Γ k S u U :
   spine S →
   Γ ⊢< k > S ⇛η u : U →
@@ -623,19 +623,14 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.9 (transport across forward η-steps) *)
-Lemma w_eta_comm Γ l T a t s :
+(** Lemma 7.8 (expansions of weak head normal forms) *)
+Lemma peta_whnf_expansions Γ l T s c :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
-  Γ ⊢< l > a ⇛η t : T →
-  a →w* s →
-  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  Γ ⊢< l > s ⇛η c : T →
+  ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
 Proof.
-  intros hT hs hat h.
-  destruct (peta_w_star _ _ _ _ _ _ hT h hat) as (c & htc & hsc').
-  enough (hgoal : ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s').
-  { destruct hgoal as (s' & hcs' & hs' & hss'). exists s'. split. 2: auto.
-    eapply rt_trans. all: eassumption. }
+  intros hT hs hsc'.
   pose proof (peta_typing_l _ _ _ _ _ hsc') as hst.
   destruct (whnf_nonneg _ _ _ _ hT hst hs) as [hC | [-> | [(m & ->) | hsp]]].
   1-3: (exists c ; split ; [ apply rt_refl | ] ;
@@ -645,6 +640,20 @@ Proof.
     destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
     exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
     apply hc_ne. assumption.
+Qed.
+
+(** Lemma 7.9 (transport across forward η-steps) *)
+Lemma w_eta_comm Γ l T a t s :
+  (∀ h, ¬ neg Γ T h) →
+  whnf s →
+  Γ ⊢< l > a ⇛η t : T →
+  a →w* s →
+  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+Proof.
+  intros hT hs hat h.
+  destruct (peta_w_star _ _ _ _ _ _ hT h hat) as (c & htc & hsc).
+  destruct (peta_whnf_expansions _ _ _ _ _ hT hs hsc) as (s' & hcs' & hs' & hss').
+  exists s'. split. 2: auto. eapply rt_trans. all: eassumption.
 Qed.
 
 (** ** Postponement of parallel η-expansion (Lemmas 7.10 to 7.13) *)
@@ -972,6 +981,19 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
+(** Lemma 7.12 (expansions to weak head normal forms) *)
+Lemma peta_whnf_head_cmp Γ l T t s :
+  (∀ h, ¬ neg Γ T h) →
+  whnf s →
+  Γ ⊢< l > t ⇛η s : T →
+  Γ ⊢ t ∼ s.
+Proof.
+  intros hT hs ht.
+  destruct (whnf_nonneg _ _ _ _ hT (peta_typing_r _ _ _ _ _ ht) hs) as [hC | [-> | [(m & ->) | hsp]]].
+  4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
+  all: eapply peta_head_cmp_r ; [ exact hT | | exact ht ] ; eauto.
+Qed.
+
 (** Lemma 7.13 (transport across backward η-steps) *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
@@ -982,10 +1004,7 @@ Lemma w_eta_post Γ l T t a s :
 Proof.
   intros hT hs hta h.
   destruct (w_peta_star _ _ _ _ _ _ h hta) as (t' & htt' & ht's).
-  assert (c : Γ ⊢ t' ∼ s).
-  { destruct (whnf_nonneg _ _ _ _ hT (peta_typing_r _ _ _ _ _ ht's) hs) as [hC | [-> | [(m & ->) | hsp]]].
-    4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
-    all: eapply peta_head_cmp_r ; [ exact hT | | exact ht's ] ; eauto. }
+  pose proof (peta_whnf_head_cmp _ _ _ _ _ hT hs ht's) as c.
   exists t'. split. 1: assumption. split. 2: assumption.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
