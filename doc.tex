@@ -1062,30 +1062,6 @@ We orient the $\beta$-rules of conversion as usual, and the $\eta$-rules as expa
 Since $\eta$-expansion depends on types, it is a typed relation, while $\beta$-reduction is defined on raw terms.
 We directly define parallel versions of both relations, which reduce or expand several positions at once (\cref{def:pbeta,def:peta}). Their reflexive-transitive closures coincide with the ones of the usual relations contracting a single redex or performing a single expansion, which we do not use.
 
-\Cref{fig:deps} shows how the main results of \cref{sec:reduction,sec:w,sec:known-head} lead to the key lemma.
-
-\begin{figure}[t]
-  \centering
-  \newcommand{\dn}[2]{{\footnotesize\begin{tabular}{@{}c@{}}#2\\[-0.3ex](\cref{#1})\end{tabular}}}
-  \begin{tikzcd}[column sep=0.9em, row sep=2em, ampersand replacement=\&]
-    \& \& \& \dn{lem:known-head-whnf}{key lemma} \& \& \\
-    \dn{lem:conv-red}{conversion equals\\$\beta\eta$-equality} \arrow[urrr]
-    \& \dn{lem:w-fact-whnf}{factorisation} \arrow[urr]
-    \& \dn{lem:w-pbeta-whnf}{commutation\\with $\Redb$} \arrow[ur]
-    \& \& \dn{lem:w-eta-comm}{commutation\\with $\Rede$} \arrow[ul]
-    \& \dn{lem:w-eta-post}{postponement\\of $\Rede$} \arrow[ull] \\
-    \& \dn{prop:w-factorisation}{weak head\\factorisation} \arrow[u]
-    \& \dn{lem:w-pbeta}{one-step\\commutation} \arrow[u]
-    \& \dn{lem:spine-expansions}{expansions\\of spines} \arrow[ur]
-    \& \dn{lem:peta-w}{one-step\\commutation} \arrow[u]
-    \& \dn{lem:w-peta}{one-step\\postponement} \arrow[u] \\
-    \& \dn{lem:w-factorisation}{factorisation\\of $\Redb$} \arrow[u]
-    \& \& \& \dn{lem:w-etas}{eliminations\\of expansions} \arrow[u] \arrow[ul]
-    \& \dn{lem:peta-inversion}{inversion\\for $\Rede$} \arrow[u] \arrow[ul]
-  \end{tikzcd}
-  \caption{The main dependencies of the proof of the key lemma. Except for \cref{lem:conv-red}, the results on the second row give the four cases of its proof, for weak head reductions to weak head normal forms.}\label{fig:deps}
-\end{figure}
-
 \subsection{Parallel $\beta$-reduction}\label{sec:parallel-beta}
 
 \begin{definition}[Parallel $\beta$-reduction]\label{def:pbeta} \rocq{pred_beta}
