@@ -1548,19 +1548,6 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
 
 \subsection{Commutation with parallel $\eta$-expansion}\label{sec:w-eta}
 
-We first compare weak head normal forms with their $\eta$-expansions at non-negative types.
-Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
-
-\begin{lemma}[Head comparison of $\eta$-expansions]\label{lem:head-cmp-peta} \rocq{peta_head_cmp}
-  Assume \cref{hyp:injectivity}. If $T$ is non-negative, $w$ is a weak head normal form and $\Gamma \vdash_l v \Rede w : T$, then $\Gamma \vdash v \sim w$.
-\end{lemma}
-\begin{proof}
-  By \cref{lem:peta-inversion}, $w = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Redec c : T$. Since $T$ is not negative, $w$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = w$. Hence $v$ is built with the same constructor and levels as $w$, and its immediate subterms are related to the ones of $w$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $w$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim w$.
-  If $w$ is a spine, we show $\Gamma \vdash v \simne w$ by induction on $w$, for every type at which $\Gamma \vdash_l v \Rede w : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $w$, its principal argument is related to the one of $w$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $w$.
-\end{proof}
-
-Like the key lemma, this fails at negative types, where $f \Rede \lambda x.\,f\,x$.
-
 This commutation is the reason why the congruence rules of $\Rede$ compare annotations by conversion (\cref{def:peta}): the expansions of the principal argument of an elimination create redexes, and their contraction by weak head reduction replaces the annotations of the elimination by the components of a negative canonical type, which are only convertible to them. For instance, if $f$ has type $\Pi(x : A).\,B$ and $\Pi(x : A').\,B'$ is a canonical form of this type, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the application of the reduct is annotated with $A'$ and $B'$, instead of $A$ and $B$; it is nevertheless an expansion of the original application.
 In this example, the redex created by the expansion is contracted by one weak head step. In general, a principal argument can be expanded several times, and there is one such step for each expansion.
 
@@ -1603,13 +1590,29 @@ In this example, the redex created by the expansion is contracted by one weak he
   \end{itemize}
 \end{proof}
 
-At a type which is not negative, every step of $\Rede$ is a congruence step, by \cref{lem:peta-inversion}, so this lemma applies to all the $\eta$-steps between terms of such a type.
-
 \begin{remark}[Non-confusion is needed]\label{rem:peta-w-hyp}
   \Cref{lem:peta-w} uses \cref{hyp:injectivity} in the cases of the $\beta$-redexes, through \cref{lem:w-etas}, to know that the expansions of the principal argument are along canonical types of the same type former, and it fails without it. Leaving annotations and levels implicit, consider an extension of the type theory in which $\Pi(x : A).\,A \equiv \Unit$ for some type $A$, so that $\Pi(x : A).\,A$ is negative with canonical form $\Unit$, and let $\Gamma := y : A$. Then $\Gamma \vdash \lambda x.\,x \Rede \tunit : \Pi(x : A).\,A$ by the expansion rule along $\Unit$, so $\Gamma \vdash (\lambda x.\,x)\,y \Redec \tunit\,y : A$ by the congruence rule for applications. Now $(\lambda x.\,x)\,y \red_{\mathsf{w}} y$, but $\tunit\,y$ has no $\red_{\mathsf{w}}$-step, and $\Gamma \vdash y \Rede \tunit\,y : A$ does not hold: by \cref{lem:peta-inversion}, the $\Rede$-reducts of $y$ are $y$ and its expansions, which are abstractions, pairs or $\tunit$, but never applications.
 \end{remark}
 
-When the weak head reduction reaches a weak head normal form, the expansions of a canonical type, of $\zero$ or of a successor keep its constructor, but the expansions of a spine need not be spines, since its principal arguments can be expanded. They reduce to spines by weak head reduction, as in the example at the beginning of this section.
+At a type which is not negative, every step of $\Rede$ is a congruence step, by \cref{lem:peta-inversion}, so \cref{lem:peta-w} can be iterated along weak head reductions.
+
+\begin{corollary}[Commutation along weak head reductions]\label{cor:peta-w-star} \rocq{peta_w_star}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $\Gamma \vdash_l a \Redec c : T$. If $a \red_{\mathsf{w}}^* a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Redec c' : T$ for some $c'$.
+  \[
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      a \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, "\mathsf{w}^*"'] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
+      a' \arrow[r, Rightarrow, dashed, "\eta^{\circ}"'] & c'
+    \end{tikzcd}
+  \]
+\end{corollary}
+\begin{proof}
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:peta-w} for each step, whose resulting $\Rede$-step at type $T$ is a congruence step, by \cref{lem:peta-inversion}.
+\end{proof}
+
+Applied to a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, this gives $c \red_{\mathsf{w}}^* c'$ with $\Gamma \vdash_l s \Redec c' : T$, and it remains to reduce $c'$ to a weak head normal form related to $s$ by head comparison.
+Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine: by inversion of typing, abstractions, pairs and $\tunitl{l}$ have types convertible to a $\Pi$-type, a $\Sigma$-type or $\Unitl{l}$, which are negative.
+If $s$ is a canonical type, $\zero$ or a successor, this is immediate: since $\Gamma \vdash_l s \Redec c' : T$, $c'$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), so that $c'$ is a weak head normal form with $\Gamma \vdash s \sim c'$.
+If $s$ is a spine, however, its principal arguments may have negative types and be expanded at the root, so that $c'$ need not be a spine. It reduces to a spine by weak head reduction, as in the example at the beginning of this section.
 
 \begin{lemma}[Expansions of spines]\label{lem:spine-expansions} \rocq{spine_expansions}
   Assume \cref{hyp:injectivity}. If $S$ is a spine and $\Gamma \vdash_k S \Rede u : U$, then $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$ and $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash S \simne S'$.
@@ -1618,8 +1621,6 @@ When the weak head reduction reaches a weak head normal form, the expansions of 
   By induction on $S$, generalising over $u$ and $U$. By \cref{lem:peta-inversion}, $u = \etaexp{\overline{\nu}}{c}$ with $\negh{\Gamma}{U}{\overline{\nu}}$, where $\Gamma \vdash_k S \Redec c : U$.
   If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the congruence rule and \cref{lem:peta-basic}(2). By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the congruence rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
 \end{proof}
-
-We now iterate \cref{lem:peta-w} along a weak head reduction to a weak head normal form.
 
 \begin{lemma}[Commutation, to weak head normal forms]\label{lem:w-eta-comm} \rocq{w_eta_comm}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l a \Rede b : T$ and $a \red_{\mathsf{w}}^* s$, then $b \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
@@ -1631,11 +1632,7 @@ We now iterate \cref{lem:peta-w} along a weak head reduction to a weak head norm
   \]
 \end{lemma}
 \begin{proof}
-  All the terms involved have type $T$ in $\Gamma$, by \cref{lem:peta-basic}(2) and \cref{lem:pbeta-sr}, since ${\red_{\mathsf{w}}} \subseteq {\Redb}$. Since $T$ is not negative, all the $\Rede$-steps at type $T$ are congruence steps (\cref{lem:peta-inversion}), so \cref{lem:peta-w} applies to them.
-  We proceed by induction on the length of $a \red_{\mathsf{w}}^* s$, generalising over $a$ and $b$.
-  If it is zero, then $a = s$. If $s$ is a canonical type, $\zero$ or a successor, then so is $b$, since $\Gamma \vdash_l s \Redec b : T$, and we take $s' := b$, with $\Gamma \vdash s \sim b$ by \cref{lem:head-cmp-peta}.
-  If $s$ is a spine, then by \cref{lem:spine-expansions}, $b \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash s \simne S'$, since $T$ is not negative, and we take $s' := S'$.
-  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:peta-w}, $b \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a_1 \Rede c' : T$ for some $c'$, and we conclude by the induction hypothesis applied to $a_1$ and $c'$.
+  Since $T$ is not negative, $\Gamma \vdash_l a \Redec b : T$, by \cref{lem:peta-inversion}. By \cref{cor:peta-w-star}, $b \red_{\mathsf{w}}^* c$ and $\Gamma \vdash_l s \Redec c : T$ for some $c$. If $s$ is a canonical type, $\zero$ or a successor, then $c$ is a weak head normal form with $\Gamma \vdash s \sim c$, as explained above, and we take $s' := c$. If $s$ is a spine, then by \cref{lem:spine-expansions}, $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash s \simne S'$, since the list of expansions at the root is empty for a congruence step, and we take $s' := S'$.
 \end{proof}
 
 Like the key lemma, this fails at negative types.
@@ -1667,7 +1664,32 @@ Conversely, a weak head step of an expanded term comes from at most one weak hea
   \end{itemize}
 \end{proof}
 
-As for \cref{lem:peta-w}, this lemma applies to all the $\eta$-steps between terms of a type which is not negative, and we iterate it along a weak head reduction to a weak head normal form.
+As for \cref{lem:peta-w}, this lemma can be iterated along weak head reductions at a type which is not negative.
+
+\begin{corollary}[Postponement along weak head reductions]\label{cor:w-peta-star} \rocq{w_peta_star}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $\Gamma \vdash_l t \Redec a : T$. If $a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Redec a' : T$ for some $t'$.
+  \[
+    \begin{tikzcd}[column sep=3em, row sep=2.4em]
+      t \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
+      t' \arrow[r, Rightarrow, dashed, "\eta^{\circ}"'] & a'
+    \end{tikzcd}
+  \]
+\end{corollary}
+\begin{proof}
+  By induction on the length of $a \red_{\mathsf{w}}^* a'$, using \cref{lem:w-peta} for each step, whose resulting $\Rede$-step at type $T$ is a congruence step, by \cref{lem:peta-inversion}.
+\end{proof}
+
+Applied to a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, this gives $t \red_{\mathsf{w}}^* t'$ with $\Gamma \vdash_l t' \Redec s : T$, and it remains to compare $t'$ with $s$.
+
+\begin{lemma}[Head comparison of $\eta$-expansions]\label{lem:head-cmp-peta} \rocq{peta_head_cmp}
+  Assume \cref{hyp:injectivity}. If $T$ is non-negative, $w$ is a weak head normal form and $\Gamma \vdash_l v \Rede w : T$, then $\Gamma \vdash v \sim w$.
+\end{lemma}
+\begin{proof}
+  By \cref{lem:peta-inversion}, $w = \etaexp{\overline{\nu}}{c}$, where $\Gamma \vdash_l v \Redec c : T$. Since $T$ is not negative, $w$ is a canonical type, $\zero$, a successor or a spine, so it is not an abstraction, a pair or $\tunitl{k}$, and $\overline{\nu}$ is empty, that is, $c = w$. Hence $v$ is built with the same constructor and levels as $w$, and its immediate subterms are related to the ones of $w$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), at the premises of $v$. If $w$ is a canonical type, $\zero$ or a successor, this gives $\Gamma \vdash v \sim w$.
+  If $w$ is a spine, we show $\Gamma \vdash v \simne w$ by induction on $w$, for every type at which $\Gamma \vdash_l v \Rede w : T$: as above, $\overline{\nu}$ is empty, since a spine is not an abstraction, a pair or $\tunitl{k}$, even if its type is negative, so $v$ is built with the same constructor and levels as $w$, its principal argument is related to the one of $w$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $w$.
+\end{proof}
+
+Like the key lemma, this fails at negative types, where $f \Rede \lambda x.\,f\,x$.
 
 \begin{lemma}[Postponement, to weak head normal forms]\label{lem:w-eta-post} \rocq{w_eta_post}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
@@ -1679,10 +1701,7 @@ As for \cref{lem:peta-w}, this lemma applies to all the $\eta$-steps between ter
   \]
 \end{lemma}
 \begin{proof}
-  As in the proof of \cref{lem:w-eta-comm}, all the terms involved have type $T$ in $\Gamma$, and \cref{lem:w-peta} applies to all the $\Rede$-steps at type $T$.
-  We proceed by induction on the length of $a \red_{\mathsf{w}}^* s$, generalising over $t$ and $a$.
-  If it is zero, then $a = s$, and $\Gamma \vdash t \sim s$ by \cref{lem:head-cmp-peta}, so that $t$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := t$.
-  Otherwise, $a \red_{\mathsf{w}} a_1 \red_{\mathsf{w}}^* s$. By \cref{lem:w-peta}, $t \red_{\mathsf{w}}^{=} t_1$ and $\Gamma \vdash_l t_1 \Rede a_1 : T$ for some $t_1$, and we conclude by the induction hypothesis applied to $t_1$ and $a_1$.
+  Since $T$ is not negative, $\Gamma \vdash_l t \Redec a : T$, by \cref{lem:peta-inversion}. By \cref{cor:w-peta-star}, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Redec s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := t'$.
 \end{proof}
 
 Like the key lemma, this fails at negative types.

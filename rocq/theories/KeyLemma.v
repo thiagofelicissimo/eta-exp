@@ -5,8 +5,8 @@
   (Lemma 4.4, the key lemma). The proof follows the conversion step by step: β-steps are handled by
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
-  (Lemmas 7.7 and 7.10) and by the postponement of [⇛η] after [→w] (Lemmas 7.11 and
-  7.12). *)
+  (Lemmas 7.6 and 7.10) and by the postponement of [⇛η] after [→w] (Lemmas 7.11 and
+  7.14). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -192,7 +192,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemmas 7.1 and 7.5) *)
+(** ** Head comparison of reducts (Lemmas 7.1 and 7.13) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
   spine t →
@@ -248,7 +248,7 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.5. A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
+(** Lemma 7.13. A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
   Γ ⊢< l > v ⇛η S : T →
@@ -280,7 +280,7 @@ Proof.
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** ** Commutation with parallel η-expansion (Lemmas 7.6 to 7.10) *)
+(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.10) *)
 
 (** At a non-negative type, every step of [⇛η] is given by a congruence rule followed by
   conversions. *)
@@ -334,7 +334,7 @@ Proof.
   apply ctx_conv_refl. eapply validity_ty_ctx. eapply validity_conv_left. exact hA.
 Qed.
 
-(** ** Eliminations of iterated expansions (Lemma 7.6)
+(** ** Eliminations of iterated expansions (Lemma 7.5)
 
   A well-typed application of an iterated expansion reduces by weak head reduction to
   an application of the expanded term, with annotations convertible to the original
@@ -420,7 +420,7 @@ Proof.
   intros hΓ. apply conv_refl. constructor. assumption.
 Qed.
 
-(** Lemma 7.7 *)
+(** Lemma 7.6 *)
 Lemma peta_w Γ l a a' c T :
   a →w a' →
   pcong Γ l a c T →
@@ -597,6 +597,22 @@ Proof.
       constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
+(** Corollary 7.8: at a non-negative type, commutation along a weak head reduction,
+  with congruence steps of [⇛η] on both sides. *)
+Lemma peta_w_star Γ l T a a' c :
+  (∀ h, ¬ neg Γ T h) →
+  a →w* a' →
+  pcong Γ l a c T →
+  ∃ c', c →w* c' ∧ pcong Γ l a' c' T.
+Proof.
+  intros hT h. apply clos_rt_rt1n_iff in h.
+  induction h as [a | a a1 a' h1 _ ih] in c |- *. all: intros hc.
+  - exists c. split. 1: apply rt_refl. assumption.
+  - destruct (peta_w _ _ _ _ _ _ h1 hc) as (c1 & hcc1 & hc1).
+    destruct (ih _ (peta_nonneg_pcong _ _ _ _ _ hT hc1)) as (c' & hc1c' & hc').
+    exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
+Qed.
+
 (** Lemma 7.10 *)
 Lemma w_eta_comm Γ l T a b s :
   (∀ h, ¬ neg Γ T h) →
@@ -605,31 +621,32 @@ Lemma w_eta_comm Γ l T a b s :
   a →w* s →
   ∃ s', b →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
 Proof.
-  intros hT hs hab h. apply clos_rt_rt1n_iff in h.
-  induction h as [a | a a1 s0 h1 _ ih] in b, hab, hs |- *.
-  - pose proof (peta_typing_l _ _ _ _ _ hab) as ha.
-    destruct (whnf_nonneg _ _ _ _ hT ha hs) as [hC | [-> | [(m & ->) | hsp]]].
-    + destruct (canonical_shape _ hC) as (sh & e).
-      pose proof (peta_nonneg_shape _ _ _ _ _ _ hT hab e) as e'.
-      assert (hb : whnf b) by (apply whnf_can ; eapply shape_canonical ; exact e').
-      exists b. split. 1: apply rt_refl. split. 1: assumption.
-      eapply peta_head_cmp. all: eassumption.
-    + pose proof (peta_zero_inv _ _ _ _ hab) as e. subst b.
-      exists zero. split. 1: apply rt_refl. split. 1: apply whnf_zero.
-      eapply peta_head_cmp. 1: eassumption. 1: apply whnf_zero. eassumption.
-    + destruct (peta_succ_inv _ _ _ _ _ hab) as (m' & -> & _).
-      exists (succ m'). split. 1: apply rt_refl. split. 1: apply whnf_succ.
-      eapply peta_head_cmp. 1: eassumption. 1: apply whnf_succ. eassumption.
-    + destruct (spine_expansions _ _ _ _ _ hsp hab) as (H & c & S' & -> & hH & hr & hS' & hc).
-      destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
-      exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
-      apply hc_ne. assumption.
-  - destruct (peta_w _ _ _ _ _ _ h1 (peta_nonneg_pcong _ _ _ _ _ hT hab)) as (c' & hbc & hc').
-    destruct (ih _ hs hc') as (s' & hs1 & hs2 & hs3).
-    exists s'. split. 2: auto. eapply rt_trans. all: eassumption.
+  intros hT hs hab h.
+  destruct (peta_w_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hab)) as (c & hbc & hsc).
+  enough (hgoal : ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s').
+  { destruct hgoal as (s' & hcs' & hs' & hss'). exists s'. split. 2: auto.
+    eapply rt_trans. all: eassumption. }
+  pose proof (pcong_peta _ _ _ _ _ hsc) as hsc'.
+  pose proof (peta_typing_l _ _ _ _ _ hsc') as hst.
+  destruct (whnf_nonneg _ _ _ _ hT hst hs) as [hC | [-> | [(m & ->) | hsp]]].
+  - destruct (canonical_shape _ hC) as (sh & e).
+    pose proof (peta_nonneg_shape _ _ _ _ _ _ hT hsc' e) as e'.
+    assert (hc : whnf c) by (apply whnf_can ; eapply shape_canonical ; exact e').
+    exists c. split. 1: apply rt_refl. split. 1: assumption.
+    eapply peta_head_cmp. all: eassumption.
+  - pose proof (peta_zero_inv _ _ _ _ hsc') as e. subst c.
+    exists zero. split. 1: apply rt_refl. split. 1: apply whnf_zero.
+    eapply peta_head_cmp. 1: eassumption. 1: apply whnf_zero. eassumption.
+  - destruct (peta_succ_inv _ _ _ _ _ hsc') as (m' & -> & _).
+    exists (succ m'). split. 1: apply rt_refl. split. 1: apply whnf_succ.
+    eapply peta_head_cmp. 1: eassumption. 1: apply whnf_succ. eassumption.
+  - destruct (spine_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
+    destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
+    exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
+    apply hc_ne. assumption.
 Qed.
 
-(** ** Postponement of parallel η-expansion (Lemmas 7.11 and 7.12) *)
+(** ** Postponement of parallel η-expansion (Lemmas 7.11 to 7.14) *)
 
 (** Inversion of [pcong] on the target. *)
 
@@ -891,7 +908,24 @@ Proof.
         eapply red_w_refl_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.12 *)
+(** Corollary 7.12: at a non-negative type, postponement along a weak head reduction,
+  with congruence steps of [⇛η] on both sides. *)
+Lemma w_peta_star Γ l T t a a' :
+  (∀ h, ¬ neg Γ T h) →
+  a →w* a' →
+  pcong Γ l t a T →
+  ∃ t', t →w* t' ∧ pcong Γ l t' a' T.
+Proof.
+  intros hT h. apply clos_rt_rt1n_iff in h.
+  induction h as [a | a a1 a' h1 _ ih] in t |- *. all: intros ht.
+  - exists t. split. 1: apply rt_refl. assumption.
+  - destruct (w_peta _ _ _ _ _ _ h1 ht) as (t1 & htt1 & ht1).
+    destruct (ih _ (peta_nonneg_pcong _ _ _ _ _ hT ht1)) as (t' & ht1t' & ht').
+    exists t'. split. 2: assumption.
+    eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
+Qed.
+
+(** Lemma 7.14 *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -899,15 +933,11 @@ Lemma w_eta_post Γ l T t a s :
   a →w* s →
   ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s' ∼ s.
 Proof.
-  intros hT hs hta h. apply clos_rt_rt1n_iff in h.
-  induction h as [a | a a1 s0 h1 _ ih] in t, hta, hs |- *.
-  - pose proof (peta_head_cmp _ _ _ _ _ hT hs hta) as c.
-    exists t. split. 1: apply rt_refl. split. 2: assumption.
-    exact (proj1 (head_cmp_whnf _ _ _ c)).
-  - destruct (w_peta _ _ _ _ _ _ h1 (peta_nonneg_pcong _ _ _ _ _ hT hta)) as (t1 & ht1 & ht1a).
-    destruct (ih _ hs ht1a) as (s' & hs1 & hs2 & hs3).
-    exists s'. split. 2: auto.
-    eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
+  intros hT hs hta h.
+  destruct (w_peta_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hta)) as (t' & htt' & ht's).
+  pose proof (peta_head_cmp _ _ _ _ _ hT hs (pcong_peta _ _ _ _ _ ht's)) as c.
+  exists t'. split. 1: assumption. split. 2: assumption.
+  exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
 
 (** Lemma 7.2 (factorisation, to weak head normal forms) *)
@@ -971,7 +1001,7 @@ Proof.
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
       + (* β-step from t to a: factorisation (Lemma 7.2) *)
         exact (w_factorisation_whnf _ _ _ _ _ _ hsa ht hb has).
-      + (* η-step from t to a: postponement (Lemma 7.12) *)
+      + (* η-step from t to a: postponement (Lemma 7.14) *)
         eapply w_eta_post. all: eassumption.
       + (* β-step from a to t: commutation with ⇛β (Lemma 7.4) *)
         destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & hs & c).
