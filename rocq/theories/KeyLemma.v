@@ -192,7 +192,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemmas 7.1 and 7.14) *)
+(** ** Head comparison of reducts (Lemmas 7.1, 7.9(1) and 7.14) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
   spine t →
@@ -248,7 +248,7 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.14. A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
+(** Lemma 7.14(2). A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
   Γ ⊢< l > v ⇛η S : T →
@@ -261,20 +261,27 @@ Proof.
   all: first [ eapply IHhS ; eassumption | eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** A step of [⇛η] towards a weak head normal form, at a non-negative type, is
-  related by head comparison. *)
-Lemma peta_head_cmp Γ l v w T :
-  (∀ h, ¬ neg Γ T h) →
-  whnf w →
-  Γ ⊢< l > v ⇛η w : T →
+(** Lemmas 7.9(1) and 7.14(1): a congruence step of [⇛η] from or towards a canonical type,
+  [zero] or a successor relates the two terms by head comparison. *)
+Lemma pcong_head_cmp_l Γ l w u T :
+  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
+  pcong Γ l w u T →
+  Γ ⊢ w ∼ u.
+Proof.
+  intros hw h. destruct hw as [hC | [-> | (m & ->)]].
+  1: destruct hC.
+  all: inversion h ; subst.
+  all: first [ apply hc_can ; econstructor | econstructor ].
+  all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
+Qed.
+
+Lemma pcong_head_cmp_r Γ l v w T :
+  canonical w ∨ w = zero ∨ (∃ m, w = succ m) →
+  pcong Γ l v w T →
   Γ ⊢ v ∼ w.
 Proof.
-  intros hT hw h.
-  assert (hwt : Γ ⊢< l > w : T) by (eapply peta_typing_r ; eassumption).
-  destruct (whnf_nonneg _ _ _ _ hT hwt hw) as [hC | [-> | [(u & ->) | hsp]]].
-  4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
+  intros hw h. destruct hw as [hC | [-> | (m & ->)]].
   1: destruct hC.
-  all: apply peta_nointro in h ; [ | reflexivity ].
   all: inversion h ; subst.
   all: first [ apply hc_can ; econstructor | econstructor ].
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
@@ -544,7 +551,7 @@ Proof.
         eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.9 *)
+(** Lemma 7.9(2) *)
 Lemma spine_expansions Γ k S u U :
   spine S →
   Γ ⊢< k > S ⇛η u : U →
@@ -629,17 +636,9 @@ Proof.
   pose proof (pcong_peta _ _ _ _ _ hsc) as hsc'.
   pose proof (peta_typing_l _ _ _ _ _ hsc') as hst.
   destruct (whnf_nonneg _ _ _ _ hT hst hs) as [hC | [-> | [(m & ->) | hsp]]].
-  - destruct (canonical_shape _ hC) as (sh & e).
-    pose proof (peta_nonneg_shape _ _ _ _ _ _ hT hsc' e) as e'.
-    assert (hc : whnf c) by (apply whnf_can ; eapply shape_canonical ; exact e').
-    exists c. split. 1: apply rt_refl. split. 1: assumption.
-    eapply peta_head_cmp. all: eassumption.
-  - pose proof (peta_zero_inv _ _ _ _ hsc') as e. subst c.
-    exists zero. split. 1: apply rt_refl. split. 1: apply whnf_zero.
-    eapply peta_head_cmp. 1: eassumption. 1: apply whnf_zero. eassumption.
-  - destruct (peta_succ_inv _ _ _ _ _ hsc') as (m' & -> & _).
-    exists (succ m'). split. 1: apply rt_refl. split. 1: apply whnf_succ.
-    eapply peta_head_cmp. 1: eassumption. 1: apply whnf_succ. eassumption.
+  1-3: (exists c ; split ; [ apply rt_refl | ] ;
+        assert (hcmp : Γ ⊢ _ ∼ c) by (eapply pcong_head_cmp_l ; [ | exact hsc ] ; eauto) ;
+        split ; [ exact (proj2 (head_cmp_whnf _ _ _ hcmp)) | exact hcmp ]).
   - destruct (spine_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
     destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
     exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
@@ -981,7 +980,10 @@ Lemma w_eta_post Γ l T t a s :
 Proof.
   intros hT hs hta h.
   destruct (w_peta_star _ _ _ _ _ _ h hta) as (t' & htt' & ht's).
-  pose proof (peta_head_cmp _ _ _ _ _ hT hs ht's) as c.
+  assert (c : Γ ⊢ t' ∼ s).
+  { destruct (whnf_nonneg _ _ _ _ hT (peta_typing_r _ _ _ _ _ ht's) hs) as [hC | [-> | [(m & ->) | hsp]]].
+    4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
+    all: eapply pcong_head_cmp_r ; [ | exact (peta_nonneg_pcong _ _ _ _ _ hT ht's) ] ; eauto. }
   exists t'. split. 1: assumption. split. 2: assumption.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
