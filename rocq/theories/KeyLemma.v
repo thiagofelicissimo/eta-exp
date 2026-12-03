@@ -613,16 +613,16 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.10 *)
-Lemma w_eta_comm Γ l T a b s :
+(** Lemma 7.10 (transport across backward η-steps) *)
+Lemma w_eta_comm Γ l T a t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
-  Γ ⊢< l > a ⇛η b : T →
+  Γ ⊢< l > a ⇛η t : T →
   a →w* s →
-  ∃ s', b →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
 Proof.
-  intros hT hs hab h.
-  destruct (peta_w_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hab)) as (c & hbc & hsc).
+  intros hT hs hat h.
+  destruct (peta_w_star _ _ _ _ _ _ hT h (peta_nonneg_pcong _ _ _ _ _ hT hat)) as (c & htc & hsc).
   enough (hgoal : ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s').
   { destruct hgoal as (s' & hcs' & hs' & hss'). exists s'. split. 2: auto.
     eapply rt_trans. all: eassumption. }
@@ -925,7 +925,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** Lemma 7.14 *)
+(** Lemma 7.14 (transport across forward η-steps) *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -940,7 +940,7 @@ Proof.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.2 (factorisation, to weak head normal forms) *)
+(** Lemma 7.2 (transport across forward β-steps) *)
 Lemma w_factorisation_whnf Γ l T t a s :
   whnf s →
   Γ ⊢< l > t : T →
@@ -958,16 +958,16 @@ Proof.
   eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
 Qed.
 
-(** Lemma 7.4 (commutation with [⇛β], to weak head normal forms) *)
-Lemma w_pbeta_whnf Γ l T a b s :
+(** Lemma 7.4 (transport across backward β-steps) *)
+Lemma w_pbeta_whnf Γ l T a t s :
   whnf s →
   Γ ⊢< l > a : T →
-  a ⇛β b →
+  a ⇛β t →
   a →w* s →
-  ∃ s', b →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
 Proof.
-  intros hs ha hb has.
-  destruct (w_pbeta_star _ _ _ has hb) as (s' & hss' & hbs').
+  intros hs ha hat has.
+  destruct (w_pbeta_star _ _ _ has hat) as (s' & hss' & hts').
   assert (hst : Γ ⊢< l > s : T).
   { eapply validity_conv_right. eapply red_w_star_conv. all: eassumption. }
   pose proof (pbeta_head_cmp _ _ _ _ _ hs hst hss') as c.
