@@ -1553,10 +1553,10 @@ In this example, the redex created by the expansion is contracted by one weak he
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas} \rocq{app_etas_w,pi1_etas_w,pi2_etas_w}
   Assume \cref{hyp:injectivity}.
-  \begin{itemize}
+  \begin{enumerate}
     \item If $\Gamma \vdash_l \app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} : T$, then $\app{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}}{u} \red_{\mathsf{w}}^* \app{i}{j}{x}{A'}{B'}{t}{u}$ for some $A'$ and $B'$ with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$.
     \item If $\Gamma \vdash_l \proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} : T$, where $k \in \{1, 2\}$, then $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\overline{\nu}}{t}} \red_{\mathsf{w}}^* \proj{k}{i}{j}{x}{A'}{B'}{t}$ for some $A'$ and $B'$ with $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$.
-  \end{itemize}
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
   By induction on $\overline{\nu}$, generalising over $A$, $B$, $u$ and $T$. If $\overline{\nu}$ is empty, we take $A' := A$ and $B' := B$. Otherwise, $\overline{\nu} = \nu\,\overline{\nu}_0$, and let $s := \etaexp{\overline{\nu}_0}{t}$. By inversion of typing, $\etaexp{\nu}{s}$ has type $\Pit{i}{j}{x}{A}{B}$, so by \cref{hyp:injectivity}, we must have $\nu = \Pit{i}{j}{y}{A_1}{B_1}$ with $A_1$ and $B_1$ convertible to $A$ and $B$, where $y$ is fresh. Then
@@ -1645,10 +1645,10 @@ The only new situation, compared with \cref{sec:w-eta}, is when the weak head st
 
 \begin{lemma}[Eliminations of expansions of introductions]\label{lem:peta-intro-w} \rocq{peta_lam_w,peta_pair_pi1_w,peta_pair_pi2_w}
   Assume \cref{hyp:injectivity}.
-  \begin{itemize}
+  \begin{enumerate}
     \item If $\Gamma \vdash_{i \vee j} t \Rede \lam{i'}{j'}{x}{A'}{B'}{u} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$, then $\app{i}{j}{x}{A}{B}{t}{q} \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_j t' \Rede u[q_1/x] : B[q/x]$ for some $t'$.
     \item If $\Gamma \vdash_{i \vee j} t \Rede \pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2} : \Sigt{i}{j}{x}{A}{B}$, then $\proj{k}{i}{j}{x}{A}{B}{t} \red_{\mathsf{w}}^{=} t_k$ and $t_k \Rede a_k$ for some $t_k$, where $k \in \{1, 2\}$, at the type of $\proj{k}{i}{j}{x}{A}{B}{t}$.
-  \end{itemize}
+  \end{enumerate}
 \end{lemma}
 \begin{proof}
   By \cref{lem:peta-inversion}, the abstraction is $\etaexp{\overline{\mu}}{c}$ with $\Gamma \vdash t \Redec c$ at type $\Pit{i}{j}{x}{A}{B}$. If $\overline{\mu}$ is empty, the step is a congruence step, so $t = \lam{i}{j}{x}{A''}{B''}{m}$ with $m \Rede u$, and $t$ contracts: $\app{i}{j}{x}{A}{B}{t}{q} \red_{\mathsf{w}} m[q/x]$, with $\Gamma \vdash_j m[q/x] \Rede u[q_1/x] : B[q/x]$ by \cref{lem:peta-subst} and the conversion rule. Otherwise, $\overline{\mu} = \mu\,\overline{\mu}_0$, and by typing and \cref{hyp:injectivity}, $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$ with $A_\mu$ and $B_\mu$ convertible to $A$ and $B$, so that $u = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c}$. Then $t$ does not move: by \cref{lem:stacking}, $\Gamma \vdash t \Rede \etaexp{\overline{\mu}_0}{c}$ at type $\Pit{i}{j}{x}{A}{B}$, so $\app{i}{j}{x}{A}{B}{t}{q} \Rede \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{q_1} = u[q_1/x]$ by the congruence rule, whose premises for the annotations are conversions. Pairs are similar: either $t$ is a pair, and $\proj{k}{i}{j}{x}{A}{B}{t}$ contracts to its $k$-th component, or $a_k = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}$, and $\proj{k}{i}{j}{x}{A}{B}{t}$ does not move.
