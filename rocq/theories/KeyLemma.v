@@ -5,7 +5,7 @@
   (Lemma 4.4, the key lemma). The proof follows the conversion step by step: β-steps are handled by
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
-  (Lemmas 7.6 and 7.10) and by the postponement of [⇛η] after [→w] (Lemmas 7.12 and
+  (Lemmas 7.6 and 7.9) and by the postponement of [⇛η] after [→w] (Lemmas 7.11 and
   7.15). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
@@ -192,7 +192,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemmas 7.1, 7.9(1) and 7.14) *)
+(** ** Head comparison of reducts (Lemmas 7.1, 7.8(1) and 7.12) *)
 
 Lemma pbeta_spine_cmp Γ l t u T :
   spine t →
@@ -248,7 +248,7 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.14(2). A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
+(** Lemma 7.12(2). A step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
 Lemma peta_spine_cmp Γ l v S T :
   spine S →
   Γ ⊢< l > v ⇛η S : T →
@@ -274,7 +274,7 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** Lemmas 7.9(1) and 7.14(1): at a non-negative type, a step of [⇛η] from or towards a canonical type,
+(** Lemmas 7.8(1) and 7.12(1): at a non-negative type, a step of [⇛η] from or towards a canonical type,
   [zero] or a successor relates the two terms by head comparison. *)
 Lemma peta_head_cmp_l Γ l w u T :
   (∀ h, ¬ neg Γ T h) →
@@ -302,7 +302,7 @@ Proof.
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.10) *)
+(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.9) *)
 
 
 
@@ -555,7 +555,7 @@ Proof.
         eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.9(2) *)
+(** Lemma 7.8(2) *)
 Lemma spine_expansions Γ k S u U :
   spine S →
   Γ ⊢< k > S ⇛η u : U →
@@ -608,7 +608,7 @@ Proof.
       constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
-(** Corollary 7.8: at a non-negative type, commutation along a weak head reduction. *)
+(** Lemma 7.6 along a weak head reduction, at a non-negative type (proof of Lemma 7.9). *)
 Lemma peta_w_star Γ l T a a' c :
   (∀ h, ¬ neg Γ T h) →
   a →w* a' →
@@ -623,7 +623,7 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.10 (transport across forward η-steps) *)
+(** Lemma 7.9 (transport across forward η-steps) *)
 Lemma w_eta_comm Γ l T a t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -647,7 +647,7 @@ Proof.
     apply hc_ne. assumption.
 Qed.
 
-(** ** Postponement of parallel η-expansion (Lemmas 7.11 to 7.15) *)
+(** ** Postponement of parallel η-expansion (Lemmas 7.10 to 7.13) *)
 
 (** Inversion of [pcong] on the target. *)
 
@@ -766,7 +766,7 @@ Proof.
   apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 7.11 (eliminations of expansions of introductions): eliminating a term that
+(** Lemma 7.10 (eliminations of expansions of introductions): eliminating a term that
   expands to an introduction is, up to at most one weak head step, an expansion of the
   corresponding β-reduct. Either the step is a congruence step, and the term is itself
   an introduction, whose β-redex is contracted, or the introduction comes from an
@@ -858,7 +858,7 @@ Proof.
     apply peta_stack_r. 2: assumption. apply pcong_peta. assumption.
 Qed.
 
-(** Lemma 7.12, for a congruence step; the general case follows below. *)
+(** Lemma 7.11, for a congruence step; the general case follows below. *)
 Lemma w_peta_cong Γ l v a a' T :
   a →w a' →
   pcong Γ l v a T →
@@ -946,7 +946,7 @@ Proof.
         eapply red_w_refl_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.12: a term with a [→w]-step is not an introduction, so every step of
+(** Lemma 7.11: a term with a [→w]-step is not an introduction, so every step of
   [⇛η] towards it is a congruence step. *)
 Lemma w_peta Γ l v a a' T :
   a →w a' →
@@ -957,7 +957,7 @@ Proof.
   exact (peta_nointro _ _ _ _ _ hva (red_w_is_intro _ _ h)).
 Qed.
 
-(** Corollary 7.13: postponement along a weak head reduction. *)
+(** Lemma 7.11 along a weak head reduction (proof of Lemma 7.13). *)
 Lemma w_peta_star Γ l T t a a' :
   a →w* a' →
   Γ ⊢< l > t ⇛η a : T →
@@ -972,7 +972,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** Lemma 7.15 (transport across backward η-steps) *)
+(** Lemma 7.13 (transport across backward η-steps) *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -1051,13 +1051,13 @@ Proof.
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
       + (* β-step from t to a: factorisation (Lemma 7.2) *)
         exact (w_factorisation_whnf _ _ _ _ _ _ hsa ht hb has).
-      + (* η-step from t to a: postponement (Lemma 7.15) *)
+      + (* η-step from t to a: postponement (Lemma 7.13) *)
         eapply w_eta_post. all: eassumption.
       + (* β-step from a to t: commutation with ⇛β (Lemma 7.4) *)
         destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & hs & c).
         exists s. split. 1: assumption. split. 1: assumption.
         apply head_cmp_sym. assumption.
-      + (* η-step from a to t: commutation with ⇛η (Lemma 7.10) *)
+      + (* η-step from a to t: commutation with ⇛η (Lemma 7.9) *)
         destruct (w_eta_comm _ _ _ _ _ _ hT hsa he has) as (s & hts & hs & c).
         exists s. split. 1: assumption. split. 1: assumption.
         apply head_cmp_sym. assumption. }

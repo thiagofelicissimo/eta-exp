@@ -118,15 +118,13 @@ Line numbers refer to the current version of the files.
 | Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L1012) |
 | Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L361), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L383), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L405) |
 | Lemma 7.6 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L435) |
-| Corollary 7.8 (commutation along weak head reductions) | [`peta_w_star`](rocq/theories/KeyLemma.v#L612) |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L176) |
-| Lemma 7.9 (expansions of weak head normal forms) | [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L279), [`spine_expansions`](rocq/theories/KeyLemma.v#L559) |
-| Lemma 7.10 (transport across forward η-steps) | [`w_eta_comm`](rocq/theories/KeyLemma.v#L627) |
-| Lemma 7.11 (eliminations of expansions of introductions) | [`peta_lam_w`](rocq/theories/KeyLemma.v#L774), [`peta_pair_pi1_w`](rocq/theories/KeyLemma.v#L806), [`peta_pair_pi2_w`](rocq/theories/KeyLemma.v#L830) |
-| Lemma 7.12 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L679), [`w_peta_cong`](rocq/theories/KeyLemma.v#L862), [`w_peta`](rocq/theories/KeyLemma.v#L951) |
-| Corollary 7.13 (postponement along weak head reductions) | [`w_peta_star`](rocq/theories/KeyLemma.v#L961) |
-| Lemma 7.14 (expansions to weak head normal forms) | [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L292), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L252) |
-| Lemma 7.15 (transport across backward η-steps) | [`w_eta_post`](rocq/theories/KeyLemma.v#L976) |
+| Lemma 7.8 (expansions of weak head normal forms) | [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L279), [`spine_expansions`](rocq/theories/KeyLemma.v#L559) |
+| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L612), [`w_eta_comm`](rocq/theories/KeyLemma.v#L627) |
+| Lemma 7.10 (eliminations of expansions of introductions) | [`peta_lam_w`](rocq/theories/KeyLemma.v#L774), [`peta_pair_pi1_w`](rocq/theories/KeyLemma.v#L806), [`peta_pair_pi2_w`](rocq/theories/KeyLemma.v#L830) |
+| Lemma 7.11 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L679), [`w_peta_cong`](rocq/theories/KeyLemma.v#L862), [`w_peta`](rocq/theories/KeyLemma.v#L951) |
+| Lemma 7.12 (expansions to weak head normal forms) | [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L292), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L252) |
+| Lemma 7.13 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L961), [`w_eta_post`](rocq/theories/KeyLemma.v#L976) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
