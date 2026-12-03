@@ -1482,10 +1482,10 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
 \section{Proof of the key lemma}\label{sec:known-head}
 
 We now prove the key lemma (\cref{lem:known-head-whnf}): a term convertible to a weak head normal form $w$, at a non-negative type, reduces by weak head reduction to a weak head normal form related to $w$ by head comparison (\cref{def:spine-cmp}).
-By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. Given a step between $t$ and $a$, forward from $t$ to $a$ or backward from $a$ to $t$, we \emph{transport} a weak head normal form reached from $a$ to one reached from $t$, related to it by head comparison. We do so across forward $\beta$-steps by weak head factorisation (\cref{sec:w-fact-whnf}), across backward $\beta$-steps by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across backward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across forward $\eta$-steps by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
+By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. Given a step between $a$ and $t$, we \emph{transport} a weak head normal form reached from $a$ to one reached from $t$, related to it by head comparison. The step is \emph{forward} if it goes from $a$ to $t$, in the direction of the transport, and \emph{backward} if it goes from $t$ to $a$. We transport across backward $\beta$-steps by weak head factorisation (\cref{sec:w-fact-whnf}), across forward $\beta$-steps by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across forward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across backward $\eta$-steps by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
 These are the commutation and postponement properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction. This makes them much simpler: a weak head step contracts a single redex, which is not below a binder, so no complete developments are needed.
 
-\subsection{Transport across forward $\beta$-steps}\label{sec:w-fact-whnf}
+\subsection{Transport across backward $\beta$-steps}\label{sec:w-fact-whnf}
 
 Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$-reduction after its weak head steps, and does not involve typing. The key lemma needs it in a typed form, which relates the weak head normal forms it produces by head comparison. We first compare weak head normal forms with their $\beta$-reducts.
 The $\beta$-reducts of a weak head normal form are weak head normal forms with the same constructor and levels: by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so only the congruence rules of $\Redb$ apply at its root.
@@ -1497,7 +1497,7 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
   Consider first a single step $w \Redb w'$. It is given by a congruence rule, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms. In general, we proceed by induction on the number of steps: after a step, $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and it is well typed by \cref{lem:pbeta-sr}, so we conclude by transitivity (\cref{lem:spine-cmp-basic}(2)).
 \end{proof}
 
-\begin{lemma}[Transport across forward $\beta$-steps]\label{lem:w-fact-whnf} \rocq{w_factorisation_whnf}
+\begin{lemma}[Transport across backward $\beta$-steps]\label{lem:w-fact-whnf} \rocq{w_factorisation_whnf}
   Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
@@ -1510,7 +1510,7 @@ The $\beta$-reducts of a weak head normal form are weak head normal forms with t
   Since ${\red_{\mathsf{w}}} \subseteq {\Redb}$, we have $t \Reddb s$. By \cref{prop:w-factorisation}, $t \red_{\mathsf{w}}^* s' \mathrel{\Red_\iota^*} s$ for some $s'$. By \cref{lem:iota-basic}, applied to each step, $s'$ is a weak head normal form and $s' \Reddb s$. Since $s'$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, we conclude by \cref{lem:head-cmp-pbeta}.
 \end{proof}
 
-\subsection{Transport across backward $\beta$-steps}\label{sec:w-beta}
+\subsection{Transport across forward $\beta$-steps}\label{sec:w-beta}
 
 Weak head reduction commutes with parallel $\beta$-reduction. The proof is the same case analysis as for the diamond property of parallel reduction, but simpler, since a weak head step contracts a single redex.
 
@@ -1533,7 +1533,7 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
   \end{itemize}
 \end{proof}
 
-\begin{lemma}[Transport across backward $\beta$-steps]\label{lem:w-pbeta-whnf} \rocq{w_pbeta_whnf}
+\begin{lemma}[Transport across forward $\beta$-steps]\label{lem:w-pbeta-whnf} \rocq{w_pbeta_whnf}
   Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
@@ -1546,9 +1546,9 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
   By \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s$, we have $t \red_{\mathsf{w}}^* s'$ and $s \Redb s'$ for some $s'$. Since $s$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, $\Gamma \vdash s \sim s'$ by \cref{lem:head-cmp-pbeta}, so that $s'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1).
 \end{proof}
 
-\subsection{Transport across backward $\eta$-steps}\label{sec:w-eta}
+\subsection{Transport across forward $\eta$-steps}\label{sec:w-eta}
 
-We transport across backward $\eta$-steps by commuting weak head reduction with parallel $\eta$-expansion. This commutation is the reason why the congruence rules of $\Rede$ compare annotations by conversion (\cref{def:peta}): the expansions of the principal argument of an elimination create redexes, and their contraction by weak head reduction replaces the annotations of the elimination by the components of a negative canonical type, which are only convertible to them. For instance, if $f$ has type $\Pi(x : A).\,B$ and $\Pi(x : A').\,B'$ is a canonical form of this type, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the application of the reduct is annotated with $A'$ and $B'$, instead of $A$ and $B$; it is nevertheless an expansion of the original application.
+We transport across forward $\eta$-steps by commuting weak head reduction with parallel $\eta$-expansion. This commutation is the reason why the congruence rules of $\Rede$ compare annotations by conversion (\cref{def:peta}): the expansions of the principal argument of an elimination create redexes, and their contraction by weak head reduction replaces the annotations of the elimination by the components of a negative canonical type, which are only convertible to them. For instance, if $f$ has type $\Pi(x : A).\,B$ and $\Pi(x : A').\,B'$ is a canonical form of this type, then $f\,u \Rede (\lambda y{:}A'.\,f\,y)\,u \red_{\mathsf{w}} f\,u$, where the application of the reduct is annotated with $A'$ and $B'$, instead of $A$ and $B$; it is nevertheless an expansion of the original application.
 In this example, the redex created by the expansion is contracted by one weak head step. In general, a principal argument can be expanded several times, and there is one such step for each expansion.
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas} \rocq{app_etas_w,pi1_etas_w,pi2_etas_w}
@@ -1622,7 +1622,7 @@ If $s$ is a spine, however, its principal arguments may have negative types and 
   If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a reduct $u_1$ of $S_1$, with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the congruence rule and \cref{lem:peta-basic}(2). By the induction hypothesis, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the congruence rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
-\begin{lemma}[Transport across backward $\eta$-steps]\label{lem:w-eta-comm} \rocq{w_eta_comm}
+\begin{lemma}[Transport across forward $\eta$-steps]\label{lem:w-eta-comm} \rocq{w_eta_comm}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
@@ -1637,7 +1637,7 @@ If $s$ is a spine, however, its principal arguments may have negative types and 
 
 Like the key lemma, this fails at negative types.
 
-\subsection{Transport across forward $\eta$-steps}\label{sec:w-post}
+\subsection{Transport across backward $\eta$-steps}\label{sec:w-post}
 
 Conversely, a weak head step of an expanded term comes from at most one weak head step of the original term: either it contracts a redex created by an expansion, and the original term does not move, or it is the expansion of a weak head step of the original term.
 
@@ -1691,7 +1691,7 @@ Applied to a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal
 
 Like the key lemma, this fails at negative types, where $f \Rede \lambda x.\,f\,x$.
 
-\begin{lemma}[Transport across forward $\eta$-steps]\label{lem:w-eta-post} \rocq{w_eta_post}
+\begin{lemma}[Transport across backward $\eta$-steps]\label{lem:w-eta-post} \rocq{w_eta_post}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
@@ -1713,9 +1713,9 @@ We can now prove the key lemma, which we recall.
 \lemknownhead*
 \begin{proof}
   Since weak head normal forms have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some weak head normal form $s$ with $\Gamma \vdash s \sim w$.
-  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $t$ and $w$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$, forward or backward, between terms of type $T$ in $\Gamma$. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
+  By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $w$ and $t$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$ between terms of type $T$ in $\Gamma$, each of them forward, in the direction from $w$ to $t$, or backward. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
   If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:spine-cmp-basic}(2).
-  Otherwise, its first step relates $t$ to a term $a$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
+  Otherwise, its last step relates a term $a$ to $t$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
   \[
     \begin{tikzcd}[column sep=8em, row sep=3.6em]
       t \arrow[r, Leftrightarrow, "\beta\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{one of the four\\cases below}}"] & a \arrow[r, Leftrightarrow, "(\beta\eta)^{n-1}"] \arrow[d, "\mathsf{w}^*"'] \arrow[r, phantom, "\text{\scriptsize\shortstack{induction\\hypothesis}}"{yshift=-15pt, xshift=-20pt}] & w \\

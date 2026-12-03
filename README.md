@@ -113,19 +113,19 @@ Line numbers refer to the current version of the files.
 | Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L654) |
 | **Section 7: proof of the key lemma** | |
 | Lemma 7.1 (head comparison of β-reducts) | [`pbeta_spine_cmp`](rocq/theories/KeyLemma.v#L197), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L220), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L235) |
-| Lemma 7.2 (transport across forward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L944) |
+| Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L944) |
 | Lemma 7.3 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/KeyLemma.v#L67), [`w_pbeta_star`](rocq/theories/KeyLemma.v#L142) |
-| Lemma 7.4 (transport across backward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L962) |
+| Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L962) |
 | Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L350), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L372), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L394) |
 | Lemma 7.6 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L424) |
 | Corollary 7.8 (commutation along weak head reductions) | [`peta_w_star`](rocq/theories/KeyLemma.v#L602) |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L176) |
 | Lemma 7.9 (expansions of spines) | [`spine_expansions`](rocq/theories/KeyLemma.v#L548) |
-| Lemma 7.10 (transport across backward η-steps) | [`w_eta_comm`](rocq/theories/KeyLemma.v#L617) |
+| Lemma 7.10 (transport across forward η-steps) | [`w_eta_comm`](rocq/theories/KeyLemma.v#L617) |
 | Lemma 7.11 (postponement of congruence steps of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L678), [`w_peta`](rocq/theories/KeyLemma.v#L769) |
 | Corollary 7.12 (postponement along weak head reductions) | [`w_peta_star`](rocq/theories/KeyLemma.v#L913) |
 | Lemma 7.13 (head comparison of η-expansions) | [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L252), [`peta_head_cmp`](rocq/theories/KeyLemma.v#L266) |
-| Lemma 7.14 (transport across forward η-steps) | [`w_eta_post`](rocq/theories/KeyLemma.v#L929) |
+| Lemma 7.14 (transport across backward η-steps) | [`w_eta_post`](rocq/theories/KeyLemma.v#L929) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |

@@ -613,7 +613,7 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.10 (transport across backward η-steps) *)
+(** Lemma 7.10 (transport across forward η-steps) *)
 Lemma w_eta_comm Γ l T a t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -925,7 +925,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** Lemma 7.14 (transport across forward η-steps) *)
+(** Lemma 7.14 (transport across backward η-steps) *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -940,7 +940,7 @@ Proof.
   exact (proj1 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** Lemma 7.2 (transport across forward β-steps) *)
+(** Lemma 7.2 (transport across backward β-steps) *)
 Lemma w_factorisation_whnf Γ l T t a s :
   whnf s →
   Γ ⊢< l > t : T →
@@ -958,7 +958,7 @@ Proof.
   eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
 Qed.
 
-(** Lemma 7.4 (transport across backward β-steps) *)
+(** Lemma 7.4 (transport across forward β-steps) *)
 Lemma w_pbeta_whnf Γ l T a t s :
   whnf s →
   Γ ⊢< l > a : T →
