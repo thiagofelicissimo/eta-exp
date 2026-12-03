@@ -30,26 +30,26 @@ Line numbers refer to the current version of the files.
 | Result | Formalisation |
 | --- | --- |
 | *Abstract rewriting* | |
-| Strip lemma, tiling, Hindley–Rosen lemma | [`strip`](AbstractRewriting.v#L44), [`tiling`](AbstractRewriting.v#L87), [`hindley_rosen`](AbstractRewriting.v#L169) |
+| Strip lemma, tiling, Hindley–Rosen lemma | [`strip`](AbstractRewriting.v#L36), [`tiling`](AbstractRewriting.v#L79), [`hindley_rosen`](AbstractRewriting.v#L161) |
 | *Annotation irrelevance* | |
-| Definition of `Γ ⊢< l > t ≈ u : T` | [`annirr`](AnnotIrr.v#L142) |
-| Reflexivity, symmetry, transitivity | [`annirr_refl`](AnnotIrr.v#L233), [`annirr_sym`](AnnotIrr.v#L661), [`annirr_trans`](AnnotIrr.v#L854) |
-| Stability under substitution | [`annirr_subst`](AnnotIrr.v#L449) |
-| Compatibility with η-expansions | [`annirr_eta`](AnnotIrr.v#L986), [`annirr_etas`](AnnotIrr.v#L1014) |
+| Definition of `Γ ⊢< l > t ≈ u : T` | [`annirr`](AnnotIrr.v#L127) |
+| Reflexivity, symmetry, transitivity | [`annirr_refl`](AnnotIrr.v#L218), [`annirr_sym`](AnnotIrr.v#L646), [`annirr_trans`](AnnotIrr.v#L832) |
+| Stability under substitution | [`annirr_subst`](AnnotIrr.v#L434) |
+| Compatibility with η-expansions | [`annirr_eta`](AnnotIrr.v#L964), [`annirr_etas`](AnnotIrr.v#L979) |
 | *Confluence* | |
 | Complete developments and the triangle property | [`cd`](Diamond.v#L43), [`triangle`](Diamond.v#L71) |
 | Diamond property of `⇛β` | [`pred_beta_diamond`](Diamond.v#L122) |
 | Diamond property of `⇛η` | [`peta_diamond`](Diamond.v#L300) |
-| Commutation of `⇛β` and `⇛η` | [`commutation`](Commutation.v#L120) |
+| Commutation of `⇛β` and `⇛η` | [`commutation`](Commutation.v#L136) |
 | **Confluence of βη-reduction** | [`confluence`](Confluence.v#L29) |
 | **Church–Rosser**: convertible terms have a common βη-reduct | [`church_rosser`](Confluence.v#L69) |
 | *η-postponement* | |
 | Simulation of `⇛η` and `⇛β` along annotation irrelevance | [`peta_simulation`](Simulation.v#L165), [`annirr_pbeta`](Simulation.v#L439) |
 | Complete developments absorb expansions | [`cd_etas`](Postponement.v#L286) |
 | **Parallel η-postponement** | [`parallel_postponement`](Postponement.v#L786) |
-| η-postponement for one `⇛η` step followed by β-steps, up to β-reducts of the target | [`postpone_normal`](Postponement.v#L895) |
-| **η-postponement** for arbitrary targets, up to β-reducts of the target | [`postponement_gen`](Postponement.v#L929) |
-| Parallel β-reducts of long normal forms only differ in their annotations | [`nf_pbeta_annirr`](Postponement.v#L966), [`nf_pbeta_star_annirr`](Postponement.v#L982) |
-| **η-postponement towards a long normal form** | [`postponement_nf`](Postponement.v#L1002) |
+| η-postponement for one `⇛η` step followed by β-steps, up to β-reducts of the target | [`postpone_normal`](Postponement.v#L875) |
+| **η-postponement** for arbitrary targets, up to β-reducts of the target | [`postponement_gen`](Postponement.v#L909) |
+| Parallel β-reducts of long normal forms only differ in their annotations | [`nf_pbeta_annirr`](Postponement.v#L946), [`nf_pbeta_star_annirr`](Postponement.v#L962) |
+| **η-postponement towards a long normal form** | [`postponement_nf`](Postponement.v#L982) |
 | *Absence of axioms* | |
 | Instance with natural-number levels, and `Print Assumptions` | [`Instances.v`](Instances.v) |

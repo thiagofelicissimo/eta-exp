@@ -801,26 +801,6 @@ Section Postponement.
 
 Context `{HI : Injectivity}.
 
-Lemma peta_star_conv Γ l T t u :
-  Γ ⊢< l > t : T →
-  Γ ⊢< l > t ⇛η* u : T →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  intros ht h. apply clos_rt_rt1n_iff in h.
-  induction h as [| t t1 u h1 h ih].
-  - apply conv_refl. assumption.
-  - eapply conv_trans. 1: (apply peta_conv_sound ; eassumption).
-    apply ih. eapply peta_typing_r. eassumption.
-Qed.
-
-Lemma pbeta_nsteps_conv Γ l T n t u :
-  Γ ⊢< l > t : T →
-  nsteps pred_beta n t u →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  intros ht h. eapply pred_beta_star_conv. 1: eassumption. eapply nsteps_star. eassumption.
-Qed.
-
 Lemma annirr_pbeta_nsteps Γ l T n t u u' :
   Γ ⊢< l > t ≈ u : T →
   nsteps pred_beta n u u' →

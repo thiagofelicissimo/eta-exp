@@ -119,21 +119,6 @@ Proof.
   cbn. apply peta_eta. all: assumption.
 Qed.
 
-Lemma neg_unique `{Injectivity} Γ T h h' :
-  neg Γ T h →
-  neg Γ T h' →
-  canonical_conv Γ h h'.
-Proof.
-  intros [hh hT] [hh' hT'].
-  assert (e : nlvl h = nlvl h').
-  { eapply validity_conv_left in hT, hT'. eapply sort_unique in hT. 2: exact hT'. lvl. }
-  rewrite e in hT.
-  eapply injectivity.
-  - destruct hh. all: constructor.
-  - destruct hh'. all: constructor.
-  - eapply conv_trans. 1: apply conv_sym. all: eassumption.
-Qed.
-
 Reserved Notation "Γ ⊢< l > t ≈ u : T" (at level 50, l, t, u, T at next level).
 
 (** The annotations of abstractions, applications, pairs and
@@ -834,13 +819,6 @@ Proof.
   intros h. apply annirr_inv in h. inversion h. subst. eauto 15.
 Qed.
 
-Lemma ai_var_inv Γ l x v T :
-  Γ ⊢< l > var x ≈ v : T →
-  v = var x.
-Proof.
-  intros h. apply annirr_inv in h. inversion h. reflexivity.
-Qed.
-
 Lemma ai_atom_inv Γ l t v T :
   Γ ⊢< l > t ≈ v : T →
   match t with
@@ -995,19 +973,6 @@ Proof.
   - destruct hcomp. constructor. all: apply conv_refl. all: assumption.
   - destruct hcomp. constructor. all: apply conv_refl. all: assumption.
   - constructor.
-Qed.
-
-(** Along two canonical forms of the same type, which are componentwise
-  convertible by Hypothesis 2.9. *)
-Lemma annirr_eta_inj `{Injectivity} Γ l t u T h h' :
-  Γ ⊢< l > t ≈ u : T →
-  neg Γ T h →
-  neg Γ T h' →
-  Γ ⊢< l > eta_exp h t ≈ eta_exp h' u : T.
-Proof.
-  intros htu hTh hTh'.
-  eapply annirr_eta_gen. 1: apply hTh. 1,2: eassumption.
-  eapply neg_unique. all: eassumption.
 Qed.
 
 (** Along a sequence of negative canonical types. *)

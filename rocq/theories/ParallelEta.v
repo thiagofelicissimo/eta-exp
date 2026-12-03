@@ -583,13 +583,6 @@ Proof.
   destruct C. all: cbn. all: try discriminate. all: constructor.
 Qed.
 
-Lemma pcong_shape_eq Γ l t c T :
-  pcong Γ l t c T →
-  shape c = shape t.
-Proof.
-  intros h. destruct h. all: reflexivity.
-Qed.
-
 Lemma etas_cons_intro h H c :
   is_neg_canonical h →
   is_intro (etas (h :: H) c) = true.

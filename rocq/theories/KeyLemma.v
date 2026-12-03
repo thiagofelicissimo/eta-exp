@@ -304,21 +304,6 @@ Qed.
 
 (** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.9) *)
 
-
-
-Lemma peta_nonneg_shape Γ l T t u s :
-  (∀ h, ¬ neg Γ T h) →
-  Γ ⊢< l > t ⇛η u : T →
-  shape t = Some s →
-  shape u = Some s.
-Proof.
-  intros hT h e.
-  destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
-  destruct hH as [| h' H hh _].
-  - cbn [etas]. rewrite (pcong_shape_eq _ _ _ _ _ hc). assumption.
-  - exfalso. eapply hT. exact hh.
-Qed.
-
 (** Lemma 4.6 (subject reduction for weak head reduction), for one step; the typing of
   the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :

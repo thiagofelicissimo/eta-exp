@@ -93,6 +93,22 @@ Section Commutation.
 
 Context `{HI : Injectivity}.
 
+(** A negative canonical form of a type convertible to a canonical type is built
+  with the same type former. *)
+Lemma neg_canonical Γ T h l C :
+  neg Γ T h →
+  canonical C →
+  Γ ⊢< lsucc l > T ≡ C : Sort l →
+  canonical_conv Γ C h.
+Proof.
+  intros [hh hT] hC hTC.
+  assert (e : l = nlvl h).
+  { eapply validity_conv_left in hT, hTC. eapply sort_unique in hT. 2: exact hTC. lvl. }
+  subst. eapply injectivity. 1: assumption.
+  - destruct hh. all: constructor.
+  - eapply conv_trans. 2: eassumption. apply conv_sym. assumption.
+Qed.
+
 Lemma neg_forms_pi Γ i j A B H :
   neg_forms Γ (Pi i j A B) H →
   Γ ⊢< lsucc (lmax i j) > Pi i j A B : Sort (lmax i j) →

@@ -23,14 +23,6 @@ Definition commute (R S : relation X) : Prop :=
 Definition union (R S : relation X) : relation X :=
   λ a b, R a b ∨ S a b.
 
-Lemma commute_sym R S :
-  commute R S → commute S R.
-Proof.
-  intros h a b c hb hc.
-  destruct (h a c b hc hb) as (d & h1 & h2).
-  eauto.
-Qed.
-
 Lemma diamond_commute R :
   diamond R ↔ commute R R.
 Proof.

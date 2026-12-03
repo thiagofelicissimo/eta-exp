@@ -104,21 +104,6 @@ Proof.
   - rasimpl. apply ih. assumption.
 Qed.
 
-Lemma WellRen_comp Γ Δ Θ ρ ρ' :
-  Δ ⊢r ρ : Θ →
-  Γ ⊢r ρ' : Δ →
-  Γ ⊢r (ρ >> ρ') : Θ.
-Proof.
-  intros hρ hρ'.
-  induction hρ as [| ρ Θ i B h ih ho] in ρ', Γ, hρ' |- *.
-  - constructor.
-  - constructor.
-    + eauto.
-    + unfold ">>". eapply varty_meta.
-      1: eauto using varty_ren.
-      rasimpl. reflexivity.
-Qed.
-
 Lemma WellRen_id Γ :
   Γ ⊢r id : Γ.
 Proof.
@@ -206,26 +191,6 @@ Ltac meta_conv :=
   | |- _ ⊢< _ > _ ≡ _ : _ => eapply meta_conv_conv
   end.
 
-Lemma well_rcons_alt Γ Δ x ρ l A :
-  Γ ⊢r ρ : Δ →
-  Γ ∋< l > x : ρ ⋅ A →
-  Γ ⊢r (x .: ρ) : Δ ,, (l , A).
-Proof.
-  intros hr hx.
-  constructor.
-  - erewrite autosubst_simpl_WellRen. 2: exact _.
-    assumption.
-  - cbn. rasimpl. assumption.
-Qed.
-
-Lemma varty0_eq Γ l A B :
-  S ⋅ A = B →
-  Γ ,, (l , A) ∋< l > 0 : B.
-Proof.
-  intros <-.
-  constructor.
-Qed.
-
 Lemma vartyS_eq Γ i j A B C x :
   Γ ∋< i > x : A →
   S ⋅ A = C →
@@ -238,7 +203,7 @@ Qed.
 Create HintDb sidecond.
 
 #[export] Hint Resolve
-  WellRen_up WellRen_comp WellRen_S well_rcons_alt varty0_eq vartyS_eq
+  WellRen_up WellRen_S vartyS_eq
   ctx_nil ctx_cons
   : sidecond.
 
@@ -798,12 +763,6 @@ Proof.
 Qed.
 
 (** ** Validity (Proposition 2.6(4)) *)
-
-Ltac validitysplit :=
-  intros ; split ; [
-    eapply meta_conv ; [ eapply meta_lvl ; [ econstructor | idtac ] | idtac ] |
-    eapply type_conv ; [ eapply meta_lvl ; [ econstructor | idtac ] | idtac ]
-  ].
 
 Lemma validity_gen :
   (∀ Γ l t A,
