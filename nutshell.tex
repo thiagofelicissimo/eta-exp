@@ -146,12 +146,12 @@ It remains to fill the square on the left: given one step between $t$ and $a$, a
 \[
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
     t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{weak head\\factorisation}}"] & a \arrow[d, "\mathsf{w}^*"] \\
-    s \arrow[r, Rightarrow, dashed, "\iota^*"'] & s_a
+    s \arrow[r, dashed, no head, "\sim"'] & s_a
   \end{tikzcd}
   \qquad
   \begin{tikzcd}[column sep=4.2em, row sep=2.8em]
     t \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{commutation\\with $\beta$}}"] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
-    s & s_a \arrow[l, Rightarrow, dashed, "\beta"]
+    s & s_a \arrow[l, dashed, no head, "\sim"]
   \end{tikzcd}
 \]
 \[
@@ -165,10 +165,10 @@ It remains to fill the square on the left: given one step between $t$ and $a$, a
     s \arrow[r, dashed, no head, "\sim"'] & s_a
   \end{tikzcd}
 \]
-Here $\iota$ denotes an \emph{internal} step, and $\iota^*$ a sequence of such steps: a parallel $\beta$-step that does not contract the redex in weak head position, if any, so that it preserves the top-level constructor. In the two $\beta$-cases, $s \sim s_a$ because $\beta$-reduction and internal steps keep the heads of weak head normal forms, and only reduce their arguments. In the two $\eta$-cases, this is because, at a non-negative type, an $\eta$-expansion does not change the head of a weak head normal form. We now describe the four properties.
+In the two $\beta$-cases, $s \sim s_a$ because $\beta$-reduction keeps the heads of weak head normal forms, and only reduces their arguments. In the two $\eta$-cases, this is because, at a non-negative type, an $\eta$-expansion does not change the head of a weak head normal form. We now describe the four properties.
 
 \paragraph{Weak head reduction and $\beta$-reduction.}
-A $\beta$-step from $t$ to $a$ is handled by weak head factorisation, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by internal steps. Since weak head steps are $\beta$-steps, $t$ reduces to $s_a$ by $\beta$-reduction, so factorisation gives a weak head reduction from $t$ to some $s$, followed by internal steps from $s$ to $s_a$. A $\beta$-step from $a$ to $t$ is handled by the commutation of weak head reduction and parallel $\beta$-reduction, proved like the diamond property of parallel reduction: if $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t$ reduces to $t'$ in at most one weak head step.
+A $\beta$-step from $t$ to $a$ is handled by weak head factorisation, a classic result that we adapt without any new insight: every $\beta$-reduction factorises into weak head steps followed by \emph{internal} steps, which do not contract the redex in weak head position, if any, so that they preserve the top-level constructor. Since weak head steps are $\beta$-steps, $t$ reduces to $s_a$ by $\beta$-reduction, so factorisation gives a weak head reduction from $t$ to some $s$, followed by internal steps from $s$ to $s_a$. Hence $s$ is a weak head normal form, of which $s_a$ is a $\beta$-reduct. A $\beta$-step from $a$ to $t$ is handled by the commutation of weak head reduction and parallel $\beta$-reduction, proved like the diamond property of parallel reduction: if $a \red_{\mathsf{w}} a'$ and $a \Redb t$, then $a' \Redb t'$ and $t$ reduces to $t'$ in at most one weak head step. Along the weak head reduction from $a$ to $s_a$, it gives a weak head reduction from $t$ to a $\beta$-reduct $s$ of $s_a$.
 
 \paragraph{Weak head reduction and $\eta$-expansion.}
 The $\eta$-steps are handled by the commutation of weak head reduction with parallel $\eta$-expansion, and by the postponement of $\eta$-expansions after weak head steps:
