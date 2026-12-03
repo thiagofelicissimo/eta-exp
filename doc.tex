@@ -1537,8 +1537,8 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
   Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
-      t \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[l, Rightarrow, "\beta"'] \arrow[d, "\mathsf{w}^*"] \\
-      s' & s \arrow[l, dashed, no head, "\sim"]
+      a \arrow[r, Rightarrow, "\beta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
+      s \arrow[r, dashed, no head, "\sim"'] & s'
     \end{tikzcd}
   \]
 \end{lemma}
@@ -1630,8 +1630,8 @@ If $s$ is a canonical type, $\zero$ or a successor, then $c'$ has the same const
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
-      t \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[l, Rightarrow, "\eta"'] \arrow[d, "\mathsf{w}^*"] \\
-      s' & s \arrow[l, dashed, no head, "\sim"]
+      a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
+      s \arrow[r, dashed, no head, "\sim"'] & s'
     \end{tikzcd}
   \]
 \end{lemma}
