@@ -41,30 +41,6 @@ Proof.
   intros h ->. exact h.
 Qed.
 
-#[export] Instance WellRen_morphism :
-  Proper (eq ==> (`=1`) ==> eq ==> iff) WellRen.
-Proof.
-  intros Γ ? <- ρ ρ' e Δ ? <-.
-  revert ρ ρ' e. wlog_iff. intros ρ ρ' e h.
-  induction h as [| ρ Δ l A h ih ho] in ρ', e |- *.
-  - constructor.
-  - constructor.
-    + eapply ih. intros x. unfold ">>". apply e.
-    + rewrite <- e. assumption.
-Qed.
-
-Lemma autosubst_simpl_WellRen :
-  ∀ Γ Δ r s,
-    RenSimplification r s →
-    Γ ⊢r r : Δ ↔ Γ ⊢r s : Δ.
-Proof.
-  intros Γ Δ r s H.
-  apply WellRen_morphism. 1,3: auto.
-  apply H.
-Qed.
-
-#[export] Hint Rewrite -> autosubst_simpl_WellRen : rasimpl_outermost.
-
 Lemma WellRen_weak Γ Δ ρ l A :
   Γ ⊢r ρ : Δ →
   Γ ,, (l, A) ⊢r (ρ >> S) : Δ.
