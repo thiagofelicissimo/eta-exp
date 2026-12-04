@@ -1642,27 +1642,9 @@ Like the key lemma, this fails at negative types.
 
 \subsection{Transport across backward $\eta$-steps}\label{sec:w-post}
 
-We transport across backward $\eta$-steps by postponing parallel $\eta$-expansion after weak head reduction: a weak head step of an expanded term comes from at most one weak head step of the original term. The only new situation, compared with \cref{sec:w-eta}, is when this step contracts a $\beta$-redex whose introduction is an expansion, so that the original term does not move. We first treat the contraction of $\beta$-redexes separately.
+We transport across backward $\eta$-steps by postponing parallel $\eta$-expansion after weak head reduction: a weak head step of an expanded term comes from at most one weak head step of the original term. The only new situation, compared with \cref{sec:w-eta}, is when this step contracts a $\beta$-redex whose introduction is an expansion, so that the original term does not move.
 
-\begin{lemma}[Postponement of congruence steps of $\Rede$ after $\beta$-steps]\label{lem:peta-intro-w} \rocq{peta_beta_app_w,peta_beta_pi1_w,peta_beta_pi2_w,peta_beta_rec_zero_w,peta_beta_rec_succ_w}
-  Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Redec a : T$, where $a$ is a $\beta$-redex and $a \red_{\mathsf{w}} a'$ contracts it. Then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
-  \[
-    \begin{tikzcd}[column sep=3em, row sep=2.4em]
-      t \arrow[r, Rightarrow, "\eta^{\circ}"] \arrow[d, dashed, "\mathsf{w}^{=}"'] & a \arrow[d, "\mathsf{w}"] \\
-      t' \arrow[r, Rightarrow, dashed, "\eta"'] & a'
-    \end{tikzcd}
-  \]
-\end{lemma}
-\begin{proof}
-  Since the step from $t$ to $a$ is a congruence step, $t$ is the same elimination as $a$, with the same levels, its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$, and $T$ is convertible to the type of $t$ given by its typing rule.
-  \begin{itemize}
-    \item Case $a = \app{i}{j}{x}{A_1}{B_1}{(\lam{i'}{j'}{x}{A'}{B'}{u})}{q_1}$ and $a' = u[q_1/x]$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede \lam{i'}{j'}{x}{A'}{B'}{u} : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$, and $T$ is convertible to $B[q/x]$. By \cref{lem:peta-inversion}, the abstraction is $\etaexp{\overline{\mu}}{c}$, where the step from $t_1$ to $c$ is a congruence step at type $\Pit{i}{j}{x}{A}{B}$. If $\overline{\mu}$ is empty, then $c$ is the abstraction, so $t_1 = \lam{i}{j}{x}{A''}{B''}{m}$ with $m \Rede u$, and $t$ contracts: $t \red_{\mathsf{w}} m[q/x]$, with $\Gamma \vdash_j m[q/x] \Rede u[q_1/x] : B[q/x]$ by \cref{lem:peta-subst} and the conversion rule. Otherwise, $\overline{\mu} = \mu\,\overline{\mu}_0$, and by typing and \cref{hyp:injectivity}, $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$ with $A_\mu$ and $B_\mu$ convertible to $A$ and $B$, so that $u = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c}$. Then $t$ does not move: by \cref{lem:stacking}, $\Gamma \vdash t_1 \Rede \etaexp{\overline{\mu}_0}{c}$ at type $\Pit{i}{j}{x}{A}{B}$, so $\Gamma \vdash_j t \Rede \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{q_1} = u[q_1/x] : B[q/x]$ by the congruence rule, whose premises for the annotations are conversions. In both cases, we conclude by the conversion rule.
-    \item Cases of the product $\beta$-redexes, $a = \proj{k}{i}{j}{x}{A_1}{B_1}{\pairt{i'}{j'}{x}{A'}{B'}{a_1}{a_2}}$ and $a' = a_k$. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$, where $t_1$ expands to the pair: either $t_1$ is a pair, and $t$ contracts to its $k$-th component, or $a_k = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}$, and $t$ does not move.
-    \item Cases of the recursor $\beta$-redexes. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $n$ expands to $\zero$ or to $\suc\,n_1$ at type $\Nat$. By \cref{lem:peta-nat}, $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}. \qedhere
-  \end{itemize}
-\end{proof}
-
-\begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta}
+\begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta,w_peta_cong}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
@@ -1672,10 +1654,15 @@ We transport across backward $\eta$-steps by postponing parallel $\eta$-expansio
   \]
 \end{lemma}
 \begin{proof}
-  Since $a$ has a $\red_{\mathsf{w}}$-step, it is not an introduction, so the step $\Gamma \vdash_l t \Rede a : T$ is a congruence step, by \cref{lem:peta-inversion}. We proceed by induction on the derivation of $a \red_{\mathsf{w}} a'$, generalising over $t$, $l$ and $T$. Since this step is a congruence step, $t$ has the same constructor and levels as $a$, and its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$.
+  By induction on $a$, generalising over $a'$, $t$, $l$ and $T$. Since $a$ has a $\red_{\mathsf{w}}$-step, it is an elimination, hence not an introduction, so the step $\Gamma \vdash_l t \Rede a : T$ is a congruence step, by \cref{lem:peta-inversion}. Hence $t$ is the same elimination as $a$, with the same levels, its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$, and $T$ is convertible to the type of $t$ given by its typing rule.
   \begin{itemize}
-    \item Cases of the $\beta$-redexes. By \cref{lem:peta-intro-w}.
-    \item Cases of the congruence rules of $\red_{\mathsf{w}}$, for instance $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$ with $a_1 \red_{\mathsf{w}} a_1'$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$. By the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at this type, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$. The other eliminations are similar. \qedhere
+    \item Case $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$, and $T$ is convertible to $B[q/x]$. The step $a \red_{\mathsf{w}} a'$ is either a $\beta$-step or a step of $a_1$.
+    \begin{itemize}
+      \item If $a_1 = \lam{i'}{j'}{x}{A'}{B'}{u}$ and $a' = u[q_1/x]$, then by \cref{lem:peta-inversion}, $a_1 = \etaexp{\overline{\mu}}{c}$, where the step from $t_1$ to $c$ is a congruence step at type $\Pit{i}{j}{x}{A}{B}$. If $\overline{\mu}$ is empty, then $c$ is the abstraction, so $t_1 = \lam{i}{j}{x}{A''}{B''}{m}$ with $m \Rede u$, and $t$ contracts: $t \red_{\mathsf{w}} m[q/x] =: t'$, with $\Gamma \vdash_j m[q/x] \Rede u[q_1/x] : B[q/x]$ by \cref{lem:peta-subst} and the conversion rule. Otherwise, $\overline{\mu} = \mu\,\overline{\mu}_0$, and by typing and \cref{hyp:injectivity}, $\mu = \Pit{i}{j}{x}{A_\mu}{B_\mu}$ with $A_\mu$ and $B_\mu$ convertible to $A$ and $B$, so that $u = \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{x}$, where $x$ is not free in $\etaexp{\overline{\mu}_0}{c}$. Then $t$ does not move, and we take $t' := t$: by \cref{lem:stacking}, $\Gamma \vdash t_1 \Rede \etaexp{\overline{\mu}_0}{c}$ at type $\Pit{i}{j}{x}{A}{B}$, so $\Gamma \vdash_j t \Rede \app{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}{q_1} = u[q_1/x] : B[q/x]$ by the congruence rule, whose premises for the annotations are conversions. In both cases, we conclude by the conversion rule.
+      \item If $a_1 \red_{\mathsf{w}} a_1'$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$, then by the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at type $\Pit{i}{j}{x}{A}{B}$, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$ and the conversion rule.
+    \end{itemize}
+    \item Case $a = \proj{k}{i}{j}{x}{A_1}{B_1}{a_1}$. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Sigt{i}{j}{x}{A}{B}$. If $a_1 = \pairt{i'}{j'}{x}{A'}{B'}{b_1}{b_2}$ and $a' = b_k$, then either $t_1$ is a pair, and $t$ contracts to its $k$-th component, or $b_k = \proj{k}{i}{j}{x}{A_\mu}{B_\mu}{\etaexp{\overline{\mu}_0}{c}}$, and $t$ does not move. If $a_1 \red_{\mathsf{w}} a_1'$, we conclude by the induction hypothesis, as for applications.
+    \item Case $a = \rec{l}{z}{P_1}{a_1}{p_1}{x}{y}{b_1}$. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $\Gamma \vdash_0 n \Rede a_1 : \Nat$, which is a congruence step by \cref{lem:peta-nat}. If $a_1$ is $\zero$, respectively $\suc\,n_1$, and $a \red_{\mathsf{w}} a'$ contracts $a$, then $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}. If $a_1 \red_{\mathsf{w}} a_1'$, we conclude by the induction hypothesis, as for applications. \qedhere
   \end{itemize}
 \end{proof}
 
