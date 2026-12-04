@@ -81,7 +81,7 @@ TABLE = [
   ('Weak head normal forms at non-negative types', [('KeyLemma.v', 'whnf_nonneg')]),
   ('Lemma 7.8 (expansions of weak head normal forms)', [('KeyLemma.v', 'peta_whnf_expansions'), ('KeyLemma.v', 'peta_head_cmp_l'), ('KeyLemma.v', 'spine_expansions')]),
   ('Lemma 7.9 (transport across forward η-steps)', [('KeyLemma.v', 'peta_w_star'), ('KeyLemma.v', 'w_eta_comm')]),
-  ('Lemma 7.10 (eliminations of expansions of introductions)', [('KeyLemma.v', 'peta_lam_w'), ('KeyLemma.v', 'peta_pair_pi1_w'), ('KeyLemma.v', 'peta_pair_pi2_w')]),
+  ('Lemma 7.10 (postponement of congruence steps of ⇛η after β-steps)', [('KeyLemma.v', 'peta_beta_app_w'), ('KeyLemma.v', 'peta_beta_pi1_w'), ('KeyLemma.v', 'peta_beta_pi2_w'), ('KeyLemma.v', 'peta_beta_rec_zero_w'), ('KeyLemma.v', 'peta_beta_rec_succ_w')]),
   ('Lemma 7.11 (postponement of ⇛η after →w)', [('KeyLemma.v', 'pc_app_inv_r'), ('KeyLemma.v', 'w_peta_cong'), ('KeyLemma.v', 'w_peta')]),
   ('Lemma 7.12 (expansions to weak head normal forms)', [('KeyLemma.v', 'peta_whnf_head_cmp'), ('KeyLemma.v', 'peta_head_cmp_r'), ('KeyLemma.v', 'peta_spine_cmp')]),
   ('Lemma 7.13 (transport across backward η-steps)', [('KeyLemma.v', 'w_peta_star'), ('KeyLemma.v', 'w_eta_post')]),

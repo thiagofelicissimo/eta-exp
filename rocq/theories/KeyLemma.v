@@ -753,17 +753,19 @@ Proof.
   apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 7.10 (eliminations of expansions of introductions): eliminating a term that
-  expands to an introduction is, up to at most one weak head step, an expansion of the
-  corresponding β-reduct. Either the step is a congruence step, and the term is itself
-  an introduction, whose β-redex is contracted, or the introduction comes from an
-  expansion at the root, and the term does not move. *)
-Lemma peta_lam_w Γ i j A B t i' j' A' B' u q q1 :
-  Γ ⊢< lmax i j > t ⇛η lam i' j' A' B' u : Pi i j A B →
-  Γ ⊢< i > q ⇛η q1 : A →
-  ∃ t', app i j A B t q →w= t' ∧ Γ ⊢< j > t' ⇛η u <[ q1 .. ] : B <[ q .. ].
+(** Lemma 7.10 (postponement of congruence steps of [⇛η] after β-steps), one lemma
+  per β-redex. Either the principal argument of the source is itself an introduction,
+  whose β-redex is contracted, or the introduction of the target comes from an
+  expansion at the root, and the source does not move. *)
+Lemma peta_beta_app_w Γ l v i j A1 B1 i' j' A' B' u q1 T :
+  pcong Γ l v (app i j A1 B1 (lam i' j' A' B' u) q1) T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η u <[ q1 .. ] : T.
 Proof.
-  intros hv1 hq.
+  intros hc.
+  destruct (pc_app_inv_r _ _ _ _ _ _ _ _ _ _ hc) as (A & B & t & q & -> & _ & _ & hv1 & hq & -> & hT).
+  enough (h : ∃ t', app i j A B t q →w= t' ∧ Γ ⊢< j > t' ⇛η u <[ q1 .. ] : B <[ q .. ]).
+  { destruct h as (t' & h1 & h2). exists t'. split. 1: assumption.
+    eapply peta_conv_ty_sym. all: eassumption. }
   pose proof (peta_typing_r _ _ _ _ _ hv1) as hlam.
   destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ hlam) as (<- & <- & hAA & hBB & hu).
   destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & e & hHs & hc1).
@@ -790,11 +792,15 @@ Proof.
     apply peta_stack_r. 2: assumption. apply pcong_peta. assumption.
 Qed.
 
-Lemma peta_pair_pi1_w Γ i j A B t i' j' A' B' a b :
-  Γ ⊢< lmax i j > t ⇛η pair i' j' A' B' a b : Sigma i j A B →
-  ∃ t', pi1 i j A B t →w= t' ∧ Γ ⊢< i > t' ⇛η a : A.
+Lemma peta_beta_pi1_w Γ l v i j A1 B1 i' j' A' B' a b T :
+  pcong Γ l v (pi1 i j A1 B1 (pair i' j' A' B' a b)) T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η a : T.
 Proof.
-  intros hv1.
+  intros hc.
+  destruct (pc_pi1_inv_r _ _ _ _ _ _ _ _ _ hc) as (A & B & t & -> & _ & _ & hv1 & -> & hT).
+  enough (h : ∃ t', pi1 i j A B t →w= t' ∧ Γ ⊢< i > t' ⇛η a : A).
+  { destruct h as (t' & h1 & h2). exists t'. split. 1: assumption.
+    eapply peta_conv_ty_sym. all: eassumption. }
   pose proof (peta_typing_r _ _ _ _ _ hv1) as hpair.
   destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & _ & _).
   destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & e & hHs & hc1).
@@ -814,11 +820,15 @@ Proof.
     apply peta_stack_r. 2: assumption. apply pcong_peta. assumption.
 Qed.
 
-Lemma peta_pair_pi2_w Γ i j A B t i' j' A' B' a b :
-  Γ ⊢< lmax i j > t ⇛η pair i' j' A' B' a b : Sigma i j A B →
-  ∃ t', pi2 i j A B t →w= t' ∧ Γ ⊢< j > t' ⇛η b : B <[ (pi1 i j A B t) .. ].
+Lemma peta_beta_pi2_w Γ l v i j A1 B1 i' j' A' B' a b T :
+  pcong Γ l v (pi2 i j A1 B1 (pair i' j' A' B' a b)) T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η b : T.
 Proof.
-  intros hv1.
+  intros hc.
+  destruct (pc_pi2_inv_r _ _ _ _ _ _ _ _ _ hc) as (A & B & t & -> & _ & _ & hv1 & -> & hT).
+  enough (h : ∃ t', pi2 i j A B t →w= t' ∧ Γ ⊢< j > t' ⇛η b : B <[ (pi1 i j A B t) .. ]).
+  { destruct h as (t' & h1 & h2). exists t'. split. 1: assumption.
+    eapply peta_conv_ty_sym. all: eassumption. }
   pose proof (peta_typing_r _ _ _ _ _ hv1) as hpair.
   destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & _ & _).
   destruct (peta_inv _ _ _ _ _ hv1) as (Hs & c1 & e & hHs & hc1).
@@ -845,6 +855,38 @@ Proof.
     apply peta_stack_r. 2: assumption. apply pcong_peta. assumption.
 Qed.
 
+Lemma peta_beta_rec_zero_w Γ l v k P p b T :
+  pcong Γ l v (rec k P zero p b) T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η p : T.
+Proof.
+  intros hc.
+  destruct (pc_rec_inv_r _ _ _ _ _ _ _ _ _ hc) as (P0 & n0 & p0 & b0 & -> & hP0 & hn0 & hp0 & hb0 & -> & hT).
+  pose proof (peta_nat_cong _ _ _ _ _ hn0 (nat_refl _ (peta_ctx _ _ _ _ _ hn0))) as hc0.
+  rewrite (pc_zero_inv_r _ _ _ _ hc0) in *.
+  exists p0. split. 1: (apply r_step ; constructor).
+  eapply peta_conv_ty_sym. all: eassumption.
+Qed.
+
+Lemma peta_beta_rec_succ_w Γ l v k P n p b T :
+  pcong Γ l v (rec k P (succ n) p b) T →
+  ∃ v', v →w= v' ∧ Γ ⊢< l > v' ⇛η b <[ (rec k P n p b) .: n .. ] : T.
+Proof.
+  intros hc.
+  destruct (pc_rec_inv_r _ _ _ _ _ _ _ _ _ hc) as (P0 & n0 & p0 & b0 & -> & hP0 & hn0 & hp0 & hb0 & e & hT).
+  subst.
+  pose proof (peta_nat_cong _ _ _ _ _ hn0 (nat_refl _ (peta_ctx _ _ _ _ _ hn0))) as hc0.
+  destruct (pc_succ_inv_r _ _ _ _ _ hc0) as (m0 & -> & hm0).
+  assert (hrec : Γ ⊢< k > rec k P0 m0 p0 b0 ⇛η rec k P n p b : P0 <[ m0 .. ]).
+  { econstructor. all: eassumption. }
+  exists (b0 <[ (rec k P0 m0 p0 b0) .: m0 .. ]). split. 1: (apply r_step ; constructor).
+  eapply peta_conv_ty_sym. 2: eassumption.
+  eapply meta_conv_peta.
+  + eapply peta_subst. 1: eassumption.
+    * eauto using peta_ctx.
+    * eapply PSubst_two. all: eassumption.
+  + unfold psucc. rasimpl. reflexivity.
+Qed.
+
 (** Lemma 7.11, for a congruence step; the general case follows below. *)
 Lemma w_peta_cong Γ l v a a' T :
   a →w a' →
@@ -854,40 +896,11 @@ Proof.
   intros h. induction h in l, v, T |- *. all: intros hc.
   all: pose proof (pcong_peta _ _ _ _ _ hc) as hva.
   all: pose proof (peta_typing_l _ _ _ _ _ hva) as hv.
-  - (* functional β *)
-    destruct (pc_app_inv_r _ _ _ _ _ _ _ _ _ _ hc) as (A0 & B0 & v1 & q & -> & hA0 & hB0 & hv1 & hq & -> & hT).
-    destruct (peta_lam_w _ _ _ _ _ _ _ _ _ _ _ _ _ hv1 hq) as (v' & hv' & hv'a).
-    exists v'. split. 1: assumption.
-    eapply peta_conv_ty_sym. all: eassumption.
-  - (* first projection β *)
-    destruct (pc_pi1_inv_r _ _ _ _ _ _ _ _ _ hc) as (A0 & B0 & v1 & -> & hA0 & hB0 & hv1 & -> & hT).
-    destruct (peta_pair_pi1_w _ _ _ _ _ _ _ _ _ _ _ _ hv1) as (v' & hv' & hv'a).
-    exists v'. split. 1: assumption.
-    eapply peta_conv_ty_sym. all: eassumption.
-  - (* second projection β *)
-    destruct (pc_pi2_inv_r _ _ _ _ _ _ _ _ _ hc) as (A0 & B0 & v1 & -> & hA0 & hB0 & hv1 & -> & hT).
-    destruct (peta_pair_pi2_w _ _ _ _ _ _ _ _ _ _ _ _ hv1) as (v' & hv' & hv'a).
-    exists v'. split. 1: assumption.
-    eapply peta_conv_ty_sym. all: eassumption.
-  - (* first recursor β *)
-    destruct (pc_rec_inv_r _ _ _ _ _ _ _ _ _ hc) as (P0 & n0 & p0 & b0 & -> & hP0 & hn0 & hp0 & hb0 & -> & hT).
-    pose proof (peta_nat_cong _ _ _ _ _ hn0 (nat_refl _ (peta_ctx _ _ _ _ _ hn0))) as hc0.
-    rewrite (pc_zero_inv_r _ _ _ _ hc0) in *.
-    exists p0. split. 1: (apply r_step ; constructor).
-    eapply peta_conv_ty_sym. all: eassumption.
-  - (* second recursor β *)
-    destruct (pc_rec_inv_r _ _ _ _ _ _ _ _ _ hc) as (P0 & n0 & p0 & b0 & -> & hP0 & hn0 & hp0 & hb0 & -> & hT).
-    pose proof (peta_nat_cong _ _ _ _ _ hn0 (nat_refl _ (peta_ctx _ _ _ _ _ hn0))) as hc0.
-    destruct (pc_succ_inv_r _ _ _ _ _ hc0) as (m0 & -> & hm0).
-    assert (hrec : Γ ⊢< l0 > rec l0 P0 m0 p0 b0 ⇛η rec l0 P t a b : P0 <[ m0 .. ]).
-    { econstructor. all: eassumption. }
-    exists (b0 <[ (rec l0 P0 m0 p0 b0) .: m0 .. ]). split. 1: (apply r_step ; constructor).
-    eapply peta_conv_ty_sym. 2: eassumption.
-    eapply meta_conv_peta.
-    + eapply peta_subst. 1: eassumption.
-      * eauto using peta_ctx.
-      * eapply PSubst_two. all: eassumption.
-    + unfold psucc. rasimpl. reflexivity.
+  - eapply peta_beta_app_w. exact hc.
+  - eapply peta_beta_pi1_w. exact hc.
+  - eapply peta_beta_pi2_w. exact hc.
+  - eapply peta_beta_rec_zero_w. exact hc.
+  - eapply peta_beta_rec_succ_w. exact hc.
   - (* application *)
     destruct (pc_app_inv_r _ _ _ _ _ _ _ _ _ _ hc) as (A0 & B0 & v1 & q & -> & hA0 & hB0 & hv1 & hq & -> & hT).
     pose proof (peta_nointro _ _ _ _ _ hv1 (red_w_is_intro _ _ h)) as hc1.
