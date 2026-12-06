@@ -55,15 +55,6 @@ Proof.
   eauto using conv_trans, conv_sym.
 Qed.
 
-Lemma neg_conv_ctx Γ Δ T h :
-  neg Γ T h →
-  ⊢ Γ ≡ Δ →
-  neg Δ T h.
-Proof.
-  intros [hh hT] hc. split. 1: assumption.
-  eapply conv_in_ctx_conv. all: eassumption.
-Qed.
-
 (** The components of a canonical form are well typed. *)
 Lemma neg_inv Γ T h :
   neg Γ T h →

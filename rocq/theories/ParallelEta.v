@@ -23,7 +23,7 @@ Proof.
   rasimpl. apply subst_var0_shift.
 Qed.
 
-(** ** Substitution (Lemma 5.12) *)
+(** ** Substitution (Lemma 5.9(3)) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)
 Reserved Notation "Γ ⊢s σ ⇛η τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -154,7 +154,7 @@ Ltac peta_subst_ih :=
 Ltac peta_subst_conv :=
   eapply subst_conv ; [ eauto with binders | eauto with binders | eassumption | try reflexivity ].
 
-(** Lemma 5.12 *)
+(** Lemma 5.9(3) *)
 Lemma peta_subst Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ σ τ,
@@ -492,9 +492,9 @@ Qed.
 
 (** ** Further properties (Section 5.3)
 
-  Substitution (Lemma 5.12) is shown at the beginning of this file. *)
+  Substitution (Lemma 5.9(3)) is shown at the beginning of this file. *)
 
-(** ** No expansions at [Nat] (Lemma 5.13) *)
+(** ** No expansions at [Nat] (Lemma 5.12) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →

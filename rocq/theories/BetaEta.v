@@ -1,4 +1,4 @@
-(** * βη-reduction and conversion (Section 5.4: Definition 5.14 and Lemma 5.15) *)
+(** * βη-reduction and conversion (Section 5.4: Definition 5.13 and Lemma 5.14) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -29,7 +29,7 @@ Definition rtc (R : trel) Γ l T : relation term :=
 Definition rstc (R : trel) Γ l T : relation term :=
   clos_refl_sym_trans term (λ t u, R Γ l t u T).
 
-(** ** βη-reduction (Definition 5.14)
+(** ** βη-reduction (Definition 5.13)
 
   A β-step is a parallel β-reduction between convertible terms of type [T], and an
   η-step is a parallel η-expansion. *)
@@ -358,7 +358,7 @@ Proof.
   apply rst_refl.
 Qed.
 
-(** ** Conversion equals βη-equality, the equivalence closure of βη-reduction (Lemma 5.15)
+(** ** Conversion equals βη-equality, the equivalence closure of βη-reduction (Lemma 5.14)
 
   By induction on conversion, using the congruence rules of the
   equivalence closure of [⇛βη]. *)
@@ -423,7 +423,7 @@ Proof.
     intros. eapply rstc_conv. all: eassumption.
 Qed.
 
-(** Lemma 5.15 *)
+(** Lemma 5.14 *)
 Lemma conv_convr Γ l t u T :
   Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t : T ∧ Γ ⊢< l > t =βη u : T.
 Proof.

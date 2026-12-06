@@ -29,6 +29,38 @@ Proof.
   intros h. inversion h. assumption.
 Qed.
 
+Lemma neg_conv_ctx Γ Δ T h :
+  neg Γ T h →
+  ⊢ Γ ≡ Δ →
+  neg Δ T h.
+Proof.
+  intros [hh hT] hc. split. 1: assumption.
+  eapply conv_in_ctx_conv. all: eassumption.
+Qed.
+
+(** Context conversion for parallel η-expansion. *)
+Lemma peta_conv_ctx Γ Δ l t u T :
+  ⊢ Γ ≡ Δ →
+  Γ ⊢< l > t ⇛η u : T →
+  Δ ⊢< l > t ⇛η u : T.
+Proof.
+  intros hc h. induction h in Δ, hc |- *.
+  all: peta_typing. all: conv_typing.
+  1:{ destruct (varty_conv_ctx _ _ _ _ _ hc (validity_ctx_conv_left _ _ hc) H0) as (A' & hx & hA').
+    eapply peta_conv. 2: exact hA'.
+    constructor. 2: exact hx. eapply validity_ctx_conv_right. eassumption. }
+  all: econstructor.
+  all: try (match goal with |- unit_on = true => assumption end).
+  all: try (eapply validity_ctx_conv_right ; eassumption).
+  all: try (eapply neg_conv_ctx ; eassumption).
+  all: try (eapply conv_in_ctx_conv ; eassumption).
+  all: first [ match goal with
+    | IH : ∀ Δ, _ → Δ ⊢< _ > ?t ⇛η ?u : _ |- _ ⊢< _ > ?t ⇛η ?u : _ => eapply IH
+    end | eapply conv_in_ctx_conv ; [ | eassumption ] ].
+  all: repeat (apply ctx_conv_cons ; [ | first [ eassumption | constructor ; eauto using validity_ctx_conv_left ] ]).
+  all: assumption.
+Qed.
+
 Lemma peta_conv_ext Γ i A A' l t u T :
   Γ ,, (i , A) ⊢< l > t ⇛η u : T →
   Γ ⊢< lsucc i > A ≡ A' : Sort i →

@@ -7,11 +7,11 @@ We keep them because we find them interesting in their own right.
 
 ## Setting
 
-The results are stated for the relations of Section 5 of the report: parallel β-reduction `t ⇛β u` (Definition 5.1), which is untyped, typed parallel η-expansion `Γ ⊢< l > t ⇛η u : T` (Definition 5.8), which η-expands along negative canonical types and compares the type annotations of abstractions, applications, pairs and projections by conversion, and βη-reduction `Γ ⊢< l > t ⇛βη* u : T` (Definition 5.14).
+The results are stated for the relations of Section 5 of the report: parallel β-reduction `t ⇛β u` (Definition 5.1), which is untyped, typed parallel η-expansion `Γ ⊢< l > t ⇛η u : T` (Definition 5.8), which η-expands along negative canonical types and compares the type annotations of abstractions, applications, pairs and projections by conversion, and βη-reduction `Γ ⊢< l > t ⇛βη* u : T` (Definition 5.13).
 
 **Confluence.** If `t ⇛βη* t1` and `t ⇛βη* t2` (at a fixed context and type), then `t1` and `t2` have a common reduct.
 It follows from the Hindley–Rosen lemma: `⇛β` and `⇛η` both have the diamond property, by complete developments for `⇛β`, and they commute.
-Since conversion is the equivalence closure of βη-reduction (Lemma 5.15), convertible terms have a common reduct (Church–Rosser).
+Since conversion is the equivalence closure of βη-reduction (Lemma 5.14), convertible terms have a common reduct (Church–Rosser).
 
 **η-postponement.** η-expansions can be postponed after β-reductions, but only up to type annotations, since the two orders of reduction do not produce the same annotations: β-rules ignore the annotations of the redexes they contract, while η-expansions choose the annotations of the terms they create.
 The results are therefore stated up to *annotation irrelevance* `Γ ⊢< l > t ≈ u : T` ([`AnnotIrr.v`](AnnotIrr.v)), which relates terms with the same structure whose annotations of abstractions, applications, pairs and projections are convertible, and the reductions are transported along it ([`Simulation.v`](Simulation.v)).
@@ -37,9 +37,9 @@ Line numbers refer to the current version of the files.
 | Stability under substitution | [`annirr_subst`](AnnotIrr.v#L434) |
 | Compatibility with η-expansions | [`annirr_eta`](AnnotIrr.v#L964), [`annirr_etas`](AnnotIrr.v#L979) |
 | *Confluence* | |
-| Complete developments and the triangle property | [`cd`](Diamond.v#L43), [`triangle`](Diamond.v#L71) |
-| Diamond property of `⇛β` | [`pred_beta_diamond`](Diamond.v#L122) |
-| Diamond property of `⇛η` | [`peta_diamond`](Diamond.v#L300) |
+| Complete developments and the triangle property | [`cd`](Diamond.v#L75), [`triangle`](Diamond.v#L103) |
+| Diamond property of `⇛β` | [`pred_beta_diamond`](Diamond.v#L154) |
+| Diamond property of `⇛η` | [`peta_diamond`](Diamond.v#L332) |
 | Commutation of `⇛β` and `⇛η` | [`commutation`](Commutation.v#L136) |
 | **Confluence of βη-reduction** | [`confluence`](Confluence.v#L29) |
 | **Church–Rosser**: convertible terms have a common βη-reduct | [`church_rosser`](Confluence.v#L69) |
