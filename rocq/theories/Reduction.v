@@ -24,7 +24,7 @@ Reserved Notation "t ⇛β u" (at level 70).
 
 Inductive pred_beta : term → term → Prop :=
 
-(** Congruence rules *)
+(** Compatibility rules *)
 
 | pb_var x : var x ⇛β var x
 | pb_sort l : Sort l ⇛β Sort l
@@ -94,10 +94,10 @@ Qed.
 
 Reserved Notation "Γ ⊢< l > t ⇛η u : T" (at level 50, l, t, u, T at next level).
 
-(** The congruence rules relate the immediate subterms of the source, at its
+(** The compatibility rules relate the immediate subterms of the source, at its
   premises, by parallel η-expansion, except the type annotations of abstractions,
   applications, pairs and projections, which are related by conversion; the expansion
-  and conversion rules come last, so that [econstructor] tries the congruence rules
+  and conversion rules come last, so that [econstructor] tries the compatibility rules
   first. *)
 Inductive peta : ctx → level → term → term → term → Prop :=
 

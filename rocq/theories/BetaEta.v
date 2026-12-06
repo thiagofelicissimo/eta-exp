@@ -79,7 +79,7 @@ Proof.
 Qed.
 
 (** A step of [⇛βη] on one immediate subterm is a step on the whole term, by the
-  congruence rules of the parallel reductions, with reflexivity for the other
+  compatibility rules of the parallel reductions, with reflexivity for the other
   immediate subterms, whose typing premises are in the context; an η-step on an
   annotation is a conversion. *)
 Ltac pb_cong :=

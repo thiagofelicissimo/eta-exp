@@ -265,7 +265,7 @@ Qed.
 (** ** Inversion (Lemma 5.11)
 
   [pcong Γ l t c T] is the inner step [Γ ⊢< l > t ⇛η° c : T] of Section 5.3:
-  [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence rule followed by conversion
+  [Γ ⊢< l > t ⇛η c : T] is derivable by a compatibility rule followed by conversion
   rules: [c] has the same constructor and levels as [t],
   its immediate subterms are reducts of the ones of [t] at the premises of [t], and
   [T] is convertible to the inferred type of [t]. *)
@@ -591,7 +591,7 @@ Proof.
 Qed.
 
 (** A step of [⇛η] towards a term which is not an introduction is given by a
-  congruence rule followed by conversions. *)
+  compatibility rule followed by conversions. *)
 Lemma peta_nointro Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   is_intro u = false →

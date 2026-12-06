@@ -160,9 +160,9 @@ Proof.
   exists (cd t). split. all: apply triangle. all: assumption.
 Qed.
 
-(** ** Congruence rules at convertible terms
+(** ** Compatibility rules at convertible terms
 
-  The congruence rules of [⇛η] can be applied to a term whose immediate subterms are
+  The compatibility rules of [⇛η] can be applied to a term whose immediate subterms are
   convertible to the ones of a term [t], with reductions at the premises of [t]. The
   type annotations of abstractions, applications, pairs and projections are only
   required to be convertible to the ones of [t]. *)

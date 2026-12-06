@@ -261,8 +261,8 @@ Proof.
   all: first [ eapply IHhS ; eassumption | eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** At a non-negative type, every step of [⇛η] is given by a congruence rule followed by
-  conversions. *)
+(** At a non-negative type, every step of [⇛η] is given by a compatibility rule
+  followed by conversions. *)
 Lemma peta_nonneg_pcong Γ l T t u :
   (∀ h, ¬ neg Γ T h) →
   Γ ⊢< l > t ⇛η u : T →
