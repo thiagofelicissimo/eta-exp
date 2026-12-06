@@ -264,7 +264,7 @@ Qed.
 
 (** ** Inversion (Lemma 5.11)
 
-  [pcong Γ l t c T] is the congruence step [Γ ⊢< l > t ⇛η° c : T] of Section 5.3:
+  [pcong Γ l t c T] is the root-preserving step [Γ ⊢< l > t ⇛η° c : T] of Section 5.3:
   [Γ ⊢< l > t ⇛η c : T] is derivable by a congruence rule followed by conversion
   rules: [c] has the same constructor and levels as [t],
   its immediate subterms are reducts of the ones of [t] at the premises of [t], and

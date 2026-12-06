@@ -37,7 +37,7 @@ The formalisation follows the paper closely, with the following differences in p
 - **Binders.** In `Pi i j A B`, `lam i j A B t`, `app i j A B t u`, `Sigma i j A B`, `pair i j A B a b`, `pi1 i j A B t` and `pi2 i j A B t`, the annotation `B` (and the body `t` of an abstraction) is below a binder. In `rec l P n a b`, the motive `P` has one bound variable, and the step case `b` has two: the index `var 1 : ℕ` and the result of the recursive call `var 0`. The paper's `b[m/x, r/y]` is `b <[ r .: m .. ]`, and `P[suc x/z]` is `P <[ psucc ]`.
 - **Injectivity.** Hypothesis 2.9 is the type class `Injectivity`, of which the results that use it take an instance as argument.
 - **Convertible premises.** The stability of the premises of a term under the conversion of its immediate subterms, explained after Definition 2.7, is not stated as such. It is used through the congruence rules of the reflexive-symmetric-transitive closure of βη-reduction (`rstc_*` in [`BetaEta.v`](rocq/theories/BetaEta.v)), which give the composition of steps used in the proof of Lemma 5.14. The premises of Definition 2.7 are therefore implicit.
-- **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for the congruence steps `Γ ⊢_l t ⇛η° u : T` of parallel η-expansion (Section 5.3), with one inversion lemma for each constructor, on the source (`pc_*_inv`) and on the target (`pc_*_inv_r`).
+- **Inversion lemmas.** The inversions "by a congruence rule followed by conversions" of the paper are expressed by inductive predicates, such as `pcong` for the root-preserving steps `Γ ⊢_l t ⇛η° u : T` of parallel η-expansion (Section 5.3), with one inversion lemma for each constructor, on the source (`pc_*_inv`) and on the target (`pc_*_inv_r`).
 - **Negative types.** Negative canonical types `ν` are terms satisfying `is_neg_canonical`, and are written `h` in the formalisation; `neg Γ T h` states that `T` is negative with canonical form `h`, and `nlvl h` is the level `l_ν`.
 - **Iterated expansions.** Lists `ν̄` of negative canonical types are lists of terms `H`, `etas H t` is `η_ν̄(t)`, and `neg_forms Γ T H` states that all elements of `H` are canonical forms of `T`. Since `eta_exp h t` is `t` when `h` is not a negative canonical type, Lemma 7.5 is stated for arbitrary lists `H`, whose other elements do not expand.
 - **Parallel reductions with sizes.** In Section 6, derivations of parallel β-reduction are indexed by their size (`t ⇛β u # k`), and the counts `#(r)` of Lemma 6.3 are weighted counts `occ e t`, so that they can be pushed under binders.
@@ -97,7 +97,7 @@ Line numbers refer to the current version of the files.
 | Definition 5.8 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L102) |
 | Lemma 5.9 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L199), [`peta_conv_sound`](rocq/theories/Reduction.v#L208), [`peta_ren`](rocq/theories/Reduction.v#L296), [`peta_subst`](rocq/theories/ParallelEta.v#L158) |
 | Lemma 5.10 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L256) |
-| Congruence steps ⇛η° (Section 5.3) | [`pcong`](rocq/theories/ParallelEta.v#L273) |
+| Root-preserving steps ⇛η° (Section 5.3) | [`pcong`](rocq/theories/ParallelEta.v#L273) |
 | Lemma 5.11 (inversion for ⇛η) | [`peta_inv`](rocq/theories/ParallelEta.v#L387) |
 | Lemma 5.12 (no expansions at ℕ) | [`peta_nat_cong`](rocq/theories/ParallelEta.v#L499), [`peta_zero_inv`](rocq/theories/ParallelEta.v#L511), [`peta_succ_inv`](rocq/theories/ParallelEta.v#L523) |
 | Definition 5.13 (βη-reduction) | [`tpbeta`](rocq/theories/BetaEta.v#L37), [`pred_be`](rocq/theories/BetaEta.v#L43), [`rstc`](rocq/theories/BetaEta.v#L29) |
@@ -116,7 +116,7 @@ Line numbers refer to the current version of the files.
 | Lemma 7.3 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/KeyLemma.v#L67), [`w_pbeta_star`](rocq/theories/KeyLemma.v#L142) |
 | Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L984) |
 | Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L346), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L368), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L390) |
-| Lemma 7.6 (commutation of →w with congruence steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L420) |
+| Lemma 7.6 (commutation of →w with root-preserving steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L420) |
 | Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L176) |
 | Lemma 7.8 (expansions of weak head normal forms) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L605), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L279), [`spine_expansions`](rocq/theories/KeyLemma.v#L537) |
 | Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L590), [`w_eta_comm`](rocq/theories/KeyLemma.v#L624) |
