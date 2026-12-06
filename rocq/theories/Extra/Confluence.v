@@ -20,6 +20,20 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** ** Sequences of βη-steps
+
+  The reflexive-transitive closures of the typed reductions, at fixed context, level and
+  type, which the report does not use. *)
+
+Definition rtc (R : trel) Γ l T : relation term :=
+  clos_refl_trans term (λ t u, R Γ l t u T).
+
+Notation "Γ ⊢< l > t ⇛βη* u : T" := (rtc pred_be Γ l T t u)
+  (at level 50, l, t, u, T at next level).
+
+Notation "Γ ⊢< l > t ⇛β* u : T" := (rtc tpbeta Γ l T t u)
+  (at level 50, l, t, u, T at next level).
+
 Section Confluence.
 
 Context `{HI : Injectivity}.
@@ -63,15 +77,14 @@ Qed.
 
 (** ** Church–Rosser
 
-  Convertible terms are related by the equivalence closure of [⇛βη] (Lemma 5.14), and
-  confluence turns such a sequence of steps into a common reduct. *)
+  Convertible terms are βη-equal (Lemma 5.14), and confluence turns such a sequence of
+  steps into a common reduct. *)
 
 Corollary church_rosser Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   ∃ w, Γ ⊢< l > t ⇛βη* w : T ∧ Γ ⊢< l > u ⇛βη* w : T.
 Proof.
-  intros h. apply conv_convr in h as [_ h].
-  apply clos_rst_rst1n_iff in h.
+  intros h. apply conv_convr, stc_rt1n in h.
   induction h as [t | t v u [h1 | h1] h (w & hvw & huw)].
   - exists t. split. all: apply rt_refl.
   - exists w. split. 2: assumption.

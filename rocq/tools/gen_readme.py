@@ -60,7 +60,7 @@ TABLE = [
   ('Inner steps ⇛η° (Section 5.3)', [('ParallelEta.v', 'pcong')]),
   ('Lemma 5.11 (inversion for ⇛η)', [ ('ParallelEta.v', 'peta_inv')]),
   ('Lemma 5.12 (no expansions at ℕ)', [('ParallelEta.v', 'peta_nat_cong'), ('ParallelEta.v', 'peta_zero_inv'), ('ParallelEta.v', 'peta_succ_inv')]),
-  ('Definition 5.13 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'rstc')]),
+  ('Definition 5.13 (βη-reduction)', [('BetaEta.v', 'tpbeta'), ('BetaEta.v', 'pred_be'), ('BetaEta.v', 'stc')]),
   ('Lemma 5.14 (conversion equals βη-equality)', [('BetaEta.v', 'conv_convr_gen'), ('BetaEta.v', 'conv_convr')]),
   ('Section 6: weak head factorisation', None),
   ('Definition 6.1 (internal parallel reduction)', [('WeakHeadFactorisation.v', 'pred_iota')]),

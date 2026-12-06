@@ -1006,8 +1006,8 @@ Lemma known_head_whnf Γ l T t w :
   ∃ s, t ↘w s ∧ Γ ⊢ s ∼ w.
 Proof.
   intros hT hw h.
-  apply conv_convr in h as [ht h].
-  unfold rstc in h. apply clos_rst_rst1n_iff in h.
+  assert (ht : Γ ⊢< l > t : T) by (eapply validity_conv_left ; exact h).
+  apply conv_convr, stc_rt1n in h.
   assert (hgen : ∃ s, t →w* s ∧ whnf s ∧ Γ ⊢ s ∼ w).
   { induction h as [t | t a w0 hta h ih] in ht, hw |- *.
     - exists t. split. 1: apply rt_refl. split. 1: assumption.

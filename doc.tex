@@ -78,13 +78,11 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \newcommand{\red}{\longrightarrow}
 \newcommand{\Reddb}{\mathrel{\Red_\beta^*}}
-\newcommand{\Redde}{\mathrel{\Red_\eta^*}}
 \newcommand{\Redbe}{\mathrel{\Red_{\beta\eta}}}
 \newcommand{\Red}{\Longrightarrow}
 \newcommand{\Rede}{\mathrel{\Red_\eta}}
 \newcommand{\Redec}{\mathrel{\Red_{\eta^{\circ}}}}
 \newcommand{\Redb}{\mathrel{\Red_\beta}}
-\newcommand{\Redbes}{\mathrel{\Red_{\beta\eta}^*}}
 \newcommand{\redd}{\mathrel{\red^*}}
 \newcommand{\convr}{\mathrel{=_{\beta\eta}}}
 
@@ -1252,8 +1250,6 @@ Assuming \cref{hyp:injectivity}, $\Nat$ is not negative, so the principal argume
   For the expansion rule, $t' = \etaexp{\nu}{t_0}$ with $\Gamma \vdash_l t \Rede t_0 : T$ and $\negh{\Gamma}{T}{\nu}$. By the induction hypothesis, $\Delta \vdash_l t[\sigma] \Rede t_0[\sigma'] : T[\sigma]$. Since $\Delta \vdash \sigma' : \Gamma$, we have $\negh{\Delta}{T[\sigma']}{\nu[\sigma']}$ (\cref{sec:iterated}), and since $\Delta \vdash T[\sigma] \equiv T[\sigma'] : \Univ{l}$, also $\negh{\Delta}{T[\sigma]}{\nu[\sigma']}$. By the expansion rule, $\Delta \vdash_l t[\sigma] \Rede \etaexp{\nu[\sigma']}{t_0[\sigma']} : T[\sigma]$, and we conclude since $\etaexp{\nu[\sigma']}{t_0[\sigma']} = \etaexp{\nu}{t_0}[\sigma'] = t'[\sigma']$.
 \end{proof}
 
-For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redde u : T$ for the reflexive-transitive closure of the relation $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(2), all the terms of such a sequence have type $T$ in $\Gamma$, and are convertible to each other.
-
 We now show the properties of parallel $\eta$-expansion used in the following sections: stacking, inner steps and inversion, and the absence of expansions at $\Nat$.
 
 \paragraph{Stacking.}
@@ -1293,20 +1289,20 @@ In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if 
 
 We now put parallel $\beta$-reduction and parallel $\eta$-expansion together, and show that they generate conversion. This justifies the study of reduction in the rest of this report: questions about conversion, such as the completeness of the normalisation algorithm, become questions about sequences of reduction steps.
 
-\begin{definition}[$\beta\eta$-reduction]\label{def:betaeta} \rocq{tpbeta,pred_be,rstc}
+\begin{definition}[$\beta\eta$-reduction]\label{def:betaeta} \rocq{tpbeta,pred_be,stc}
   We write $\Gamma \vdash_l t \Redb u : T$ when $t \Redb u$ and $\Gamma \vdash_l t \equiv u : T$, and $\Gamma \vdash_l t \Redbe u : T$ when $\Gamma \vdash_l t \Redb u : T$ or $\Gamma \vdash_l t \Rede u : T$.
-  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redbes u : T$ for the reflexive-transitive closure of the relation $\Gamma \vdash_l {-} \Redbe {-} : T$, and $\Gamma \vdash_l t \convr u : T$ for its reflexive-symmetric-transitive closure, which we call \emph{$\beta\eta$-equality}.
+  For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \convr u : T$ for the symmetric-transitive closure of the relation $\Gamma \vdash_l {-} \Redbe {-} : T$, which we call \emph{$\beta\eta$-equality}.
 \end{definition}
 
-The $\beta$-steps are thus restricted to convertible terms of type $T$, as are the $\eta$-steps by \cref{lem:peta-basic}(2). Hence all the terms of a sequence $\Gamma \vdash_l t \convr u : T$ are convertible to each other, and well typed as soon as one of them is. Assuming \cref{hyp:injectivity}, $\Redb$ preserves typing (\cref{lem:pbeta-sr}), so that $\Gamma \vdash_l t \Redb u : T$ holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$; asking for the conversion instead makes the following lemma independent of this hypothesis.
+The $\beta$-steps are thus restricted to convertible terms of type $T$, as are the $\eta$-steps by \cref{lem:peta-basic}(2). Hence all the terms of a sequence $\Gamma \vdash_l t \convr u : T$ are well typed and convertible to each other. Moreover, $\beta\eta$-equality is reflexive on well-typed terms: if $\Gamma \vdash_l t : T$, then $\Gamma \vdash_l t \Rede t : T$ by \cref{lem:peta-basic}(1), hence $\Gamma \vdash_l t \convr t : T$. Assuming \cref{hyp:injectivity}, $\Redb$ preserves typing (\cref{lem:pbeta-sr}), so that $\Gamma \vdash_l t \Redb u : T$ holds as soon as $t \Redb u$ and $\Gamma \vdash_l t : T$; asking for the conversion instead makes the following lemma independent of this hypothesis.
 
 \begin{lemma}[Conversion equals $\beta\eta$-equality]\label{lem:conv-red} \rocq{conv_convr}
-  $\Gamma \vdash_l t \equiv u : T$ if and only if $\Gamma \vdash_l t : T$ and $\Gamma \vdash_l t \convr u : T$.
+  $\Gamma \vdash_l t \equiv u : T$ if and only if $\Gamma \vdash_l t \convr u : T$.
 \end{lemma}
 \begin{proof}
-  The converse implication follows from the remark above, by reflexivity, symmetry and transitivity of conversion. We show the direct implication by induction on the derivation of $\Gamma \vdash_l t \equiv u : T$, the typing of $t$ following from validity.
+  The converse implication follows from the remark above, by symmetry and transitivity of conversion. We show the direct implication by induction on the derivation of $\Gamma \vdash_l t \equiv u : T$.
   \begin{itemize}
-    \item Reflexivity, symmetry and transitivity follow from the ones of $\convr$. For the conversion of types, both kinds of steps are closed under the conversion of types, by the conversion rule of conversion for $\beta$-steps and by the conversion rule of $\Rede$ for $\eta$-steps.
+    \item Reflexivity follows from the remark above, and symmetry and transitivity from the ones of $\convr$. For the conversion of types, both kinds of steps are closed under the conversion of types, by the conversion rule of conversion for $\beta$-steps and by the conversion rule of $\Rede$ for $\eta$-steps.
     \item The $\beta$-rules of conversion are $\beta$-steps, by a $\beta$-rule of $\Redb$ and reflexivity, and the $\eta$-rules are expansion steps, by the expansion rule and \cref{lem:peta-basic}(1), along the negative canonical type read off the syntactic type: for instance, the $\eta$-rule for dependent functions is the expansion along $\Pit{i}{j}{x}{A}{B}$.
     \item Congruence rules. The induction hypothesis relates the corresponding immediate subterms of $t$ and $u$ by $\convr$, at the corresponding premises, and we relate $t$ and $u$ by replacing their subterms one after the other. By the remark above, the terms of each of these sequences are well typed and convertible to the original subterm. We replace the subterms below a binder before the type of this binder, as in $\lam{i}{j}{x}{A}{B}{t}$, where we replace $t$, then $B$, then $A$, so that the steps below a binder take place in the context of the original term. Hence each of these steps, forward or backward, is lifted to a step between the whole terms, which leaves the other immediate subterms unchanged: by a compatibility rule of $\Redb$, reflexive on the other subterms, and the congruence rule of conversion for $\beta$-steps, and by a compatibility rule of $\Rede$, with \cref{lem:peta-basic}(1) for the other subterms, which are well typed by the typing premises of the source, for $\eta$-steps, a step inside an annotation being a conversion (\cref{lem:peta-basic}(2)), followed in both cases by the conversion of types. \qedhere
   \end{itemize}

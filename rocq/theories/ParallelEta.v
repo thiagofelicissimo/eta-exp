@@ -532,10 +532,6 @@ Proof.
   - exfalso. eapply neg_nat. all: eassumption.
 Qed.
 
-(** Sequences of parallel η-expansions. *)
-Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< l > a ⇛η b : T) t u)
-  (at level 50, l, t, u, T at next level).
-
 (** Introductions *)
 Definition is_intro (t : term) : bool :=
   match t with

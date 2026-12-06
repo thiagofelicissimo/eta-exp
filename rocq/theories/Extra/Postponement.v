@@ -20,6 +20,10 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
+(** Sequences of parallel η-expansions. *)
+Notation "Γ ⊢< l > t ⇛η* u : T" := (clos_refl_trans term (λ a b, Γ ⊢< l > a ⇛η b : T) t u)
+  (at level 50, l, t, u, T at next level).
+
 (** Auxiliary lemmas, used only in this part of the development. *)
 
 Lemma unit_on_star Γ l k T :
