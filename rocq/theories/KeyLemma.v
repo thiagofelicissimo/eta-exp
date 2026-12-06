@@ -753,7 +753,7 @@ Proof.
   apply red_w_star_pred_beta_star. assumption.
 Qed.
 
-(** Lemma 7.10, for a root-preserving step, by induction on [a]; the general case follows
+(** Lemma 7.10, for an inner step, by induction on [a]; the general case follows
   below. The term [a] is an elimination, and so is [v], whose principal argument
   expands to the one of [a]. Either the step of [a] contracts a β-redex: then the
   principal argument of [v] is itself an introduction, whose β-redex is contracted, or
@@ -909,7 +909,7 @@ Proof.
 Qed.
 
 (** Lemma 7.10: a term with a [→w]-step is not an introduction, so every step of
-  [⇛η] towards it is a root-preserving step. *)
+  [⇛η] towards it is an inner step. *)
 Lemma w_peta Γ l v a a' T :
   a →w a' →
   Γ ⊢< l > v ⇛η a : T →

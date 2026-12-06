@@ -1254,7 +1254,7 @@ Assuming \cref{hyp:injectivity}, $\Nat$ is not negative, so the principal argume
 
 For fixed $\Gamma$, $l$ and $T$, we write $\Gamma \vdash_l t \Redde u : T$ for the reflexive-transitive closure of the relation $\Gamma \vdash_l {-} \Rede {-} : T$. By \cref{lem:peta-basic}(2), all the terms of such a sequence have type $T$ in $\Gamma$, and are convertible to each other.
 
-We now show the properties of parallel $\eta$-expansion used in the following sections: stacking, root-preserving steps and inversion, and the absence of expansions at $\Nat$.
+We now show the properties of parallel $\eta$-expansion used in the following sections: stacking, inner steps and inversion, and the absence of expansions at $\Nat$.
 
 \paragraph{Stacking.}
 
@@ -1265,13 +1265,13 @@ We now show the properties of parallel $\eta$-expansion used in the following se
   By induction on $\overline{\nu}$, applying the expansion rule once for each element of $\overline{\nu}$.
 \end{proof}
 
-\paragraph{Root-preserving steps and inversion.} We write $\Gamma \vdash_l t \Redec u : T$, and call it a \emph{root-preserving step}, if $\Gamma \vdash_l t \Rede u : T$ has a derivation ending with a congruence rule followed by applications of the conversion rule, that is, a step which does not expand the root. \rocq{pcong}
+\paragraph{Inner steps and inversion.} We write $\Gamma \vdash_l t \Redec u : T$, and call it an \emph{inner step}, if $\Gamma \vdash_l t \Rede u : T$ has a derivation ending with a congruence rule followed by applications of the conversion rule, that is, a step which does not expand at the root. \rocq{pcong}
 
 \begin{lemma}[Inversion for $\Rede$]\label{lem:peta-inversion} \rocq{peta_inv}
   If $\Gamma \vdash_l t \Rede v : T$, then $v = \etaexp{\overline{\nu}}{c}$ for some list of negative canonical types $\overline{\nu}$ with $\negh{\Gamma}{T}{\overline{\nu}}$ and some term $c$ such that $\Gamma \vdash_l t \Redec c : T$.
 \end{lemma}
 
-By definition of root-preserving steps, $c$ then has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$, or $\Delta \vdash_k s \equiv s' : S$ if $s$ is an annotation.
+By definition of inner steps, $c$ then has the same constructor and levels as $t$, and for each premise $\Delta \vdash_k s : S$ of $t$ in $\Gamma$, the corresponding immediate subterm $s'$ of $c$ satisfies $\Delta \vdash_k s \Rede s' : S$, or $\Delta \vdash_k s \equiv s' : S$ if $s$ is an annotation.
 \begin{proof}
   By induction on the derivation. If it ends with a congruence rule, we take $\overline{\nu} := \varepsilon$ and $c := v$.
   If it ends with the conversion rule, from $\Gamma \vdash_l t \Rede v : T'$ with $\Gamma \vdash T' \equiv T : \Univ{l}$, we apply the induction hypothesis and use that $\negh{\Gamma}{T'}{\nu}$ implies $\negh{\Gamma}{T}{\nu}$, by transitivity of conversion.
@@ -1557,9 +1557,9 @@ In this example, the redex created by the expansion is contracted by one weak he
   which is well typed by \cref{lem:w-sr}, and we conclude by the induction hypothesis and transitivity of conversion. Projections are similar, with $\nu$ a $\Sigma$-type and the step $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{s}} \red_{\mathsf{w}} \proj{k}{i}{j}{y}{A_1}{B_1}{s}$.
 \end{proof}
 
-Weak head reduction commutes with the steps of $\Rede$ that are not expansions at the root, that is, with the root-preserving steps $\Gamma \vdash_l a \Redec c : T$ of \cref{lem:peta-inversion}.
+Weak head reduction commutes with the steps of $\Rede$ that are not expansions at the root, that is, with the inner steps $\Gamma \vdash_l a \Redec c : T$ of \cref{lem:peta-inversion}.
 
-\begin{lemma}[Commutation of $\red_{\mathsf{w}}$ with root-preserving steps of $\Rede$]\label{lem:peta-w} \rocq{peta_w}
+\begin{lemma}[Commutation of $\red_{\mathsf{w}}$ with inner steps of $\Rede$]\label{lem:peta-w} \rocq{peta_w}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Redec c : T$. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.4em]
@@ -1573,7 +1573,7 @@ Weak head reduction commutes with the steps of $\Rede$ that are not expansions a
   \begin{itemize}
     \item Case $a = \app{i}{j}{x}{A}{B}{a_1}{q}$. Then $c = \app{i}{j}{x}{A_1}{B_1}{v}{q_1}$ with $\Gamma \vdash_{i \vee j} a_1 \Rede v : \Pit{i}{j}{x}{A}{B}$, $\Gamma \vdash_i q \Rede q_1 : A$, and $A_1$ and $B_1$ convertible to $A$ and $B$. By \cref{lem:peta-inversion}, $v = \etaexp{\overline{\mu}}{c_1}$ with $\Gamma \vdash_{i \vee j} a_1 \Redec c_1 : \Pit{i}{j}{x}{A}{B}$. Since $c$ is well typed, by \cref{lem:w-etas}, $c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1}$, where $A_2$ and $B_2$ are convertible to $A_1$ and $B_1$, hence to $A$ and $B$. The step $a \red_{\mathsf{w}} a'$ is either a $\beta$-step or a step of $a_1$.
     \begin{itemize}
-      \item If $a_1 = \lam{i'}{j'}{x}{A'}{B'}{m}$ and $a' = m[q/x]$, then by typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. Since $a_1 \Redec c_1$ is a root-preserving step, $c_1 = \lam{i}{j}{x}{A''}{B''}{m_1}$ with $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$. Hence $c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}} m_1[q_1/x]$, and we take $c' := m_1[q_1/x]$. By \cref{lem:peta-basic}(3), using the conversion rule to move $q \Rede q_1$ to type $A'$, $\Gamma \vdash_j m[q/x] \Rede m_1[q_1/x] : B'[q/x]$, and we conclude by the conversion rule, since $T$ is convertible to $B[q/x]$, hence to $B'[q/x]$.
+      \item If $a_1 = \lam{i'}{j'}{x}{A'}{B'}{m}$ and $a' = m[q/x]$, then by typing and \cref{hyp:injectivity}, as in the proof of \cref{lem:pbeta-sr}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. Since $a_1 \Redec c_1$ is an inner step, $c_1 = \lam{i}{j}{x}{A''}{B''}{m_1}$ with $\Gamma, x :_i A' \vdash_j m \Rede m_1 : B'$. Hence $c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}} m_1[q_1/x]$, and we take $c' := m_1[q_1/x]$. By \cref{lem:peta-basic}(3), using the conversion rule to move $q \Rede q_1$ to type $A'$, $\Gamma \vdash_j m[q/x] \Rede m_1[q_1/x] : B'[q/x]$, and we conclude by the conversion rule, since $T$ is convertible to $B[q/x]$, hence to $B'[q/x]$.
       \item If $a_1 \red_{\mathsf{w}} a_1'$ and $a' = \app{i}{j}{x}{A}{B}{a_1'}{q}$, then by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* c_1'$ and $\Gamma \vdash a_1' \Rede c_1'$ at type $\Pit{i}{j}{x}{A}{B}$, for some $c_1'$. By the congruence rules of $\red_{\mathsf{w}}$,
       \[
         c \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1}{q_1} \red_{\mathsf{w}}^* \app{i}{j}{x}{A_2}{B_2}{c_1'}{q_1} =: c',
@@ -1594,13 +1594,13 @@ Weak head reduction commutes with the steps of $\Rede$ that are not expansions a
   \Cref{lem:peta-w} uses \cref{hyp:injectivity}, through \cref{lem:w-etas}, to know that the expansions of the principal argument of an elimination are along canonical types of the type former of this elimination, and it fails without it. Leaving annotations and levels implicit, consider an extension of the type theory in which $\Pi(x : A).\,A \equiv \Unit$ for some type $A$, so that $\Pi(x : A).\,A$ is negative with canonical form $\Unit$, and let $\Gamma := y : A$. Then $\Gamma \vdash \lambda x.\,x \Rede \tunit : \Pi(x : A).\,A$ by the expansion rule along $\Unit$, so $\Gamma \vdash (\lambda x.\,x)\,y \Redec \tunit\,y : A$ by the congruence rule for applications. Now $(\lambda x.\,x)\,y \red_{\mathsf{w}} y$, but $\tunit\,y$ has no $\red_{\mathsf{w}}$-step, and $\Gamma \vdash y \Rede \tunit\,y : A$ does not hold: by \cref{lem:peta-inversion}, the $\Rede$-reducts of $y$ are $y$ and its expansions, which are abstractions, pairs or $\tunit$, but never applications.
 \end{remark}
 
-To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are root-preserving steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a weak head normal form related to $s$ by head comparison, which is the purpose of the next lemma.
+To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a weak head normal form related to $s$ by head comparison, which is the purpose of the next lemma.
 
 \begin{lemma}[Expansions of weak head normal forms]\label{lem:spine-expansions} \rocq{peta_whnf_expansions,peta_head_cmp_l,spine_expansions}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
 \end{lemma}
 \begin{proof}
-  Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. Moreover, since $T$ is not negative, the step $\Gamma \vdash_l s \Rede c : T$ is a root-preserving step, by \cref{lem:peta-inversion}.
+  Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. Moreover, since $T$ is not negative, the step $\Gamma \vdash_l s \Rede c : T$ is an inner step, by \cref{lem:peta-inversion}.
   If $s$ is a canonical type, $\zero$ or a successor, then $c$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), or by conversion for the annotations, at the premises of $s$. Hence $\Gamma \vdash s \sim c$, so that $c$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := c$.
   If $s$ is a spine, we show more generally the following claim, at any type, since the principal arguments of a spine can have negative types and be expanded at the root.
   \begin{quote}
@@ -1627,7 +1627,7 @@ To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T
       & s'
     \end{tikzcd}
   \]
-  By \cref{lem:peta-w}, applied to each step of $a \red_{\mathsf{w}}^* s$, which is a root-preserving step since $T$ is not negative (\cref{lem:peta-inversion}), $t \red_{\mathsf{w}}^* c$ and $\Gamma \vdash_l s \Rede c : T$ for some $c$. We conclude by \cref{lem:spine-expansions}.
+  By \cref{lem:peta-w}, applied to each step of $a \red_{\mathsf{w}}^* s$, which is an inner step since $T$ is not negative (\cref{lem:peta-inversion}), $t \red_{\mathsf{w}}^* c$ and $\Gamma \vdash_l s \Rede c : T$ for some $c$. We conclude by \cref{lem:spine-expansions}.
 \end{proof}
 
 Like the key lemma, this fails at negative types.
@@ -1646,7 +1646,7 @@ We transport across backward $\eta$-steps by postponing parallel $\eta$-expansio
   \]
 \end{lemma}
 \begin{proof}
-  By induction on $a$, generalising over $a'$, $t$, $l$ and $T$. Since $a$ has a $\red_{\mathsf{w}}$-step, it is an elimination, hence not an introduction, so the step $\Gamma \vdash_l t \Rede a : T$ is a root-preserving step, by \cref{lem:peta-inversion}. Hence $t$ is the same elimination as $a$, with the same levels, its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$, and $T$ is convertible to the type of $t$ given by its typing rule.
+  By induction on $a$, generalising over $a'$, $t$, $l$ and $T$. Since $a$ has a $\red_{\mathsf{w}}$-step, it is an elimination, hence not an introduction, so the step $\Gamma \vdash_l t \Rede a : T$ is an inner step, by \cref{lem:peta-inversion}. Hence $t$ is the same elimination as $a$, with the same levels, its immediate subterms are related to the ones of $a$ by $\Rede$, or by conversion for the annotations, at the premises of $t$, and $T$ is convertible to the type of $t$ given by its typing rule.
   \begin{itemize}
     \item Case $a = \app{i}{j}{x}{A_1}{B_1}{a_1}{q_1}$. Then $t = \app{i}{j}{x}{A}{B}{t_1}{q}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Pit{i}{j}{x}{A}{B}$ and $\Gamma \vdash_i q \Rede q_1 : A$, and $T$ is convertible to $B[q/x]$. The step $a \red_{\mathsf{w}} a'$ is either a $\beta$-step or a step of $a_1$.
     \begin{itemize}
@@ -1654,7 +1654,7 @@ We transport across backward $\eta$-steps by postponing parallel $\eta$-expansio
       \item If $a_1 \red_{\mathsf{w}} a_1'$ and $a' = \app{i}{j}{x}{A_1}{B_1}{a_1'}{q_1}$, then by the induction hypothesis, $t_1 \red_{\mathsf{w}}^{=} t_1'$ and $\Gamma \vdash t_1' \Rede a_1'$ at type $\Pit{i}{j}{x}{A}{B}$, for some $t_1'$. We take $t' := \app{i}{j}{x}{A}{B}{t_1'}{q}$, and conclude by the congruence rules of $\red_{\mathsf{w}}$ and $\Rede$ and the conversion rule.
     \end{itemize}
     \item Case $a = \proj{k}{i}{j}{x}{A_1}{B_1}{a_1}$. Similarly, $t = \proj{k}{i}{j}{x}{A}{B}{t_1}$ with $\Gamma \vdash_{i \vee j} t_1 \Rede a_1 : \Sigt{i}{j}{x}{A}{B}$. If $a_1 = \pairt{i'}{j'}{x}{A'}{B'}{b_1}{b_2}$ and $a' = b_k$, then either $t_1$ is a pair, and $t$ contracts to its $k$-th component, or $b_k = \proj{k}{i}{j}{x}{A_\nu}{B_\nu}{v}$ with $t_1 \Rede v$, and $t$ does not move. If $a_1 \red_{\mathsf{w}} a_1'$, we conclude by the induction hypothesis, as for applications.
-    \item Case $a = \rec{l}{z}{P_1}{a_1}{p_1}{x}{y}{b_1}$. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $\Gamma \vdash_0 n \Rede a_1 : \Nat$, which is a root-preserving step by \cref{lem:peta-nat}. If $a_1$ is $\zero$, respectively $\suc\,n_1$, and $a \red_{\mathsf{w}} a'$ contracts $a$, then $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}. If $a_1 \red_{\mathsf{w}} a_1'$, we conclude by the induction hypothesis, as for applications. \qedhere
+    \item Case $a = \rec{l}{z}{P_1}{a_1}{p_1}{x}{y}{b_1}$. Then $t = \rec{l}{z}{P}{n}{p}{x}{y}{b}$, where $\Gamma \vdash_0 n \Rede a_1 : \Nat$, which is an inner step by \cref{lem:peta-nat}. If $a_1$ is $\zero$, respectively $\suc\,n_1$, and $a \red_{\mathsf{w}} a'$ contracts $a$, then $n$ is $\zero$, respectively $\suc\,m$ with $m \Rede n_1$, so that $t \red_{\mathsf{w}} t'$, where $t'$ is the contractum of $t$, and $\Gamma \vdash_l t' \Rede a' : T$ as in the proof of \cref{lem:peta-w}. If $a_1 \red_{\mathsf{w}} a_1'$, we conclude by the induction hypothesis, as for applications. \qedhere
   \end{itemize}
 \end{proof}
 
@@ -1664,9 +1664,9 @@ Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-nega
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l t \Rede s : T$, then $\Gamma \vdash t \sim s$.
 \end{lemma}
 \begin{proof}
-  As in the proof of \cref{lem:spine-expansions}, $s$ is a canonical type, $\zero$, a successor or a spine, and the step is a root-preserving step.
+  As in the proof of \cref{lem:spine-expansions}, $s$ is a canonical type, $\zero$, a successor or a spine, and the step is an inner step.
   If $s$ is a canonical type, $\zero$ or a successor, then $t$ has the same constructor and levels as $s$, and its immediate subterms are convertible to the ones of $s$, at the premises of $t$, so that $\Gamma \vdash t \sim s$.
-  If $s$ is a spine, we show more generally, at any type, that if $S$ is a spine and $\Gamma \vdash_k v \Rede S : U$, then $\Gamma \vdash v \simne S$, by induction on $S$. Since $S$ is not an introduction, the step is a root-preserving step, by \cref{lem:peta-inversion}, even if $U$ is negative. So $v$ is built with the same constructor and levels as $S$, its principal argument is related to the one of $S$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $S$, by \cref{lem:peta-basic}(2).
+  If $s$ is a spine, we show more generally, at any type, that if $S$ is a spine and $\Gamma \vdash_k v \Rede S : U$, then $\Gamma \vdash v \simne S$, by induction on $S$. Since $S$ is not an introduction, the step is an inner step, by \cref{lem:peta-inversion}, even if $U$ is negative. So $v$ is built with the same constructor and levels as $S$, its principal argument is related to the one of $S$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $S$, by \cref{lem:peta-basic}(2).
 \end{proof}
 
 \begin{lemma}[Transport across backward $\eta$-steps]\label{lem:w-eta-post} \rocq{w_peta_star,w_eta_post}
