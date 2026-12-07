@@ -14,6 +14,8 @@ autosubst:
 	# The syntax is part of the functor over the universe levels (Levels.v).
 	sed -i '/^From Stdlib Require Import Setoid Morphisms Relation_Definitions./a Module Make (Import L : Levels).' ./theories/autosubst/Ast.v
 	printf '\nEnd Make.\n' >> ./theories/autosubst/Ast.v
+	# Remove the printing-only notations s[sigma] and var (see SubstNotations.v).
+	sed -i '/^Notation "s \[ sigma_term \]"/,+1d; /^Notation "\x27var\x27" := var/d' ./theories/autosubst/Ast.v
 
 force _CoqProject Makefile: ;
 

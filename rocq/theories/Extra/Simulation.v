@@ -8,7 +8,7 @@ From DTT.Extra Require Confluence.
 
 Module Make (Import L : Levels).
 
-Include Confluence.Make L.
+Module Export ConfluenceL := Confluence.Make L.
 
 
 Import ListNotations.

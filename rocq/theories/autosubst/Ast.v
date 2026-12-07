@@ -1085,8 +1085,6 @@ Class Up_term X Y :=
 #[global]
 Instance VarInstance_term : (Var _ _) := @var.
 
-Notation "s [ sigma_term ]" := (subst_term sigma_term s)
-( at level 7, left associativity, only printing)  : subst_scope.
 
 Notation "↑__term" := up_term (only printing)  : subst_scope.
 
@@ -1095,7 +1093,6 @@ Notation "↑__term" := up_term_term (only printing)  : subst_scope.
 Notation "s ⟨ xi_term ⟩" := (ren_term xi_term s)
 ( at level 7, left associativity, only printing)  : subst_scope.
 
-Notation "'var'" := var ( at level 1, only printing)  : subst_scope.
 
 Notation "x '__term'" := (@ids _ _ VarInstance_term x)
 ( at level 5, format "x __term", only printing)  : subst_scope.

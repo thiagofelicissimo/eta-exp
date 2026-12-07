@@ -60,22 +60,32 @@ Module TypeInTypeExample.
 End TypeInTypeExample.
 
 (** The main results are closed under the global context, in all instances:
-  no axioms. Hypothesis 2.9 appears as the argument [HI]. *)
+  no axioms. Hypothesis 2.9 appears as the argument [HI]. Each instance is imported
+  in a module of its own, since the results are declared in the submodules of the
+  instance given by the files of the development. *)
 
-Print Assumptions DTTNat.algo_complete.
-Print Assumptions DTTNat.algo_sound.
-Print Assumptions DTTNat.algo_total.
-Print Assumptions DTTNat.decide_conversion.
-Print Assumptions DTTNat.whnf_injectivity.
+Module NatAssumptions.
+  Import DTTNat.
+  Print Assumptions algo_complete.
+  Print Assumptions algo_sound.
+  Print Assumptions algo_total.
+  Print Assumptions decide_conversion.
+  Print Assumptions whnf_injectivity.
+  Print Assumptions x_app_not_spine_cmp.
+End NatAssumptions.
 
-Print Assumptions DTTTypeInType.algo_complete.
-Print Assumptions DTTTypeInType.algo_sound.
-Print Assumptions DTTTypeInType.algo_total.
-Print Assumptions DTTTypeInType.decide_conversion.
-Print Assumptions DTTTypeInType.whnf_injectivity.
+Module TypeInTypeAssumptions.
+  Import DTTTypeInType.
+  Print Assumptions algo_complete.
+  Print Assumptions algo_sound.
+  Print Assumptions algo_total.
+  Print Assumptions decide_conversion.
+  Print Assumptions whnf_injectivity.
+End TypeInTypeAssumptions.
 
-Print Assumptions DTTNat.x_app_not_spine_cmp.
-
-Print Assumptions DTTNatNoUnit.whn_no_unit.
-Print Assumptions DTTNatNoUnit.algo_ne_inj.
-Print Assumptions DTTNatNoUnit.spine_injectivity_all.
+Module NatNoUnitAssumptions.
+  Import DTTNatNoUnit.
+  Print Assumptions whn_no_unit.
+  Print Assumptions algo_ne_inj.
+  Print Assumptions spine_injectivity_all.
+End NatNoUnitAssumptions.

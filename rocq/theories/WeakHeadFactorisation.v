@@ -14,7 +14,7 @@ From DTT Require ParallelBeta.
 
 Module Make (Import L : Levels).
 
-Include ParallelBeta.Make L.
+Module Export ParallelBetaL := ParallelBeta.Make L.
 
 
 Import ListNotations.

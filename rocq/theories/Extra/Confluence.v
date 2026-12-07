@@ -10,7 +10,7 @@ From DTT.Extra Require Commutation.
 
 Module Make (Import L : Levels).
 
-Include Commutation.Make L.
+Module Export CommutationL := Commutation.Make L.
 
 
 Import ListNotations.

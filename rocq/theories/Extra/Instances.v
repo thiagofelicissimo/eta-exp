@@ -11,8 +11,11 @@ Module DTTExtraNat := Postponement.Make NatLevels.
 
 (** The extra results are closed under the global context: no axioms. *)
 
-Print Assumptions DTTExtraNat.confluence.
-Print Assumptions DTTExtraNat.church_rosser.
-Print Assumptions DTTExtraNat.parallel_postponement.
-Print Assumptions DTTExtraNat.postponement_gen.
-Print Assumptions DTTExtraNat.postponement_nf.
+Module ExtraNatAssumptions.
+  Import DTTExtraNat.
+  Print Assumptions confluence.
+  Print Assumptions church_rosser.
+  Print Assumptions parallel_postponement.
+  Print Assumptions postponement_gen.
+  Print Assumptions postponement_nf.
+End ExtraNatAssumptions.

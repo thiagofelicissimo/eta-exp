@@ -1,6 +1,7 @@
 (** Notations for substitutions and renamings
 
-  They replace those of Autosubst that are incompatible with list notation.
+  They replace those of Autosubst that are incompatible with list notation, which are
+  removed from Ast.v when it is generated (see the Makefile).
 
 *)
 
@@ -11,11 +12,8 @@ From Stdlib Require Import Setoid Morphisms Relation_Definitions.
 
 Module Make (Import L : Levels).
 
-Include Ast.Make L.
+Module Export AstL := Ast.Make L.
 
-
-#[global] Disable Notation "s [ sigma_term ]" : subst_scope.
-#[global] Disable Notation "'var'" : subst_scope.
 
 Import ListNotations.
 

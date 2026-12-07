@@ -15,7 +15,7 @@ From DTT Require WeakHeadFactorisation.
 
 Module Make (Import L : Levels).
 
-Include WeakHeadFactorisation.Make L.
+Module Export WeakHeadFactorisationL := WeakHeadFactorisation.Make L.
 
 Import ListNotations.
 Import CombineNotations.

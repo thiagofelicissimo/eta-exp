@@ -6,7 +6,7 @@ From DTT Require Erasure.
 
 Module Make (Import L : Levels).
 
-Include Erasure.Make L.
+Module Export ErasureL := Erasure.Make L.
 
 
 Import ListNotations.

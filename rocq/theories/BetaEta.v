@@ -7,7 +7,7 @@ From DTT Require Reduction.
 
 Module Make (Import L : Levels).
 
-Include Reduction.Make L.
+Module Export ReductionL := Reduction.Make L.
 
 
 Import ListNotations.

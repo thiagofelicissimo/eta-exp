@@ -10,7 +10,7 @@ From DTT Require Typing.
 
 Module Make (Import L : Levels).
 
-Include Typing.Make L.
+Module Export TypingL := Typing.Make L.
 
 
 Import ListNotations.

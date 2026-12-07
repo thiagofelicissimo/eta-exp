@@ -10,7 +10,7 @@ From DTT Require KeyLemma.
 
 Module Make (Import L : Levels).
 
-Include KeyLemma.Make L.
+Module Export KeyLemmaL := KeyLemma.Make L.
 
 
 Import ListNotations.

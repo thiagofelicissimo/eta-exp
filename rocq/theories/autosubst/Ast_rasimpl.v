@@ -7,7 +7,7 @@ From Stdlib Require Import Setoid Morphisms Relation_Definitions.
 
 Module Make (Import L : Levels).
 
-Include SubstNotations.Make L.
+Module Export SubstNotationsL := SubstNotations.Make L.
 
 Import ListNotations.
 

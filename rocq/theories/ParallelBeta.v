@@ -6,7 +6,7 @@ From DTT Require ParallelEta.
 
 Module Make (Import L : Levels).
 
-Include ParallelEta.Make L.
+Module Export ParallelEtaL := ParallelEta.Make L.
 
 
 Import ListNotations.

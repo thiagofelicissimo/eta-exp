@@ -10,7 +10,7 @@ From DTT.Extra Require AnnotIrr.
 
 Module Make (Import L : Levels).
 
-Include AnnotIrr.Make L.
+Module Export AnnotIrrL := AnnotIrr.Make L.
 
 
 Import ListNotations.

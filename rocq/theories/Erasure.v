@@ -6,7 +6,7 @@ From DTT Require NegativeTypes.
 
 Module Make (Import L : Levels).
 
-Include NegativeTypes.Make L.
+Module Export NegativeTypesL := NegativeTypes.Make L.
 
 
 Import ListNotations.

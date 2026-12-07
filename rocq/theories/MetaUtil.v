@@ -9,7 +9,7 @@ From DTT Require BasicMetaTheory.
 
 Module Make (Import L : Levels).
 
-Include BasicMetaTheory.Make L.
+Module Export BasicMetaTheoryL := BasicMetaTheory.Make L.
 
 
 Import ListNotations.

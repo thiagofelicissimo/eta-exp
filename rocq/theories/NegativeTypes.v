@@ -6,7 +6,7 @@ From DTT Require LongNormalForms.
 
 Module Make (Import L : Levels).
 
-Include LongNormalForms.Make L.
+Module Export LongNormalFormsL := LongNormalForms.Make L.
 
 
 Import ListNotations.

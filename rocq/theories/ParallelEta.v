@@ -7,7 +7,7 @@ From DTT Require BetaEta.
 
 Module Make (Import L : Levels).
 
-Include BetaEta.Make L.
+Module Export BetaEtaL := BetaEta.Make L.
 
 
 Import ListNotations.

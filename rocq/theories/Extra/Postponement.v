@@ -10,7 +10,7 @@ From DTT.Extra Require Simulation.
 
 Module Make (Import L : Levels).
 
-Include Simulation.Make L.
+Module Export SimulationL := Simulation.Make L.
 
 
 Import ListNotations.

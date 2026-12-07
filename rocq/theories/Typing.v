@@ -11,7 +11,7 @@ From DTT Require Ast_rasimpl.
 
 Module Make (Import L : Levels).
 
-Include Ast_rasimpl.Make L.
+Module Export Ast_rasimplL := Ast_rasimpl.Make L.
 
 
 Import ListNotations.

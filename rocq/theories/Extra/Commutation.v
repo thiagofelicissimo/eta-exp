@@ -8,7 +8,7 @@ From DTT.Extra Require Diamond.
 
 Module Make (Import L : Levels).
 
-Include Diamond.Make L.
+Module Export DiamondL := Diamond.Make L.
 
 
 Import ListNotations.

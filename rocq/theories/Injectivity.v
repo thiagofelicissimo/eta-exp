@@ -10,7 +10,7 @@ From DTT Require MetaUtil.
 
 Module Make (Import L : Levels).
 
-Include MetaUtil.Make L.
+Module Export MetaUtilL := MetaUtil.Make L.
 
 
 Import ListNotations.

@@ -6,7 +6,7 @@ From DTT Require Injectivity.
 
 Module Make (Import L : Levels).
 
-Include Injectivity.Make L.
+Module Export InjectivityL := Injectivity.Make L.
 
 
 Import ListNotations.

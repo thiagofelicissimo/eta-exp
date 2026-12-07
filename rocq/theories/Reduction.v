@@ -6,7 +6,7 @@ From DTT Require HeadComparison.
 
 Module Make (Import L : Levels).
 
-Include HeadComparison.Make L.
+Module Export HeadComparisonL := HeadComparison.Make L.
 
 
 Import ListNotations.

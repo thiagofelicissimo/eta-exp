@@ -13,7 +13,7 @@ From DTT Require Algorithm.
 
 Module Make (Import L : Levels).
 
-Include Algorithm.Make L.
+Module Export AlgorithmL := Algorithm.Make L.
 
 
 Import ListNotations.
