@@ -10,7 +10,6 @@ theories/autosubst/Ast_rasimpl.v
 theories/Util.v
 theories/Typing.v
 theories/BasicMetaTheory.v
-theories/MetaUtil.v
 theories/Injectivity.v
 theories/LongNormalForms.v
 theories/NegativeTypes.v

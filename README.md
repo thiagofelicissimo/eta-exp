@@ -32,7 +32,6 @@ The files follow the dependencies of the proofs rather than the order of the pap
 | [`Util.v`](rocq/theories/Util.v) | Generic tactics and notations |
 | [`Typing.v`](rocq/theories/Typing.v) | Typing and conversion (Section 2.2, Definition 2.4) |
 | [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v) | Basic metatheory (Section 2.3, Proposition 2.6) |
-| [`MetaUtil.v`](rocq/theories/MetaUtil.v) | Consequences of the basic metatheory used throughout the development |
 | [`Injectivity.v`](rocq/theories/Injectivity.v) | Injectivity and non-confusion of type formers (Section 2.4, Definition 2.8 and Hypothesis 2.9) |
 | [`LongNormalForms.v`](rocq/theories/LongNormalForms.v) | η-long β-normal forms (Section 3.3, Definition 3.3) |
 | [`NegativeTypes.v`](rocq/theories/NegativeTypes.v) | Negative types and η-expansion (Definition 4.1 and Section 5.2) |
@@ -72,12 +71,12 @@ Line numbers refer to the current version of the files.
 | Remark 2.2 (level structures: natural numbers and type-in-type) | [`NatLevels`](rocq/theories/Instances.v#L14), [`DTTNat`](rocq/theories/Instances.v#L24), [`TypeInType`](rocq/theories/Instances.v#L42), [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
 | Remark 2.3 (unit types) | [`Levels`](rocq/theories/Levels.v#L12), [`NatLevelsNoUnit`](rocq/theories/Instances.v#L28), [`DTTNatNoUnit`](rocq/theories/Instances.v#L38) |
 | Definition 2.4 (typing and conversion) | [`varty`](rocq/theories/Typing.v#L47), [`typing`](rocq/theories/Typing.v#L56), [`ConvCtx`](rocq/theories/Typing.v#L374) |
-| Proposition 2.6(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L246), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L256) |
-| Proposition 2.6(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L394), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L894) |
-| Proposition 2.6(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L933), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L942) |
-| Proposition 2.6(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L150), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L878), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L864), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L871) |
-| Proposition 2.6(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L953), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1041) |
-| Proposition 2.6(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1056), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1071) |
+| Proposition 2.6(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L247), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L257) |
+| Proposition 2.6(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L395), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L895) |
+| Proposition 2.6(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L934), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L943) |
+| Proposition 2.6(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L151), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L879), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L865), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L872) |
+| Proposition 2.6(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L954), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1042) |
+| Proposition 2.6(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1057), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1072) |
 | Definition 2.8 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.9 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
 | **Section 3: algorithmic normalisation** | |
