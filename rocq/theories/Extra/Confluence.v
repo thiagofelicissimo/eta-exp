@@ -4,13 +4,13 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT.Extra Require Import AbstractRewriting.
 From DTT.Extra Require Commutation.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export CommutationL := Commutation.Make L.
+Module Export CommutationL := Commutation.Make L U.
 
 
 Import ListNotations.

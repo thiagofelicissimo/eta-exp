@@ -2,12 +2,12 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require Reduction.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export ReductionL := Reduction.Make L.
+Module Export ReductionL := Reduction.Make L U.
 
 
 Import ListNotations.

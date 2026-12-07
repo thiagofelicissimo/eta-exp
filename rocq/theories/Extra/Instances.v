@@ -7,7 +7,7 @@ From Stdlib Require Import Utf8.
 From DTT Require Import Instances.
 From DTT.Extra Require Postponement.
 
-Module DTTExtraNat := Postponement.Make NatLevels.
+Module DTTExtraNat := Postponement.Make NatLevels UnitsOn.
 
 (** The extra results are closed under the global context: no axioms. *)
 

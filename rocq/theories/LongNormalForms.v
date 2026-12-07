@@ -1,12 +1,12 @@
 (** * η-long β-normal forms (Section 3.3, Definition 3.4) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require Algorithm.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export AlgorithmL := Algorithm.Make L.
+Module Export AlgorithmL := Algorithm.Make L U.
 
 
 Import ListNotations.

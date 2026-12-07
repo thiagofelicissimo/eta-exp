@@ -2,18 +2,18 @@
 
   The results of Section 8 about the conversion checkers of proof assistants: the
   failure of the injectivity of spines at all types with unit types (Section 8.3), and,
-  in the variant without unit types ([unit_on = false], Levels.v), weak head
+  in the variant without unit types ([unit_on = false], UnitTypes.v), weak head
   normalisation (Theorem 8.3) and the injectivity of spines at all types (Lemma 8.4 and
   Proposition 8.5). The checkers themselves are not formalised. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require Completeness.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export CompletenessL := Completeness.Make L.
+Module Export CompletenessL := Completeness.Make L U.
 
 
 Import ListNotations.

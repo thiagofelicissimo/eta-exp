@@ -242,7 +242,7 @@ Terms are considered up to $\alpha$-equivalence, and we follow Barendregt's vari
   Because our method does not rely on normalisation, which fails for type-in-type, it allows us to prove results that are new for type-in-type (\cref{rem:type-in-type}).
 \end{remark}
 
-\begin{remark}[Unit types]\label{rem:unit} \rocq{Levels,NatLevelsNoUnit,DTTNatNoUnit}
+\begin{remark}[Unit types]\label{rem:unit} \rocq{UnitTypes,UnitsOff,DTTNatNoUnit}
   The unit types can be removed from the type theory. In the variant \emph{without unit types}, the typing rules for $\Unitl{l}$ and $\tunitl{l}$ and the $\eta$-rule for the unit types are removed, and so are the corresponding rules of the algorithm (\cref{def:algorithm}) and of long normal forms (\cref{def:long-nf}). Our proofs are modular in this choice: all the results of \cref{sec:spec,sec:algorithm,sec:completeness,sec:reduction,sec:w,sec:known-head} hold for both variants, with the same proofs, in which the cases of the unit types disappear. In the formalisation, the whole development is parametrised by a boolean of the level structures, which guards the rules for the unit types, so that each proof covers both variants at once. The choice only matters in \cref{sec:lazy}, where some properties of conversion checkers only hold without unit types.
 \end{remark}
 

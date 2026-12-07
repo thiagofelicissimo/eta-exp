@@ -3,13 +3,13 @@
   The type system of the report: judgements are indexed by the level of the type, and
   conversion is typed. The formalisation is adapted from the typed-confluence project.
   Levels are given by the parameter [L] (Levels.v), and [lsucc l] is the level [l⁺] of
-  the report. *)
+  the report; the parameter [U] (UnitTypes.v) says whether there are unit types. *)
 
 From Stdlib Require Import Utf8 List Arith.
-From DTT Require Import core unscoped RAsimpl Levels.
+From DTT Require Import core unscoped RAsimpl Levels UnitTypes.
 From DTT Require Ast_rasimpl.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
 Module Export Ast_rasimplL := Ast_rasimpl.Make L.
 

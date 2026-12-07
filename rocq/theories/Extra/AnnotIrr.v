@@ -4,12 +4,12 @@
   annotations, used to state η-postponement (Postponement.v). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require ParallelBeta.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export ParallelBetaL := ParallelBeta.Make L.
+Module Export ParallelBetaL := ParallelBeta.Make L U.
 
 
 Import ListNotations.

@@ -5,12 +5,12 @@
   the confluence of βη-reduction (Confluence.v) and η-postponement (Postponement.v). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT.Extra Require AnnotIrr.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export AnnotIrrL := AnnotIrr.Make L.
+Module Export AnnotIrrL := AnnotIrr.Make L U.
 
 
 Import ListNotations.

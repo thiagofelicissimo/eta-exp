@@ -12,7 +12,7 @@ TABLE = [
   ('Definition 2.1 (level structures)', [('Levels.v', 'Levels')]),
   ('Definition 2.1 (terms and contexts)', [('autosubst/Ast.sig', None), ('Typing.v', 'ctx')]),
   ('Remark 2.2 (level structures: natural numbers and type-in-type)', [('Instances.v', 'NatLevels'), ('Instances.v', 'DTTNat'), ('Instances.v', 'TypeInType'), ('Instances.v', 'DTTTypeInType')]),
-  ('Remark 2.3 (unit types)', [('Levels.v', 'Levels'), ('Instances.v', 'NatLevelsNoUnit'), ('Instances.v', 'DTTNatNoUnit')]),
+  ('Remark 2.3 (unit types)', [('UnitTypes.v', 'UnitTypes'), ('Instances.v', 'UnitsOff'), ('Instances.v', 'DTTNatNoUnit')]),
   ('Definition 2.4 (typing and conversion)', [('Typing.v', 'varty'), ('Typing.v', 'typing'), ('Typing.v', 'ConvCtx')]),
   ('Proposition 2.6(1) (weakening)', [('BasicMetaTheory.v', 'type_ren'), ('BasicMetaTheory.v', 'conv_ren')]),
   ('Proposition 2.6(2) (substitution)', [('BasicMetaTheory.v', 'subst_ty'), ('BasicMetaTheory.v', 'subst_conv')]),

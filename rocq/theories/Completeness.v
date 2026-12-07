@@ -5,16 +5,16 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require KeyLemma.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
 (** Sections 5 to 7 come before this file, but are not imported: their functor is
   applied as [K], of which this file only imports the part shared with Section 4 (the
   files up to HeadComparison.v, Section 4.1), and the only declaration of Sections 5
   to 7 that it uses is the key lemma, [K.known_head_whnf]. *)
-Module K := KeyLemma.Make L.
+Module K := KeyLemma.Make L U.
 Module Export Shared :=
   K.WeakHeadFactorisationL.ParallelBetaL.ParallelEtaL.BetaEtaL.ReductionL.NegativeTypesL.HeadComparisonL.
 

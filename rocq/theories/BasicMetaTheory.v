@@ -6,12 +6,12 @@
 
 From Stdlib Require Import
   Utf8 List Arith Bool Lia Setoid Morphisms Relation_Definitions.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require Typing.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export TypingL := Typing.Make L.
+Module Export TypingL := Typing.Make L U.
 
 
 Import ListNotations.

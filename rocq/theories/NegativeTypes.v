@@ -1,12 +1,12 @@
 (** * η-expansion along negative canonical types (Section 5.2) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require HeadComparison.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export HeadComparisonL := HeadComparison.Make L.
+Module Export HeadComparisonL := HeadComparison.Make L U.
 
 Import ListNotations.
 Import CombineNotations.

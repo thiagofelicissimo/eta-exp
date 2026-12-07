@@ -1,12 +1,12 @@
 (** * Parallel β-reduction and parallel η-expansion (Definitions 5.1 and 5.8, Lemma 5.9) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require NegativeTypes.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export NegativeTypesL := NegativeTypes.Make L.
+Module Export NegativeTypesL := NegativeTypes.Make L U.
 
 
 Import ListNotations.

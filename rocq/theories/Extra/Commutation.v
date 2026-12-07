@@ -3,12 +3,12 @@
   Not used by the report. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT.Extra Require Diamond.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export DiamondL := Diamond.Make L.
+Module Export DiamondL := Diamond.Make L U.
 
 
 Import ListNotations.

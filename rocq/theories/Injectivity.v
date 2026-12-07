@@ -5,12 +5,12 @@
   "Assume Hypothesis 2.9". *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
-From DTT Require Import core unscoped Util RAsimpl Levels.
+From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require BasicMetaTheory.
 
-Module Make (Import L : Levels).
+Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export BasicMetaTheoryL := BasicMetaTheory.Make L.
+Module Export BasicMetaTheoryL := BasicMetaTheory.Make L U.
 
 
 Import ListNotations.

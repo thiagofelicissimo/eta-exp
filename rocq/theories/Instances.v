@@ -1,16 +1,17 @@
 (** * Instances of the levels (Remark 2.2)
 
-  The development is a functor over the universe levels (Levels.v). We instantiate it
-  with the hierarchy of the report, where levels are natural numbers, with the same
-  hierarchy without unit types (the variant of Section 8), and with a single universe
-  containing itself (type-in-type). *)
+  The development is a functor over the universe levels (Levels.v) and the presence of
+  unit types (UnitTypes.v). We instantiate it with the hierarchy of the report, where
+  levels are natural numbers, with the same hierarchy without unit types (the variant of
+  Section 8), and with a single universe containing itself (type-in-type). *)
 
 From Stdlib Require Import Utf8 Arith.
-From DTT Require Import Levels.
+From DTT Require Import Levels UnitTypes.
 From DTT Require LazyChecking.
 
-(** ** The hierarchy of the report *)
+(** ** Levels *)
 
+(** The hierarchy of the report *)
 Module NatLevels <: Levels.
   Definition level := nat.
   Definition lzero : level := 0.
@@ -18,27 +19,9 @@ Module NatLevels <: Levels.
   Definition lmax : level → level → level := max.
   Lemma lsucc_inj l l' : lsucc l = lsucc l' → l = l'.
   Proof. intros h. injection h. auto. Qed.
-  Definition unit_on := true.
 End NatLevels.
 
-Module DTTNat := LazyChecking.Make NatLevels.
-
-(** ** The hierarchy of the report, without unit types (Section 8) *)
-
-Module NatLevelsNoUnit <: Levels.
-  Definition level := nat.
-  Definition lzero : level := 0.
-  Definition lsucc : level → level := S.
-  Definition lmax : level → level → level := max.
-  Lemma lsucc_inj l l' : lsucc l = lsucc l' → l = l'.
-  Proof. intros h. injection h. auto. Qed.
-  Definition unit_on := false.
-End NatLevelsNoUnit.
-
-Module DTTNatNoUnit := LazyChecking.Make NatLevelsNoUnit.
-
-(** ** Type-in-type *)
-
+(** Type-in-type *)
 Module TypeInType <: Levels.
   Definition level := unit.
   Definition lzero : level := tt.
@@ -46,12 +29,30 @@ Module TypeInType <: Levels.
   Definition lmax (i j : level) : level := tt.
   Lemma lsucc_inj l l' : lsucc l = lsucc l' → l = l'.
   Proof. destruct l, l'. reflexivity. Qed.
-  Definition unit_on := true.
 End TypeInType.
 
-Module DTTTypeInType := LazyChecking.Make TypeInType.
+(** ** With and without unit types *)
 
-(** In the second instance, the universe has itself as type. Theorem 4.7 for this
+Module UnitsOn <: UnitTypes.
+  Definition unit_on := true.
+End UnitsOn.
+
+Module UnitsOff <: UnitTypes.
+  Definition unit_on := false.
+End UnitsOff.
+
+(** ** The instances *)
+
+(** The hierarchy of the report *)
+Module DTTNat := LazyChecking.Make NatLevels UnitsOn.
+
+(** The hierarchy of the report, without unit types (Section 8) *)
+Module DTTNatNoUnit := LazyChecking.Make NatLevels UnitsOff.
+
+(** Type-in-type *)
+Module DTTTypeInType := LazyChecking.Make TypeInType UnitsOn.
+
+(** In the type-in-type instance, the universe has itself as type. Theorem 4.7 for this
   instance is the result of Remark 4.8. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
