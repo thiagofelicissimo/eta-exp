@@ -2,11 +2,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require HeadComparison.
+From DTT Require NegativeTypes.
 
 Module Make (Import L : Levels).
 
-Module Export HeadComparisonL := HeadComparison.Make L.
+Module Export NegativeTypesL := NegativeTypes.Make L.
 
 
 Import ListNotations.

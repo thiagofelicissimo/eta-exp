@@ -23,7 +23,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files follow the dependencies of the proofs rather than the order of the paper: the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma (Lemma 4.3), and the algorithm and the proofs of Section 4 come last.
+The files mostly follow the order of the paper. The results of Section 4 assume the key lemma (Lemma 4.3), stated as the type class `KeyLemma` in [`Algorithm.v`](rocq/theories/Algorithm.v), and only use the files before it; the key lemma is proved in Sections 5 to 7, and [`KeyLemma.v`](rocq/theories/KeyLemma.v) ends with the instance `key_lemma_holds`.
 
 | File | Contents |
 | --- | --- |

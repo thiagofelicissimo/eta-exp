@@ -2,11 +2,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require LongNormalForms.
+From DTT Require Algorithm.
 
 Module Make (Import L : Levels).
 
-Module Export LongNormalFormsL := LongNormalForms.Make L.
+Module Export AlgorithmL := Algorithm.Make L.
 
 Import ListNotations.
 Import CombineNotations.

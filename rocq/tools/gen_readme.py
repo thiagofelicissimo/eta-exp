@@ -25,8 +25,8 @@ TABLE = [
   ('Definition 2.10 (negative types)', [('Injectivity.v', 'nlvl'), ('Injectivity.v', 'neg')]),
   ('Section 3: algorithmic normalisation', None),
   ('Weak head normal forms (Section 3.1)', [('HeadComparison.v', 'whnf')]),
-  ('Definition 3.1 (weak head reduction)', [('WeakHeadFactorisation.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_pred_beta')]),
-  ('Weak head normal forms have no weak head reduction step, and are unique (Section 3.1)', [('WeakHeadFactorisation.v', 'wnf'), ('WeakHeadFactorisation.v', 'wnf_whnf'), ('WeakHeadFactorisation.v', 'red_w_det'), ('WeakHeadFactorisation.v', 'red_w_nf'), ('WeakHeadFactorisation.v', 'red_w_nf_det')]),
+  ('Definition 3.1 (weak head reduction)', [('HeadComparison.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_pred_beta')]),
+  ('Weak head normal forms have no weak head reduction step, and are unique (Section 3.1)', [('HeadComparison.v', 'wnf'), ('HeadComparison.v', 'wnf_whnf'), ('HeadComparison.v', 'red_w_det'), ('HeadComparison.v', 'red_w_nf'), ('HeadComparison.v', 'red_w_nf_det')]),
   ('Definition 3.2 (normalisation algorithm)', [('Algorithm.v', 'algo')]),
   ('Definition 3.3 (η-long β-normal forms)', [('LongNormalForms.v', 'spine'), ('LongNormalForms.v', 'pos_or_spine'), ('LongNormalForms.v', 'nf')]),
   ('Definition 3.4 (reduction-free normalisation)', [('LongNormalForms.v', 'rfn')]),
@@ -35,11 +35,11 @@ TABLE = [
   ('Section 4: completeness of the algorithm', None),
   ('Definition 4.1 (spine comparison and head comparison)', [('HeadComparison.v', 'spine_cmp'), ('HeadComparison.v', 'head_cmp'), ('HeadComparison.v', 'head_cmp_canonical_conv')]),
   ('Lemma 4.2 (basic properties of spine and head comparison)', [('HeadComparison.v', 'spine_cmp_spine'), ('HeadComparison.v', 'spine_cmp_sym'), ('HeadComparison.v', 'spine_cmp_trans'), ('HeadComparison.v', 'spine_cmp_sound'), ('HeadComparison.v', 'head_cmp_spine'), ('HeadComparison.v', 'head_cmp_spine_cmp'), ('HeadComparison.v', 'head_cmp_whnf'), ('HeadComparison.v', 'canonical_conv_sym'), ('HeadComparison.v', 'canonical_conv_trans'), ('HeadComparison.v', 'head_cmp_sym'), ('HeadComparison.v', 'head_cmp_trans'), ('HeadComparison.v', 'spine_cmp_refl'), ('HeadComparison.v', 'head_cmp_refl')]),
-  ('Lemma 4.3 (key lemma: weak head normalisation at non-negative types)', [('KeyLemma.v', 'known_head_whnf')]),
+  ('Lemma 4.3 (key lemma: weak head normalisation at non-negative types)', [('Algorithm.v', 'KeyLemma'), ('KeyLemma.v', 'known_head_whnf'), ('KeyLemma.v', 'key_lemma_holds')]),
   ('Instances of Lemma 4.3 used in Theorem 4.8', [('Algorithm.v', 'canonical_whnf'), ('Algorithm.v', 'zero_whnf'), ('Algorithm.v', 'succ_whnf'), ('Algorithm.v', 'spine_whnf')]),
-  ('Corollary 4.4 (injectivity of weak head normal forms)', [('KeyLemma.v', 'whnf_injectivity')]),
-  ('Non-confusion of spines and canonical types, non-negative types (Section 4.2)', [('KeyLemma.v', 'spine_canonical_conv'), ('KeyLemma.v', 'pos_or_spine_nonneg')]),
-  ('Lemma 4.5 (subject reduction for weak head reduction)', [('KeyLemma.v', 'red_w_conv'), ('KeyLemma.v', 'red_w_star_conv')]),
+  ('Corollary 4.4 (injectivity of weak head normal forms)', [('Algorithm.v', 'whnf_injectivity')]),
+  ('Non-confusion of spines and canonical types, non-negative types (Section 4.2)', [('Algorithm.v', 'spine_canonical_conv'), ('Algorithm.v', 'pos_or_spine_nonneg')]),
+  ('Lemma 4.5 (subject reduction for weak head reduction)', [('Algorithm.v', 'red_w_conv'), ('Algorithm.v', 'red_w_star_conv')]),
   ('Lemma 4.6 (soundness of the algorithm)', [('Algorithm.v', 'algo_sound_gen'), ('Algorithm.v', 'algo_sound')]),
   ('Lemma 4.7 (determinism of the algorithm)', [('Algorithm.v', 'algo_det')]),
   ('Theorem 4.8 (completeness of the algorithm)', [('Algorithm.v', 'algo_complete_gen'), ('Algorithm.v', 'algo_complete')]),
@@ -92,7 +92,7 @@ TABLE = [
   ('Proposition 8.5 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'algo_spine_ne'), ('LazyChecking.v', 'spine_injectivity_all')]),
 ]
 
-DECL = r'^\s*(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'
+DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Instance|Example|Module Type|Module)\s+%s\b'
 
 def link(f, name):
     path = T + f

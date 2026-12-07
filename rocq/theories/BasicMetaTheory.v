@@ -721,6 +721,12 @@ Proof.
   rewrite <- (instId'_term B) at 2. apply ext_term. intros []. all: reflexivity.
 Qed.
 
+Lemma ren_up_subst_var0 s :
+  (up_ren S ⋅ s) <[ (var 0) .. ] = s.
+Proof.
+  rasimpl. apply subst_var0_shift.
+Qed.
+
 (** The substitution [psucc] of the step case of the recursor is well typed. *)
 Lemma subst_psucc Γ l P :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P : Sort l →

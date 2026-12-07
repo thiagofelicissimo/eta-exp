@@ -17,12 +17,6 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-Lemma ren_up_subst_var0 s :
-  (up_ren S ⋅ s) <[ (var 0) .. ] = s.
-Proof.
-  rasimpl. apply subst_var0_shift.
-Qed.
-
 (** ** Substitution (Lemma 5.9(3)) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)

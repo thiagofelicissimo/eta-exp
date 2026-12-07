@@ -6,7 +6,8 @@
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
   (Lemmas 7.6 and 7.9) and by the postponement of [⇛η] after [→w] (Lemmas 7.10 and
-  7.12). *)
+  7.12). The lemma gives the instance [key_lemma_holds] of the class [KeyLemma] of
+  Algorithm.v, from which the results of Section 4 follow. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -289,16 +290,6 @@ Proof.
 Qed.
 
 (** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.9) *)
-
-(** Lemma 4.5 (subject reduction for weak head reduction), for one step; the typing of
-  the reduct follows by validity. *)
-Lemma red_w_conv Γ l t t' T :
-  Γ ⊢< l > t : T →
-  t →w t' →
-  Γ ⊢< l > t ≡ t' : T.
-Proof.
-  intros ht h. eapply pred_beta_conv. 1: eassumption. apply red_w_pred_beta. assumption.
-Qed.
 
 (** Composition of conversions between annotations, the second one in the context
   extended with the intermediate annotation. *)
@@ -729,16 +720,6 @@ Proof.
   intros ht []. 1: (eapply red_w_conv ; eassumption). apply conv_refl. assumption.
 Qed.
 
-(** Lemma 4.5, along a weak head reduction. *)
-Lemma red_w_star_conv Γ l t u T :
-  Γ ⊢< l > t : T →
-  t →w* u →
-  Γ ⊢< l > t ≡ u : T.
-Proof.
-  intros ht h. eapply pred_beta_star_conv. 1: eassumption.
-  apply red_w_star_pred_beta_star. assumption.
-Qed.
-
 (** Lemma 7.10, for an inner step, by induction on [a]; the general case follows
   below. The term [a] is an elimination, and so is [v], whose principal argument
   expands to the one of [a]. Either the step of [a] contracts a β-redex: then the
@@ -1024,57 +1005,9 @@ Proof.
   split. all: assumption.
 Qed.
 
-(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
-
-(** Corollary 4.4 *)
-Corollary whnf_injectivity Γ l T w w' :
-  (∀ h, ¬ neg Γ T h) →
-  whnf w →
-  whnf w' →
-  Γ ⊢< l > w ≡ w' : T →
-  Γ ⊢ w ∼ w'.
-Proof.
-  intros hT hw hw' h.
-  destruct (known_head_whnf _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
-  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
-  exact hsw'.
-Qed.
-
-(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
-  (Section 4.2). *)
-
-Lemma spine_canonical_conv Γ l S C :
-  Γ ⊢< lsucc l > S ≡ C : Sort l →
-  spine S →
-  canonical C →
-  False.
-Proof.
-  intros h hS hC.
-  pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
-    (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
-  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
-  destruct hs. all: inversion hC.
-Qed.
-
-(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
-  are non-negative. *)
-Lemma pos_or_spine_nonneg Γ l T V :
-  Γ ⊢< lsucc l > T ≡ V : Sort l →
-  pos_or_spine V →
-  ∀ h, ¬ neg Γ T h.
-Proof.
-  intros hTV hV h hh.
-  pose proof (neg_conv _ _ _ _ _ hh hTV) as hV'.
-  destruct hV as [| k | V hs].
-  - eapply neg_nat. 1: exact hV'. apply conv_refl. constructor.
-    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
-  - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
-    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
-  - destruct hV' as [hh' hV'].
-    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
-    destruct hh'. all: constructor.
-Qed.
-
 End Injectivity.
+
+(** The key lemma holds under Hypothesis 2.9. *)
+#[export] Instance key_lemma_holds `{Injectivity} : KeyLemma := known_head_whnf.
 
 End Make.

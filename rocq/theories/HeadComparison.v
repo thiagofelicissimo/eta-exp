@@ -1,6 +1,7 @@
-(** * Weak head normal forms (Section 3.1) and head comparison (Section 4.1) *)
+(** * Weak head reduction (Section 3.1) and head comparison (Section 4.1) *)
 
-From Stdlib Require Import Utf8 List Arith Lia.
+From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
+  Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels.
 From DTT Require Erasure.
 
@@ -31,6 +32,139 @@ Inductive whnf : term → Prop :=
 | whnf_ne t : spine t → whnf t.
 
 #[export] Hint Constructors whnf : core.
+
+(** ** Weak head reduction (Definition 3.1) *)
+
+Reserved Notation "t →w u" (at level 70).
+
+Inductive red_w : term → term → Prop :=
+| w_beta_app i j A B i' j' A' B' t u :
+    app i j A B (lam i' j' A' B' t) u →w t <[ u .. ]
+| w_beta_pi1 i j A B i' j' A' B' t1 t2 :
+    pi1 i j A B (pair i' j' A' B' t1 t2) →w t1
+| w_beta_pi2 i j A B i' j' A' B' t1 t2 :
+    pi2 i j A B (pair i' j' A' B' t1 t2) →w t2
+| w_beta_rec_zero l P a b :
+    rec l P zero a b →w a
+| w_beta_rec_succ l P t a b :
+    rec l P (succ t) a b →w b <[ (rec l P t a b) .: t .. ]
+| w_app i j A B t t' u :
+    t →w t' →
+    app i j A B t u →w app i j A B t' u
+| w_pi1 i j A B t t' :
+    t →w t' →
+    pi1 i j A B t →w pi1 i j A B t'
+| w_pi2 i j A B t t' :
+    t →w t' →
+    pi2 i j A B t →w pi2 i j A B t'
+| w_rec l P t t' a b :
+    t →w t' →
+    rec l P t a b →w rec l P t' a b
+
+where "t →w u" := (red_w t u).
+
+Notation "t →w* u" := (clos_refl_trans term red_w t u) (at level 70).
+
+Lemma red_w_star_ctx (f : term → term) t t' :
+  (∀ t t', t →w t' → f t →w f t') →
+  t →w* t' →
+  f t →w* f t'.
+Proof.
+  intros hf h. induction h.
+  - apply rt_step. auto.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+(** ** Weak head normalisation (Section 3.1)
+
+  Weak head normal forms have no [→w]-step, and weak head reduction is deterministic.
+  Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a weak head normal form, so
+  the weak head normal form of a term is unique. *)
+Definition wnf (t : term) : Prop :=
+  ∀ c, ¬ t →w c.
+
+Definition red_w_nf (t u : term) : Prop :=
+  t →w* u ∧ whnf u.
+
+Notation "t ↘w u" := (red_w_nf t u) (at level 70).
+
+Lemma red_w_det t a b :
+  t →w a →
+  t →w b →
+  a = b.
+Proof.
+  intros h1. induction h1 in b |- *. all: intros h2. all: inversion h2. all: subst.
+  all: try reflexivity.
+  all: try solve [ match goal with h : _ →w _ |- _ => solve [ inversion h ] end ].
+  all: f_equal. all: auto.
+Qed.
+
+Lemma whnf_refl C C' :
+  (∀ C'', ¬ C →w C'') →
+  C →w* C' →
+  C' = C.
+Proof.
+  intros hC h. apply clos_rt_rt1n_iff in h. destruct h as [| y z h1 _].
+  - reflexivity.
+  - exfalso. eapply hC. eassumption.
+Qed.
+
+Lemma whnf_unique t a b :
+  t →w* a →
+  t →w* b →
+  (∀ c, ¬ a →w c) →
+  (∀ c, ¬ b →w c) →
+  a = b.
+Proof.
+  intros ha. apply clos_rt_rt1n_iff in ha.
+  induction ha as [t | t t1 a h1 h ih] in b |- *. all: intros hb na nb.
+  - symmetry. eapply whnf_refl. all: eassumption.
+  - apply clos_rt_rt1n_iff in hb. destruct hb as [| t2 b h2 hb].
+    + exfalso. eapply nb. eassumption.
+    + pose proof (red_w_det _ _ _ h1 h2). subst.
+      apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
+Qed.
+
+Lemma spine_red_w C C' :
+  spine C →
+  ¬ C →w C'.
+Proof.
+  intros h. induction h in C' |- *. all: intros hw. all: inversion hw. all: subst.
+  all: try solve [ inversion h ].
+  all: eapply IHh ; eassumption.
+Qed.
+
+Lemma wnf_spine t :
+  spine t →
+  wnf t.
+Proof.
+  intros h c. apply spine_red_w. assumption.
+Qed.
+
+Lemma wnf_whnf t :
+  whnf t →
+  wnf t.
+Proof.
+  intros h. destruct h as [C hC | | | | | | t hs].
+  - intros c hc. destruct hC. all: inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - intros c hc. inversion hc.
+  - apply wnf_spine. assumption.
+Qed.
+
+Lemma red_w_nf_det t a b :
+  t ↘w a →
+  t ↘w b →
+  a = b.
+Proof.
+  intros [ha na] [hb nb]. eapply whnf_unique. 1,2: eassumption.
+  all: apply wnf_whnf. all: assumption.
+Qed.
+
 
 (** ** Spine comparison and head comparison (Definition 4.1)
 

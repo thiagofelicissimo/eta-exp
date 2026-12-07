@@ -9,11 +9,11 @@
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require Algorithm.
+From DTT Require KeyLemma.
 
 Module Make (Import L : Levels).
 
-Module Export AlgorithmL := Algorithm.Make L.
+Module Export KeyLemmaL := KeyLemma.Make L.
 
 
 Import ListNotations.

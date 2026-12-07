@@ -1,16 +1,17 @@
 (** * Algorithmic normalisation and its completeness (Sections 3.2 and 4)
 
   The algorithm is defined in Section 3 of the paper, and its completeness is proved in
-  Section 4 from the key lemma (Lemma 4.3), which is proved in [KeyLemma]. *)
+  Section 4 from the key lemma (Lemma 4.3), which is assumed here as the class
+  [KeyLemma] and proved in KeyLemma.v. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require KeyLemma.
+From DTT Require HeadComparison.
 
 Module Make (Import L : Levels).
 
-Module Export KeyLemmaL := KeyLemma.Make L.
+Module Export HeadComparisonL := HeadComparison.Make L.
 
 
 Import ListNotations.
@@ -121,11 +122,251 @@ with algo_new_mut := Induction for algo_new Sort Prop.
 
 Combined Scheme algo_mutind from algo_mut, algow_mut, algo_ne_mut, algo_new_mut.
 
+(** ** The key lemma (Section 4.2)
 
+  The key lemma (Lemma 4.3) is stated as a class, so that the results of Section 4
+  take it as an assumption: they only depend on its statement. Its proof, in
+  KeyLemma.v, provides the instance [key_lemma_holds] under Hypothesis 2.9. *)
+
+Class KeyLemma : Prop :=
+  key_lemma :
+    ∀ Γ l T t w,
+      (∀ h, ¬ neg Γ T h) →
+      whnf w →
+      Γ ⊢< l > t ≡ w : T →
+      ∃ s, t ↘w s ∧ Γ ⊢ s ∼ w.
+
+Section KeyLemmaConsequences.
+
+Context `{HI : Injectivity} `{HK : KeyLemma}.
+
+(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
+
+(** Corollary 4.4 *)
+Corollary whnf_injectivity Γ l T w w' :
+  (∀ h, ¬ neg Γ T h) →
+  whnf w →
+  whnf w' →
+  Γ ⊢< l > w ≡ w' : T →
+  Γ ⊢ w ∼ w'.
+Proof.
+  intros hT hw hw' h.
+  destruct (key_lemma _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
+  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
+  exact hsw'.
+Qed.
+
+(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
+  (Section 4.2). *)
+
+Lemma spine_canonical_conv Γ l S C :
+  Γ ⊢< lsucc l > S ≡ C : Sort l →
+  spine S →
+  canonical C →
+  False.
+Proof.
+  intros h hS hC.
+  pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
+    (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
+  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
+  destruct hs. all: inversion hC.
+Qed.
+
+(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
+  are non-negative. *)
+Lemma pos_or_spine_nonneg Γ l T V :
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  pos_or_spine V →
+  ∀ h, ¬ neg Γ T h.
+Proof.
+  intros hTV hV h hh.
+  pose proof (neg_conv _ _ _ _ _ hh hTV) as hV'.
+  destruct hV as [| k | V hs].
+  - eapply neg_nat. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - destruct hV' as [hh' hV'].
+    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
+    destruct hh'. all: constructor.
+Qed.
+
+End KeyLemmaConsequences.
+
+(** ** Subject reduction for weak head reduction (Lemma 4.5)
+
+  Weak head reduction ignores the annotations of the redexes it contracts: on
+  well-typed terms, they are convertible by Hypothesis 2.9. The lemmas below invert
+  the typing of the β-redexes; they are also used in the proof of Lemma 5.3. *)
+
+Section SubjectReduction.
+
+Context `{HI : Injectivity}.
+
+(** Inversion of the typing of an abstraction in the principal position of an
+  application. *)
+Lemma lam_pi_inv Γ i j A B i' j' A' B' s :
+  Γ ⊢< lmax i j > lam i' j' A' B' s : Pi i j A B →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
+  Γ ,, (i , A) ⊢< j > s : B.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  match goal with
+  | e : Γ ⊢< lsucc _ > Pi i j A B ≡ Pi i' j' A' B' : Sort _ |- _ =>
+    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
+  end.
+  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
+  eapply type_conv. 2: (apply conv_sym ; eassumption).
+  eapply ty_conv_ext. 1: eassumption. apply conv_sym. assumption.
+Qed.
+
+Lemma pair_sigma_inv Γ i j A B i' j' A' B' a b :
+  Γ ⊢< lmax i j > pair i' j' A' B' a b : Sigma i j A B →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
+  Γ ⊢< i > a : A ∧
+  Γ ⊢< j > b : B <[ a .. ].
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  match goal with
+  | e : Γ ⊢< lsucc _ > Sigma i j A B ≡ Sigma i' j' A' B' : Sort _ |- _ =>
+    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
+  end.
+  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
+  split.
+  - eapply type_conv. 1: eassumption. apply conv_sym. assumption.
+  - eapply type_conv. 1: eassumption.
+    eapply conv_subst1. 1: (apply conv_sym ; eassumption).
+    apply conv_refl. eapply type_conv. 1: eassumption. apply conv_sym. assumption.
+Qed.
+
+(** Typing of the β-redexes. *)
+
+Lemma app_lam_typing Γ l i j A B i' j' A' B' s u T :
+  Γ ⊢< l > app i j A B (lam i' j' A' B' s) u : T →
+  l = j ∧
+  Γ ,, (i , A) ⊢< j > s : B ∧
+  Γ ⊢< i > u : A ∧
+  Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j ∧
+  Γ ⊢< j > app i j A B (lam i' j' A' B' s) u ≡ s <[ u .. ] : B <[ u .. ].
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & hs).
+  split. 1: reflexivity. split. 1: assumption. split. 1: assumption. split. 1: assumption.
+  eapply conv_trans. 2: (eapply conv_beta ; eassumption).
+  econstructor. 1-3: eauto using conv_refl. 2: apply conv_refl ; assumption.
+  eapply conv_conv.
+  - econstructor. 1: eauto using validity_conv_right.
+    + apply conv_sym. eassumption.
+    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + apply conv_refl. eapply ty_conv_ext. 2: eassumption.
+      eapply type_conv. 1: eassumption. assumption.
+  - apply conv_sym. apply conv_pi'. all: assumption.
+Qed.
+
+Lemma pair_conv_annot Γ i j A B A' B' a b :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  Γ ⊢< lmax i j > pair i j A' B' a b ≡ pair i j A B a b : Sigma i j A B.
+Proof.
+  intros hA hB ha hb.
+  eapply conv_conv.
+  - econstructor. 1: eauto using validity_conv_right.
+    + apply conv_sym. eassumption.
+    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + apply conv_refl. eapply type_conv. 1: eassumption. assumption.
+    + apply conv_refl. eapply type_conv. 1: eassumption.
+      eapply conv_subst1. 1: eassumption. apply conv_refl. assumption.
+  - apply conv_sym. apply conv_sigma'. all: assumption.
+Qed.
+
+Lemma pi1_pair_typing Γ l i j A B i' j' A' B' a b T :
+  Γ ⊢< l > pi1 i j A B (pair i' j' A' B' a b) : T →
+  l = i ∧
+  Γ ⊢< i > a : A ∧
+  Γ ⊢< lsucc i > T ≡ A : Sort i ∧
+  Γ ⊢< i > pi1 i j A B (pair i' j' A' B' a b) ≡ a : A.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+  split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
+  eapply conv_trans. 2: (eapply conv_pi1pair ; eassumption).
+  econstructor. 1-3: eauto using conv_refl.
+  eapply pair_conv_annot. all: assumption.
+Qed.
+
+Lemma pi2_pair_typing Γ l i j A B i' j' A' B' a b T :
+  Γ ⊢< l > pi2 i j A B (pair i' j' A' B' a b) : T →
+  l = j ∧
+  Γ ⊢< j > b : B <[ a .. ] ∧
+  Γ ⊢< lsucc j > T ≡ B <[ a .. ] : Sort j ∧
+  Γ ⊢< j > pi2 i j A B (pair i' j' A' B' a b) ≡ b : B <[ a .. ].
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+  assert (hp : Γ ⊢< lmax i j > pair i j A' B' a b ≡ pair i j A B a b : Sigma i j A B).
+  { eapply pair_conv_annot. all: assumption. }
+  assert (hp1 : Γ ⊢< i > pi1 i j A B (pair i j A' B' a b) ≡ a : A).
+  { eapply conv_trans with (u := pi1 i j A B (pair i j A B a b)).
+    - econstructor. 1-3: eauto using conv_refl. exact hp.
+    - eapply conv_pi1pair. all: assumption. }
+  assert (hBB : Γ ⊢< lsucc j > B <[ (pi1 i j A B (pair i j A' B' a b)) .. ] ≡ B <[ a .. ] : Sort j).
+  { eapply conv_sort_refl_subst1. all: eassumption. }
+  split. 1: reflexivity. split. 1: assumption. split.
+  1: eapply conv_trans ; eassumption.
+  eapply conv_trans with (u := pi2 i j A B (pair i j A B a b)).
+  - eapply conv_conv. 2: eassumption.
+    econstructor. 1-3: eauto using conv_refl. exact hp.
+  - eapply conv_pi2pair. all: assumption.
+Qed.
+
+(** Lemma 4.5, for one step; the typing of the reduct follows by validity. *)
+Lemma red_w_conv Γ l t t' T :
+  Γ ⊢< l > t : T →
+  t →w t' →
+  Γ ⊢< l > t ≡ t' : T.
+Proof.
+  intros ht h. induction h in Γ, l, T, ht |- *.
+  (* compatibility rules: by the congruence rules of conversion *)
+  6-9: apply type_inv in ht ; inversion ht ; subst ;
+    eapply conv_conv ; [ econstructor ; eauto using conv_refl | apply conv_sym ; eassumption ].
+  - destruct (app_lam_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & _ & hT & hc).
+    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
+  - destruct (pi1_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & hT & hc).
+    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
+  - destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & hT & hc).
+    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
+  - apply type_inv in ht. inversion ht. subst.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_rec_zero. all: assumption.
+  - apply type_inv in ht. inversion ht. subst.
+    apply type_inv in t_Wt. inversion t_Wt. subst.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_rec_succ. all: assumption.
+Qed.
+
+(** Lemma 4.5 *)
+Lemma red_w_star_conv Γ l t u T :
+  Γ ⊢< l > t : T →
+  t →w* u →
+  Γ ⊢< l > t ≡ u : T.
+Proof.
+  intros ht h. apply clos_rt_rt1n_iff in h. induction h as [| t t1 u h1 h ih].
+  - apply conv_refl. assumption.
+  - assert (h1' : Γ ⊢< l > t ≡ t1 : T) by (eapply red_w_conv ; eassumption).
+    eapply conv_trans. 1: exact h1'. apply ih. eapply validity_conv_right. exact h1'.
+Qed.
+
+End SubjectReduction.
 
 Section Algorithm.
 
-Context `{HI : Injectivity}.
+Context `{HI : Injectivity} `{HK : KeyLemma}.
 
 (** ** Weak head normalisation at non-negative types (Lemma 4.3) *)
 
@@ -153,7 +394,7 @@ Lemma canonical_whnf Γ l T C :
   ∃ C', T ↘w C' ∧ canonical C' ∧ canonical_conv Γ C' C.
 Proof.
   intros h hC.
-  destruct (known_head_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_can _ hC) h)
+  destruct (key_lemma _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_can _ hC) h)
     as (C' & hTC' & hC').
   exists C'. split. 1: assumption. apply head_cmp_canonical_conv. all: assumption.
 Qed.
@@ -170,7 +411,7 @@ Lemma zero_whnf Γ t :
   t ↘w zero.
 Proof.
   intros h.
-  destruct (known_head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) whnf_zero h)
+  destruct (key_lemma _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) whnf_zero h)
     as (s & hts & hs).
   inversion hs. all: subst.
   all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
@@ -183,7 +424,7 @@ Lemma succ_whnf Γ t u :
   ∃ s, t ↘w succ s ∧ Γ ⊢< lzero > s ≡ u : Nat.
 Proof.
   intros h.
-  destruct (known_head_whnf _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_succ _) h)
+  destruct (key_lemma _ _ _ _ _ (nonneg_nat _ (validity_conv_ctx _ _ _ _ _ h)) (whnf_succ _) h)
     as (s & hts & hs).
   inversion hs. all: subst.
   all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
@@ -197,7 +438,7 @@ Lemma spine_whnf Γ l T t S :
   spine S →
   ∃ s, t ↘w s ∧ Γ ⊢ s ∼ S.
 Proof.
-  intros hT h hS. eapply known_head_whnf. 1,3: eassumption. apply whnf_ne. assumption.
+  intros hT h hS. eapply key_lemma. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
 (** The types of neutral long normal forms (neutral case of the proof of Theorem 4.8). *)
@@ -724,11 +965,11 @@ Qed.
 (** ** Completeness (Theorem 4.8) *)
 
 Lemma ebody_lam i j A B i' j' A' B' v :
-  ebody i j A B (lam i' j' A' B' v) ⇛β v.
+  ebody i j A B (lam i' j' A' B' v) →w v.
 Proof.
   unfold ebody. cbn.
   rewrite <- (ren_up_subst_var0 v) at 2.
-  constructor. all: apply pred_beta_refl.
+  constructor.
 Qed.
 
 Theorem algo_complete_gen :
@@ -829,9 +1070,9 @@ Proof.
     { constructor. 1: assumption. apply conv_sym. eapply conv_ctx_back. all: eassumption. }
     { assumption. }
     { eapply conv_trans. 1: exact hb.
-      eapply pred_beta_star_conv.
+      eapply red_w_conv.
       - eapply validity_conv_right. exact hb.
-      - apply rt_step. apply ebody_lam. }
+      - apply ebody_lam. }
     exists (lam i j A B v). split.
     + econstructor. 1: eassumption. constructor. exact hv.
     + cbn. congruence.
@@ -847,14 +1088,14 @@ Proof.
     assert (hp1 : Δ ⊢< i > pi1 i j A B t ≡ a : A).
     { eapply conv_trans.
       1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply pred_beta_star_conv. 2: (apply rt_step ; constructor ; apply pred_beta_refl).
+      eapply red_w_conv. 2: constructor.
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
     destruct (iha Δ A (pi1 i j A B t) hΓΔ hAA hp1) as (v1 & hv1 & hv1a).
     assert (hp2 : Δ ⊢< j > pi2 i j A B t ≡ b : B <[ (pi1 i j A B t) .. ]).
     { eapply conv_trans.
       1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply pred_beta_star_conv. 2: (apply rt_step ; constructor ; apply pred_beta_refl).
+      eapply red_w_conv. 2: constructor.
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
     destruct (ihb Δ (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t) hΓΔ) as (v2 & hv2 & hv2b).
