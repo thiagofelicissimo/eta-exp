@@ -6,8 +6,8 @@
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
   (Lemmas 7.6 and 7.9) and by the postponement of [⇛η] after [→w] (Lemmas 7.10 and
-  7.12). The lemma gives the instance [key_lemma_holds] of the class [KeyLemma] of
-  Algorithm.v, from which the results of Section 4 follow. *)
+  7.12). The file ends with the application of the functor [Completeness] of
+  Algorithm.v to the key lemma, which gives the results of Section 4. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -1007,7 +1007,12 @@ Qed.
 
 End Injectivity.
 
-(** The key lemma holds under Hypothesis 2.9. *)
-#[export] Instance key_lemma_holds `{Injectivity} : KeyLemma := known_head_whnf.
+(** The key lemma holds under Hypothesis 2.9: we apply the functor [Completeness] of
+  Algorithm.v, which gives the results of Section 4. *)
+Module KeyLemmaProof <: KeyLemmaSig.
+  Definition key_lemma := @known_head_whnf.
+End KeyLemmaProof.
+
+Module Export CompletenessL := Completeness KeyLemmaProof.
 
 End Make.

@@ -35,7 +35,7 @@ TABLE = [
   ('Section 4: completeness of the algorithm', None),
   ('Definition 4.1 (spine comparison and head comparison)', [('HeadComparison.v', 'spine_cmp'), ('HeadComparison.v', 'head_cmp'), ('HeadComparison.v', 'head_cmp_canonical_conv')]),
   ('Lemma 4.2 (basic properties of spine and head comparison)', [('HeadComparison.v', 'spine_cmp_spine'), ('HeadComparison.v', 'spine_cmp_sym'), ('HeadComparison.v', 'spine_cmp_trans'), ('HeadComparison.v', 'spine_cmp_sound'), ('HeadComparison.v', 'head_cmp_spine'), ('HeadComparison.v', 'head_cmp_spine_cmp'), ('HeadComparison.v', 'head_cmp_whnf'), ('HeadComparison.v', 'canonical_conv_sym'), ('HeadComparison.v', 'canonical_conv_trans'), ('HeadComparison.v', 'head_cmp_sym'), ('HeadComparison.v', 'head_cmp_trans'), ('HeadComparison.v', 'spine_cmp_refl'), ('HeadComparison.v', 'head_cmp_refl')]),
-  ('Lemma 4.3 (key lemma: weak head normalisation at non-negative types)', [('Algorithm.v', 'KeyLemma'), ('KeyLemma.v', 'known_head_whnf'), ('KeyLemma.v', 'key_lemma_holds')]),
+  ('Lemma 4.3 (key lemma: weak head normalisation at non-negative types)', [('Algorithm.v', 'KeyLemmaSig'), ('KeyLemma.v', 'known_head_whnf'), ('KeyLemma.v', 'KeyLemmaProof')]),
   ('Instances of Lemma 4.3 used in Theorem 4.8', [('Algorithm.v', 'canonical_whnf'), ('Algorithm.v', 'zero_whnf'), ('Algorithm.v', 'succ_whnf'), ('Algorithm.v', 'spine_whnf')]),
   ('Corollary 4.4 (injectivity of weak head normal forms)', [('Algorithm.v', 'whnf_injectivity')]),
   ('Non-confusion of spines and canonical types, non-negative types (Section 4.2)', [('Algorithm.v', 'spine_canonical_conv'), ('Algorithm.v', 'pos_or_spine_nonneg')]),
@@ -92,7 +92,7 @@ TABLE = [
   ('Proposition 8.5 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'algo_spine_ne'), ('LazyChecking.v', 'spine_injectivity_all')]),
 ]
 
-DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Instance|Example|Module Type|Module)\s+%s\b'
+DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'
 
 def link(f, name):
     path = T + f

@@ -23,7 +23,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files mostly follow the order of the paper. The results of Section 4 assume the key lemma (Lemma 4.3), stated as the type class `KeyLemma` in [`Algorithm.v`](rocq/theories/Algorithm.v), and only use the files before it; the key lemma is proved in Sections 5 to 7, and [`KeyLemma.v`](rocq/theories/KeyLemma.v) ends with the instance `key_lemma_holds`.
+The files mostly follow the order of the paper. In [`Algorithm.v`](rocq/theories/Algorithm.v), the results of Section 4 that rely on the key lemma (Lemma 4.3) form a functor `Completeness` over its statement, the module type `KeyLemmaSig`, so that they only depend on this statement and on the files before. The key lemma is proved in Sections 5 to 7, and [`KeyLemma.v`](rocq/theories/KeyLemma.v) ends by applying the functor, which gives these results with the statements of the paper.
 
 | File | Contents |
 | --- | --- |

@@ -1,8 +1,9 @@
 (** * Algorithmic normalisation and its completeness (Sections 3.2 and 4)
 
   The algorithm is defined in Section 3 of the paper, and its completeness is proved in
-  Section 4 from the key lemma (Lemma 4.3), which is assumed here as the class
-  [KeyLemma] and proved in KeyLemma.v. *)
+  Section 4 from the key lemma (Lemma 4.3), whose statement is the module type
+  [KeyLemmaSig]: the results that rely on it are in the functor [Completeness], applied
+  in KeyLemma.v, where the key lemma is proved. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -124,74 +125,20 @@ Combined Scheme algo_mutind from algo_mut, algow_mut, algo_ne_mut, algo_new_mut.
 
 (** ** The key lemma (Section 4.2)
 
-  The key lemma (Lemma 4.3) is stated as a class, so that the results of Section 4
-  take it as an assumption: they only depend on its statement. Its proof, in
-  KeyLemma.v, provides the instance [key_lemma_holds] under Hypothesis 2.9. *)
+  The statement of the key lemma (Lemma 4.3), assuming Hypothesis 2.9. The results of
+  Section 4 that rely on it are in the functor [Completeness] below, over a proof of
+  this statement: they only depend on the statement, and on the files before this
+  one. The functor is applied in KeyLemma.v, where the key lemma is proved, so that
+  its results have the statements of the paper. *)
 
-Class KeyLemma : Prop :=
-  key_lemma :
-    ∀ Γ l T t w,
+Module Type KeyLemmaSig.
+  Parameter key_lemma :
+    ∀ `{Injectivity} Γ l T t w,
       (∀ h, ¬ neg Γ T h) →
       whnf w →
       Γ ⊢< l > t ≡ w : T →
       ∃ s, t ↘w s ∧ Γ ⊢ s ∼ w.
-
-Section KeyLemmaConsequences.
-
-Context `{HI : Injectivity} `{HK : KeyLemma}.
-
-(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
-
-(** Corollary 4.4 *)
-Corollary whnf_injectivity Γ l T w w' :
-  (∀ h, ¬ neg Γ T h) →
-  whnf w →
-  whnf w' →
-  Γ ⊢< l > w ≡ w' : T →
-  Γ ⊢ w ∼ w'.
-Proof.
-  intros hT hw hw' h.
-  destruct (key_lemma _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
-  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
-  exact hsw'.
-Qed.
-
-(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
-  (Section 4.2). *)
-
-Lemma spine_canonical_conv Γ l S C :
-  Γ ⊢< lsucc l > S ≡ C : Sort l →
-  spine S →
-  canonical C →
-  False.
-Proof.
-  intros h hS hC.
-  pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
-    (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
-  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
-  destruct hs. all: inversion hC.
-Qed.
-
-(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
-  are non-negative. *)
-Lemma pos_or_spine_nonneg Γ l T V :
-  Γ ⊢< lsucc l > T ≡ V : Sort l →
-  pos_or_spine V →
-  ∀ h, ¬ neg Γ T h.
-Proof.
-  intros hTV hV h hh.
-  pose proof (neg_conv _ _ _ _ _ hh hTV) as hV'.
-  destruct hV as [| k | V hs].
-  - eapply neg_nat. 1: exact hV'. apply conv_refl. constructor.
-    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
-  - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
-    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
-  - destruct hV' as [hh' hV'].
-    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
-    destruct hh'. all: constructor.
-Qed.
-
-End KeyLemmaConsequences.
+End KeyLemmaSig.
 
 (** ** Subject reduction for weak head reduction (Lemma 4.5)
 
@@ -364,9 +311,65 @@ Qed.
 
 End SubjectReduction.
 
+(** ** Consequences of the key lemma (Sections 4.2 to 4.5) *)
+
+Module Completeness (Import K : KeyLemmaSig).
+
 Section Algorithm.
 
-Context `{HI : Injectivity} `{HK : KeyLemma}.
+Context `{HI : Injectivity}.
+
+(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
+
+(** Corollary 4.4 *)
+Corollary whnf_injectivity Γ l T w w' :
+  (∀ h, ¬ neg Γ T h) →
+  whnf w →
+  whnf w' →
+  Γ ⊢< l > w ≡ w' : T →
+  Γ ⊢ w ∼ w'.
+Proof.
+  intros hT hw hw' h.
+  destruct (key_lemma _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
+  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
+  exact hsw'.
+Qed.
+
+(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
+  (Section 4.2). *)
+
+Lemma spine_canonical_conv Γ l S C :
+  Γ ⊢< lsucc l > S ≡ C : Sort l →
+  spine S →
+  canonical C →
+  False.
+Proof.
+  intros h hS hC.
+  pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
+    (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
+  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
+  destruct hs. all: inversion hC.
+Qed.
+
+(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
+  are non-negative. *)
+Lemma pos_or_spine_nonneg Γ l T V :
+  Γ ⊢< lsucc l > T ≡ V : Sort l →
+  pos_or_spine V →
+  ∀ h, ¬ neg Γ T h.
+Proof.
+  intros hTV hV h hh.
+  pose proof (neg_conv _ _ _ _ _ hh hTV) as hV'.
+  destruct hV as [| k | V hs].
+  - eapply neg_nat. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
+    eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
+  - destruct hV' as [hh' hV'].
+    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
+    destruct hh'. all: constructor.
+Qed.
+
 
 (** ** Weak head normalisation at non-negative types (Lemma 4.3) *)
 
@@ -1329,5 +1332,7 @@ Proof.
 Qed.
 
 End Algorithm.
+
+End Completeness.
 
 End Make.

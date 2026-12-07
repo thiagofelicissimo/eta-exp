@@ -60,9 +60,7 @@ Module TypeInTypeExample.
 End TypeInTypeExample.
 
 (** The main results are closed under the global context, in all instances:
-  no axioms. Hypothesis 2.9 appears as the argument [HI], and the results of Section 4
-  take the key lemma (Lemma 4.3) as the argument [HK], an instance of the class
-  [KeyLemma], which [key_lemma_holds] provides under Hypothesis 2.9. Each instance is imported
+  no axioms. Hypothesis 2.9 appears as the argument [HI]. Each instance is imported
   in a module of its own, since the results are declared in the submodules of the
   instance given by the files of the development. *)
 
@@ -72,7 +70,6 @@ Module NatAssumptions.
   Print Assumptions algo_sound.
   Print Assumptions algo_total.
   Print Assumptions decide_conversion.
-  Print Assumptions key_lemma_holds.
   Print Assumptions whnf_injectivity.
   Print Assumptions x_app_not_spine_cmp.
 End NatAssumptions.
@@ -83,7 +80,6 @@ Module TypeInTypeAssumptions.
   Print Assumptions algo_sound.
   Print Assumptions algo_total.
   Print Assumptions decide_conversion.
-  Print Assumptions key_lemma_holds.
   Print Assumptions whnf_injectivity.
 End TypeInTypeAssumptions.
 
