@@ -4,6 +4,14 @@ Proof assistants decide conversion with type-directed normalisation algorithms, 
 
 This repository contains a technical report ([`doc.tex`](doc.tex), built with `latexmk -pdf doc.tex`) and its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
 
+**Contents**
+
+- [Building the formalisation](#building-the-formalisation)
+- [Organisation of the formalisation](#organisation-of-the-formalisation)
+- [From the paper to the formalisation](#from-the-paper-to-the-formalisation)
+- [Extra results](#extra-results)
+- [The simply typed development](#the-simply-typed-development)
+
 ## Building the formalisation
 
 The formalisation uses Rocq 9.0 and its standard library.

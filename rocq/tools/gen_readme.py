@@ -127,4 +127,11 @@ for l in open('rocq/_CoqProject').read().split('\n'):
         sys.exit('no title: %s' % f)
     files.append('| [`%s`](%s%s) | %s |' % (f, T, f, m.group(1)))
 tpl = open('rocq/tools/README.template.md').read()
-print(tpl.replace('{{TABLE}}', '\n'.join(out)).replace('{{FILES}}', '\n'.join(files)), end='')
+# The table of contents, from the sections (##) of the template, with GitHub's anchors.
+def anchor(h):
+    return re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-')
+toc = ['**Contents**', '']
+for l in tpl.split('\n'):
+    if l.startswith('## '):
+        toc.append('- [%s](#%s)' % (l[3:], anchor(l[3:])))
+print(tpl.replace('{{TOC}}', '\n'.join(toc)).replace('{{TABLE}}', '\n'.join(out)).replace('{{FILES}}', '\n'.join(files)), end='')
