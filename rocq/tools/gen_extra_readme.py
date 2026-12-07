@@ -71,7 +71,7 @@ Since conversion is βη-equality (Lemma 5.14), convertible terms have a common 
 **η-postponement.** η-expansions can be postponed after β-reductions, but only up to type annotations, since the two orders of reduction do not produce the same annotations: β-rules ignore the annotations of the redexes they contract, while η-expansions choose the annotations of the terms they create.
 The results are therefore stated up to *annotation irrelevance* `Γ ⊢< l > t ≈ u : T` ([`AnnotIrr.v`](AnnotIrr.v)), which relates terms with the same structure whose annotations of abstractions, applications, pairs and projections are convertible, and the reductions are transported along it ([`Simulation.v`](Simulation.v)).
 The central step is parallel η-postponement: if `Γ ⊢< l > t ⇛η t1 : T` and `t1 ⇛β u`, then `t ⇛β cd t`, `u ⇛β cd t1`, and `cd t ⇛η w ≈ cd t1`, where `cd` is the complete development.
-For a target `v` which is a long normal form (Definition 3.3), this gives the usual statement: if `Γ ⊢< l > t ⇛βη* v : T`, then `t ⇛β* u`, `Γ ⊢< l > u ⇛η* s : T`, and `Γ ⊢< l > s ≈ v : T`.
+For a target `v` which is a long normal form (Definition 3.4), this gives the usual statement: if `Γ ⊢< l > t ⇛βη* v : T`, then `t ⇛β* u`, `Γ ⊢< l > u ⇛η* s : T`, and `Γ ⊢< l > s ≈ v : T`.
 
 ## Structure
 

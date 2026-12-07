@@ -585,6 +585,19 @@ Weak head reduction ignores the annotations of the redexes it contracts, and it 
 
 We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a weak head normal form, in which case we call $s$ a weak head normal form of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the weak head normal form of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
 
+Weak head reduction preserves typing. Since it ignores the annotations of the redexes it contracts, this relies on \cref{hyp:injectivity}.
+
+\begin{lemma}[Subject reduction for weak head reduction]\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \red_{\mathsf{w}}^* t'$, then $\Gamma \vdash_l t \equiv t' : T$.
+\end{lemma}
+\begin{proof}
+  By induction on the length of the reduction, using validity, it suffices to show the result for one step $t \red_{\mathsf{w}} t'$, which we do by induction on its derivation, generalising over $T$. By inversion, the premises of $t$ hold and $\Gamma \vdash T \equiv T_t : \Univ{l}$.
+  For the rules that reduce the principal argument of an elimination, the induction hypothesis gives that it is convertible to its reduct, and we conclude by the congruence rules of conversion.
+  For the functional $\beta$-rule, let $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{u}$. By inversion, $\Gamma \vdash_{i \vee j} \lam{i'}{j'}{x}{A'}{B'}{s} : \Pit{i}{j}{x}{A}{B}$, and by inversion again, $\Gamma, x :_{i'} A' \vdash_{j'} s : B'$ and $\Pit{i'}{j'}{x}{A'}{B'}$ is convertible to $\Pit{i}{j}{x}{A}{B}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, so $\Gamma, x :_i A \vdash_j s : B$ by context conversion and the conversion rule. By the congruence rule for abstractions and the $\beta$-rule of conversion, $\Gamma \vdash_j t \equiv s[u/x] : B[u/x]$.
+  The rules for projections are similar, using injectivity of $\Sigma$, and the recursor rules are instances of the $\beta$-rules of conversion, since the reduct keeps the motive of the recursor.
+\end{proof}
+
+
 \subsection{The algorithm}\label{sec:algo-def}
 
 If the weak head normal form of the type at which a term is normalised is a dependent function type, a dependent pair type or a unit type, the algorithm $\eta$-expands the term; otherwise, it computes the weak head normal form of the term, and recursively normalises its subterms.
@@ -837,7 +850,7 @@ Long normal forms of the same type with the same erasure are convertible. The pr
 In this section, we show that the algorithm is complete, and deduce its consequences. Completeness rests on a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which gives the weak head normal forms computed by the algorithm.
 We first define head comparison, the relation between weak head normal forms used in the statement of the key lemma (\cref{sec:spine-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
 We then show that the algorithm is sound and deterministic (\cref{sec:sound-det}) and complete (\cref{sec:whnf-types}), and deduce that long normal forms are unique up to erasure, and that conversion can be decided by comparing the erasures of normal forms (\cref{sec:consequences}).
-Besides the key lemma, the proofs of this section only use the basic metatheory of \cref{sec:spec}.
+Besides the key lemma, the proofs of this section only use the results of \cref{sec:spec,sec:algorithm}.
 
 \subsection{Head comparison}\label{sec:spine-cmp}
 
@@ -897,7 +910,7 @@ Spine comparison thus relates spines with the same head variable and the same el
 
 The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$, at universes and at spines, and of the types at which it normalises terms, which are themselves terms at universes. All of them are thus terms at non-negative types. To show the completeness of the algorithm, we need weak head reduction to terminate on these terms, at weak head normal forms related to their long normal forms. The key lemma gives this for every term convertible to a weak head normal form at a non-negative type.
 
-\begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{KeyLemmaSig,known_head_whnf}
+\begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
   \[
     \begin{tikzcd}[column sep=2.2em, row sep=2.4em, ampersand replacement=\&]
@@ -921,20 +934,6 @@ Applied to a term that is itself a weak head normal form, the key lemma gives th
 
 \Cref{hyp:injectivity} states this property for canonical types only. The key lemma thus extends injectivity and non-confusion from type formers to all the weak head normal forms at non-negative types: canonical types, introductions, and spines, for which it compares the heads and the eliminations.
 In particular, since universes are non-negative, a spine is not convertible to a canonical type, which is not a spine (\cref{lem:spine-cmp-basic}(1)). Hence the types convertible to a positive canonical type or to a spine, such as the types of the neutral long normal forms (\cref{def:long-nf}), are non-negative. \rocq{spine_canonical_conv,pos_or_spine_nonneg}
-
-The proofs below also use that weak head reduction preserves typing and conversion.
-
-\begin{lemma}[Subject reduction for weak head reduction]\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \red_{\mathsf{w}}^* t'$, then $\Gamma \vdash_l t \equiv t' : T$.
-\end{lemma}
-\begin{proof}
-  By induction on the length of the reduction, using validity, it suffices to show the result for one step $t \red_{\mathsf{w}} t'$, which we do by induction on its derivation, generalising over $T$. By inversion, the premises of $t$ hold and $\Gamma \vdash T \equiv T_t : \Univ{l}$.
-  For the rules that reduce the principal argument of an elimination, the induction hypothesis gives that it is convertible to its reduct, and we conclude by the congruence rules of conversion.
-  For the functional $\beta$-rule, let $t = \app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{s})}{u}$. By inversion, $\Gamma \vdash_{i \vee j} \lam{i'}{j'}{x}{A'}{B'}{s} : \Pit{i}{j}{x}{A}{B}$, and by inversion again, $\Gamma, x :_{i'} A' \vdash_{j'} s : B'$ and $\Pit{i'}{j'}{x}{A'}{B'}$ is convertible to $\Pit{i}{j}{x}{A}{B}$. By \cref{hyp:injectivity}, $i = i'$, $j = j'$, $\Gamma \vdash A \equiv A' : \Univ{i}$ and $\Gamma, x :_i A \vdash B \equiv B' : \Univ{j}$, so $\Gamma, x :_i A \vdash_j s : B$ by context conversion and the conversion rule. By the congruence rule for abstractions and the $\beta$-rule of conversion, $\Gamma \vdash_j t \equiv s[u/x] : B[u/x]$.
-  The rules for projections are similar, using injectivity of $\Sigma$, and the recursor rules are instances of the $\beta$-rules of conversion, since the reduct keeps the motive of the recursor.
-\end{proof}
-
-Since weak head reduction ignores the annotations of the redexes it contracts, this lemma relies on \cref{hyp:injectivity}.
 
 \subsection{Soundness and determinism}\label{sec:sound-det}
 

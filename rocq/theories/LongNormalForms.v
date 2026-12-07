@@ -1,12 +1,12 @@
-(** * η-long β-normal forms (Section 3.3, Definition 3.3) *)
+(** * η-long β-normal forms (Section 3.3, Definition 3.4) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require Injectivity.
+From DTT Require Algorithm.
 
 Module Make (Import L : Levels).
 
-Module Export InjectivityL := Injectivity.Make L.
+Module Export AlgorithmL := Algorithm.Make L.
 
 
 Import ListNotations.
@@ -16,23 +16,6 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-
-(** Spines: variables and eliminations whose principal argument is a spine. *)
-Inductive spine : term → Prop :=
-| spine_var x : spine (var x)
-| spine_app i j A B t u : spine t → spine (app i j A B t u)
-| spine_pi1 i j A B t : spine t → spine (pi1 i j A B t)
-| spine_pi2 i j A B t : spine t → spine (pi2 i j A B t)
-| spine_rec l P t a b : spine t → spine (rec l P t a b).
-
-(** The types at which neutral forms are long normal forms: positive canonical types
-  and spines. *)
-Inductive pos_or_spine : term → Prop :=
-| pos_nat : pos_or_spine Nat
-| pos_sort l : pos_or_spine (Sort l)
-| pos_spine T : spine T → pos_or_spine T.
-
-#[export] Hint Constructors pos_or_spine : core.
 
 Reserved Notation "Γ ⊢nf< l > v : T" (at level 50, l, v, T at next level).
 Reserved Notation "Γ ⊢ne< l > n : T" (at level 50, l, n, T at next level).
@@ -143,7 +126,7 @@ Scheme nf_mut := Induction for nf Sort Prop
 with ne_mut := Induction for ne Sort Prop.
 Combined Scheme nf_mutind from nf_mut, ne_mut.
 
-(** ** Reduction-free normalisation (Definition 3.4)
+(** ** Reduction-free normalisation (Definition 3.5)
 
   A term is reduction-free normalisable if it is convertible to a long normal form; the
   type theory satisfies reduction-free normalisation if every well-typed term is. *)

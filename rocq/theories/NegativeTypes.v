@@ -2,11 +2,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
-From DTT Require Algorithm.
+From DTT Require HeadComparison.
 
 Module Make (Import L : Levels).
 
-Module Export AlgorithmL := Algorithm.Make L.
+Module Export HeadComparisonL := HeadComparison.Make L.
 
 Import ListNotations.
 Import CombineNotations.

@@ -23,7 +23,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files mostly follow the order of the paper. In [`Algorithm.v`](rocq/theories/Algorithm.v), the results of Section 4 that rely on the key lemma (Lemma 4.3) form a functor `Completeness` over its statement, the module type `KeyLemmaSig`, so that they only depend on this statement and on the files before. The key lemma is proved in Sections 5 to 7, and [`KeyLemma.v`](rocq/theories/KeyLemma.v) ends by applying the functor, which gives these results with the statements of the paper.
+The files follow the order of the paper, except that [`Completeness.v`](rocq/theories/Completeness.v) (Sections 4.2 to 4.5) comes after the proof of the key lemma (Sections 5 to 7, ending with [`KeyLemma.v`](rocq/theories/KeyLemma.v)), so that the latter cannot use it. Conversely, [`Completeness.v`](rocq/theories/Completeness.v) does not import Sections 5 to 7: it applies their functor as `K` and only imports the part shared with Section 4 (the files up to [`HeadComparison.v`](rocq/theories/HeadComparison.v), Section 4.1), and the only declaration of Sections 5 to 7 that it uses is the key lemma, `K.known_head_whnf`. Hence Sections 4.2 to 4.5 and Sections 5 to 7 are independent, and the results of Section 4 have the statements of the paper.
 
 | File | Contents |
 | --- | --- |
@@ -50,7 +50,7 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollary 4.11 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollary 4.10 (reduction-free normalisation) is taken as an assumption.
 
 ## Extra results
 

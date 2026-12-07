@@ -943,7 +943,7 @@ Qed.
 
 (** ** η-postponement towards a long normal form
 
-  A long normal form (Definition 3.3) has no β-redex outside the annotations of its
+  A long normal form (Definition 3.4) has no β-redex outside the annotations of its
   abstractions, applications, pairs and projections, which are arbitrary. Hence its
   parallel β-reducts only differ from it in these annotations, up to conversion. *)
 

@@ -51,8 +51,8 @@ End TypeInType.
 
 Module DTTTypeInType := LazyChecking.Make TypeInType.
 
-(** In the second instance, the universe has itself as type. Theorem 4.8 for this
-  instance is the result of Remark 4.9. *)
+(** In the second instance, the universe has itself as type. Theorem 4.7 for this
+  instance is the result of Remark 4.8. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
   Example type_in_type : ∙ ⊢< tt > Sort tt : Sort tt.
