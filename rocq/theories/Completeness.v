@@ -1,10 +1,7 @@
 (** * Completeness of the algorithm (Sections 4.2 to 4.5)
 
   Section 4 only depends on the statement of the key lemma (Lemma 4.3), proved in
-  Sections 5 to 7. These sections come before this file, but are not imported: their
-  functor is applied as [K], of which this file only imports the part shared with
-  Section 4 (the files up to HeadComparison.v, Section 4.1), and the only declaration
-  of Sections 5 to 7 that it uses is the key lemma, [K.known_head_whnf]. *)
+  Sections 5 to 7. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -13,6 +10,10 @@ From DTT Require KeyLemma.
 
 Module Make (Import L : Levels).
 
+(** Sections 5 to 7 come before this file, but are not imported: their functor is
+  applied as [K], of which this file only imports the part shared with Section 4 (the
+  files up to HeadComparison.v, Section 4.1), and the only declaration of Sections 5
+  to 7 that it uses is the key lemma, [K.known_head_whnf]. *)
 Module K := KeyLemma.Make L.
 Module Export Shared :=
   K.WeakHeadFactorisationL.ParallelBetaL.ParallelEtaL.BetaEtaL.ReductionL.NegativeTypesL.HeadComparisonL.
