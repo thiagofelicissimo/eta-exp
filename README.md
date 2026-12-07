@@ -41,7 +41,7 @@ The files follow the dependencies of the proofs rather than the order of the pap
 | [`Reduction.v`](rocq/theories/Reduction.v) | Parallel β-reduction and parallel η-expansion (Definitions 5.1 and 5.8, Lemma 5.9) |
 | [`BetaEta.v`](rocq/theories/BetaEta.v) | βη-reduction and conversion (Section 5.4, Definition 5.13 and Lemma 5.14) |
 | [`ParallelEta.v`](rocq/theories/ParallelEta.v) | Properties of parallel η-expansion (Section 5.3) |
-| [`ParallelBeta.v`](rocq/theories/ParallelBeta.v) | Parallel β-reduction (Section 5.1) |
+| [`ParallelBeta.v`](rocq/theories/ParallelBeta.v) | Properties of parallel β-reduction (Section 5.1, Lemmas 5.2 and 5.3) |
 | [`WeakHeadFactorisation.v`](rocq/theories/WeakHeadFactorisation.v) | Weak head factorisation (Section 6) |
 | [`KeyLemma.v`](rocq/theories/KeyLemma.v) | Proof of the key lemma (Section 7) |
 | [`Algorithm.v`](rocq/theories/Algorithm.v) | Algorithmic normalisation and its completeness (Sections 3.2 and 4) |

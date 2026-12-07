@@ -1,4 +1,4 @@
-(** * Parallel β-reduction (Section 5.1) *)
+(** * Properties of parallel β-reduction (Section 5.1, Lemmas 5.2 and 5.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels.
