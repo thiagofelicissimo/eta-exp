@@ -134,14 +134,14 @@ Proof.
   intros ht h. induction h in Γ, l, T, ht |- *.
   (* β-rules: the source weak head reduces to the contractum, convertible by
      Lemma 4.5 *)
-  16:{ destruct (app_lam_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hs & hu & hT & _).
+  16:{ destruct (app_lam_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hs & hu & hT).
        eapply conv_trans. 1: (eapply red_w_conv ; [ exact ht | constructor ]).
        eapply conv_conv. 2: (apply conv_sym ; eassumption).
        eapply conv_tm_subst1. all: eauto. }
-  16:{ destruct (pi1_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & ha & hT & _).
+  16:{ destruct (pi1_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & ha & hT).
        eapply conv_trans. 1: (eapply red_w_conv ; [ exact ht | constructor ]).
        eapply conv_conv. 2: (apply conv_sym ; eassumption). eauto. }
-  16:{ destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hb & hT & _).
+  16:{ destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hb & hT).
        eapply conv_trans. 1: (eapply red_w_conv ; [ exact ht | constructor ]).
        eapply conv_conv. 2: (apply conv_sym ; eassumption). eauto. }
   all: pose proof ht as ht0 ; apply type_inv in ht ; inversion ht ; subst.

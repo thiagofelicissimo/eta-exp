@@ -22,6 +22,7 @@ TABLE = [
   ('Proposition 2.6(6) (uniqueness of types)', [('BasicMetaTheory.v', 'var_unique'), ('BasicMetaTheory.v', 'type_sort_unique')]),
   ('Definition 2.8 (componentwise conversion)', [('Injectivity.v', 'canonical_conv')]),
   ('Hypothesis 2.9 (injectivity and non-confusion of type formers)', [('Injectivity.v', 'canonical'), ('Injectivity.v', 'is_neg_canonical'), ('Injectivity.v', 'Injectivity')]),
+  ('Inversion of introductions and of β-redexes, by Hypothesis 2.9 (proofs of Lemmas 4.5 and 5.3)', [('Injectivity.v', 'lam_pi_inv'), ('Injectivity.v', 'pair_sigma_inv'), ('Injectivity.v', 'app_lam_inv'), ('Injectivity.v', 'pi1_pair_inv'), ('Injectivity.v', 'pi2_pair_inv')]),
   ('Definition 2.10 (negative types)', [('Injectivity.v', 'nlvl'), ('Injectivity.v', 'neg')]),
   ('Section 3: algorithmic normalisation', None),
   ('Weak head normal forms (Section 3.1)', [('HeadComparison.v', 'whnf')]),

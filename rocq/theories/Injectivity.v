@@ -94,6 +94,129 @@ Qed.
 
 End Injectivity.
 
+(** ** Inversion of introductions and of β-redexes
+
+  The typing inversion of Proposition 2.6(5), combined with Hypothesis 2.9: the
+  annotations of an introduction are convertible to the ones of its type, and of the
+  elimination of which it is the principal argument. *)
+
+Section Inversion.
+
+Context `{HI : Injectivity}.
+
+(** Inversion of the typing of an abstraction at a dependent function type. *)
+Lemma lam_pi_inv Γ i j A B i' j' A' B' s :
+  Γ ⊢< lmax i j > lam i' j' A' B' s : Pi i j A B →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
+  Γ ,, (i , A) ⊢< j > s : B.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  match goal with
+  | e : Γ ⊢< lsucc _ > Pi i j A B ≡ Pi i' j' A' B' : Sort _ |- _ =>
+    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
+  end.
+  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
+  eapply type_conv. 2: (apply conv_sym ; eassumption).
+  eapply ty_conv_ext. 1: eassumption. apply conv_sym. assumption.
+Qed.
+
+Lemma pair_sigma_inv Γ i j A B i' j' A' B' a b :
+  Γ ⊢< lmax i j > pair i' j' A' B' a b : Sigma i j A B →
+  i = i' ∧ j = j' ∧
+  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
+  Γ ⊢< i > a : A ∧
+  Γ ⊢< j > b : B <[ a .. ].
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  match goal with
+  | e : Γ ⊢< lsucc _ > Sigma i j A B ≡ Sigma i' j' A' B' : Sort _ |- _ =>
+    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
+  end.
+  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
+  split.
+  - eapply type_conv. 1: eassumption. apply conv_sym. assumption.
+  - eapply type_conv. 1: eassumption.
+    eapply conv_subst1. 1: (apply conv_sym ; eassumption).
+    apply conv_refl. eapply type_conv. 1: eassumption. apply conv_sym. assumption.
+Qed.
+
+Lemma pair_conv_annot Γ i j A B A' B' a b :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  Γ ⊢< lmax i j > pair i j A' B' a b ≡ pair i j A B a b : Sigma i j A B.
+Proof.
+  intros hA hB ha hb.
+  eapply conv_conv.
+  - econstructor. 1: eauto using validity_conv_right.
+    + apply conv_sym. eassumption.
+    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + apply conv_refl. eapply type_conv. 1: eassumption. assumption.
+    + apply conv_refl. eapply type_conv. 1: eassumption.
+      eapply conv_subst1. 1: eassumption. apply conv_refl. assumption.
+  - apply conv_sym. apply conv_sigma'. all: assumption.
+Qed.
+
+Lemma pi1_pair_conv Γ i j A B A' B' a b :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< i > a : A →
+  Γ ⊢< j > b : B <[ a .. ] →
+  Γ ⊢< i > pi1 i j A B (pair i j A' B' a b) ≡ a : A.
+Proof.
+  intros hA hB ha hb.
+  assert (hA0 : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; exact hA).
+  assert (hB0 : Γ ,, (i , A) ⊢< lsucc j > B : Sort j) by (eapply validity_conv_left ; exact hB).
+  eapply conv_trans with (u := pi1 i j A B (pair i j A B a b)).
+  - econstructor. 1-3: eauto using conv_refl. eapply pair_conv_annot. all: assumption.
+  - eapply conv_pi1pair. all: assumption.
+Qed.
+
+(** Inversion of the typing of the β-redexes. *)
+
+Lemma app_lam_inv Γ l i j A B i' j' A' B' s u T :
+  Γ ⊢< l > app i j A B (lam i' j' A' B' s) u : T →
+  l = j ∧
+  Γ ,, (i , A) ⊢< j > s : B ∧
+  Γ ⊢< i > u : A ∧
+  Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & hs).
+  auto.
+Qed.
+
+Lemma pi1_pair_inv Γ l i j A B i' j' A' B' a b T :
+  Γ ⊢< l > pi1 i j A B (pair i' j' A' B' a b) : T →
+  l = i ∧
+  Γ ⊢< i > a : A ∧
+  Γ ⊢< lsucc i > T ≡ A : Sort i.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+  auto.
+Qed.
+
+Lemma pi2_pair_inv Γ l i j A B i' j' A' B' a b T :
+  Γ ⊢< l > pi2 i j A B (pair i' j' A' B' a b) : T →
+  l = j ∧
+  Γ ⊢< j > b : B <[ a .. ] ∧
+  Γ ⊢< lsucc j > T ≡ B <[ a .. ] : Sort j.
+Proof.
+  intros h. apply type_inv in h. inversion h. subst.
+  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+  split. 1: reflexivity. split. 1: assumption.
+  eapply conv_trans. 1: eassumption.
+  eapply conv_sort_refl_subst1. 1: eassumption.
+  eapply pi1_pair_conv. all: assumption.
+Qed.
+
+End Inversion.
+
 (** ** Negative types (Definition 2.10)
 
   Canonical forms are negative canonical types ([is_neg_canonical]), so that

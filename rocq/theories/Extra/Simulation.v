@@ -391,7 +391,7 @@ Proof.
     eapply annirr_conv_ty. 1: eassumption. apply conv_sym. assumption.
   - (* second projection β *)
     pose proof (annirr_typing_l _ _ _ _ _ h) as hu0.
-    destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ hu0) as (-> & _ & hT2 & _).
+    destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ hu0) as (-> & _ & hT2).
     destruct (ai_pi2_inv _ _ _ _ _ _ _ _ _ h) as (A2 & B2 & v2 & -> & hA & hB & hv & _ & hT).
     destruct (ai_pair_inv _ _ _ _ _ _ _ _ _ _ hv) as (A3 & B3 & a2 & b2 & -> & hA3 & hB3 & ha & hb & _ & hSig).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).

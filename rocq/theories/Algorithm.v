@@ -143,134 +143,11 @@ End KeyLemmaSig.
 (** ** Subject reduction for weak head reduction (Lemma 4.5)
 
   Weak head reduction ignores the annotations of the redexes it contracts: on
-  well-typed terms, they are convertible by Hypothesis 2.9. The lemmas below invert
-  the typing of the β-redexes; they are also used in the proof of Lemma 5.3. *)
+  well-typed terms, they are convertible by Hypothesis 2.9. *)
 
 Section SubjectReduction.
 
 Context `{HI : Injectivity}.
-
-(** Inversion of the typing of an abstraction in the principal position of an
-  application. *)
-Lemma lam_pi_inv Γ i j A B i' j' A' B' s :
-  Γ ⊢< lmax i j > lam i' j' A' B' s : Pi i j A B →
-  i = i' ∧ j = j' ∧
-  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
-  Γ ,, (i , A) ⊢< j > s : B.
-Proof.
-  intros h. apply type_inv in h. inversion h. subst.
-  match goal with
-  | e : Γ ⊢< lsucc _ > Pi i j A B ≡ Pi i' j' A' B' : Sort _ |- _ =>
-    destruct (pi_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
-  end.
-  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-  eapply type_conv. 2: (apply conv_sym ; eassumption).
-  eapply ty_conv_ext. 1: eassumption. apply conv_sym. assumption.
-Qed.
-
-Lemma pair_sigma_inv Γ i j A B i' j' A' B' a b :
-  Γ ⊢< lmax i j > pair i' j' A' B' a b : Sigma i j A B →
-  i = i' ∧ j = j' ∧
-  Γ ⊢< lsucc i > A ≡ A' : Sort i ∧
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j ∧
-  Γ ⊢< i > a : A ∧
-  Γ ⊢< j > b : B <[ a .. ].
-Proof.
-  intros h. apply type_inv in h. inversion h. subst.
-  match goal with
-  | e : Γ ⊢< lsucc _ > Sigma i j A B ≡ Sigma i' j' A' B' : Sort _ |- _ =>
-    destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ e) as (-> & -> & hA & hB)
-  end.
-  split. 1: reflexivity. split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-  split.
-  - eapply type_conv. 1: eassumption. apply conv_sym. assumption.
-  - eapply type_conv. 1: eassumption.
-    eapply conv_subst1. 1: (apply conv_sym ; eassumption).
-    apply conv_refl. eapply type_conv. 1: eassumption. apply conv_sym. assumption.
-Qed.
-
-(** Typing of the β-redexes. *)
-
-Lemma app_lam_typing Γ l i j A B i' j' A' B' s u T :
-  Γ ⊢< l > app i j A B (lam i' j' A' B' s) u : T →
-  l = j ∧
-  Γ ,, (i , A) ⊢< j > s : B ∧
-  Γ ⊢< i > u : A ∧
-  Γ ⊢< lsucc j > T ≡ B <[ u .. ] : Sort j ∧
-  Γ ⊢< j > app i j A B (lam i' j' A' B' s) u ≡ s <[ u .. ] : B <[ u .. ].
-Proof.
-  intros h. apply type_inv in h. inversion h. subst.
-  destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & hs).
-  split. 1: reflexivity. split. 1: assumption. split. 1: assumption. split. 1: assumption.
-  eapply conv_trans. 2: (eapply conv_beta ; eassumption).
-  econstructor. 1-3: eauto using conv_refl. 2: apply conv_refl ; assumption.
-  eapply conv_conv.
-  - econstructor. 1: eauto using validity_conv_right.
-    + apply conv_sym. eassumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-    + apply conv_refl. eapply ty_conv_ext. 2: eassumption.
-      eapply type_conv. 1: eassumption. assumption.
-  - apply conv_sym. apply conv_pi'. all: assumption.
-Qed.
-
-Lemma pair_conv_annot Γ i j A B A' B' a b :
-  Γ ⊢< lsucc i > A ≡ A' : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-  Γ ⊢< i > a : A →
-  Γ ⊢< j > b : B <[ a .. ] →
-  Γ ⊢< lmax i j > pair i j A' B' a b ≡ pair i j A B a b : Sigma i j A B.
-Proof.
-  intros hA hB ha hb.
-  eapply conv_conv.
-  - econstructor. 1: eauto using validity_conv_right.
-    + apply conv_sym. eassumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-    + apply conv_refl. eapply type_conv. 1: eassumption. assumption.
-    + apply conv_refl. eapply type_conv. 1: eassumption.
-      eapply conv_subst1. 1: eassumption. apply conv_refl. assumption.
-  - apply conv_sym. apply conv_sigma'. all: assumption.
-Qed.
-
-Lemma pi1_pair_typing Γ l i j A B i' j' A' B' a b T :
-  Γ ⊢< l > pi1 i j A B (pair i' j' A' B' a b) : T →
-  l = i ∧
-  Γ ⊢< i > a : A ∧
-  Γ ⊢< lsucc i > T ≡ A : Sort i ∧
-  Γ ⊢< i > pi1 i j A B (pair i' j' A' B' a b) ≡ a : A.
-Proof.
-  intros h. apply type_inv in h. inversion h. subst.
-  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
-  split. 1: reflexivity. split. 1: assumption. split. 1: assumption.
-  eapply conv_trans. 2: (eapply conv_pi1pair ; eassumption).
-  econstructor. 1-3: eauto using conv_refl.
-  eapply pair_conv_annot. all: assumption.
-Qed.
-
-Lemma pi2_pair_typing Γ l i j A B i' j' A' B' a b T :
-  Γ ⊢< l > pi2 i j A B (pair i' j' A' B' a b) : T →
-  l = j ∧
-  Γ ⊢< j > b : B <[ a .. ] ∧
-  Γ ⊢< lsucc j > T ≡ B <[ a .. ] : Sort j ∧
-  Γ ⊢< j > pi2 i j A B (pair i' j' A' B' a b) ≡ b : B <[ a .. ].
-Proof.
-  intros h. apply type_inv in h. inversion h. subst.
-  destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
-  assert (hp : Γ ⊢< lmax i j > pair i j A' B' a b ≡ pair i j A B a b : Sigma i j A B).
-  { eapply pair_conv_annot. all: assumption. }
-  assert (hp1 : Γ ⊢< i > pi1 i j A B (pair i j A' B' a b) ≡ a : A).
-  { eapply conv_trans with (u := pi1 i j A B (pair i j A B a b)).
-    - econstructor. 1-3: eauto using conv_refl. exact hp.
-    - eapply conv_pi1pair. all: assumption. }
-  assert (hBB : Γ ⊢< lsucc j > B <[ (pi1 i j A B (pair i j A' B' a b)) .. ] ≡ B <[ a .. ] : Sort j).
-  { eapply conv_sort_refl_subst1. all: eassumption. }
-  split. 1: reflexivity. split. 1: assumption. split.
-  1: eapply conv_trans ; eassumption.
-  eapply conv_trans with (u := pi2 i j A B (pair i j A B a b)).
-  - eapply conv_conv. 2: eassumption.
-    econstructor. 1-3: eauto using conv_refl. exact hp.
-  - eapply conv_pi2pair. all: assumption.
-Qed.
 
 (** Lemma 4.5, for one step; the typing of the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
@@ -282,12 +159,32 @@ Proof.
   (* compatibility rules: by the congruence rules of conversion *)
   6-9: apply type_inv in ht ; inversion ht ; subst ;
     eapply conv_conv ; [ econstructor ; eauto using conv_refl | apply conv_sym ; eassumption ].
-  - destruct (app_lam_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & _ & hT & hc).
-    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
-  - destruct (pi1_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & hT & hc).
-    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
-  - destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & _ & hT & hc).
-    eapply conv_conv. 1: exact hc. apply conv_sym. assumption.
+  (* β-rules: by inversion, Hypothesis 2.9, the congruence rules and the β-rules of
+     conversion *)
+  - apply type_inv in ht. inversion ht. subst.
+    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & hs).
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_trans. 2: (eapply conv_beta ; eassumption).
+    econstructor. 1-3: eauto using conv_refl. 2: apply conv_refl ; assumption.
+    eapply conv_conv.
+    + econstructor. 1: eauto using validity_conv_right.
+      * apply conv_sym. eassumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+      * apply conv_refl. eapply ty_conv_ext. 2: eassumption.
+        eapply type_conv. 1: eassumption. assumption.
+    + apply conv_sym. apply conv_pi'. all: assumption.
+  - apply type_inv in ht. inversion ht. subst.
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply pi1_pair_conv. all: assumption.
+  - apply type_inv in ht. inversion ht. subst.
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & ha & hb).
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_trans with (u := pi2 i j A B (pair i j A B t1 t2)).
+    + econstructor. 1-3: eauto using conv_refl. eapply pair_conv_annot. all: assumption.
+    + eapply conv_conv. 1: (eapply conv_pi2pair ; eassumption).
+      apply conv_sym. eapply conv_sort_refl_subst1. 1: eassumption.
+      eapply pi1_pair_conv. all: assumption.
   - apply type_inv in ht. inversion ht. subst.
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     eapply conv_rec_zero. all: assumption.

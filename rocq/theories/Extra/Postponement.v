@@ -691,8 +691,8 @@ Proof.
       destruct (IH _ _ _ _ _ hb1 ltac:(cbn in hsize ; lia)) as (wb & hwb & hwb').
       rewrite (hcd_eq eq_refl).
       assert (hTb : Γ ⊢< lsucc l1 > T ≡ t3_2 <[ t3_3 .. ] : Sort l1).
-      { destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ (peta_typing_l _ _ _ _ _ h))
-          as (_ & _ & hT' & _).
+      { destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ (peta_typing_l _ _ _ _ _ h))
+          as (_ & _ & hT').
         eapply conv_trans. 1: exact hT'. eapply conv_subst1. 1: exact hBB'.
         apply conv_refl. exact ha0. }
       exists wb. split.

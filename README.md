@@ -79,7 +79,8 @@ Line numbers refer to the current version of the files.
 | Proposition 2.6(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1063), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1078) |
 | Definition 2.8 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.9 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
-| Definition 2.10 (negative types) | [`nlvl`](rocq/theories/Injectivity.v#L103), [`neg`](rocq/theories/Injectivity.v#L111) |
+| Inversion of introductions and of β-redexes, by Hypothesis 2.9 (proofs of Lemmas 4.5 and 5.3) | [`lam_pi_inv`](rocq/theories/Injectivity.v#L108), [`pair_sigma_inv`](rocq/theories/Injectivity.v#L125), [`app_lam_inv`](rocq/theories/Injectivity.v#L181), [`pi1_pair_inv`](rocq/theories/Injectivity.v#L193), [`pi2_pair_inv`](rocq/theories/Injectivity.v#L204) |
+| Definition 2.10 (negative types) | [`nlvl`](rocq/theories/Injectivity.v#L226), [`neg`](rocq/theories/Injectivity.v#L234) |
 | **Section 3: algorithmic normalisation** | |
 | Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L25) |
 | Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/HeadComparison.v#L40), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L435) |
@@ -93,16 +94,16 @@ Line numbers refer to the current version of the files.
 | Definition 4.1 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L178), [`head_cmp`](rocq/theories/HeadComparison.v#L218), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L254) |
 | Lemma 4.2 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L277), [`spine_cmp_sym`](rocq/theories/HeadComparison.v#L284), [`spine_cmp_trans`](rocq/theories/HeadComparison.v#L307), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L337), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L377), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L387), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L396), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L355), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L364), [`head_cmp_sym`](rocq/theories/HeadComparison.v#L407), [`head_cmp_trans`](rocq/theories/HeadComparison.v#L429), [`spine_cmp_refl`](rocq/theories/HeadComparison.v#L463), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L474) |
 | Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`KeyLemmaSig`](rocq/theories/Algorithm.v#L134), [`known_head_whnf`](rocq/theories/KeyLemma.v#L969), [`KeyLemmaProof`](rocq/theories/KeyLemma.v#L1012) |
-| Instances of Lemma 4.3 used in Theorem 4.8 | [`canonical_whnf`](rocq/theories/Algorithm.v#L394), [`zero_whnf`](rocq/theories/Algorithm.v#L412), [`succ_whnf`](rocq/theories/Algorithm.v#L425), [`spine_whnf`](rocq/theories/Algorithm.v#L438) |
-| Corollary 4.4 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/Algorithm.v#L325) |
-| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/Algorithm.v#L341), [`pos_or_spine_nonneg`](rocq/theories/Algorithm.v#L356) |
-| Lemma 4.5 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/Algorithm.v#L276), [`red_w_star_conv`](rocq/theories/Algorithm.v#L301) |
-| Lemma 4.6 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L564), [`algo_sound`](rocq/theories/Algorithm.v#L819) |
-| Lemma 4.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L847) |
-| Theorem 4.8 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L978), [`algo_complete`](rocq/theories/Algorithm.v#L1252) |
+| Instances of Lemma 4.3 used in Theorem 4.8 | [`canonical_whnf`](rocq/theories/Algorithm.v#L291), [`zero_whnf`](rocq/theories/Algorithm.v#L309), [`succ_whnf`](rocq/theories/Algorithm.v#L322), [`spine_whnf`](rocq/theories/Algorithm.v#L335) |
+| Corollary 4.4 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/Algorithm.v#L222) |
+| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/Algorithm.v#L238), [`pos_or_spine_nonneg`](rocq/theories/Algorithm.v#L253) |
+| Lemma 4.5 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/Algorithm.v#L153), [`red_w_star_conv`](rocq/theories/Algorithm.v#L198) |
+| Lemma 4.6 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L461), [`algo_sound`](rocq/theories/Algorithm.v#L716) |
+| Lemma 4.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L744) |
+| Theorem 4.8 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L875), [`algo_complete`](rocq/theories/Algorithm.v#L1149) |
 | Remark 4.9 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
-| Corollary 4.10 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1266), [`erasure_conv`](rocq/theories/Algorithm.v#L1281) |
-| Corollary 4.11 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1295), [`decide_conversion`](rocq/theories/Algorithm.v#L1314) |
+| Corollary 4.10 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1163), [`erasure_conv`](rocq/theories/Algorithm.v#L1178) |
+| Corollary 4.11 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1192), [`decide_conversion`](rocq/theories/Algorithm.v#L1211) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |

@@ -254,7 +254,7 @@ Proof.
     destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v & -> & hA1 & hB1 & hv & -> & hT).
     pose proof (peta_typing_l _ _ _ _ _ hv) as hpair.
     pose proof (peta_typing_l _ _ _ _ _ h') as ht.
-    destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (_ & hb2 & hT2 & _).
+    destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (_ & hb2 & hT2).
     destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & ha & hb).
     destruct (peta_inv _ _ _ _ _ hv) as (Hs & c0 & -> & hHs & hc0).
     destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc0) as (A'' & B'' & a1 & b1 & -> & _ & _ & _ & hb1 & _ & _).

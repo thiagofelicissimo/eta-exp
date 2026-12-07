@@ -459,7 +459,7 @@ Proof.
     destruct (pi2_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ hac)) as (A2 & B2 & hr & hA2' & hB2').
     inversion h as [ | | i0 j0 A0 B0 i' j' A' B' p1 p2 | | | | | i0 j0 A0 B0 t0 t' h1 | ] ; subst.
     + pose proof (peta_typing_l _ _ _ _ _ hv) as hpair.
-      destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ha) as (_ & _ & hT2 & _).
+      destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ha) as (_ & _ & hT2).
       destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hpair) as (<- & <- & hAA & hBB & ha1t & _).
       destruct (pc_pair_inv _ _ _ _ _ _ _ _ _ _ hc1) as (A'' & B'' & a1 & b1 & -> & _ & _ & _ & hb1 & _ & _).
       exists b1. split.
@@ -821,7 +821,7 @@ Proof.
         destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ hp) as (_ & _ & hA0 & hB0 & ha3 & _).
         assert (ht2 : Γ ⊢< j > pi2 i j A B (pair i j A3 B3 a3 b3) : B <[ (pi1 i j A B (pair i j A3 B3 a3 b3)) .. ]).
         { econstructor. all: eauto using validity_conv_left. }
-        destruct (pi2_pair_typing _ _ _ _ _ _ _ _ _ _ _ _ _ ht2) as (_ & _ & hT2 & _).
+        destruct (pi2_pair_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht2) as (_ & _ & hT2).
         exists b3. split. 1: (apply r_step ; constructor).
         eapply peta_conv_ty_sym. 2: exact hT2.
         eapply peta_conv_ty. 1: eassumption.
