@@ -1,4 +1,4 @@
-(** * βη-reduction and conversion (Section 5.4: Definition 5.13 and Lemma 5.14) *)
+(** * βη-reduction and conversion (Section 5.4, Definition 5.13 and Lemma 5.14) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.

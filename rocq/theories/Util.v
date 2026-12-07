@@ -1,4 +1,6 @@
-(** Generic tactics and notations, taken from the typed-confluence project. *)
+(** * Generic tactics and notations
+
+  Taken from the typed-confluence project. *)
 
 From Stdlib Require Import
   Utf8 List Bool Setoid Morphisms Relation_Definitions Relation_Operators.
