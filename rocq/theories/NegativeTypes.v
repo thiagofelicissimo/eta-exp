@@ -1,4 +1,4 @@
-(** * Negative types and η-expansion (Definition 4.1 and Section 5.2) *)
+(** * η-expansion along negative canonical types (Section 5.2) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels.
@@ -8,30 +8,12 @@ Module Make (Import L : Levels).
 
 Module Export LongNormalFormsL := LongNormalForms.Make L.
 
-
 Import ListNotations.
 Import CombineNotations.
 
 Open Scope subst_scope.
 
 Set Default Goal Selector "!".
-
-(** ** Negative types (Definition 4.1)
-
-  Canonical forms are negative canonical types ([is_neg_canonical], Section 2.4), so
-  that substitution applies to them directly. *)
-
-(** The level [l_ν] of a negative canonical type [h]. *)
-Definition nlvl (h : term) : level :=
-  match h with
-  | Pi i j _ _ | Sigma i j _ _ => lmax i j
-  | Unit l => l
-  | _ => lzero
-  end.
-
-(** [T] is negative in [Γ], with canonical form [h]. *)
-Definition neg Γ T h : Prop :=
-  is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
 
 (** ** η-expansion along a negative canonical type (Definition 5.7) *)
 
@@ -42,44 +24,6 @@ Definition eta_exp (h t : term) : term :=
   | Unit l => star l
   | _ => t
   end.
-
-Lemma neg_conv Γ T T' h l :
-  neg Γ T h →
-  Γ ⊢< lsucc l > T ≡ T' : Sort l →
-  neg Γ T' h.
-Proof.
-  intros [hh hT] hTT'. split. 1: assumption.
-  assert (l = nlvl h) as ->.
-  { eapply validity_conv_left in hT, hTT'.
-    eapply sort_unique in hT. 2: exact hTT'. lvl. }
-  eauto using conv_trans, conv_sym.
-Qed.
-
-(** The components of a canonical form are well typed. *)
-Lemma neg_inv Γ T h :
-  neg Γ T h →
-  match h with
-  | Pi i j A B | Sigma i j A B =>
-    Γ ⊢< lsucc i > A : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B : Sort j
-  | _ => True
-  end.
-Proof.
-  intros [hh hT]. apply validity_conv_right in hT.
-  destruct hh. 3: auto.
-  all: apply type_inv in hT ; inversion hT ; auto.
-Qed.
-
-(** The level of a negative type is the level of its canonical forms (stated after
-  Definition 4.1). *)
-Lemma neg_lvl Γ l t T h :
-  Γ ⊢< l > t : T →
-  neg Γ T h →
-  l = nlvl h.
-Proof.
-  intros ht [hh hT].
-  apply validity_ty_ty in ht. eapply validity_conv_left in hT.
-  eapply sort_unique in ht. 2: exact hT. lvl.
-Qed.
 
 (** Lemma 5.6 *)
 Lemma eta_typing Γ l t T h :
@@ -157,27 +101,5 @@ Proof.
   intros hH hT. induction hH. all: constructor. 2: assumption.
   eapply neg_conv. all: eassumption.
 Qed.
-
-(** Assuming Hypothesis 2.9, no type convertible to [Nat] is negative. *)
-
-Section Injectivity.
-
-Context `{Injectivity}.
-
-Lemma neg_nat Γ T h :
-  neg Γ T h →
-  Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
-  False.
-Proof.
-  intros hh hT.
-  eapply neg_conv in hh. 2: eassumption.
-  destruct hh as [hh hN].
-  eapply injectivity in hN.
-  - destruct hh. all: inversion hN.
-  - constructor.
-  - destruct hh. all: constructor.
-Qed.
-
-End Injectivity.
 
 End Make.

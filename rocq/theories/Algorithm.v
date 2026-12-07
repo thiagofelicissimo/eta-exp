@@ -1,7 +1,7 @@
 (** * Algorithmic normalisation and its completeness (Sections 3.2 and 4)
 
   The algorithm is defined in Section 3 of the paper, and its completeness is proved in
-  Section 4 from the key lemma (Lemma 4.4), which is proved in [KeyLemma]. *)
+  Section 4 from the key lemma (Lemma 4.3), which is proved in [KeyLemma]. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -127,7 +127,7 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** Weak head normalisation at non-negative types (Lemma 4.4) *)
+(** ** Weak head normalisation at non-negative types (Lemma 4.3) *)
 
 Lemma conv_ctx_back Γ Δ l t u T :
   ⊢ Γ ≡ Δ →
@@ -145,7 +145,7 @@ Proof.
   intros ht [h _]. eapply red_w_star_conv. all: eassumption.
 Qed.
 
-(** Instances of Lemma 4.4 used in the proof of completeness. *)
+(** Instances of Lemma 4.3 used in the proof of completeness. *)
 
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
@@ -200,7 +200,7 @@ Proof.
   intros hT h hS. eapply known_head_whnf. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 4.9). *)
+(** The types of neutral long normal forms (neutral case of the proof of Theorem 4.8). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_spine V →
@@ -283,7 +283,7 @@ Proof.
   - apply ren_up_subst_var0.
 Qed.
 
-(** ** Soundness (Lemma 4.7) *)
+(** ** Soundness (Lemma 4.6) *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -571,7 +571,7 @@ Proof.
     + eapply conv_conv. all: eassumption.
 Qed.
 
-(** Lemma 4.7 *)
+(** Lemma 4.6 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -580,7 +580,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 4.8) *)
+(** ** Determinism of the algorithm (Lemma 4.7) *)
 
 (** Two weak head normal forms of the same term are equal; when they have different
   shapes, or when one of them is a spine and the other is not, this is a
@@ -599,7 +599,7 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : pos_or_spine _ |- _ => inversion h as [ | | ? hsp ] ; inversion hsp end.
 
-(** Lemma 4.8 *)
+(** Lemma 4.7 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -721,7 +721,7 @@ Proof.
     eapply red_w_nf_det. all: eassumption.
 Qed.
 
-(** ** Completeness (Theorem 4.9) *)
+(** ** Completeness (Theorem 4.8) *)
 
 Lemma ebody_lam i j A B i' j' A' B' v :
   ebody i j A B (lam i' j' A' B' v) ⇛β v.
@@ -1004,7 +1004,7 @@ Proof.
     eapply conv_trans. 1: eassumption. apply conv_sym. eapply conv_in_ctx_conv. all: eassumption.
 Qed.
 
-(** Theorem 4.9 *)
+(** Theorem 4.8 *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -1018,7 +1018,7 @@ Qed.
 
 (** ** Uniqueness of long normal forms *)
 
-(** Corollary 4.11, direct implication *)
+(** Corollary 4.10, direct implication *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1033,7 +1033,7 @@ Proof.
   congruence.
 Qed.
 
-(** Corollary 4.11 *)
+(** Corollary 4.10 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -1047,7 +1047,7 @@ Qed.
 (** ** Corollaries *)
 
 (** Normalisation by the algorithm of a reduction-free normalisable term, used in the
-  proof of Corollary 4.12. *)
+  proof of Corollary 4.11. *)
 Corollary algo_total Γ l t T :
     rfn Γ l t T →
     ∃ v,
@@ -1066,7 +1066,7 @@ Proof.
   - assumption.
 Qed.
 
-(** Corollary 4.12 *)
+(** Corollary 4.11 *)
 Corollary decide_conversion Γ l t t' T :
     rfn Γ l t T →
     rfn Γ l t' T →

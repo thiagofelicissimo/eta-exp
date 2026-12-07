@@ -32,7 +32,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Spine comparison and head comparison (Definition 4.2)
+(** ** Spine comparison and head comparison (Definition 4.1)
 
   Spine comparison relates spines: their principal arguments are compared by spine
   comparison, and their other immediate subterms by conversion, at the premises of the
@@ -128,7 +128,7 @@ Proof.
   - pose proof (spine_cmp_spine_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
-(** ** Basic properties (Lemma 4.3) *)
+(** ** Basic properties (Lemma 4.2) *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -216,7 +216,7 @@ Proof.
 Qed.
 
 (** Symmetry and transitivity of componentwise conversion, used for the canonical
-  types in Lemma 4.3(2). *)
+  types in Lemma 4.2(2). *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -238,7 +238,7 @@ Proof.
   all: eapply conv_conv_ext ; [ eassumption | apply conv_sym ; assumption ].
 Qed.
 
-(** Lemma 4.3(1) *)
+(** Lemma 4.2(1) *)
 
 Lemma head_cmp_spine Γ t u :
   Γ ⊢ t ∼ u →
@@ -269,7 +269,7 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 4.3(2) *)
+(** Lemma 4.2(2) *)
 Lemma head_cmp_sym Γ t u :
   Γ ⊢ t ∼ u →
   Γ ⊢ u ∼ t.

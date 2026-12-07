@@ -521,6 +521,17 @@ For simple types, which are only convertible when they are syntactically equal, 
 In the dependent setting, it is the kind of property that is usually obtained together with reduction-free normalisation, for instance with the algebraic approach to normalisation proofs, and we do not prove it here.
 We use it in several places below, and always mention it explicitly: the results that rely on it start with ``Assume \cref{hyp:injectivity}''.
 
+Finally, since the type of a term is only known up to conversion, we name the types convertible to a negative canonical type.
+
+\begin{definition}[Negative types]\label{def:heads} \rocq{nlvl,neg}
+  The \emph{level} $l_\nu$ of a negative canonical type $\nu$ is $i \vee j$ if $\nu$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $\nu = \Unitl{l}$.
+  A type $T$ is \emph{negative in $\Gamma$ with canonical form $\nu$}, written $\negh{\Gamma}{T}{\nu}$, if $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$. It is \emph{negative in $\Gamma$} if $\negh{\Gamma}{T}{\nu}$ for some negative canonical type $\nu$.
+\end{definition}
+
+In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
+A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
+If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types.
+
 \section{Algorithmic normalisation}\label{sec:algorithm}
 
 We now define the main object of study, a type-directed normalisation algorithm of the kind used in proof assistants, together with the weak head reduction that it performs and the $\eta$-long $\beta$-normal forms that it returns. We show that the algorithm is complete in \cref{sec:completeness}.
@@ -824,22 +835,11 @@ Long normal forms of the same type with the same erasure are convertible. The pr
 \section{Completeness of the algorithm}\label{sec:completeness}
 
 In this section, we show that the algorithm is complete, and deduce its consequences. Completeness rests on a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which gives the weak head normal forms computed by the algorithm.
-We first define negative types, and head comparison, the relation between weak head normal forms used in the statement of the key lemma (\cref{sec:spine-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
+We first define head comparison, the relation between weak head normal forms used in the statement of the key lemma (\cref{sec:spine-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
 We then show that the algorithm is sound and deterministic (\cref{sec:sound-det}) and complete (\cref{sec:whnf-types}), and deduce that long normal forms are unique up to erasure, and that conversion can be decided by comparing the erasures of normal forms (\cref{sec:consequences}).
 Besides the key lemma, the proofs of this section only use the basic metatheory of \cref{sec:spec}, and the fact that weak head reduction preserves typing (\cref{lem:w-sr}), which is also proved later.
 
-\subsection{Negative types and head comparison}\label{sec:spine-cmp}
-
-The algorithm $\eta$-expands the terms whose type has a weak head normal form built with a negative type former. Since the type of a term is only known up to conversion, the relevant notion is the following one.
-
-\begin{definition}[Negative types]\label{def:heads} \rocq{nlvl,neg}
-  The \emph{level} $l_\nu$ of a negative canonical type $\nu$ (\cref{sec:injectivity}) is $i \vee j$ if $\nu$ is $\Pit{i}{j}{x}{A}{B}$ or $\Sigt{i}{j}{x}{A}{B}$, and $l$ if $\nu = \Unitl{l}$.
-  A type $T$ is \emph{negative in $\Gamma$ with canonical form $\nu$}, written $\negh{\Gamma}{T}{\nu}$, if $\Gamma \vdash T \equiv \nu : \Univ{l_\nu}$. It is \emph{negative in $\Gamma$} if $\negh{\Gamma}{T}{\nu}$ for some negative canonical type $\nu$.
-\end{definition}
-
-In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the negative type former $\nu$, whose arguments are recorded by $\nu$. Note that $\negh{\Gamma}{T}{\nu}$ implies, by validity, that $T$ and $\nu$ are types at level $l_\nu$, which is the only level at which $\nu$ can be typed.
-A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
-If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types.
+\subsection{Head comparison}\label{sec:spine-cmp}
 
 The key lemma compares weak head normal forms with relations which compare heads and principal arguments structurally, and the other immediate subterms by conversion. They are used in the proof of completeness of the algorithm (\cref{thm:algorithm}), and in \cref{sec:lazy}.
 

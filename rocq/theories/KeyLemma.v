@@ -2,7 +2,7 @@
 
   A term convertible to a weak head normal form [w] at a non-negative type reduces by
   weak head reduction to a weak head normal form related to [w] by head comparison
-  (Lemma 4.4, the key lemma). The proof follows the conversion step by step: β-steps are handled by
+  (Lemma 4.3, the key lemma). The proof follows the conversion step by step: β-steps are handled by
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
   (Lemmas 7.6 and 7.9) and by the postponement of [⇛η] after [→w] (Lemmas 7.10 and
@@ -157,20 +157,6 @@ Section Injectivity.
 
 Context `{HI : Injectivity}.
 
-Lemma neg_sort Γ T h k :
-  neg Γ T h →
-  Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
-  False.
-Proof.
-  intros hh hT.
-  eapply neg_conv in hh. 2: eassumption.
-  destruct hh as [hh hN].
-  eapply injectivity in hN.
-  - destruct hh. all: inversion hN.
-  - constructor.
-  - destruct hh. all: constructor.
-Qed.
-
 (** Weak head normal forms at non-negative types are canonical types, [zero],
   successors and spines. *)
 Lemma whnf_nonneg Γ l V T :
@@ -304,7 +290,7 @@ Qed.
 
 (** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.9) *)
 
-(** Lemma 4.6 (subject reduction for weak head reduction), for one step; the typing of
+(** Lemma 4.5 (subject reduction for weak head reduction), for one step; the typing of
   the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t : T →
@@ -743,7 +729,7 @@ Proof.
   intros ht []. 1: (eapply red_w_conv ; eassumption). apply conv_refl. assumption.
 Qed.
 
-(** Lemma 4.6, along a weak head reduction. *)
+(** Lemma 4.5, along a weak head reduction. *)
 Lemma red_w_star_conv Γ l t u T :
   Γ ⊢< l > t : T →
   t →w* u →
@@ -997,7 +983,7 @@ Proof.
   exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 4.4, the key lemma) *)
+(** ** Terms convertible to a weak head normal form (Lemma 4.3, the key lemma) *)
 
 Lemma known_head_whnf Γ l T t w :
   (∀ h, ¬ neg Γ T h) →
@@ -1038,9 +1024,9 @@ Proof.
   split. all: assumption.
 Qed.
 
-(** ** Injectivity of weak head normal forms (Corollary 4.5) *)
+(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
 
-(** Corollary 4.5 *)
+(** Corollary 4.4 *)
 Corollary whnf_injectivity Γ l T w w' :
   (∀ h, ¬ neg Γ T h) →
   whnf w →
@@ -1054,15 +1040,8 @@ Proof.
   exact hsw'.
 Qed.
 
-(** Non-confusion of spines and canonical types, a consequence of Corollary 4.5
+(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
   (Section 4.2). *)
-
-Lemma nonneg_sort Γ k :
-  ⊢ Γ →
-  ∀ h, ¬ neg Γ (Sort k) h.
-Proof.
-  intros hΓ h hh. eapply neg_sort. 1: exact hh. apply conv_refl. constructor. assumption.
-Qed.
 
 Lemma spine_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →

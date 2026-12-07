@@ -23,7 +23,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files follow the dependencies of the proofs rather than the order of the paper: the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma (Lemma 4.4), and the algorithm and the proofs of Section 4 come last.
+The files follow the dependencies of the proofs rather than the order of the paper: the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma (Lemma 4.3), and the algorithm and the proofs of Section 4 come last.
 
 | File | Contents |
 | --- | --- |
@@ -32,9 +32,9 @@ The files follow the dependencies of the proofs rather than the order of the pap
 | [`Util.v`](rocq/theories/Util.v) | Generic tactics and notations |
 | [`Typing.v`](rocq/theories/Typing.v) | Typing and conversion (Section 2.2, Definition 2.4) |
 | [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v) | Basic metatheory (Section 2.3, Proposition 2.6) |
-| [`Injectivity.v`](rocq/theories/Injectivity.v) | Injectivity and non-confusion of type formers (Section 2.4, Definition 2.8 and Hypothesis 2.9) |
+| [`Injectivity.v`](rocq/theories/Injectivity.v) | Injectivity and non-confusion of type formers, and negative types (Section 2.4) |
 | [`LongNormalForms.v`](rocq/theories/LongNormalForms.v) | η-long β-normal forms (Section 3.3, Definition 3.3) |
-| [`NegativeTypes.v`](rocq/theories/NegativeTypes.v) | Negative types and η-expansion (Definition 4.1 and Section 5.2) |
+| [`NegativeTypes.v`](rocq/theories/NegativeTypes.v) | η-expansion along negative canonical types (Section 5.2) |
 | [`Erasure.v`](rocq/theories/Erasure.v) | Comparing long normal forms up to erasure (Section 3.4) |
 | [`HeadComparison.v`](rocq/theories/HeadComparison.v) | Weak head normal forms (Section 3.1) and head comparison (Section 4.1) |
 | [`Reduction.v`](rocq/theories/Reduction.v) | Parallel β-reduction and parallel η-expansion (Definitions 5.1 and 5.8, Lemma 5.9) |
@@ -79,6 +79,7 @@ Line numbers refer to the current version of the files.
 | Proposition 2.6(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1057), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1072) |
 | Definition 2.8 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.9 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
+| Definition 2.10 (negative types) | [`nlvl`](rocq/theories/Injectivity.v#L103), [`neg`](rocq/theories/Injectivity.v#L111) |
 | **Section 3: algorithmic normalisation** | |
 | Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/HeadComparison.v#L24) |
 | Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadFactorisation.v#L437), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L465) |
@@ -89,28 +90,27 @@ Line numbers refer to the current version of the files.
 | Definition 3.6 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
 | Proposition 3.7 | [`erase_nf_ne`](rocq/theories/Erasure.v#L93), [`erase_nf`](rocq/theories/Erasure.v#L246), [`erase_ne`](rocq/theories/Erasure.v#L256) |
 | **Section 4: completeness of the algorithm** | |
-| Definition 4.1 (negative types) | [`nlvl`](rocq/theories/NegativeTypes.v#L25), [`neg`](rocq/theories/NegativeTypes.v#L33) |
-| Definition 4.2 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L44), [`head_cmp`](rocq/theories/HeadComparison.v#L84), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L120) |
-| Lemma 4.3 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L143), [`spine_cmp_sym`](rocq/theories/HeadComparison.v#L150), [`spine_cmp_trans`](rocq/theories/HeadComparison.v#L173), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L203), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L243), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L253), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L262), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L221), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L230), [`head_cmp_sym`](rocq/theories/HeadComparison.v#L273), [`head_cmp_trans`](rocq/theories/HeadComparison.v#L295), [`spine_cmp_refl`](rocq/theories/HeadComparison.v#L329), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L340) |
-| Lemma 4.4 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L1002) |
-| Instances of Lemma 4.4 used in Theorem 4.9 | [`canonical_whnf`](rocq/theories/Algorithm.v#L150), [`zero_whnf`](rocq/theories/Algorithm.v#L168), [`succ_whnf`](rocq/theories/Algorithm.v#L181), [`spine_whnf`](rocq/theories/Algorithm.v#L194) |
-| Corollary 4.5 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/KeyLemma.v#L1044) |
-| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/KeyLemma.v#L1067), [`pos_or_spine_nonneg`](rocq/theories/KeyLemma.v#L1082) |
-| Lemma 4.6 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/KeyLemma.v#L309), [`red_w_star_conv`](rocq/theories/KeyLemma.v#L747) |
-| Lemma 4.7 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L320), [`algo_sound`](rocq/theories/Algorithm.v#L575) |
-| Lemma 4.8 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L603) |
-| Theorem 4.9 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L734), [`algo_complete`](rocq/theories/Algorithm.v#L1008) |
-| Remark 4.10 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
-| Corollary 4.11 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1022), [`erasure_conv`](rocq/theories/Algorithm.v#L1037) |
-| Corollary 4.12 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1051), [`decide_conversion`](rocq/theories/Algorithm.v#L1070) |
+| Definition 4.1 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L44), [`head_cmp`](rocq/theories/HeadComparison.v#L84), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L120) |
+| Lemma 4.2 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L143), [`spine_cmp_sym`](rocq/theories/HeadComparison.v#L150), [`spine_cmp_trans`](rocq/theories/HeadComparison.v#L173), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L203), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L243), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L253), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L262), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L221), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L230), [`head_cmp_sym`](rocq/theories/HeadComparison.v#L273), [`head_cmp_trans`](rocq/theories/HeadComparison.v#L295), [`spine_cmp_refl`](rocq/theories/HeadComparison.v#L329), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L340) |
+| Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L988) |
+| Instances of Lemma 4.3 used in Theorem 4.8 | [`canonical_whnf`](rocq/theories/Algorithm.v#L150), [`zero_whnf`](rocq/theories/Algorithm.v#L168), [`succ_whnf`](rocq/theories/Algorithm.v#L181), [`spine_whnf`](rocq/theories/Algorithm.v#L194) |
+| Corollary 4.4 (injectivity of weak head normal forms) | [`whnf_injectivity`](rocq/theories/KeyLemma.v#L1030) |
+| Non-confusion of spines and canonical types, non-negative types (Section 4.2) | [`spine_canonical_conv`](rocq/theories/KeyLemma.v#L1046), [`pos_or_spine_nonneg`](rocq/theories/KeyLemma.v#L1061) |
+| Lemma 4.5 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/KeyLemma.v#L295), [`red_w_star_conv`](rocq/theories/KeyLemma.v#L733) |
+| Lemma 4.6 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Algorithm.v#L320), [`algo_sound`](rocq/theories/Algorithm.v#L575) |
+| Lemma 4.7 (determinism of the algorithm) | [`algo_det`](rocq/theories/Algorithm.v#L603) |
+| Theorem 4.8 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Algorithm.v#L734), [`algo_complete`](rocq/theories/Algorithm.v#L1008) |
+| Remark 4.9 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L52) |
+| Corollary 4.10 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Algorithm.v#L1022), [`erasure_conv`](rocq/theories/Algorithm.v#L1037) |
+| Corollary 4.11 (deciding conversion) | [`algo_total`](rocq/theories/Algorithm.v#L1051), [`decide_conversion`](rocq/theories/Algorithm.v#L1070) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |
 | Lemma 5.3 (subject reduction) | [`pred_beta_conv`](rocq/theories/ParallelBeta.v#L251) |
-| Definition 5.5 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L38) |
-| Lemma 5.6 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L85) |
-| Stability under substitution (Section 5.2) | [`eta_exp_subst`](rocq/theories/NegativeTypes.v#L119), [`neg_subst`](rocq/theories/NegativeTypes.v#L139) |
-| Definition 5.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L130), [`neg_forms`](rocq/theories/NegativeTypes.v#L136) |
+| Definition 5.5 (η-expansion of a term along a negative canonical type) | [`eta_exp`](rocq/theories/NegativeTypes.v#L20) |
+| Lemma 5.6 (typing of η-expansions) | [`eta_typing`](rocq/theories/NegativeTypes.v#L29) |
+| Stability under substitution (Section 5.2) | [`eta_exp_subst`](rocq/theories/NegativeTypes.v#L63), [`neg_subst`](rocq/theories/NegativeTypes.v#L83) |
+| Definition 5.7 (iterated expansions) | [`etas`](rocq/theories/NegativeTypes.v#L74), [`neg_forms`](rocq/theories/NegativeTypes.v#L80) |
 | Definition 5.8 (parallel η-expansion) | [`peta`](rocq/theories/Reduction.v#L102) |
 | Lemma 5.9 (basic properties of ⇛η) | [`peta_refl`](rocq/theories/Reduction.v#L199), [`peta_conv_sound`](rocq/theories/Reduction.v#L208), [`peta_ren`](rocq/theories/Reduction.v#L296), [`peta_subst`](rocq/theories/ParallelEta.v#L158) |
 | Lemma 5.10 (stacking expansions) | [`peta_stack_r`](rocq/theories/ParallelEta.v#L256) |
@@ -128,18 +128,18 @@ Line numbers refer to the current version of the files.
 | Lemma 6.6 (factorisation along weak head reductions) | [`pred_beta_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L638) |
 | Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L654) |
 | **Section 7: proof of the key lemma** | |
-| Lemma 7.1 (head comparison of β-reducts) | [`pbeta_spine_cmp`](rocq/theories/KeyLemma.v#L197), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L220), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L235) |
-| Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L966) |
+| Lemma 7.1 (head comparison of β-reducts) | [`pbeta_spine_cmp`](rocq/theories/KeyLemma.v#L183), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L206), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L221) |
+| Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L952) |
 | Lemma 7.3 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/KeyLemma.v#L67), [`w_pbeta_star`](rocq/theories/KeyLemma.v#L142) |
-| Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L984) |
-| Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L346), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L368), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L390) |
-| Lemma 7.6 (commutation of →w with inner steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L420) |
-| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L176) |
-| Lemma 7.8 (expansions of weak head normal forms) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L605), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L279), [`spine_expansions`](rocq/theories/KeyLemma.v#L537) |
-| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L590), [`w_eta_comm`](rocq/theories/KeyLemma.v#L624) |
-| Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L666), [`w_peta_cong`](rocq/theories/KeyLemma.v#L762), [`w_peta`](rocq/theories/KeyLemma.v#L913) |
-| Lemma 7.11 (expansions to weak head normal forms) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L938), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L292), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L252) |
-| Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L923), [`w_eta_post`](rocq/theories/KeyLemma.v#L951) |
+| Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L970) |
+| Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L332), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L354), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L376) |
+| Lemma 7.6 (commutation of →w with inner steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L406) |
+| Weak head normal forms at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L162) |
+| Lemma 7.8 (expansions of weak head normal forms) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L591), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L265), [`spine_expansions`](rocq/theories/KeyLemma.v#L523) |
+| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L576), [`w_eta_comm`](rocq/theories/KeyLemma.v#L610) |
+| Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L652), [`w_peta_cong`](rocq/theories/KeyLemma.v#L748), [`w_peta`](rocq/theories/KeyLemma.v#L899) |
+| Lemma 7.11 (expansions to weak head normal forms) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L924), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_spine_cmp`](rocq/theories/KeyLemma.v#L238) |
+| Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L909), [`w_eta_post`](rocq/theories/KeyLemma.v#L937) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
@@ -149,7 +149,7 @@ Line numbers refer to the current version of the files.
 | Proposition 8.5 (injectivity of spines at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L292), [`algo_spine_ne`](rocq/theories/LazyChecking.v#L590), [`spine_injectivity_all`](rocq/theories/LazyChecking.v#L661) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollary 4.12 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollary 4.11 (reduction-free normalisation) is taken as an assumption.
 
 ## Extra results
 

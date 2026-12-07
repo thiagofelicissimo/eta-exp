@@ -1,4 +1,4 @@
-(** * Injectivity and non-confusion of type formers (Section 2.4, Definition 2.8 and Hypothesis 2.9)
+(** * Injectivity and non-confusion of type formers, and negative types (Section 2.4)
 
   The hypothesis is stated as a class, so that the results that rely on it take an
   instance as argument, in the same way as the paper starts them with
@@ -93,5 +93,104 @@ Proof.
 Qed.
 
 End Injectivity.
+
+(** ** Negative types (Definition 2.10)
+
+  Canonical forms are negative canonical types ([is_neg_canonical]), so that
+  substitution applies to them directly. *)
+
+(** The level [l_ν] of a negative canonical type [h]. *)
+Definition nlvl (h : term) : level :=
+  match h with
+  | Pi i j _ _ | Sigma i j _ _ => lmax i j
+  | Unit l => l
+  | _ => lzero
+  end.
+
+(** [T] is negative in [Γ], with canonical form [h]. *)
+Definition neg Γ T h : Prop :=
+  is_neg_canonical h ∧ Γ ⊢< lsucc (nlvl h) > T ≡ h : Sort (nlvl h).
+
+Lemma neg_conv Γ T T' h l :
+  neg Γ T h →
+  Γ ⊢< lsucc l > T ≡ T' : Sort l →
+  neg Γ T' h.
+Proof.
+  intros [hh hT] hTT'. split. 1: assumption.
+  assert (l = nlvl h) as ->.
+  { eapply validity_conv_left in hT, hTT'.
+    eapply sort_unique in hT. 2: exact hTT'. lvl. }
+  eauto using conv_trans, conv_sym.
+Qed.
+
+(** The components of a canonical form are well typed. *)
+Lemma neg_inv Γ T h :
+  neg Γ T h →
+  match h with
+  | Pi i j A B | Sigma i j A B =>
+    Γ ⊢< lsucc i > A : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B : Sort j
+  | _ => True
+  end.
+Proof.
+  intros [hh hT]. apply validity_conv_right in hT.
+  destruct hh. 3: auto.
+  all: apply type_inv in hT ; inversion hT ; auto.
+Qed.
+
+(** The level of a negative type is the level of its canonical forms (stated after
+  Definition 2.10). *)
+Lemma neg_lvl Γ l t T h :
+  Γ ⊢< l > t : T →
+  neg Γ T h →
+  l = nlvl h.
+Proof.
+  intros ht [hh hT].
+  apply validity_ty_ty in ht. eapply validity_conv_left in hT.
+  eapply sort_unique in ht. 2: exact hT. lvl.
+Qed.
+
+(** Assuming Hypothesis 2.9, no type convertible to [Nat] or to a universe is negative
+  (stated after Definition 2.10). *)
+
+Section NonNegative.
+
+Context `{Injectivity}.
+
+Lemma neg_nat Γ T h :
+  neg Γ T h →
+  Γ ⊢< lsucc lzero > T ≡ Nat : Sort lzero →
+  False.
+Proof.
+  intros hh hT.
+  eapply neg_conv in hh. 2: eassumption.
+  destruct hh as [hh hN].
+  eapply injectivity in hN.
+  - destruct hh. all: inversion hN.
+  - constructor.
+  - destruct hh. all: constructor.
+Qed.
+
+Lemma neg_sort Γ T h k :
+  neg Γ T h →
+  Γ ⊢< lsucc (lsucc k) > T ≡ Sort k : Sort (lsucc k) →
+  False.
+Proof.
+  intros hh hT.
+  eapply neg_conv in hh. 2: eassumption.
+  destruct hh as [hh hN].
+  eapply injectivity in hN.
+  - destruct hh. all: inversion hN.
+  - constructor.
+  - destruct hh. all: constructor.
+Qed.
+
+Lemma nonneg_sort Γ k :
+  ⊢ Γ →
+  ∀ h, ¬ neg Γ (Sort k) h.
+Proof.
+  intros hΓ h hh. eapply neg_sort. 1: exact hh. apply conv_refl. constructor. assumption.
+Qed.
+
+End NonNegative.
 
 End Make.

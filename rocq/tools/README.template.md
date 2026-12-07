@@ -23,7 +23,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files follow the dependencies of the proofs rather than the order of the paper: the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma (Lemma 4.4), and the algorithm and the proofs of Section 4 come last.
+The files follow the dependencies of the proofs rather than the order of the paper: the rewriting theory of Sections 5 to 7 comes first, ending with the key lemma (Lemma 4.3), and the algorithm and the proofs of Section 4 come last.
 
 | File | Contents |
 | --- | --- |
@@ -50,7 +50,7 @@ Line numbers refer to the current version of the files.
 {{TABLE}}
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
-The hypothesis of Corollary 4.12 (reduction-free normalisation) is taken as an assumption.
+The hypothesis of Corollary 4.11 (reduction-free normalisation) is taken as an assumption.
 
 ## Extra results
 
