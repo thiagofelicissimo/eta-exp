@@ -31,7 +31,7 @@ The formalisation of the type system and of its basic metatheory ([`Typing.v`](r
 
 ## Organisation of the formalisation
 
-The files follow the order of the paper, except that [`Completeness.v`](rocq/theories/Completeness.v) (Sections 4.2 to 4.5) comes after the proof of the key lemma (Sections 5 to 7, ending with [`KeyLemma.v`](rocq/theories/KeyLemma.v)), so that the latter cannot use it. Conversely, [`Completeness.v`](rocq/theories/Completeness.v) does not import Sections 5 to 7: it applies their functor as `K` and only imports the part shared with Section 4 (the files up to [`HeadComparison.v`](rocq/theories/HeadComparison.v), Section 4.1), and the only declaration of Sections 5 to 7 that it uses is the key lemma, `K.known_head_whnf`. Hence Sections 4.2 to 4.5 and Sections 5 to 7 are independent, and the results of Section 4 have the statements of the paper.
+The files follow the order of the paper, except that [`Lift.v`](rocq/theories/Lift.v) (Remark 2.5) comes after [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v) (Proposition 2.6), which it uses, and that [`Completeness.v`](rocq/theories/Completeness.v) (Sections 4.2 to 4.5) comes after the proof of the key lemma (Sections 5 to 7, ending with [`KeyLemma.v`](rocq/theories/KeyLemma.v)), so that the latter cannot use it. Conversely, [`Completeness.v`](rocq/theories/Completeness.v) does not import Sections 5 to 7: it applies their functor as `K` and only imports the part shared with Section 4 (the files up to [`HeadComparison.v`](rocq/theories/HeadComparison.v), Section 4.1), and the only declaration of Sections 5 to 7 that it uses is the key lemma, `K.known_head_whnf`. Hence Sections 4.2 to 4.5 and Sections 5 to 7 are independent, and the results of Section 4 have the statements of the paper.
 
 | File | Contents |
 | --- | --- |
@@ -41,6 +41,7 @@ The files follow the order of the paper, except that [`Completeness.v`](rocq/the
 | [`Util.v`](rocq/theories/Util.v) | Generic tactics and notations |
 | [`Typing.v`](rocq/theories/Typing.v) | Typing and conversion (Section 2.2, Definition 2.4) |
 | [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v) | Basic metatheory (Section 2.3, Proposition 2.6) |
+| [`Lift.v`](rocq/theories/Lift.v) | Lifts of types to higher universes (Remark 2.5) |
 | [`Injectivity.v`](rocq/theories/Injectivity.v) | Injectivity and non-confusion of type formers, and negative types (Section 2.4) |
 | [`WeakHeadReduction.v`](rocq/theories/WeakHeadReduction.v) | Weak head reduction (Section 3.1) |
 | [`Algorithm.v`](rocq/theories/Algorithm.v) | The algorithm (Section 3.2, Definition 3.3) |
@@ -82,6 +83,7 @@ Line numbers refer to the current version of the files.
 | Remark 2.2 (level structures: natural numbers and type-in-type) | [`NatLevels`](rocq/theories/Instances.v#L15), [`DTTNat`](rocq/theories/Instances.v#L47), [`TypeInType`](rocq/theories/Instances.v#L25), [`DTTTypeInType`](rocq/theories/Instances.v#L53) |
 | Remark 2.3 (unit types) | [`UnitTypes`](rocq/theories/UnitTypes.v#L11), [`UnitsOff`](rocq/theories/Instances.v#L40), [`DTTNatNoUnit`](rocq/theories/Instances.v#L50) |
 | Definition 2.4 (typing and conversion) | [`varty`](rocq/theories/Typing.v#L47), [`typing`](rocq/theories/Typing.v#L56), [`ConvCtx`](rocq/theories/Typing.v#L374) |
+| Remark 2.5 (lifting) | [`lle`](rocq/theories/Lift.v#L22), [`lle_nat`](rocq/theories/Instances.v#L66), [`Lift`](rocq/theories/Lift.v#L26), [`type_Lift`](rocq/theories/Lift.v#L45), [`type_lift`](rocq/theories/Lift.v#L52), [`type_lower`](rocq/theories/Lift.v#L68), [`Lift_beta`](rocq/theories/Lift.v#L77), [`Lift_eta`](rocq/theories/Lift.v#L90) |
 | Proposition 2.6(1) (weakening) | [`type_ren`](rocq/theories/BasicMetaTheory.v#L247), [`conv_ren`](rocq/theories/BasicMetaTheory.v#L257) |
 | Proposition 2.6(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L395), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L901) |
 | Proposition 2.6(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L940), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L949) |

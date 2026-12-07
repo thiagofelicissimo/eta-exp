@@ -14,6 +14,7 @@ TABLE = [
   ('Remark 2.2 (level structures: natural numbers and type-in-type)', [('Instances.v', 'NatLevels'), ('Instances.v', 'DTTNat'), ('Instances.v', 'TypeInType'), ('Instances.v', 'DTTTypeInType')]),
   ('Remark 2.3 (unit types)', [('UnitTypes.v', 'UnitTypes'), ('Instances.v', 'UnitsOff'), ('Instances.v', 'DTTNatNoUnit')]),
   ('Definition 2.4 (typing and conversion)', [('Typing.v', 'varty'), ('Typing.v', 'typing'), ('Typing.v', 'ConvCtx')]),
+  ('Remark 2.5 (lifting)', [('Lift.v', 'lle'), ('Instances.v', 'lle_nat'), ('Lift.v', 'Lift'), ('Lift.v', 'type_Lift'), ('Lift.v', 'type_lift'), ('Lift.v', 'type_lower'), ('Lift.v', 'Lift_beta'), ('Lift.v', 'Lift_eta')]),
   ('Proposition 2.6(1) (weakening)', [('BasicMetaTheory.v', 'type_ren'), ('BasicMetaTheory.v', 'conv_ren')]),
   ('Proposition 2.6(2) (substitution)', [('BasicMetaTheory.v', 'subst_ty'), ('BasicMetaTheory.v', 'subst_conv')]),
   ('Proposition 2.6(3) (context conversion)', [('BasicMetaTheory.v', 'conv_in_ctx_ty'), ('BasicMetaTheory.v', 'conv_in_ctx_conv')]),

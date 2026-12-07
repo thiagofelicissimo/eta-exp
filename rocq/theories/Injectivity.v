@@ -6,11 +6,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
-From DTT Require BasicMetaTheory.
+From DTT Require Lift.
 
 Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export BasicMetaTheoryL := BasicMetaTheory.Make L U.
+Module Export LiftL := Lift.Make L U.
 
 
 Import ListNotations.

@@ -433,8 +433,8 @@ The $\eta$-rules expand a term along the type former of its type, read off its s
 
 Unlike the other base types, the unit type is universe polymorphic: there is a unit type $\Unitl{l}$ at every level $l$, with its own introduction $\tunitl{l}$ and $\eta$-rule.
 
-\begin{remark}[Lifting]\label{rem:lift}
-  When the levels are the natural numbers, the unit types allow us to define lifts of types to higher universes. For $\Gamma \vdash A : \Univ{i}$ and $j \geq i$, for instance $j = i^+$, let
+\begin{remark}[Lifting]\label{rem:lift} \rocq{lle,Lift,type_Lift,type_lift,type_lower,Lift_beta,Lift_eta}
+  The unit types allow us to define lifts of types to higher universes. We order the levels by $i \leq j$ when $j \vee i = j$; when the levels are the natural numbers, this is the usual order. For $\Gamma \vdash A : \Univ{i}$ and $i \leq j$, for instance $j = i^+$ when the levels are the natural numbers, let
   \[
     \mathsf{Lift}^j(A) := \Sigt{j}{i}{x}{\Unitl{j}}{A}
     \qquad

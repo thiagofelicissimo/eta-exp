@@ -60,6 +60,13 @@ Module TypeInTypeExample.
   Proof. apply type_sort. constructor. Qed.
 End TypeInTypeExample.
 
+(** For natural numbers, the order of Remark 2.5 is the usual order. *)
+Module NatLift.
+  Import DTTNat.
+  Lemma lle_nat i j : lle i j ↔ i ≤ j.
+  Proof. apply Nat.max_l_iff. Qed.
+End NatLift.
+
 (** The main results are closed under the global context, in all instances:
   no axioms. Hypothesis 2.9 appears as the argument [HI]. Each instance is imported
   in a module of its own, since the results are declared in the submodules of the
@@ -73,6 +80,7 @@ Module NatAssumptions.
   Print Assumptions decide_conversion.
   Print Assumptions whnf_injectivity.
   Print Assumptions x_app_not_spine_cmp.
+  Print Assumptions Lift_eta.
 End NatAssumptions.
 
 Module TypeInTypeAssumptions.

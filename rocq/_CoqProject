@@ -11,6 +11,7 @@ theories/autosubst/Ast_rasimpl.v
 theories/Util.v
 theories/Typing.v
 theories/BasicMetaTheory.v
+theories/Lift.v
 theories/Injectivity.v
 theories/WeakHeadReduction.v
 theories/Algorithm.v
