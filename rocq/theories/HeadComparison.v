@@ -1,7 +1,7 @@
 (** * Head comparison (Section 4.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
-  Operators_Properties.
+  Operators_Properties RelationClasses.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require Erasure.
 
@@ -132,57 +132,53 @@ Proof.
   intros h. induction h. all: split. all: constructor. all: apply IHh.
 Qed.
 
-Lemma spine_cmp_sym Γ t u :
-  Γ ⊢ t ∼ne u →
-  Γ ⊢ u ∼ne t.
+(** Lemma 4.2(2), for spine comparison: it is a partial equivalence relation, that is,
+  symmetric and transitive. *)
+#[export] Instance spine_cmp_per Γ : PER (spine_cmp Γ).
 Proof.
-  intros h. induction h.
-  - constructor.
-  - constructor. 3: assumption.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-    + eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
-  - constructor. 3: assumption.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-  - constructor. 3: assumption.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-  - constructor. 2: assumption.
-    + apply conv_sym. assumption.
-    + eapply conv_conv. 1: (apply conv_sym ; eassumption). apply conv_zero_subst. assumption.
-    + eapply conv_in_ctx_conv. 1: (apply ctx_conv_rec ; eassumption).
-      eapply conv_conv. 1: (apply conv_sym ; eassumption). apply conv_psucc. assumption.
-Qed.
-
-Lemma spine_cmp_trans Γ t u v :
-  Γ ⊢ t ∼ne u →
-  Γ ⊢ u ∼ne v →
-  Γ ⊢ t ∼ne v.
-Proof.
-  intros h. induction h in v |- *. all: intros h'. all: inversion h'. all: subst.
-  - constructor.
-  - constructor. 3: auto.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv. 1: eassumption. apply conv_sym. assumption.
-  - constructor. 3: auto.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-  - constructor. 3: auto.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-  - constructor. 2: auto.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv. 1: eassumption. apply conv_zero_subst. apply conv_sym. assumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_in_ctx_conv. 1: (apply ctx_conv_rec ; apply conv_sym ; eassumption).
-      eapply conv_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption.
+  split.
+  - intros t u h.
+    induction h.
+    + constructor.
+    + constructor. 3: assumption.
+      * apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+      * eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
+    + constructor. 3: assumption.
+      * apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + constructor. 3: assumption.
+      * apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + constructor. 2: assumption.
+      * apply conv_sym. assumption.
+      * eapply conv_conv. 1: (apply conv_sym ; eassumption). apply conv_zero_subst. assumption.
+      * eapply conv_in_ctx_conv. 1: (apply ctx_conv_rec ; eassumption).
+        eapply conv_conv. 1: (apply conv_sym ; eassumption). apply conv_psucc. assumption.
+  - intros t u v h.
+    induction h in v |- *. all: intros h'. all: inversion h'. all: subst.
+    + constructor.
+    + constructor. 3: auto.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv. 1: eassumption. apply conv_sym. assumption.
+    + constructor. 3: auto.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+    + constructor. 3: auto.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+    + constructor. 2: auto.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv. 1: eassumption. apply conv_zero_subst. apply conv_sym. assumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_in_ctx_conv. 1: (apply ctx_conv_rec ; apply conv_sym ; eassumption).
+        eapply conv_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
 Lemma spine_cmp_sound Γ l t u T :
@@ -254,60 +250,54 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 4.2(2) *)
-Lemma head_cmp_sym Γ t u :
-  Γ ⊢ t ∼ u →
-  Γ ⊢ u ∼ t.
+(** Lemma 4.2(2), for head comparison: it is a partial equivalence relation. *)
+#[export] Instance head_cmp_per Γ : PER (head_cmp Γ).
 Proof.
-  intros h. destruct h.
-  all: try solve [ constructor ].
-  all: try solve [ apply hc_ne ; apply spine_cmp_sym ; assumption ].
-  all: try (apply hc_can ; apply canonical_conv_sym ; assumption).
-  - constructor.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption.
-      eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
-  - constructor.
-    + apply conv_sym. assumption.
-    + eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-    + eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
-    + eapply conv_conv. 1: (apply conv_sym ; eassumption).
-      eapply conv_subst1. all: eassumption.
-  - constructor. apply conv_sym. assumption.
-Qed.
-
-Lemma head_cmp_trans Γ t u v :
-  Γ ⊢ t ∼ u →
-  Γ ⊢ u ∼ v →
-  Γ ⊢ t ∼ v.
-Proof.
-  intros h h'. destruct h. all: inversion h'. all: subst.
-  all: try solve [ constructor ].
-  all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
-  all: try solve [ match goal with h : canonical_conv _ _ _ |- _ => inversion h end ].
-  all: try solve [ apply hc_ne ; eapply spine_cmp_trans ; eassumption ].
-  all: try (apply hc_can ; eapply canonical_conv_trans ; eassumption).
-  all: try solve [ match goal with h : canonical_conv _ _ _, h' : _ ⊢ _ ∼ne _ |- _ =>
-    inversion h ; subst ; inversion h' end ].
-  - constructor.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 2: (apply conv_sym ; eassumption).
-      eapply conv_conv. 1: eassumption.
-      eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
-  - constructor.
-    + eapply conv_trans. all: eassumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv. 1: eassumption. apply conv_sym. assumption.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_conv. 1: eassumption. apply conv_sym.
-      eapply conv_subst1. all: eassumption.
-  - constructor. eapply conv_trans. all: eassumption.
+  split.
+  - intros t u h.
+    destruct h.
+    all: try solve [ constructor ].
+    all: try solve [ apply hc_ne ; symmetry ; assumption ].
+    all: try (apply hc_can ; apply canonical_conv_sym ; assumption).
+    + constructor.
+      * apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption.
+        eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
+    + constructor.
+      * apply conv_sym. assumption.
+      * eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+      * eapply conv_conv. 2: eassumption. apply conv_sym. assumption.
+      * eapply conv_conv. 1: (apply conv_sym ; eassumption).
+        eapply conv_subst1. all: eassumption.
+    + constructor. apply conv_sym. assumption.
+  - intros t u v h.
+    intros h'. destruct h. all: inversion h'. all: subst.
+    all: try solve [ constructor ].
+    all: try solve [ match goal with h : _ ⊢ _ ∼ne _ |- _ => inversion h end ].
+    all: try solve [ match goal with h : canonical_conv _ _ _ |- _ => inversion h end ].
+    all: try solve [ apply hc_ne ; etransitivity ; eassumption ].
+    all: try (apply hc_can ; eapply canonical_conv_trans ; eassumption).
+    all: try solve [ match goal with h : canonical_conv _ _ _, h' : _ ⊢ _ ∼ne _ |- _ =>
+      inversion h ; subst ; inversion h' end ].
+    + constructor.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 2: (apply conv_sym ; eassumption).
+        eapply conv_conv. 1: eassumption.
+        eapply conv_conv_ext. 2: eassumption. apply conv_sym. assumption.
+    + constructor.
+      * eapply conv_trans. all: eassumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv_ext. 1: eassumption. apply conv_sym. assumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv. 1: eassumption. apply conv_sym. assumption.
+      * eapply conv_trans. 1: eassumption.
+        eapply conv_conv. 1: eassumption. apply conv_sym.
+        eapply conv_subst1. all: eassumption.
+    + constructor. eapply conv_trans. all: eassumption.
 Qed.
 
 (** Spine comparison and head comparison are reflexive on well-typed terms. *)

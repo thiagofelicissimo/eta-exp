@@ -230,7 +230,7 @@ Proof.
   - pose proof (pbeta_head_cmp _ _ _ _ _ hw ht h) as c.
     assert (ha : Γ ⊢< l > a : T).
     { eapply validity_conv_right. eapply pred_beta_conv. all: eassumption. }
-    eapply head_cmp_trans. 1: exact c.
+    etransitivity. 1: exact c.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
@@ -985,7 +985,7 @@ Proof.
       destruct (ih hw ha) as (sa & has & hsa & hsaw).
       enough (hs : ∃ s, t →w* s ∧ whnf s ∧ Γ ⊢ s ∼ sa).
       { destruct hs as (s & hts & hs & hssa). exists s. split. 1: assumption. split. 1: assumption.
-        eapply head_cmp_trans. all: eassumption. }
+        etransitivity. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
       + (* β-step from t to a: factorisation (Lemma 7.2) *)
         exact (w_factorisation_whnf _ _ _ _ _ _ hsa ht hb has).
@@ -994,11 +994,11 @@ Proof.
       + (* β-step from a to t: commutation with ⇛β (Lemma 7.4) *)
         destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & hs & c).
         exists s. split. 1: assumption. split. 1: assumption.
-        apply head_cmp_sym. assumption.
+        symmetry. assumption.
       + (* η-step from a to t: commutation with ⇛η (Lemma 7.9) *)
         destruct (w_eta_comm _ _ _ _ _ _ hT hsa he has) as (s & hts & hs & c).
         exists s. split. 1: assumption. split. 1: assumption.
-        apply head_cmp_sym. assumption. }
+        symmetry. assumption. }
   destruct hgen as (s & hts & hs & hsw).
   exists s. split. 2: assumption.
   split. all: assumption.

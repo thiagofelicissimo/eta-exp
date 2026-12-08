@@ -37,7 +37,7 @@ TABLE = [
   ('Proposition 3.8', [('Erasure.v', 'erase_nf_ne'), ('Erasure.v', 'erase_nf'), ('Erasure.v', 'erase_ne')]),
   ('Section 4: completeness of the algorithm', None),
   ('Definition 4.1 (spine comparison and head comparison)', [('HeadComparison.v', 'spine_cmp'), ('HeadComparison.v', 'head_cmp'), ('HeadComparison.v', 'head_cmp_canonical_conv')]),
-  ('Lemma 4.2 (basic properties of spine and head comparison)', [('HeadComparison.v', 'spine_cmp_spine'), ('HeadComparison.v', 'spine_cmp_sym'), ('HeadComparison.v', 'spine_cmp_trans'), ('HeadComparison.v', 'spine_cmp_sound'), ('HeadComparison.v', 'head_cmp_spine'), ('HeadComparison.v', 'head_cmp_spine_cmp'), ('HeadComparison.v', 'head_cmp_whnf'), ('HeadComparison.v', 'canonical_conv_sym'), ('HeadComparison.v', 'canonical_conv_trans'), ('HeadComparison.v', 'head_cmp_sym'), ('HeadComparison.v', 'head_cmp_trans'), ('HeadComparison.v', 'spine_cmp_refl'), ('HeadComparison.v', 'head_cmp_refl')]),
+  ('Lemma 4.2 (basic properties of spine and head comparison)', [('HeadComparison.v', 'spine_cmp_spine'), ('HeadComparison.v', 'spine_cmp_per'), ('HeadComparison.v', 'spine_cmp_sound'), ('HeadComparison.v', 'head_cmp_spine'), ('HeadComparison.v', 'head_cmp_spine_cmp'), ('HeadComparison.v', 'head_cmp_whnf'), ('HeadComparison.v', 'canonical_conv_sym'), ('HeadComparison.v', 'canonical_conv_trans'), ('HeadComparison.v', 'head_cmp_per'), ('HeadComparison.v', 'spine_cmp_refl'), ('HeadComparison.v', 'head_cmp_refl')]),
   ('Lemma 4.3 (key lemma: weak head normalisation at non-negative types)', [('KeyLemma.v', 'known_head_whnf'), ('Completeness.v', 'key_lemma')]),
   ('Instances of Lemma 4.3 used in Theorem 4.7', [('Completeness.v', 'canonical_whnf'), ('Completeness.v', 'zero_whnf'), ('Completeness.v', 'succ_whnf'), ('Completeness.v', 'spine_whnf')]),
   ('Corollary 4.4 (injectivity of weak head normal forms)', [('Completeness.v', 'whnf_injectivity')]),
@@ -94,7 +94,7 @@ TABLE = [
   ('Proposition 8.5 (injectivity of spines at all types, without unit types)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'algo_spine_ne'), ('LazyChecking.v', 'spine_injectivity_all')]),
 ]
 
-DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Example|Module Type|Module)\s+%s\b'
+DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Instance|Example|Module Type|Module)\s+%s\b'
 
 def link(f, name):
     path = T + f

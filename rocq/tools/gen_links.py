@@ -11,7 +11,7 @@ the enclosing modules, such as the functor Make of each file) and file and line 
 import os, re
 
 ROOT = 'rocq/theories'
-DECL = re.compile(r'^(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|'
+DECL = re.compile(r'^(?:#\[[^\]]*\]\s*)?(Inductive|Instance|Lemma|Theorem|Corollary|Proposition|Definition|'
                   r'Fixpoint|Class|Module Type|Module|Notation)\s+([A-Za-z_][A-Za-z0-9_\']*)')
 
 entries = {}
