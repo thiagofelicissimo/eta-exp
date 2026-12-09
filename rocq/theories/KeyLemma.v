@@ -513,53 +513,49 @@ Qed.
 Lemma whne_expansions Γ k S u U :
   whne S →
   Γ ⊢< k > S ⇛η u : U →
-  ∃ H c S', u = etas H c ∧ neg_forms Γ U H ∧ c →w* S' ∧ whne S' ∧ Γ ⊢ S ∼ne S'.
+  ∃ H c S', u = etas H c ∧ neg_forms Γ U H ∧ c →w* S' ∧ Γ ⊢ S ∼ne S'.
 Proof.
   intros hS. induction hS in k, u, U |- *. all: intros h.
   all: destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
   all: exists H, c.
   - pose proof (pc_atom_inv _ _ _ _ _ hc) as e. cbn in e. subst.
     exists (var x). split. 1: reflexivity. split. 1: assumption. split. 1: apply rt_refl.
-    split. all: constructor.
+    constructor.
   - destruct (pc_app_inv _ _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & u1 & -> & hA1 & hB1 & hv1 & hu1 & _ & _).
-    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
+    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hc1).
     destruct (app_etas_w _ _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
     destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (app i j A2 B2 S1 u1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, app i j A2 B2 x u1)). 2: assumption.
       intros. constructor. assumption.
-    + split. 1: (constructor ; assumption).
-      constructor. 1-3: assumption. eapply peta_conv_sound. eassumption.
+    + constructor. 1-3: assumption. eapply peta_conv_sound. eassumption.
   - destruct (pc_pi1_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & _ & _).
-    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
+    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hc1).
     destruct (pi1_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
     destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi1 i j A2 B2 S1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi1 i j A2 B2 x)). 2: assumption.
       intros. constructor. assumption.
-    + split. 1: (constructor ; assumption).
-      constructor. all: assumption.
+    + constructor. all: assumption.
   - destruct (pc_pi2_inv _ _ _ _ _ _ _ _ _ hc) as (A1 & B1 & v1 & -> & hA1 & hB1 & hv1 & _ & _).
-    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
+    destruct (IHhS _ _ _ hv1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hc1).
     destruct (pi2_etas_w _ _ _ _ _ _ _ _ _ (peta_typing_r _ _ _ _ _ (pcong_peta _ _ _ _ _ hc))) as (A2 & B2 & hr & hA2' & hB2').
     destruct (conv_annot_trans _ _ _ _ _ _ _ _ _ hA1 hB1 hA2' hB2') as [hA2 hB2].
     exists (pi2 i j A2 B2 S1). split. 1: reflexivity. split. 1: assumption. split.
     + eapply rt_trans. 1: exact hr.
       apply (red_w_star_ctx (λ x, pi2 i j A2 B2 x)). 2: assumption.
       intros. constructor. assumption.
-    + split. 1: (constructor ; assumption).
-      constructor. all: assumption.
+    + constructor. all: assumption.
   - destruct (pc_rec_inv _ _ _ _ _ _ _ _ _ hc) as (P1 & n1 & a1 & b1 & -> & hP1 & hn1 & ha1 & hb1 & _ & _).
-    destruct (IHhS _ _ _ hn1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hS1 & hc1).
+    destruct (IHhS _ _ _ hn1) as (H1 & c1 & S1 & -> & hH1 & hr1 & hc1).
     destruct hH1 as [| h1 H1 hh1 _].
     2:{ exfalso. eapply neg_nat. 1: exact hh1. apply nat_refl. eauto using peta_ctx. }
     exists (rec l P1 S1 a1 b1). split. 1: reflexivity. split. 1: assumption. split.
     + apply (red_w_star_ctx (λ x, rec l P1 x a1 b1)). 2: assumption.
       intros. constructor. assumption.
-    + split. 1: (constructor ; assumption).
-      constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
+    + constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
 (** Lemma 7.6 along a weak head reduction, at a non-negative type (proof of Lemma 7.9). *)
@@ -582,17 +578,17 @@ Lemma peta_whnf_expansions Γ l T s c :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
   Γ ⊢< l > s ⇛η c : T →
-  ∃ s', c →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  ∃ s', c →w* s' ∧ Γ ⊢ s ∼ s'.
 Proof.
   intros hT hs hsc'.
   pose proof (peta_typing_l _ _ _ _ _ hsc') as hst.
   destruct (whnf_nonneg _ _ _ _ hT hst hs) as [hC | [-> | [(m & ->) | hsp]]].
   1-3: (exists c ; split ; [ apply rt_refl | ] ;
         assert (hcmp : Γ ⊢ _ ∼ c) by (eapply peta_head_cmp_l ; [ exact hT | | exact hsc' ] ; eauto) ;
-        split ; [ exact (proj2 (head_cmp_whnf _ _ _ hcmp)) | exact hcmp ]).
-  - destruct (whne_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
+        exact hcmp).
+  - destruct (whne_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hc0).
     destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
-    exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
+    exists S'. split. 1: assumption.
     apply hc_ne. assumption.
 Qed.
 
@@ -602,11 +598,11 @@ Lemma w_eta_comm Γ l T a t s :
   whnf s →
   Γ ⊢< l > a ⇛η t : T →
   a →w* s →
-  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  ∃ s', t →w* s' ∧ Γ ⊢ s ∼ s'.
 Proof.
   intros hT hs hat h.
   destruct (peta_w_star _ _ _ _ _ _ hT h hat) as (c & htc & hsc).
-  destruct (peta_whnf_expansions _ _ _ _ _ hT hs hsc) as (s' & hcs' & hs' & hss').
+  destruct (peta_whnf_expansions _ _ _ _ _ hT hs hsc) as (s' & hcs' & hss').
   exists s'. split. 2: auto. eapply rt_trans. all: eassumption.
 Qed.
 
@@ -919,13 +915,12 @@ Lemma w_eta_post Γ l T t a s :
   whnf s →
   Γ ⊢< l > t ⇛η a : T →
   a →w* s →
-  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s' ∼ s.
+  ∃ s', t →w* s' ∧ Γ ⊢ s' ∼ s.
 Proof.
   intros hT hs hta h.
   destruct (w_peta_star _ _ _ _ _ _ h hta) as (t' & htt' & ht's).
   pose proof (peta_whnf_head_cmp _ _ _ _ _ hT hs ht's) as c.
-  exists t'. split. 1: assumption. split. 2: assumption.
-  exact (proj1 (head_cmp_whnf _ _ _ c)).
+  exists t'. split. all: assumption.
 Qed.
 
 (** Lemma 7.2 (transport across backward β-steps) *)
@@ -934,14 +929,14 @@ Lemma w_factorisation_whnf Γ l T t a s :
   Γ ⊢< l > t : T →
   t ⇛β a →
   a →w* s →
-  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s' ∼ s.
+  ∃ s', t →w* s' ∧ Γ ⊢ s' ∼ s.
 Proof.
   intros hs ht hb has.
   assert (hts : t ⇛β* s).
   { eapply rt_trans. 1: apply rt_step ; exact hb. apply red_w_star_pred_beta_star. assumption. }
   destruct (w_factorisation _ _ hts) as (s' & hts' & hs's).
   destruct (pred_iota_star_whnf _ _ hs's hs) as [hs' hs's'].
-  exists s'. split. 1: assumption. split. 1: assumption.
+  exists s'. split. 1: assumption.
   eapply pbeta_star_head_cmp. 1: assumption. 2: eassumption.
   eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
 Qed.
@@ -952,15 +947,14 @@ Lemma w_pbeta_whnf Γ l T a t s :
   Γ ⊢< l > a : T →
   a ⇛β t →
   a →w* s →
-  ∃ s', t →w* s' ∧ whnf s' ∧ Γ ⊢ s ∼ s'.
+  ∃ s', t →w* s' ∧ Γ ⊢ s ∼ s'.
 Proof.
   intros hs ha hat has.
   destruct (w_pbeta_star _ _ _ has hat) as (s' & hss' & hts').
   assert (hst : Γ ⊢< l > s : T).
   { eapply validity_conv_right. eapply red_w_star_conv. all: eassumption. }
   pose proof (pbeta_head_cmp _ _ _ _ _ hs hst hss') as c.
-  exists s'. split. 1: assumption. split. 2: assumption.
-  exact (proj2 (head_cmp_whnf _ _ _ c)).
+  exists s'. split. all: assumption.
 Qed.
 
 (** ** Terms convertible to a whnf (Lemma 4.3, the key lemma) *)
@@ -974,17 +968,18 @@ Proof.
   intros hT hw h.
   assert (ht : Γ ⊢< l > t : T) by (eapply validity_conv_left ; exact h).
   apply conv_convr, stc_rt1n in h.
-  assert (hgen : ∃ s, t →w* s ∧ whnf s ∧ Γ ⊢ s ∼ w).
+  assert (hgen : ∃ s, t →w* s ∧ Γ ⊢ s ∼ w).
   { induction h as [t | t a w0 hta h ih] in ht, hw |- *.
-    - exists t. split. 1: apply rt_refl. split. 1: assumption.
+    - exists t. split. 1: apply rt_refl.
       eapply head_cmp_refl. all: eassumption.
     - assert (ha : Γ ⊢< l > a : T).
       { destruct hta as [hta | hta].
         - eapply validity_conv_right. eapply pred_be_sound. exact hta.
         - eapply validity_conv_left. eapply pred_be_sound. exact hta. }
-      destruct (ih hw ha) as (sa & has & hsa & hsaw).
-      enough (hs : ∃ s, t →w* s ∧ whnf s ∧ Γ ⊢ s ∼ sa).
-      { destruct hs as (s & hts & hs & hssa). exists s. split. 1: assumption. split. 1: assumption.
+      destruct (ih hw ha) as (sa & has & hsaw).
+      pose proof (proj1 (head_cmp_whnf _ _ _ hsaw)) as hsa.
+      enough (hs : ∃ s, t →w* s ∧ Γ ⊢ s ∼ sa).
+      { destruct hs as (s & hts & hssa). exists s. split. 1: assumption.
         etransitivity. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
       + (* β-step from t to a: factorisation (Lemma 7.2) *)
@@ -992,16 +987,16 @@ Proof.
       + (* η-step from t to a: postponement (Lemma 7.12) *)
         eapply w_eta_post. all: eassumption.
       + (* β-step from a to t: commutation with ⇛β (Lemma 7.4) *)
-        destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & hs & c).
-        exists s. split. 1: assumption. split. 1: assumption.
+        destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & c).
+        exists s. split. 1: assumption.
         symmetry. assumption.
       + (* η-step from a to t: commutation with ⇛η (Lemma 7.9) *)
-        destruct (w_eta_comm _ _ _ _ _ _ hT hsa he has) as (s & hts & hs & c).
-        exists s. split. 1: assumption. split. 1: assumption.
+        destruct (w_eta_comm _ _ _ _ _ _ hT hsa he has) as (s & hts & c).
+        exists s. split. 1: assumption.
         symmetry. assumption. }
-  destruct hgen as (s & hts & hs & hsw).
+  destruct hgen as (s & hts & hsw).
   exists s. split. 2: assumption.
-  split. all: assumption.
+  split. 1: assumption. exact (proj1 (head_cmp_whnf _ _ _ hsw)).
 Qed.
 
 End Injectivity.

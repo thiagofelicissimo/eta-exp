@@ -1482,7 +1482,7 @@ Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$
 \end{proof}
 
 \begin{lemma}[Transport across backward $\beta$-steps]\label{lem:w-fact-whnf} \rocq{w_factorisation_whnf}
-  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s' \sim s$.
+  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
@@ -1518,7 +1518,7 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
 \end{proof}
 
 \begin{lemma}[Transport across forward $\beta$-steps]\label{lem:w-pbeta-whnf} \rocq{w_pbeta_whnf}
-  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
+  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       a \arrow[r, Rightarrow, "\beta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
@@ -1527,7 +1527,7 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
   \]
 \end{lemma}
 \begin{proof}
-  By \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s$, we have $t \red_{\mathsf{w}}^* s'$ and $s \Redb s'$ for some $s'$. Since $s$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, $\Gamma \vdash s \sim s'$ by \cref{lem:head-cmp-pbeta}, so that $s'$ is a whnf by \cref{lem:whne-cmp-basic}(1).
+  By \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s$, we have $t \red_{\mathsf{w}}^* s'$ and $s \Redb s'$ for some $s'$. Since $s$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, $\Gamma \vdash s \sim s'$ by \cref{lem:head-cmp-pbeta}.
 \end{proof}
 
 \subsection{Transport across forward $\eta$-steps}\label{sec:w-eta}
@@ -1590,20 +1590,20 @@ Weak head reduction commutes with the steps of $\Rede$ that are not expansions a
 To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a whnf related to $s$ by head comparison, which is the purpose of the next lemma.
 
 \begin{lemma}[Expansions of whnfs]\label{lem:whne-expansions} \rocq{peta_whnf_expansions,peta_head_cmp_l,whne_expansions}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s \sim s'$.
 \end{lemma}
 \begin{proof}
   Assuming \cref{hyp:injectivity}, a whnf at a non-negative type is a canonical type, $\zero$, a successor or a whne, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. Moreover, since $T$ is not negative, the step $\Gamma \vdash_l s \Rede c : T$ is an inner step, by \cref{lem:peta-inversion}.
-  If $s$ is a canonical type, $\zero$ or a successor, then $c$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), or by conversion for the annotations, at the premises of $s$. Hence $\Gamma \vdash s \sim c$, so that $c$ is a whnf by \cref{lem:whne-cmp-basic}(1), and we take $s' := c$.
+  If $s$ is a canonical type, $\zero$ or a successor, then $c$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), or by conversion for the annotations, at the premises of $s$. Hence $\Gamma \vdash s \sim c$, and we take $s' := c$.
   If $s$ is a whne, we show more generally the following claim, at any type, since the principal arguments of a whne can have negative types and be expanded at the root.
   \begin{quote}
-    \emph{Claim.} If $S$ is a whne and $\Gamma \vdash_k S \Redec c : U$, then $c \red_{\mathsf{w}}^* S'$ for a whne $S'$ with $\Gamma \vdash S \simne S'$.
+    \emph{Claim.} If $S$ is a whne and $\Gamma \vdash_k S \Redec c : U$, then $c \red_{\mathsf{w}}^* S'$ for some $S'$ with $\Gamma \vdash S \simne S'$.
   \end{quote}
-  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a whne $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for a whne $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a whne with $\Gamma \vdash S \simne S'$.
+  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a whne $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for some $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
 \begin{lemma}[Transport across forward $\eta$-steps]\label{lem:w-eta-comm} \rocq{peta_w_star,w_eta_comm}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
@@ -1663,7 +1663,7 @@ Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-nega
 \end{proof}
 
 \begin{lemma}[Transport across backward $\eta$-steps]\label{lem:w-eta-post} \rocq{w_peta_star,w_eta_post}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s' \sim s$.
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
@@ -1679,7 +1679,7 @@ Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-nega
       t' \arrow[r, Rightarrow, dashed, "\eta"] \arrow[r, dashed, no head, bend right=35, "\sim"', "\text{\scriptsize\labelcref{lem:head-cmp-peta}}"{below=7pt}] & s
     \end{tikzcd}
   \]
-  By \cref{lem:w-peta}, applied to each step of $a \red_{\mathsf{w}}^* s$, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a whnf by \cref{lem:whne-cmp-basic}(1), and we take $s' := t'$.
+  By \cref{lem:w-peta}, applied to each step of $a \red_{\mathsf{w}}^* s$, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, and we take $s' := t'$.
 \end{proof}
 
 Like the key lemma, this fails at negative types.
@@ -1690,10 +1690,10 @@ We can now prove the key lemma, which we recall.
 
 \lemknownhead*
 \begin{proof}
-  Since whnfs have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some whnf $s$ with $\Gamma \vdash s \sim w$.
+  By \cref{lem:whne-cmp-basic}(1), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some $s$ with $\Gamma \vdash s \sim w$, since $s$ is then a whnf.
   By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $w$ and $t$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$ between terms of type $T$ in $\Gamma$, each of them forward, in the direction from $w$ to $t$, or backward. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
   If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:whne-cmp-basic}(2).
-  Otherwise, its last step relates a term $a$ to $t$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a whnf $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:whne-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
+  Otherwise, its last step relates a term $a$ to $t$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for some $s_a$ with $\Gamma \vdash s_a \sim w$, which is a whnf by \cref{lem:whne-cmp-basic}(1), and of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:whne-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
   \[
     \begin{tikzcd}[column sep=8em, row sep=3.6em]
       t \arrow[r, Leftrightarrow, "\beta\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{one of the four\\cases below}}"] & a \arrow[r, Leftrightarrow, "(\beta\eta)^{n-1}"] \arrow[d, "\mathsf{w}^*"'] \arrow[r, phantom, "\text{\scriptsize\shortstack{induction\\hypothesis}}"{yshift=-15pt, xshift=-20pt}] & w \\

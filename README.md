@@ -107,7 +107,7 @@ Line numbers refer to the current version of the files.
 | **Section 4: completeness of the algorithm** | |
 | Definition 4.1 (whne comparison and head comparison) | [`whne_cmp`](rocq/theories/HeadComparison.v#L29), [`head_cmp`](rocq/theories/HeadComparison.v#L69), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L105) |
 | Lemma 4.2 (basic properties of whne and head comparison) | [`whne_cmp_whne`](rocq/theories/HeadComparison.v#L128), [`whne_cmp_per`](rocq/theories/HeadComparison.v#L137), [`whne_cmp_sound`](rocq/theories/HeadComparison.v#L184), [`head_cmp_whne`](rocq/theories/HeadComparison.v#L224), [`head_cmp_whne_cmp`](rocq/theories/HeadComparison.v#L234), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L243), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L202), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L211), [`head_cmp_per`](rocq/theories/HeadComparison.v#L254), [`whne_cmp_refl`](rocq/theories/HeadComparison.v#L304), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L315) |
-| Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L968), [`key_lemma`](rocq/theories/Completeness.v#L32) |
+| Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L962), [`key_lemma`](rocq/theories/Completeness.v#L32) |
 | Instances of Lemma 4.3 used in Theorem 4.7 | [`canonical_whnf`](rocq/theories/Completeness.v#L113), [`zero_whnf`](rocq/theories/Completeness.v#L131), [`succ_whnf`](rocq/theories/Completeness.v#L144), [`whne_whnf`](rocq/theories/Completeness.v#L157) |
 | Corollary 4.4 (injectivity of whnfs) | [`whnf_injectivity`](rocq/theories/Completeness.v#L44) |
 | Non-confusion of whnes and canonical types, non-negative types (Section 4.2) | [`whne_canonical_conv`](rocq/theories/Completeness.v#L60), [`pos_or_whne_nonneg`](rocq/theories/Completeness.v#L75) |
@@ -143,17 +143,17 @@ Line numbers refer to the current version of the files.
 | Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L613) |
 | **Section 7: proof of the key lemma** | |
 | Lemma 7.1 (head comparison of β-reducts) | [`pbeta_whne_cmp`](rocq/theories/KeyLemma.v#L183), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L206), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L221) |
-| Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L932) |
+| Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L927) |
 | Lemma 7.3 (commutation of →w and ⇛β) | [`w_pbeta`](rocq/theories/KeyLemma.v#L67), [`w_pbeta_star`](rocq/theories/KeyLemma.v#L142) |
-| Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L950) |
+| Lemma 7.4 (transport across forward β-steps) | [`w_pbeta_whnf`](rocq/theories/KeyLemma.v#L945) |
 | Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L322), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L344), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L366) |
 | Lemma 7.6 (commutation of →w with inner steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L396) |
 | Whnfs at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L162) |
-| Lemma 7.8 (expansions of whnfs) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L581), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L265), [`whne_expansions`](rocq/theories/KeyLemma.v#L513) |
-| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L566), [`w_eta_comm`](rocq/theories/KeyLemma.v#L600) |
-| Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L642), [`w_peta_cong`](rocq/theories/KeyLemma.v#L728), [`w_peta`](rocq/theories/KeyLemma.v#L879) |
-| Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L904), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
-| Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L889), [`w_eta_post`](rocq/theories/KeyLemma.v#L917) |
+| Lemma 7.8 (expansions of whnfs) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L577), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L265), [`whne_expansions`](rocq/theories/KeyLemma.v#L513) |
+| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L562), [`w_eta_comm`](rocq/theories/KeyLemma.v#L596) |
+| Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L638), [`w_peta_cong`](rocq/theories/KeyLemma.v#L724), [`w_peta`](rocq/theories/KeyLemma.v#L875) |
+| Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
+| Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
