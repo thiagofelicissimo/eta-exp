@@ -108,15 +108,15 @@ Line numbers refer to the current version of the files.
 | Definition 4.1 (whne comparison and head comparison) | [`whne_cmp`](rocq/theories/HeadComparison.v#L29), [`head_cmp`](rocq/theories/HeadComparison.v#L69), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L105) |
 | Lemma 4.2 (basic properties of whne and head comparison) | [`whne_cmp_whne`](rocq/theories/HeadComparison.v#L128), [`whne_cmp_per`](rocq/theories/HeadComparison.v#L137), [`whne_cmp_sound`](rocq/theories/HeadComparison.v#L184), [`head_cmp_whne`](rocq/theories/HeadComparison.v#L224), [`head_cmp_whne_cmp`](rocq/theories/HeadComparison.v#L234), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L243), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L202), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L211), [`head_cmp_per`](rocq/theories/HeadComparison.v#L254), [`whne_cmp_refl`](rocq/theories/HeadComparison.v#L304), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L315) |
 | Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L962), [`key_lemma`](rocq/theories/Completeness.v#L32) |
-| Instances of Lemma 4.3 used in Theorem 4.7 | [`canonical_whnf`](rocq/theories/Completeness.v#L113), [`zero_whnf`](rocq/theories/Completeness.v#L131), [`succ_whnf`](rocq/theories/Completeness.v#L144), [`whne_whnf`](rocq/theories/Completeness.v#L157) |
+| Instances of Lemma 4.3 used in Theorem 4.7 | [`canonical_whnf`](rocq/theories/Completeness.v#L105), [`zero_whnf`](rocq/theories/Completeness.v#L123), [`succ_whnf`](rocq/theories/Completeness.v#L136), [`whne_whnf`](rocq/theories/Completeness.v#L149) |
 | Corollary 4.4 (injectivity of whnfs) | [`whnf_injectivity`](rocq/theories/Completeness.v#L44) |
 | Non-confusion of whnes and canonical types, non-negative types (Section 4.2) | [`whne_canonical_conv`](rocq/theories/Completeness.v#L60), [`pos_or_whne_nonneg`](rocq/theories/Completeness.v#L75) |
-| Lemma 4.5 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Completeness.v#L283), [`algo_sound`](rocq/theories/Completeness.v#L538) |
-| Lemma 4.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Completeness.v#L566) |
-| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Completeness.v#L697), [`algo_complete`](rocq/theories/Completeness.v#L971) |
+| Lemma 4.5 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Completeness.v#L275), [`algo_sound`](rocq/theories/Completeness.v#L530) |
+| Lemma 4.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Completeness.v#L558) |
+| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_gen`](rocq/theories/Completeness.v#L727), [`algo_complete`](rocq/theories/Completeness.v#L939) |
 | Remark 4.8 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L53) |
-| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L985), [`erasure_conv`](rocq/theories/Completeness.v#L1000) |
-| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L1014), [`decide_conversion`](rocq/theories/Completeness.v#L1033) |
+| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L951), [`erasure_conv`](rocq/theories/Completeness.v#L966) |
+| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L980), [`decide_conversion`](rocq/theories/Completeness.v#L999) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |
