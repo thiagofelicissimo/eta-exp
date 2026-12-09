@@ -73,7 +73,7 @@ Inductive nf : ctx → level → term → term → Prop :=
 
 | nf_ne Γ l n T :
     Γ ⊢ne< l > n : T →
-    pos_or_spine T →
+    pos_or_whne T →
     Γ ⊢nf< l > n : T
 
 | nf_conv Γ l v T T' :
@@ -206,9 +206,9 @@ Proof.
   intros. eapply nf_ne_conv_ctx. all: eassumption.
 Qed.
 
-Lemma ne_spine Γ l n T :
+Lemma ne_whne Γ l n T :
   Γ ⊢ne< l > n : T →
-  spine n.
+  whne n.
 Proof.
   induction 1. all: first [ assumption | constructor ; assumption ].
 Qed.
@@ -279,7 +279,7 @@ Inductive nf_inv_data (Γ : ctx) (l : level) : term → term → Prop :=
     nf_inv_data Γ l (pair i j A B v1 v2) T
 | nfi_ne n T0 T :
     Γ ⊢ne< l > n : T0 →
-    pos_or_spine T0 →
+    pos_or_whne T0 →
     Γ ⊢< lsucc l > T ≡ T0 : Sort l →
     nf_inv_data Γ l n T.
 
@@ -348,23 +348,23 @@ Proof.
   inversion IHh ; subst ; econstructor ; eauto using conv_sym, conv_trans.
 Qed.
 
-(** Neutral forms are spines, and thus not introductions nor type formers. *)
-Lemma nf_inv_spine Γ l n T :
+(** Neutral forms are whnes, and thus not introductions nor type formers. *)
+Lemma nf_inv_whne Γ l n T :
   Γ ⊢nf< l > n : T →
-  spine n →
-  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ pos_or_spine T0.
+  whne n →
+  ∃ T0, Γ ⊢ne< l > n : T0 ∧ Γ ⊢< lsucc l > T ≡ T0 : Sort l ∧ pos_or_whne T0.
 Proof.
   intros h hs. apply nf_inv in h. inversion h. all: subst. all: try solve [ inversion hs ].
   eauto 10.
 Qed.
 
 (** Inverts a long normal form, discarding the neutral case when the term is not a
-  spine. *)
+  whne. *)
 Ltac nf_invert h :=
   apply nf_inv in h ; inversion h ; subst ;
   try solve [
     match goal with
-    | hn : _ ⊢ne< _ > _ : _ |- _ => apply ne_spine in hn ; inversion hn
+    | hn : _ ⊢ne< _ > _ : _ |- _ => apply ne_whne in hn ; inversion hn
     end ].
 
 End Make.

@@ -1,7 +1,7 @@
 (** * Proof of the key lemma (Section 7)
 
-  A term convertible to a weak head normal form [w] at a non-negative type reduces by
-  weak head reduction to a weak head normal form related to [w] by head comparison
+  A term convertible to a whnf [w] at a non-negative type reduces by
+  weak head reduction to a whnf related to [w] by head comparison
   (Lemma 4.3, the key lemma). The proof follows the conversion step by step: β-steps are handled by
   weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
   with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
@@ -157,13 +157,13 @@ Section Injectivity.
 
 Context `{HI : Injectivity}.
 
-(** Weak head normal forms at non-negative types are canonical types, [zero],
-  successors and spines. *)
+(** Whnfs at non-negative types are canonical types, [zero],
+  successors and whnes. *)
 Lemma whnf_nonneg Γ l V T :
   (∀ h, ¬ neg Γ T h) →
   Γ ⊢< l > V : T →
   whnf V →
-  canonical V ∨ V = zero ∨ (∃ u, V = succ u) ∨ spine V.
+  canonical V ∨ V = zero ∨ (∃ u, V = succ u) ∨ whne V.
 Proof.
   intros hT hV hw. destruct hw as [C hC | i j A B t | i j A B a b | k | | u | t hs].
   - auto.
@@ -180,8 +180,8 @@ Qed.
 
 (** ** Head comparison of reducts (Lemmas 7.1, 7.8 and 7.11) *)
 
-Lemma pbeta_spine_cmp Γ l t u T :
-  spine t →
+Lemma pbeta_whne_cmp Γ l t u T :
+  whne t →
   Γ ⊢< l > t : T →
   t ⇛β u →
   Γ ⊢ t ∼ne u.
@@ -189,7 +189,7 @@ Proof.
   intros hs. induction hs in l, T, u |- *. all: intros ht hu.
   all: apply type_inv in ht. all: inversion ht. all: subst.
   all: inversion hu. all: subst.
-  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  all: try solve [ match goal with h : whne _ |- _ => inversion h end ].
   - constructor.
   - constructor. 3: eauto.
     all: eapply pred_beta_conv. all: eassumption.
@@ -201,7 +201,7 @@ Proof.
     all: eapply pred_beta_conv. all: eassumption.
 Qed.
 
-(** The parallel β-reducts of a weak head normal form are weak head normal forms related
+(** The parallel β-reducts of a whnf are whnfs related
   to it by head comparison. *)
 Lemma pbeta_head_cmp Γ l t u T :
   whnf t →
@@ -210,7 +210,7 @@ Lemma pbeta_head_cmp Γ l t u T :
   Γ ⊢ t ∼ u.
 Proof.
   intros hw. destruct hw as [C hC | | | | | | t hs].
-  7:{ intros ht hu. apply hc_ne. eapply pbeta_spine_cmp. all: eassumption. }
+  7:{ intros ht hu. apply hc_ne. eapply pbeta_whne_cmp. all: eassumption. }
   1: (destruct hC ; intros ht hu ; apply type_inv in ht ; inversion ht ; subst ;
         inversion hu ; subst ; apply hc_can).
   all: try (intros ht hu ; apply type_inv in ht ; inversion ht ; subst ; inversion hu ; subst).
@@ -234,9 +234,9 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** The claim in the proof of Lemma 7.11: a step of [⇛η] towards a spine, at any type, is related by spine comparison. *)
-Lemma peta_spine_cmp Γ l v S T :
-  spine S →
+(** The claim in the proof of Lemma 7.11: a step of [⇛η] towards a whne, at any type, is related by whne comparison. *)
+Lemma peta_whne_cmp Γ l v S T :
+  whne S →
   Γ ⊢< l > v ⇛η S : T →
   Γ ⊢ v ∼ne S.
 Proof.
@@ -260,7 +260,7 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** The non-spine cases of Lemmas 7.8 and 7.11: at a non-negative type, a step of [⇛η] from or towards a canonical type,
+(** The non-whne cases of Lemmas 7.8 and 7.11: at a non-negative type, a step of [⇛η] from or towards a canonical type,
   [zero] or a successor relates the two terms by head comparison. *)
 Lemma peta_head_cmp_l Γ l w u T :
   (∀ h, ¬ neg Γ T h) →
@@ -509,11 +509,11 @@ Proof.
            eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** The claim in the proof of Lemma 7.8, for any step from a spine. *)
-Lemma spine_expansions Γ k S u U :
-  spine S →
+(** The claim in the proof of Lemma 7.8, for any step from a whne. *)
+Lemma whne_expansions Γ k S u U :
+  whne S →
   Γ ⊢< k > S ⇛η u : U →
-  ∃ H c S', u = etas H c ∧ neg_forms Γ U H ∧ c →w* S' ∧ spine S' ∧ Γ ⊢ S ∼ne S'.
+  ∃ H c S', u = etas H c ∧ neg_forms Γ U H ∧ c →w* S' ∧ whne S' ∧ Γ ⊢ S ∼ne S'.
 Proof.
   intros hS. induction hS in k, u, U |- *. all: intros h.
   all: destruct (peta_inv _ _ _ _ _ h) as (H & c & -> & hH & hc).
@@ -577,7 +577,7 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.8 (expansions of weak head normal forms) *)
+(** Lemma 7.8 (expansions of whnfs) *)
 Lemma peta_whnf_expansions Γ l T s c :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -590,7 +590,7 @@ Proof.
   1-3: (exists c ; split ; [ apply rt_refl | ] ;
         assert (hcmp : Γ ⊢ _ ∼ c) by (eapply peta_head_cmp_l ; [ exact hT | | exact hsc' ] ; eauto) ;
         split ; [ exact (proj2 (head_cmp_whnf _ _ _ hcmp)) | exact hcmp ]).
-  - destruct (spine_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
+  - destruct (whne_expansions _ _ _ _ _ hsp hsc') as (H & c0 & S' & -> & hH & hr & hS' & hc0).
     destruct hH as [| h' H hh _]. 2: (exfalso ; eapply hT ; exact hh).
     exists S'. split. 1: assumption. split. 1: (apply whnf_ne ; assumption).
     apply hc_ne. assumption.
@@ -900,7 +900,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** Lemma 7.11 (expansions to weak head normal forms) *)
+(** Lemma 7.11 (expansions to whnfs) *)
 Lemma peta_whnf_head_cmp Γ l T t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -909,7 +909,7 @@ Lemma peta_whnf_head_cmp Γ l T t s :
 Proof.
   intros hT hs ht.
   destruct (whnf_nonneg _ _ _ _ hT (peta_typing_r _ _ _ _ _ ht) hs) as [hC | [-> | [(m & ->) | hsp]]].
-  4: (apply hc_ne ; eapply peta_spine_cmp ; eassumption).
+  4: (apply hc_ne ; eapply peta_whne_cmp ; eassumption).
   all: eapply peta_head_cmp_r ; [ exact hT | | exact ht ] ; eauto.
 Qed.
 
@@ -963,7 +963,7 @@ Proof.
   exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** ** Terms convertible to a weak head normal form (Lemma 4.3, the key lemma) *)
+(** ** Terms convertible to a whnf (Lemma 4.3, the key lemma) *)
 
 Lemma known_head_whnf Γ l T t w :
   (∀ h, ¬ neg Γ T h) →

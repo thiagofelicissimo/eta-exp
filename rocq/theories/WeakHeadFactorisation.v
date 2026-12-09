@@ -623,7 +623,7 @@ Proof.
     apply rt_step. assumption.
 Qed.
 
-(** ** Sources of internal steps to weak head normal forms (Lemma 6.2(2)) *)
+(** ** Sources of internal steps to whnfs (Lemma 6.2(2)) *)
 
 Lemma pred_iota_shape s u :
   s ⇛ι u →
@@ -632,10 +632,10 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-Lemma pred_iota_spine s u :
+Lemma pred_iota_whne s u :
   s ⇛ι u →
-  spine u →
-  spine s.
+  whne u →
+  whne s.
 Proof.
   intros h hu. induction hu in s, h |- *.
   all: inversion h ; subst.
@@ -655,7 +655,7 @@ Proof.
   - inversion h. subst. apply whnf_star.
   - inversion h. subst. apply whnf_zero.
   - inversion h. subst. apply whnf_succ.
-  - apply whnf_ne. eapply pred_iota_spine. all: eassumption.
+  - apply whnf_ne. eapply pred_iota_whne. all: eassumption.
 Qed.
 
 (** Lemma 6.2, along a sequence of steps *)

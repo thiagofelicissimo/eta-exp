@@ -1,9 +1,9 @@
 (** * Lazy conversion checking (Section 8)
 
   The results of Section 8 about the conversion checkers of proof assistants: the
-  failure of the injectivity of spines at all types with unit types (Section 8.3), and,
+  failure of the injectivity of whnes at all types with unit types (Section 8.3), and,
   in the variant without unit types ([unit_on = false], UnitTypes.v), weak head
-  normalisation (Theorem 8.3) and the injectivity of spines at all types (Lemma 8.4 and
+  normalisation (Theorem 8.3) and the injectivity of whnes at all types (Lemma 8.4 and
   Proposition 8.5). The checkers themselves are not formalised. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
@@ -23,10 +23,10 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Injectivity of spines fails at unit types (Section 8.3)
+(** ** Injectivity of whnes fails at unit types (Section 8.3)
 
-  In the context [x : ℕ → 𝟏₀], the spines [x 0] and [x 1] are convertible, by the
-  η-rule for the unit type, but not related by spine comparison, since [0] and [1] are
+  In the context [x : ℕ → 𝟏₀], the whnes [x 0] and [x 1] are convertible, by the
+  η-rule for the unit type, but not related by whne comparison, since [0] and [1] are
   not convertible. *)
 
 Definition nat_to_unit : term := Pi lzero lzero Nat (Unit lzero).
@@ -77,7 +77,7 @@ Qed.
 
 Context `{HI : Injectivity}.
 
-Lemma x_app_not_spine_cmp :
+Lemma x_app_not_whne_cmp :
   ¬ ctx_unit ⊢ x_app zero ∼ne x_app (succ zero).
 Proof.
   intros h. unfold x_app in h. inversion h. subst.
@@ -111,9 +111,9 @@ Proof.
     end.
 Qed.
 
-Lemma spine_ren_inv ρ t :
-  spine (ρ ⋅ t) →
-  spine t.
+Lemma whne_ren_inv ρ t :
+  whne (ρ ⋅ t) →
+  whne t.
 Proof.
   induction t in ρ |- *. all: cbn. all: intros h. all: inversion h ; subst.
   all: constructor. all: eauto.
@@ -124,19 +124,19 @@ Lemma whnf_ren_inv ρ t :
   whnf t.
 Proof.
   intros h. destruct t. all: cbn in h.
-  all: try solve [ eauto using spine, canonical ].
-  all: apply whnf_ne ; apply (spine_ren_inv ρ) ; cbn.
+  all: try solve [ eauto using whne, canonical ].
+  all: apply whnf_ne ; apply (whne_ren_inv ρ) ; cbn.
   all: inversion h ; subst.
   all: first [ assumption | match goal with hc : canonical _ |- _ => inversion hc end ].
 Qed.
 
-Lemma pos_or_spine_ren_inv ρ C :
-  pos_or_spine (ρ ⋅ C) →
-  pos_or_spine C.
+Lemma pos_or_whne_ren_inv ρ C :
+  pos_or_whne (ρ ⋅ C) →
+  pos_or_whne C.
 Proof.
   intros h. destruct C. all: cbn in h.
   all: try solve [ constructor ].
-  all: apply pos_spine ; apply (spine_ren_inv ρ) ; cbn.
+  all: apply pos_whne ; apply (whne_ren_inv ρ) ; cbn.
   all: inversion h ; subst ; assumption.
 Qed.
 
@@ -156,7 +156,7 @@ Qed.
 
 (** ** Weak head normalisation without unit types (Theorem 8.3) *)
 
-(** A term is weak head normalising if it has a weak head normal form
+(** A term is weak head normalising if it has a whnf
   (Definition 8.2). *)
 Definition whn (t : term) : Prop := ∃ s, t ↘w s.
 
@@ -304,7 +304,7 @@ Lemma algo_ren_inv :
     ∃ n0 C0, n = ρ ⋅ n0 ∧ C' = ρ ⋅ C0 ∧ Γ ⊢ m ↘new n0 : C0).
 Proof.
   apply algo_mutind.
-  - (* weak head normal form of the type *)
+  - (* whnf of the type *)
     intros Δ t' v T' C' hTC hw ihw Γ ρ t T hρ -> ->.
     destruct (red_w_nf_ren_inv _ _ _ hTC) as (C0 & -> & hC0).
     destruct (ihw Γ ρ t C0 hρ eq_refl eq_refl) as (v0 & -> & hv0).
@@ -379,7 +379,7 @@ Proof.
     destruct (red_w_nf_ren_inv _ _ _ hw) as (s0 & -> & hs0).
     destruct (ih Γ ρ s0 hρ eq_refl) as (n0 & T0 & -> & -> & hn0).
     exists n0. split. 1: reflexivity. econstructor. 2,3: eassumption.
-    eapply pos_or_spine_ren_inv. eassumption.
+    eapply pos_or_whne_ren_inv. eassumption.
   - (* variables *)
     intros Δ x' l A' hx Γ ρ m [hinj hty] e. rinv.
     destruct (hty _ _ _ hx) as (A & -> & hA).
@@ -428,7 +428,7 @@ Proof.
       exists (rec l V0 n0 v10 v20), (P <[ m .. ])
     end.
     split. 1: reflexivity. split. 1: (asimpl ; reflexivity). econstructor. all: eassumption.
-  - (* weak head normal form of the synthesised type *)
+  - (* whnf of the synthesised type *)
     intros Δ m' n T' C' h ih hTC Γ ρ m hρ ->.
     destruct (ih Γ ρ m hρ eq_refl) as (n0 & T0 & -> & -> & hn0).
     destruct (red_w_nf_ren_inv _ _ _ hTC) as (C0 & -> & hC0).
@@ -464,9 +464,9 @@ Proof.
 Qed.
 
 
-(** ** Injectivity of spines at all types, without unit types (Proposition 8.5) *)
+(** ** Injectivity of whnes at all types, without unit types (Proposition 8.5) *)
 
-Section SpineInjectivityAll.
+Section WhneInjectivityAll.
 
 Context `{HI : Injectivity}.
 
@@ -485,8 +485,8 @@ Proof.
   apply conv_sym. exact htv'.
 Qed.
 
-(** Lemma 8.4: neutral normalisation is injective up to erasure, that is, spines whose
-  neutral normal forms are equal up to erasure are related by spine comparison. *)
+(** Lemma 8.4: neutral normalisation is injective up to erasure, that is, whnes whose
+  neutral normal forms are equal up to erasure are related by whne comparison. *)
 Lemma algo_ne_inj Γ m :
   ∀ n T m' n' T' l U l' U',
   Γ ⊢ m ↘ne n : T →
@@ -511,7 +511,7 @@ Proof.
     destruct (sound_ne_retype _ _ _ _ _ _ ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp _ _ t_Wt) t_Wt) as (hC & _).
     destruct (sound_ne_retype _ _ _ _ _ _ ((proj2 (proj2 (proj2 algo_sound_gen))) _ _ _ _ hp' _ _ t_Wt0) t_Wt0) as (hC' & _).
     apply pi_inj in hC as (-> & -> & hA & _). apply pi_inj in hC' as (-> & -> & hA' & _).
-    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    pose proof (whne_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hPi & _).
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPi) as (<- & <- & hAA & hBB).
     constructor. 1-3: assumption.
@@ -529,7 +529,7 @@ Proof.
     apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
     inversion H7 as [? ? ? T1 ? h1 _]. inversion H as [? ? ? T2 ? h2 _]. subst.
     pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H0) as ih.
-    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    pose proof (whne_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hSig & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
     constructor. all: assumption.
@@ -537,7 +537,7 @@ Proof.
     apply type_inv in hm, hm'. inversion hm. inversion hm'. subst.
     inversion H7 as [? ? ? T1 ? h1 _]. inversion H as [? ? ? T2 ? h2 _]. subst.
     pose proof (IHm3 _ _ _ _ _ _ _ _ _ _ h1 h2 t_Wt t_Wt0 H0) as ih.
-    pose proof (spine_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
+    pose proof (whne_cmp_sound _ _ _ _ _ t_Wt ih) as hmm.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm) t_Wt0) as (hSig & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hSig) as (<- & <- & hAA & hBB).
     constructor. all: assumption.
@@ -567,33 +567,33 @@ Proof.
       * eapply nf_conv_ctx. 2: exact hctx. eapply nf_conv. 1: exact hv3. exact hs.
 Qed.
 
-Lemma spine_ren ρ t :
-  spine t →
-  spine (ρ ⋅ t).
+Lemma whne_ren ρ t :
+  whne t →
+  whne (ρ ⋅ t).
 Proof.
   intros h. induction h in ρ |- *. all: cbn. all: constructor. all: auto.
 Qed.
 
-(** A spine is its own weak head normal form. *)
-Ltac spine_whnf_contra :=
+(** A whne is its own whnf. *)
+Ltac whne_whnf_contra :=
   match goal with
-  | hs : spine ?t, hr : ?t ↘w _ |- _ =>
+  | hs : whne ?t, hr : ?t ↘w _ |- _ =>
     let hr1 := fresh "hr" in
     destruct hr as [hr1 _] ;
-    pose proof (whnf_refl _ _ (wnf_spine _ hs) hr1) ; subst ; inversion hs
+    pose proof (whnf_refl _ _ (wnf_whne _ hs) hr1) ; subst ; inversion hs
   end.
 
 (** The claim in the proof of Proposition 8.5: without unit types, the algorithm
-  normalises a spine through the normalisation of the spine itself as a neutral term, so
-  that two spines normalised to the same result up to erasure have neutral normal forms
+  normalises a whne through the normalisation of the whne itself as a neutral term, so
+  that two whnes normalised to the same result up to erasure have neutral normal forms
   equal up to erasure. *)
-Lemma algo_spine_ne :
+Lemma algo_whne_ne :
   unit_on = false →
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T →
-    ∀ t' v', spine t → spine t' → Γ ⊢ t' ↘nf v' : T → erase v = erase v' →
+    ∀ t' v', whne t → whne t' → Γ ⊢ t' ↘nf v' : T → erase v = erase v' →
     ∃ n T0 n' T0', Γ ⊢ t ↘ne n : T0 ∧ Γ ⊢ t' ↘ne n' : T0' ∧ erase n = erase n') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C →
-    ∀ t' v', spine t → spine t' → Γ ⊢ t' ↘nfw v' : C → erase v = erase v' →
+    ∀ t' v', whne t → whne t' → Γ ⊢ t' ↘nfw v' : C → erase v = erase v' →
     ∃ n T0 n' T0', Γ ⊢ t ↘ne n : T0 ∧ Γ ⊢ t' ↘ne n' : T0' ∧ erase n = erase n') ∧
   (∀ Γ m n T, Γ ⊢ m ↘ne n : T → True) ∧
   (∀ Γ m n C, Γ ⊢ m ↘new n : C → True).
@@ -602,9 +602,9 @@ Proof.
   all: try solve [ intros ; exact I ].
   (* unit types *)
   all: try solve [ intros ; congruence ].
-  (* introductions and canonical types: a spine is its own weak head normal form *)
-  all: try solve [ intros ; spine_whnf_contra ].
-  - (* weak head normal form of the type *)
+  (* introductions and canonical types: a whne is its own whnf *)
+  all: try solve [ intros ; whne_whnf_contra ].
+  - (* whnf of the type *)
     intros Γ t v T C hTC hw ih t' v' hs hs' h' e.
     inversion h' as [? ? ? ? C' hTC' hw']. subst.
     pose proof (red_w_nf_det _ _ _ hTC hTC') as <-.
@@ -612,11 +612,11 @@ Proof.
   - (* Π *)
     intros Γ i j A B t v h ih t' v' hs hs' h' e.
     inversion h' ; subst.
-    2: match goal with hp : pos_or_spine (Pi _ _ _ _) |- _ => inversion hp ; subst end.
-    2: match goal with hp : spine (Pi _ _ _ _) |- _ => inversion hp end.
+    2: match goal with hp : pos_or_whne (Pi _ _ _ _) |- _ => inversion hp ; subst end.
+    2: match goal with hp : whne (Pi _ _ _ _) |- _ => inversion hp end.
     cbn in e. injection e as e.
-    destruct (ih _ _ (spine_app _ _ _ _ _ _ (spine_ren _ _ hs))
-      (spine_app _ _ _ _ _ _ (spine_ren _ _ hs')) ltac:(eassumption) e)
+    destruct (ih _ _ (whne_app _ _ _ _ _ _ (whne_ren _ _ hs))
+      (whne_app _ _ _ _ _ _ (whne_ren _ _ hs')) ltac:(eassumption) e)
       as (n & T0 & n' & T0' & hn & hn' & en).
     inversion hn ; subst. inversion hn' ; subst.
     match goal with
@@ -633,10 +633,10 @@ Proof.
   - (* Σ *)
     intros Γ i j A B t v1 v2 h1 ih1 h2 ih2 t' v' hs hs' h' e.
     inversion h' ; subst.
-    2: match goal with hp : pos_or_spine (Sigma _ _ _ _) |- _ => inversion hp ; subst end.
-    2: match goal with hp : spine (Sigma _ _ _ _) |- _ => inversion hp end.
+    2: match goal with hp : pos_or_whne (Sigma _ _ _ _) |- _ => inversion hp ; subst end.
+    2: match goal with hp : whne (Sigma _ _ _ _) |- _ => inversion hp end.
     cbn in e. injection e as e _.
-    destruct (ih1 _ _ (spine_pi1 _ _ _ _ _ hs) (spine_pi1 _ _ _ _ _ hs')
+    destruct (ih1 _ _ (whne_pi1 _ _ _ _ _ hs) (whne_pi1 _ _ _ _ _ hs')
       ltac:(eassumption) e) as (n & T0 & n' & T0' & hn & hn' & en).
     inversion hn ; subst. inversion hn' ; subst.
     match goal with
@@ -647,21 +647,21 @@ Proof.
     exists n0, T1, n, T2. split. 1: exact h1'. split. 1: exact h2'. exact en.
   - (* neutral *)
     intros Γ t s n C T hC hts hn _ t' v' hs hs' h' e.
-    destruct hts as [hts _]. pose proof (whnf_refl _ _ (wnf_spine _ hs) hts). subst.
+    destruct hts as [hts _]. pose proof (whnf_refl _ _ (wnf_whne _ hs) hts). subst.
     inversion h' ; subst.
-    all: try solve [ spine_whnf_contra ].
-    all: try solve [ inversion hC ; subst ; match goal with hp : spine _ |- _ => inversion hp end ].
+    all: try solve [ whne_whnf_contra ].
+    all: try solve [ inversion hC ; subst ; match goal with hp : whne _ |- _ => inversion hp end ].
     all: try congruence.
     match goal with hr : t' ↘w _ |- _ => destruct hr as [hr _] ;
-      pose proof (whnf_refl _ _ (wnf_spine _ hs') hr) ; subst end.
+      pose proof (whnf_refl _ _ (wnf_whne _ hs') hr) ; subst end.
     do 4 eexists. split. 2: split. all: eassumption.
 Qed.
 
 (** Proposition 8.5 *)
-Theorem spine_injectivity_all Γ l T S S' :
+Theorem whne_injectivity_all Γ l T S S' :
   unit_on = false →
-  spine S →
-  spine S' →
+  whne S →
+  whne S' →
   Γ ⊢< l > S ≡ S' : T →
   rfn Γ l S T →
   Γ ⊢ S ∼ne S'.
@@ -671,13 +671,13 @@ Proof.
   assert (hS'u : Γ ⊢< l > S' ≡ u : T).
   { eapply conv_trans. 2: exact hSu. apply conv_sym. exact h. }
   destruct (algo_complete _ _ _ _ _ hS'u hu) as (v' & hv' & ev').
-  destruct ((proj1 (algo_spine_ne hon)) _ _ _ _ hv _ _ hS hS' hv' ltac:(congruence))
+  destruct ((proj1 (algo_whne_ne hon)) _ _ _ _ hv _ _ hS hS' hv' ltac:(congruence))
     as (n & T0 & n' & T0' & hn & hn' & en).
   eapply algo_ne_inj. 1,2: eassumption. 3: exact en.
   - eapply validity_conv_left. exact h.
   - eapply validity_conv_right. exact h.
 Qed.
 
-End SpineInjectivityAll.
+End WhneInjectivityAll.
 
 End Make.

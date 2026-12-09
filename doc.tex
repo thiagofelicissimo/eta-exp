@@ -115,7 +115,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\FV}{\mathrm{FV}}
 \newcommand{\vdashnf}{\vdash^{\mathsf{nf}}}
 \newcommand{\vdashne}{\vdash^{\mathsf{ne}}}
-\newcommand{\simne}{\mathrel{\sim^{\mathsf{ne}}}} % spine comparison
+\newcommand{\simne}{\mathrel{\sim^{\mathsf{ne}}}} % whne comparison
 \newcommand{\nf}[4]{#1 \vdash #2 \searrow_{\mathsf{nf}} #3 : #4}
 \newcommand{\nfw}[4]{#1 \vdash #2 \searrow_{\mathsf{nf}}^{\mathsf{w}} #3 : #4}
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
@@ -155,7 +155,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 
 \paragraph{Two notions of normalisation.}
 For a type theory with $\beta$- and $\eta$-rules, normalisation is sometimes established in a \emph{reduction-free} form: every term is convertible to an $\eta$-long $\beta$-normal form; we then say that it is \emph{reduction-free normalisable}. This is for instance what the algebraic approaches to normalisation proofs typically provide~\cite{Sterling2022}. It is a global property of the type theory, whereas our results only assume that the terms at hand are reduction-free normalisable.
-Proof assistants, however, do not compute normal forms in this way. Their conversion checkers and normalisers are \emph{algorithms} directed by types: at negative types, they $\eta$-expand the terms, and at the other types, they compute weak head normal forms, compare their head constructors, and recurse on the arguments~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}.
+Proof assistants, however, do not compute normal forms in this way. Their conversion checkers and normalisers are \emph{algorithms} directed by types: at negative types, they $\eta$-expand the terms, and at the other types, they compute weak head normal forms (whnfs), compare their head constructors, and recurse on the arguments~\cite{coquand1996algorithm,harper2005equivalence,abeldecidabilityconversiontype2018}.
 In dependent type theory, these algorithms are at the heart of type checking, since checking that a term has a given type requires deciding the conversion of types.
 Knowing that normal forms exist does not immediately tell us that such an algorithm finds them, nor even that it terminates. We call \emph{algorithmic normalisation} the property that the algorithm terminates on every well-typed term and returns its normal form: unlike reduction-free normalisation, which only asserts the existence of normal forms, it is the property that implementations rely on.
 The goal of this report is to bridge this gap, by purely syntactic means, for a dependent type theory with a hierarchy of universes, dependent function types, dependent pair types, unit types and natural numbers, assuming injectivity and non-confusion of type formers.
@@ -171,14 +171,14 @@ The type theory is parametrised by an abstract structure of universe levels, whi
 
 \paragraph{An example.}
 Leaving annotations and levels implicit, let $\Gamma := f : \Nat \to \Nat$, and consider the term $t := (\lambda g.\,g)\,f$ at the type $T := (\lambda X.\,X)\,(\Nat \to \Nat)$, where $X : \Univ{0}$.
-The algorithm first computes the weak head normal form $\Nat \to \Nat$ of $T$. Since it is a function type, the algorithm $\eta$-expands $t$, and normalises $t\,x$ at type $\Nat$, in the context $\Gamma, x : \Nat$. At $\Nat$, it computes the weak head normal form $f\,x$ of $t\,x$, which is a spine, that is, a variable applied to arguments. It then normalises this spine: the type $\Nat \to \Nat$ of $f$ is read off the context, and is already a weak head normal form, so the argument $x$ is normalised at its domain $\Nat$, to itself. The result is $\lambda x.\,f\,x$, the $\eta$-long $\beta$-normal form of $t$.
-Completeness states that this happens for every term convertible to a long normal form. In general, the weak head reductions performed by the algorithm need not terminate, and the shapes of their results are not known in advance: in this example, the proof of completeness deduces that $T$ and $t\,x$ reduce to a function type and to a spine from the conversions $T \equiv \Nat \to \Nat$ and $t\,x \equiv f\,x$, which hold because $t$ is convertible to the long normal form $\lambda x.\,f\,x$.
+The algorithm first computes the whnf $\Nat \to \Nat$ of $T$. Since it is a function type, the algorithm $\eta$-expands $t$, and normalises $t\,x$ at type $\Nat$, in the context $\Gamma, x : \Nat$. At $\Nat$, it computes the whnf $f\,x$ of $t\,x$, which is a whne, that is, a variable applied to arguments. It then normalises this whne: the type $\Nat \to \Nat$ of $f$ is read off the context, and is already a whnf, so the argument $x$ is normalised at its domain $\Nat$, to itself. The result is $\lambda x.\,f\,x$, the $\eta$-long $\beta$-normal form of $t$.
+Completeness states that this happens for every term convertible to a long normal form. In general, the weak head reductions performed by the algorithm need not terminate, and the shapes of their results are not known in advance: in this example, the proof of completeness deduces that $T$ and $t\,x$ reduce to a function type and to a whne from the conversions $T \equiv \Nat \to \Nat$ and $t\,x \equiv f\,x$, which hold because $t$ is convertible to the long normal form $\lambda x.\,f\,x$.
 
 \paragraph{Proof outline.}
-The main difficulty is completeness. Knowing only that $t$ is convertible to a long normal form $u$, we must show that weak head reduction of $t$, and of its type, terminates, with a weak head normal form whose shape matches the one of $u$, and that this property propagates to the subterms.
+The main difficulty is completeness. Knowing only that $t$ is convertible to a long normal form $u$, we must show that weak head reduction of $t$, and of its type, terminates, with a whnf whose shape matches the one of $u$, and that this property propagates to the subterms.
 The proof has two parts.
 \begin{enumerate}
-  \item Completeness follows, by induction on the long normal form $u$, from a single property of conversion, which we call the \emph{key lemma} (\cref{lem:known-head-whnf}): at a type which is not negative, a term convertible to a weak head normal form $w$ reduces by weak head reduction to a weak head normal form with the same head as $w$ and convertible arguments, which we compare with a relation of \emph{head comparison}. In particular, it extends injectivity and non-confusion from type formers to all weak head normal forms at non-negative types. Applied to the types at which terms are normalised, and to the terms normalised at $\Nat$ and at universes, it gives the weak head normal forms computed by the algorithm (\cref{sec:completeness}). Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the erasure of their annotations.
+  \item Completeness follows, by induction on the long normal form $u$, from a single property of conversion, which we call the \emph{key lemma} (\cref{lem:known-head-whnf}): at a type which is not negative, a term convertible to a whnf $w$ reduces by weak head reduction to a whnf with the same head as $w$ and convertible arguments, which we compare with a relation of \emph{head comparison}. In particular, it extends injectivity and non-confusion from type formers to all whnfs at non-negative types. Applied to the types at which terms are normalised, and to the terms normalised at $\Nat$ and at universes, it gives the whnfs computed by the algorithm (\cref{sec:completeness}). Since the algorithm is also deterministic, this shows that long normal forms are unique, up to the erasure of their annotations.
   \item The key lemma is proved with a rewriting theory of conversion. We orient conversion into a rewriting system (\cref{sec:reduction}): $\beta$-reduction, together with \emph{unrestricted}, type-directed $\eta$-expansion, which can expand introductions and the principal arguments of eliminations, thereby creating $\beta$-redexes. We show that every $\beta$-reduction $t \Reddb v$ can be factorised into weak head reduction steps $t \red_{\mathsf{w}}^* s$ followed by internal reduction steps from $s$ to $v$, which do not change the top-level structure of $s$ (\cref{sec:w}), and that weak head reduction commutes with parallel $\beta$-reduction and with the parallel $\eta$-expansions that do not expand the root, which can moreover be postponed after weak head steps (\cref{sec:known-head}); at non-negative types, all parallel $\eta$-expansions are of this kind. Since conversion is the equivalence closure of the rewriting system on well-typed terms, the key lemma follows by induction on a sequence of $\beta$-steps and $\eta$-steps. Neither confluence nor the postponement of $\eta$-expansions after arbitrary $\beta$-steps is needed.
 \end{enumerate}
 
@@ -534,11 +534,11 @@ If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$
 
 \subsection{Weak head reduction}\label{sec:whr}
 
-We call \emph{spines}, also known as \emph{weak head neutral terms}, the variables and the eliminations whose principal argument is a spine, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
+We call \emph{weak head neutral terms}, or \emph{whnes} for short, the variables and the eliminations whose principal argument is a whne, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
 \[
   S ::= x \mid \app{i}{j}{z}{A}{B}{S}{t} \mid \proj{k}{i}{j}{z}{A}{B}{S} \mid \rec{l}{z}{P}{S}{a}{x}{y}{b}
 \]
-We call \emph{weak head normal forms} the canonical types (\cref{sec:injectivity}), the introductions and the spines, that is, the terms $w$ of the following grammar, where $C$ is a canonical type, $S$ a spine, and $t$, $A$, $B$, $a$ and $b$ are arbitrary terms: \rocq{whnf}
+We call \emph{weak head normal forms}, or \emph{whnfs} for short, the canonical types (\cref{sec:injectivity}), the introductions and the whnes, that is, the terms $w$ of the following grammar, where $C$ is a canonical type, $S$ a whne, and $t$, $A$, $B$, $a$ and $b$ are arbitrary terms: \rocq{whne,whnf}
 \[
   w ::= C \mid \lam{i}{j}{x}{A}{B}{t} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \tunitl{l} \mid \zero \mid \suc\,t \mid S
 \]
@@ -577,9 +577,9 @@ We call \emph{weak head normal forms} the canonical types (\cref{sec:injectivity
   We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure, and $\red_{\mathsf{w}}^{=}$ for its reflexive closure.
 \end{definition}
 
-Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. By induction on spines, weak head normal forms have no $\red_{\mathsf{w}}$-step.
+Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. By induction on whnes, whnfs have no $\red_{\mathsf{w}}$-step.
 
-We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a weak head normal form, in which case we call $s$ a weak head normal form of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the weak head normal form of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
+We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a whnf, in which case we call $s$ a whnf of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the whnf of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
 
 Weak head reduction preserves typing. Since it ignores the annotations of the redexes it contracts, this relies on \cref{hyp:injectivity}.
 
@@ -599,11 +599,11 @@ We now define the main object of study, a type-directed normalisation algorithm 
 
 \subsection{The algorithm}\label{sec:algo-def}
 
-If the weak head normal form of the type at which a term is normalised is a dependent function type, a dependent pair type or a unit type, the algorithm $\eta$-expands the term; otherwise, it computes the weak head normal form of the term, and recursively normalises its subterms.
-The type at which a term is normalised need not be syntactically a type former, but only convertible to one, so the algorithm needs to compute the weak head normal forms of types. Each of its two judgements, for arbitrary terms and for neutral terms, therefore comes with a variant: the main judgement first computes the weak head normal form of the type, and then proceeds according to its shape; and the judgement for neutral terms, which synthesises their types, computes the weak head normal form of the synthesised type before eliminating a neutral term.
+If the whnf of the type at which a term is normalised is a dependent function type, a dependent pair type or a unit type, the algorithm $\eta$-expands the term; otherwise, it computes the whnf of the term, and recursively normalises its subterms.
+The type at which a term is normalised need not be syntactically a type former, but only convertible to one, so the algorithm needs to compute the whnfs of types. Each of its two judgements, for arbitrary terms and for neutral terms, therefore comes with a variant: the main judgement first computes the whnf of the type, and then proceeds according to its shape; and the judgement for neutral terms, which synthesises their types, computes the whnf of the synthesised type before eliminating a neutral term.
 
 \begin{definition}[Normalisation algorithm]\label{def:algorithm} \rocq{algo}
-  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the spine $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the spine $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
+  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the whne $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the whne $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
   \begin{mathpar}
     \inferrule
     {T \wnf C \\ \nfw{\Gamma}{t}{v}{C}}
@@ -660,7 +660,7 @@ The type at which a term is normalised need not be syntactically a type former, 
   Neutral terms:
   \begin{mathpar}
     \inferrule
-    {\text{$C$ is a positive canonical type or a spine} \\ t \wnf s \\ \nfne{\Gamma}{s}{n}{T}}
+    {\text{$C$ is a positive canonical type or a whne} \\ t \wnf s \\ \nfne{\Gamma}{s}{n}{T}}
     {\nfw{\Gamma}{t}{n}{C}}
     \\
     \inferrule
@@ -687,12 +687,12 @@ The type at which a term is normalised need not be syntactically a type former, 
 \end{definition}
 
 A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the algorithm on $t$ at type $T$, returning $v$.
-The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the weak head normal form $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds by cases: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the weak head normal form of $t$.
-The rule for neutral terms applies when $C$ is $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$, which is the condition of the rule from neutral to long normal forms (\cref{def:long-nf}); at $\Nat$ and at universes, it handles the terms whose weak head normal form is neutral, such as type variables.
-For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the weak head normal form of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
-Since weak head normal forms are unique, the terms $C$, $\zero$, $\suc\,m$, $s$ and the type formers in the rules are the unique weak head normal forms of $T$ and $t$, so the algorithm is deterministic (\cref{lem:algorithm-det}), and it fails or diverges exactly when no derivation exists.
+The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the whnf $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds by cases: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the whnf of $t$.
+The rule for neutral terms applies when $C$ is $\Nat$, a universe, or a whne, such as $F\,x$ with $F : \Nat \to \Univ{0}$, which is the condition of the rule from neutral to long normal forms (\cref{def:long-nf}); at $\Nat$ and at universes, it handles the terms whose whnf is neutral, such as type variables.
+For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the whnf of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
+Since whnfs are unique, the terms $C$, $\zero$, $\suc\,m$, $s$ and the type formers in the rules are the unique whnfs of $T$ and $t$, so the algorithm is deterministic (\cref{lem:algorithm-det}), and it fails or diverges exactly when no derivation exists.
 
-The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the weak head normal form of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the weak head normal form of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, so that implementations can omit these annotations (\cref{par:omit-annotations}).
+The algorithm does not normalise the annotations of abstractions, pairs, applications and projections, and it does not even read them: the annotations of the abstractions and pairs it produces are the components of the whnf of the type at which they are produced, and the annotations of the applications and projections it produces are the components of the whnf of the synthesised type of their principal argument. The levels are recovered in the same way. In the rules for applications and projections, the annotations $A'$, $x.B'$ and the levels $i'$, $j'$ of the input are ignored, so that implementations can omit these annotations (\cref{par:omit-annotations}).
 Only the motive of a recursor is read off the term, as it cannot be recovered from the type of the principal argument, which is $\Nat$; this is why the motive is a proper argument of the recursor, and not an annotation. Unlike the annotations, the motive is normalised, at the universe given by the level of the recursor. This is needed to decide conversion by comparing normal forms up to the erasure of the other annotations (\cref{sec:erasure}).
 The annotations of the abstractions, pairs, applications and projections of the long normal forms produced by the algorithm are thus arbitrary, which is why they are arbitrary in the long normal forms of \cref{def:long-nf}, whereas the arguments of type formers and the motives of recursors are normalised.
 The rules do not check that the input is well typed, and we do not assume normalisation: termination of the algorithm will be part of the completeness result.
@@ -701,7 +701,7 @@ The rules do not check that the input is well typed, and we do not assume normal
 
 The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As explained above, their annotations are arbitrary, whereas the motives of recursors are long normal forms.
 
-\begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf} \rocq{spine,pos_or_spine,nf}
+\begin{definition}[$\eta$-long $\beta$-normal forms]\label{def:long-nf} \rocq{pos_or_whne,nf}
   \emph{Long normal forms} $\Gamma \vdashnf_l v : T$ and \emph{neutral forms} $\Gamma \vdashne_l n : T$ are defined by the following rules, where $k \in \{1, 2\}$. As for typing, we omit the level when the type is a universe.
   \begin{mathpar}
     \inferrule
@@ -745,7 +745,7 @@ The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As 
     {\Gamma \vdashnf_{i \vee j} \pairt{i}{j}{x}{A}{B}{v_1}{v_2} : \Sigt{i}{j}{x}{A}{B}}
     \\
     \inferrule
-    {\Gamma \vdashne_l n : T \\ \text{$T$ is a positive canonical type or a spine}}
+    {\Gamma \vdashne_l n : T \\ \text{$T$ is a positive canonical type or a whne}}
     {\Gamma \vdashnf_l n : T}
     \and
     \inferrule
@@ -779,10 +779,10 @@ The algorithm returns $\eta$-long $\beta$-normal forms, which we now define. As 
 \end{definition}
 
 The annotations of abstractions, applications, pairs and projections are typed by ordinary typing premises.
-In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a spine, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires the key lemma (\cref{sec:key}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
-The condition does not require the arguments of a spine type to be normal: the algorithm only computes the weak head normal form of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a spine (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a weak head normal form; this is the case for the types of neutral long normal forms, as we show in \cref{lem:known-head-whnf}.
+In the rule from neutral to long normal forms, the type $T$ of the neutral form is required to be $\Nat$, a universe, or a whne, such as $F\,x$ with $F : \Nat \to \Univ{0}$. As in the rules for introductions and type formers, whose conclusions are typed by canonical types, the type is thus given a syntactic form, and the conversion rule then allows any convertible type. This syntactic condition ensures that $T$ is not negative (\cref{def:heads}), assuming \cref{hyp:injectivity}, but showing it requires the key lemma (\cref{sec:key}). Hence the neutral forms of negative type only occur as principal arguments of eliminations.
+The condition does not require the arguments of a whne type to be normal: the algorithm only computes the whnf of the type of every term it normalises, which, for a neutral form, is a positive canonical type or a whne (\cref{lem:algorithm-soundness}). On the other hand, the type of a variable is taken from the context, where it can be an arbitrary type, so a neutral form can only be returned by the algorithm at a type which has a whnf; this is the case for the types of neutral long normal forms, as we show in \cref{lem:known-head-whnf}.
 By induction on derivations, long normal forms and neutral forms are well typed, and they are stable under context conversion, with derivations of the same height. Moreover, they are not $\beta$-redexes, since a neutral form is never an introduction.
-Neutral forms are spines, and spines have no weak head reduction step (\cref{sec:whr}).
+Neutral forms are whnes, and whnes have no weak head reduction step (\cref{sec:whr}).
 For instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}A'.\,x$, where $A' := (\lambda y.\,y)\,\Nat$, are two long normal forms of type $\Pi(x : \Nat).\,\Nat$, which are convertible and only differ in their annotations, but are distinct.
 
 \begin{definition}[Reduction-free normalisation]\label{def:rfn} \rocq{rfn}
@@ -792,7 +792,7 @@ For instance, $\lambda x{:}\Nat.\,x$ and $\lambda x{:}A'.\,x$, where $A' := (\la
 Global normalisation is a property of the whole type theory, which fails for instance for type-in-type (\cref{rem:type-in-type}). None of our results assumes global normalisation. The few that need some normalisation, such as the completeness of the algorithm (\cref{thm:algorithm}), only assume that the terms at hand are reduction-free normalisable, a local form of normalisation which makes sense in any type theory.
 
 \begin{remark}[Choice of the definition]\label{rem:nf-choices}
-  Many non-equivalent definitions of long normal forms are possible, for which global normalisation would nevertheless be equivalent. For instance, we do not require the annotations of abstractions, applications, pairs and projections to be normal. Similarly, in the rule from neutral to long normal forms, we only require the type of the neutral form to be a positive canonical type or a spine, whose arguments need not be normal. Many works on reduction-free normalisation use a neutral form in this rule instead, but this would be stronger than what some reduction-based approaches give, such as the certification of conversion checkers of Lennon-Bertrand~\cite{lennonbertrand2025certify}. Moreover, with this stronger condition, the soundness of the algorithm (\cref{lem:algorithm-soundness}) would not hold without a normalisation hypothesis. For instance, with type-in-type (\cref{rem:type-in-type}), let $\Omega : \Nat$ be a closed term without normal form, which exists by Girard's paradox, and let $\Gamma := X : \Nat \to \Univ{0}, y : X\,\Omega$. The algorithm normalises $y$ to itself at type $X\,\Omega$, whose weak head normal form is the spine $X\,\Omega$, so that $y$ is a long normal form in our sense. However, $X\,\Omega$ is not convertible to a neutral form, since $\Omega$ has no normal form, so $y$ would not be a long normal form with the stronger condition.
+  Many non-equivalent definitions of long normal forms are possible, for which global normalisation would nevertheless be equivalent. For instance, we do not require the annotations of abstractions, applications, pairs and projections to be normal. Similarly, in the rule from neutral to long normal forms, we only require the type of the neutral form to be a positive canonical type or a whne, whose arguments need not be normal. Many works on reduction-free normalisation use a neutral form in this rule instead, but this would be stronger than what some reduction-based approaches give, such as the certification of conversion checkers of Lennon-Bertrand~\cite{lennonbertrand2025certify}. Moreover, with this stronger condition, the soundness of the algorithm (\cref{lem:algorithm-soundness}) would not hold without a normalisation hypothesis. For instance, with type-in-type (\cref{rem:type-in-type}), let $\Omega : \Nat$ be a closed term without normal form, which exists by Girard's paradox, and let $\Gamma := X : \Nat \to \Univ{0}, y : X\,\Omega$. The algorithm normalises $y$ to itself at type $X\,\Omega$, whose whnf is the whne $X\,\Omega$, so that $y$ is a long normal form in our sense. However, $X\,\Omega$ is not convertible to a neutral form, since $\Omega$ has no normal form, so $y$ would not be a long normal form with the stronger condition.
   Since the completeness of the algorithm (\cref{thm:algorithm}) does not assume global normalisation, we choose the weakest conditions we can, so that its local hypothesis, that a term is reduction-free normalisable, is as weak as possible, and the theorem as strong as possible.
 \end{remark}
 
@@ -846,17 +846,17 @@ Long normal forms of the same type with the same erasure are convertible. The pr
 
 \section{Completeness of the algorithm}\label{sec:completeness}
 
-In this section, we show that the algorithm is complete, and deduce its consequences. Completeness rests on a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which gives the weak head normal forms computed by the algorithm.
-We first define head comparison, the relation between weak head normal forms used in the statement of the key lemma (\cref{sec:spine-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
+In this section, we show that the algorithm is complete, and deduce its consequences. Completeness rests on a single property of conversion, the key lemma (\cref{lem:known-head-whnf}), which gives the whnfs computed by the algorithm.
+We first define head comparison, the relation between whnfs used in the statement of the key lemma (\cref{sec:whne-cmp}), and we state the key lemma (\cref{sec:key}); its proof, in \cref{sec:known-head}, rests on the rewriting theory of \cref{sec:reduction,sec:w}.
 We then show that the algorithm is sound and deterministic (\cref{sec:sound-det}) and complete (\cref{sec:whnf-types}), and deduce that long normal forms are unique up to erasure, and that conversion can be decided by comparing the erasures of normal forms (\cref{sec:consequences}).
 Besides the key lemma, the proofs of this section only use the results of \cref{sec:spec,sec:algorithm}.
 
-\subsection{Head comparison}\label{sec:spine-cmp}
+\subsection{Head comparison}\label{sec:whne-cmp}
 
-The key lemma compares weak head normal forms with relations which compare heads and principal arguments structurally, and the other immediate subterms by conversion. They are used in the proof of completeness of the algorithm (\cref{thm:algorithm}), and in \cref{sec:lazy}.
+The key lemma compares whnfs with relations which compare heads and principal arguments structurally, and the other immediate subterms by conversion. They are used in the proof of completeness of the algorithm (\cref{thm:algorithm}), and in \cref{sec:lazy}.
 
-\begin{definition}[Spine comparison and head comparison]\label{def:spine-cmp} \rocq{spine_cmp,head_cmp}
-  \emph{Spine comparison} $\Gamma \vdash S \simne S'$ and \emph{head comparison} $\Gamma \vdash w \sim w'$ are the relations defined by the following rules.
+\begin{definition}[Whne comparison and head comparison]\label{def:whne-cmp} \rocq{whne_cmp,head_cmp}
+  \emph{Whne comparison} $\Gamma \vdash S \simne S'$ and \emph{head comparison} $\Gamma \vdash w \sim w'$ are the relations defined by the following rules.
   \begin{itemize}
     \item For each typing rule of \cref{fig:typing} for a variable or an elimination, with conclusion $\Gamma \vdash_l c : T$, a rule obtained by replacing the premise $\Delta \vdash_k s : S$ for the principal argument $s$ of the elimination by $\Gamma \vdash s \simne s'$, each other premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Delta \vdash_k s \equiv s' : S$, and the conclusion by $\Gamma \vdash c \simne c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
     \item For each typing rule of \cref{fig:typing} for an introduction, with conclusion $\Gamma \vdash_l c : T$, a rule obtained by replacing each premise $\Delta \vdash_k s : S$ where $s$ is an immediate subterm of $c$ by $\Delta \vdash_k s \equiv s' : S$, and the conclusion by $\Gamma \vdash c \sim c'$, where $c'$ is obtained from $c$ by replacing each $s$ by $s'$.
@@ -891,26 +891,26 @@ For instance, the rules for variables, applications, abstractions and successors
   {\Gamma \vdash_0 t \equiv t' : \Nat}
   {\Gamma \vdash \suc\,t \sim \suc\,t'}
 \end{mathpar}
-and the rules for constructors without arguments, such as $\Gamma \vdash \zero \sim \zero$, have no premises. As for long normal forms and neutral forms (\cref{def:long-nf}), spine comparison relates spines, and head comparison relates weak head normal forms.
-Spine comparison thus relates spines with the same head variable and the same eliminations, whose principal arguments are related by spine comparison, and whose other immediate subterms are convertible; it is the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, except that it carries no type: the types at which the subterms are converted are given by the annotations. Head comparison relates spines by spine comparison, canonical types by componentwise conversion (\cref{def:canonical-conv}), and introductions with the same constructor and levels and convertible immediate subterms. In particular, if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$, since canonical types are not spines.
+and the rules for constructors without arguments, such as $\Gamma \vdash \zero \sim \zero$, have no premises. As for long normal forms and neutral forms (\cref{def:long-nf}), whne comparison relates whnes, and head comparison relates whnfs.
+Whne comparison thus relates whnes with the same head variable and the same eliminations, whose principal arguments are related by whne comparison, and whose other immediate subterms are convertible; it is the neutral comparison of Lennon-Bertrand~\cite{lennonbertrand2025certify}, except that it carries no type: the types at which the subterms are converted are given by the annotations. Head comparison relates whnes by whne comparison, canonical types by componentwise conversion (\cref{def:canonical-conv}), and introductions with the same constructor and levels and convertible immediate subterms. In particular, if $C$ and $C'$ are canonical types, then $\Gamma \vdash C \sim C'$ if and only if $\cconv{\Gamma}{C}{C'}$, since canonical types are not whnes.
 
-\begin{lemma}[Basic properties of spine and head comparison]\label{lem:spine-cmp-basic} \rocq{head_cmp_whnf,spine_cmp_per,head_cmp_per,head_cmp_refl,spine_cmp_sound}~
+\begin{lemma}[Basic properties of whne and head comparison]\label{lem:whne-cmp-basic} \rocq{head_cmp_whnf,whne_cmp_per,head_cmp_per,head_cmp_refl,whne_cmp_sound}~
   \begin{enumerate}
-    \item If $\Gamma \vdash S \simne S'$, then $S$ and $S'$ are spines. If $\Gamma \vdash w \sim w'$, then $w$ and $w'$ are weak head normal forms with the same constructor and levels, $w$ is a spine if and only if $w'$ is, and in this case $\Gamma \vdash w \simne w'$.
-    \item Spine comparison and head comparison are symmetric and transitive. If $w$ is a weak head normal form and $\Gamma \vdash_l w : T$, then $\Gamma \vdash w \sim w$.
+    \item If $\Gamma \vdash S \simne S'$, then $S$ and $S'$ are whnes. If $\Gamma \vdash w \sim w'$, then $w$ and $w'$ are whnfs with the same constructor and levels, $w$ is a whne if and only if $w'$ is, and in this case $\Gamma \vdash w \simne w'$.
+    \item Whne comparison and head comparison are symmetric and transitive. If $w$ is a whnf and $\Gamma \vdash_l w : T$, then $\Gamma \vdash w \sim w$.
     \item If $\Gamma \vdash_l S : T$ and $\Gamma \vdash S \simne S'$, then $\Gamma \vdash_l S \equiv S' : T$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  For spine comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$. For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$, using the results for spine comparison in the case of the inclusion rule. In the case of the rule for canonical types, the arguments below apply to the conversions of \cref{def:canonical-conv}. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. Reflexivity follows from the inversion of typing and the reflexivity of conversion, by induction on $w$ if it is a spine. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
+  For whne comparison, by induction on the derivation of $\Gamma \vdash S \simne S'$. For head comparison, by cases on the derivation of $\Gamma \vdash w \sim w'$, using the results for whne comparison in the case of the inclusion rule. In the case of the rule for canonical types, the arguments below apply to the conversions of \cref{def:canonical-conv}. For (2), we use the symmetry and transitivity of conversion, together with context conversion and the conversion rule to move the conversions of one derivation to the annotations of the other. Reflexivity follows from the inversion of typing and the reflexivity of conversion, by induction on $w$ if it is a whne. For (3), we use the inversion of typing (\cref{prop:metatheory}), the congruence rules of conversion and the conversion rule.
 \end{proof}
 
 \subsection{The key lemma}\label{sec:key}
 
-The algorithm computes the weak head normal forms of the terms it normalises at $\Nat$, at universes and at spines, and of the types at which it normalises terms, which are themselves terms at universes. All of them are thus terms at non-negative types. To show the completeness of the algorithm, we need weak head reduction to terminate on these terms, at weak head normal forms related to their long normal forms. The key lemma gives this for every term convertible to a weak head normal form at a non-negative type.
+The algorithm computes the whnfs of the terms it normalises at $\Nat$, at universes and at whnes, and of the types at which it normalises terms, which are themselves terms at universes. All of them are thus terms at non-negative types. To show the completeness of the algorithm, we need weak head reduction to terminate on these terms, at whnfs related to their long normal forms. The key lemma gives this for every term convertible to a whnf at a non-negative type.
 
 \begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a weak head normal form. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a whnf. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
   \[
     \begin{tikzcd}[column sep=2.2em, row sep=2.4em, ampersand replacement=\&]
       t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\mathsf{w}^*"'] \& \& w \\
@@ -919,24 +919,24 @@ The algorithm computes the weak head normal forms of the terms it normalises at 
   \]
 \end{restatable}
 
-We prove this lemma in \cref{sec:known-head}. It fails at negative types: if $f$ has a $\Pi$-type, then $f$ is convertible to $\lambda x.\,f\,x$, which is a weak head normal form, but $f$ has no $\red_{\mathsf{w}}$-step, and is not related to $\lambda x.\,f\,x$ by head comparison.
+We prove this lemma in \cref{sec:known-head}. It fails at negative types: if $f$ has a $\Pi$-type, then $f$ is convertible to $\lambda x.\,f\,x$, which is a whnf, but $f$ has no $\red_{\mathsf{w}}$-step, and is not related to $\lambda x.\,f\,x$ by head comparison.
 In particular, since universes are non-negative, if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since head comparison is componentwise conversion on canonical types.
 
-Applied to a term that is itself a weak head normal form, the key lemma gives the following injectivity property.
+Applied to a term that is itself a whnf, the key lemma gives the following injectivity property.
 
-\begin{corollary}[Injectivity of weak head normal forms]\label{cor:whnf-injectivity} \rocq{whnf_injectivity}
-  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $w$ and $w'$ are weak head normal forms with $\Gamma \vdash_l w \equiv w' : T$, then $\Gamma \vdash w \sim w'$.
+\begin{corollary}[Injectivity of whnfs]\label{cor:whnf-injectivity} \rocq{whnf_injectivity}
+  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $w$ and $w'$ are whnfs with $\Gamma \vdash_l w \equiv w' : T$, then $\Gamma \vdash w \sim w'$.
 \end{corollary}
 \begin{proof}
-  By \cref{lem:known-head-whnf}, $w \wnf s$ for some $s$ with $\Gamma \vdash s \sim w'$, and $s = w$, since weak head normal forms have no $\red_{\mathsf{w}}$-step.
+  By \cref{lem:known-head-whnf}, $w \wnf s$ for some $s$ with $\Gamma \vdash s \sim w'$, and $s = w$, since whnfs have no $\red_{\mathsf{w}}$-step.
 \end{proof}
 
-\Cref{hyp:injectivity} states this property for canonical types only. The key lemma thus extends injectivity and non-confusion from type formers to all the weak head normal forms at non-negative types: canonical types, introductions, and spines, for which it compares the heads and the eliminations.
-In particular, since universes are non-negative, a spine is not convertible to a canonical type, which is not a spine (\cref{lem:spine-cmp-basic}(1)). Hence the types convertible to a positive canonical type or to a spine, such as the types of the neutral long normal forms (\cref{def:long-nf}), are non-negative. \rocq{spine_canonical_conv,pos_or_spine_nonneg}
+\Cref{hyp:injectivity} states this property for canonical types only. The key lemma thus extends injectivity and non-confusion from type formers to all the whnfs at non-negative types: canonical types, introductions, and whnes, for which it compares the heads and the eliminations.
+In particular, since universes are non-negative, a whne is not convertible to a canonical type, which is not a whne (\cref{lem:whne-cmp-basic}(1)). Hence the types convertible to a positive canonical type or to a whne, such as the types of the neutral long normal forms (\cref{def:long-nf}), are non-negative. \rocq{whne_canonical_conv,pos_or_whne_nonneg}
 
 \subsection{Soundness and determinism}\label{sec:sound-det}
 
-We first show that, on well-typed inputs, the algorithm only returns long normal forms convertible to its input. In particular, the algorithm returns a neutral form at the weak head normal form of its type, which is a positive canonical type or a spine, as required by the rule from neutral to long normal forms.
+We first show that, on well-typed inputs, the algorithm only returns long normal forms convertible to its input. In particular, the algorithm returns a neutral form at the whnf of its type, which is a positive canonical type or a whne, as required by the rule from neutral to long normal forms.
 
 \begin{lemma}[Soundness of the algorithm]\label{lem:algorithm-soundness} \rocq{algo_sound_gen,algo_sound}
   Assume \cref{hyp:injectivity}.
@@ -955,7 +955,7 @@ We first show that, on well-typed inputs, the algorithm only returns long normal
     \item Rules for $\Sigma$ and $\Unit$. Similarly, by the $\eta$-rules.
     \item Rules for $\Nat$. Then $t \red_{\mathsf{w}}^* \zero$, or $t \red_{\mathsf{w}}^* \suc\,m$ with $\Gamma \vdash_0 m : \Nat$ by inversion, and we conclude by the induction hypothesis in the second case.
     \item Rules for universes. For instance, if $t \wnf \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash_l t \equiv \Pit{i}{j}{x}{A}{B} : \Univ{k}$, where $C = \Univ{k}$, so by inversion and uniqueness of types, $k = i \vee j$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$. By the induction hypothesis, $v_A$ and $v_B$ are long normal forms convertible to $A$ and $B$, the latter in $\Gamma, x :_i v_A$ by context conversion, and we conclude by the congruence rule for $\Pi$. The other type formers are similar, using \cref{hyp:injectivity} for $\Univ{k'}$ and $\Unitl{k'}$, whose types $\Univ{k'^+}$ and $\Univ{k'}$ must be convertible to $\Univ{k}$, so that $k = k'^+$ and $k = k'$, respectively.
-    \item Rule for neutral terms. Then $t \wnf s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. By the premise of the rule, $C$ is a positive canonical type or a spine. Hence $\Gamma \vdashnf_l n : C$.
+    \item Rule for neutral terms. Then $t \wnf s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. By the premise of the rule, $C$ is a positive canonical type or a whne. Hence $\Gamma \vdashnf_l n : C$.
     \item Rule for variables. Immediate.
     \item Rule for applications. Then $m = \app{i'}{j'}{x}{A'}{B'}{m_1}{q}$, and by inversion, $l = j'$, $\Gamma \vdash_{i' \vee j'} m_1 : \Pit{i'}{j'}{x}{A'}{B'}$, $\Gamma \vdash_{i'} q : A'$ and $\Gamma \vdash T_0 \equiv B'[q/x] : \Univ{l}$. By the induction hypothesis, $n_1$ is a neutral form of type $\Pit{i}{j}{x}{A}{B}$ convertible to $m_1$, so $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, and by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By the induction hypothesis for $q$ at type $A$, $v$ is a long normal form of type $A$ convertible to $q$. Hence $\app{i}{j}{x}{A}{B}{n_1}{v}$ is a neutral form of type $B[v/x]$, which is convertible to $B[q/x]$, and it is convertible to $m$ by the congruence rule.
     \item Rules for projections and recursors. Similar; for recursors, the induction hypothesis gives that the motive $V$ is a long normal form convertible to $P$. \qedhere
@@ -971,12 +971,12 @@ We first show that, on well-typed inputs, the algorithm only returns long normal
   \end{enumerate}
 \end{lemma}
 \begin{proof}
-  We use that weak head normal forms are unique.
+  We use that whnfs are unique.
   We proceed by simultaneous induction on the first derivations, inverting the second ones.
-  For (1), the weak head normal forms $C$ and $C'$ of $T$ given by the two derivations are equal, and we conclude by (2).
-  For (2), the rule is determined by the shape of $C$, except at $\Nat$ and at universes, where it is determined by the weak head normal form of $t$, which is unique: it is $\zero$, a successor, a type former, or, for the rule for neutral terms, a spine. The rule for neutral terms does not apply at $\Pi$-types, $\Sigma$-types and $\Unit$, which are neither positive canonical types nor spines. In each case, we conclude by the induction hypotheses.
-  For (3), the rule is determined by the constructor of $m$. For a variable, the type is the one declared in $\Gamma$. For an elimination, (4) shows that the two derivations for the principal argument give the same neutral form and the same weak head normal form of its synthesised type, which determines the annotations and the type of the result, and we conclude by the induction hypotheses for the other arguments.
-  For (4), (3) gives the same neutral form and the same synthesised type $T = T'$, whose weak head normal forms $C$ and $C'$ are equal.
+  For (1), the whnfs $C$ and $C'$ of $T$ given by the two derivations are equal, and we conclude by (2).
+  For (2), the rule is determined by the shape of $C$, except at $\Nat$ and at universes, where it is determined by the whnf of $t$, which is unique: it is $\zero$, a successor, a type former, or, for the rule for neutral terms, a whne. The rule for neutral terms does not apply at $\Pi$-types, $\Sigma$-types and $\Unit$, which are neither positive canonical types nor whnes. In each case, we conclude by the induction hypotheses.
+  For (3), the rule is determined by the constructor of $m$. For a variable, the type is the one declared in $\Gamma$. For an elimination, (4) shows that the two derivations for the principal argument give the same neutral form and the same whnf of its synthesised type, which determines the annotations and the type of the result, and we conclude by the induction hypotheses for the other arguments.
+  For (4), (3) gives the same neutral form and the same synthesised type $T = T'$, whose whnfs $C$ and $C'$ are equal.
 \end{proof}
 
 \subsection{Completeness}\label{sec:whnf-types}
@@ -998,7 +998,7 @@ In other words, the algorithm terminates on every reduction-free normalisable te
 
   (Q) By cases on the last rule of the derivation of $\Gamma \vdashne_l n : T_0$.
   \begin{itemize}
-    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $m = x$, by definition of spine comparison. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
+    \item Case $n = x$ with $(x :_l A) \in \Gamma$. Then $m = x$, by definition of whne comparison. We conclude with the variable rule, since $\Gamma \vdash A \equiv T : \Univ{l}$ by uniqueness of types.
     \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash m \simne n$, we have $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $A_m$ and $B_m$ convertible to $A_0$ and $B_0$, $\Gamma \vdash m_1 \simne n_1$ and $\Gamma \vdash_i q \equiv v_1 : A_m$. By inversion of the typing of $m$, $\Gamma \vdash_{i \vee j} m_1 : \Pit{i}{j}{x}{A_m}{B_m}$.
     By (Q) for $n_1$, $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $|n_1''| = |n_1|$ and $\Gamma \vdash T_1 \equiv \Pit{i}{j}{x}{A_m}{B_m} : \Univ{i \vee j}$. By \cref{lem:known-head-whnf}, $T_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_m$ and $B_m$, so $\nfnew{\Gamma}{m_1}{n_1''}{\Pit{i}{j}{x}{A}{B}}$.
     Moreover, $\Gamma \vdash_i q \equiv v_1 : A$ by the conversion rule, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $|v_1''| = |v_1|$.
@@ -1015,11 +1015,11 @@ In other words, the algorithm terminates on every reduction-free normalisable te
     \item Case $u = \zero$. By \cref{lem:known-head-whnf}, $T \wnf \Nat$, and, applied at type $\Nat$, which is non-negative, $t \wnf s$ with $\Gamma \vdash s \sim \zero$, that is, $s = \zero$. We conclude with the rule for $\zero$.
     \item Case $u = \suc\,u_1$. As in the previous case, $T \wnf \Nat$, and $t \wnf s$ with $\Gamma \vdash s \sim \suc\,u_1$, that is, $s = \suc\,s_1$ with $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $|v_1''| = |u_1|$, and we conclude with the rule for successors.
     \item Case of a type former, for instance $u = \Pit{i}{j}{x}{A_0}{B_0}$ with $\Gamma \vdashnf A_0 : \Univ{i}$ and $\Gamma, x :_i A_0 \vdashnf B_0 : \Univ{j}$, at type $T_0 = \Univ{k}$. By \cref{lem:known-head-whnf}, applied to $T$ and to $t$, $T \wnf \Univ{k}$ and $t \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By (P) for $A_0$ and $B_0$, the latter in the context $\Gamma, x :_i A$, $\nf{\Gamma}{A}{v_A}{\Univ{i}}$ and $\nf{\Gamma, x :_i A}{B}{v_B}{\Univ{j}}$ with $|v_A| = |A_0|$ and $|v_B| = |B_0|$, and we conclude with the corresponding rule. The other type formers are similar.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a spine. By \cref{lem:known-head-whnf}, $T \wnf C$ with $\Gamma \vdash C \sim T_0$, so that $C$ is $T_0$ if $T_0$ is a positive canonical type, and a spine otherwise, by \cref{lem:spine-cmp-basic}(1). Moreover, $T$ is non-negative, by the remarks following \cref{cor:whnf-injectivity}, and $n$ is a spine, so by \cref{lem:known-head-whnf}, $t \wnf s$ with $\Gamma \vdash s \sim n$, so that $s$ is a spine and $\Gamma \vdash s \simne n$, by \cref{lem:spine-cmp-basic}(1). By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $|n''| = |n|$, and we conclude with the rule for neutral terms. \qedhere
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a whne. By \cref{lem:known-head-whnf}, $T \wnf C$ with $\Gamma \vdash C \sim T_0$, so that $C$ is $T_0$ if $T_0$ is a positive canonical type, and a whne otherwise, by \cref{lem:whne-cmp-basic}(1). Moreover, $T$ is non-negative, by the remarks following \cref{cor:whnf-injectivity}, and $n$ is a whne, so by \cref{lem:known-head-whnf}, $t \wnf s$ with $\Gamma \vdash s \sim n$, so that $s$ is a whne and $\Gamma \vdash s \simne n$, by \cref{lem:whne-cmp-basic}(1). By (Q) for $n$, $\nfne{\Gamma}{s}{n''}{T'}$ with $|n''| = |n|$, and we conclude with the rule for neutral terms. \qedhere
   \end{itemize}
 \end{proof}
 
-The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the weak head normal forms of types, and not from the given long normal form, whose annotations are arbitrary.
+The result cannot be stated on the nose: the annotations of the abstractions, pairs, applications and projections returned by the algorithm come from the whnfs of types, and not from the given long normal form, whose annotations are arbitrary.
 
 \begin{remark}[Type-in-type]\label{rem:type-in-type} \rocq{DTTTypeInType}
   Since \cref{thm:algorithm} holds for an abstract level structure, it applies in particular to type-in-type (\cref{rem:levels}), whose single universe contains itself. In this system, normalisation fails: by Girard's paradox, some well-typed terms have no normal form. However, Carneiro, Coquand, Frabetti Mathieu, Lennon-Bertrand, Melliès and Weirich~\cite{carneiro2026inversion} prove injectivity and non-confusion of type formers without relying on normalisation, for type theories with type-in-type and $\eta$-laws, including dependent pair types, a unit type and natural numbers, which justifies \cref{hyp:injectivity} for the instance of our system with type-in-type.
@@ -1055,7 +1055,7 @@ Under global normalisation, the algorithm thus allows deciding conversion global
 Neither the algorithm nor weak head reduction reads the type and level annotations of abstractions, applications, pairs and projections (\cref{sec:algo-def}). In a practical implementation, these annotations can thus be omitted from the representation of terms altogether, and, by \cref{cor:decide-conversion}, conversion is then decided by comparing normal forms without annotations. The annotations are needed to state the typing rules and to prove the correctness of the algorithm, but not to run it.
 
 \paragraph{Comparing terms directly.}
-Instead of normalising $t$ and $t'$ separately and comparing the results, an implementation can compare the two terms at their type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the weak head normal forms of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
+Instead of normalising $t$ and $t'$ separately and comparing the results, an implementation can compare the two terms at their type, in the style of the conversion checking algorithms of Coquand~\cite{coquand1996algorithm}, Harper and Pfenning~\cite{harper2005equivalence}, and Abel, Öhman and Vezzosi~\cite{abeldecidabilityconversiontype2018}: at a negative type, it $\eta$-expands both terms, and at the other types, it computes the whnfs of both terms, compares their heads, and recursively compares their subterms. Such an algorithm fails as soon as it finds diverging heads, without computing the normal forms of the two terms fully. We discuss in \cref{sec:lazy} how our results provide the properties needed to certify such algorithms.
 
 \section{Reduction}\label{sec:reduction}
 
@@ -1356,12 +1356,12 @@ Each rule of $\mathrel{\Red_\iota}$ has a source and a target with the same top-
 \begin{lemma}[Basic properties of $\mathrel{\Red_\iota}$]\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_whnf,pred_iota_star_whnf}~
   \begin{enumerate}
     \item ${\mathrel{\Red_\iota}} \subseteq {\Redb}$.
-    \item If $s \mathrel{\Red_\iota} u$ and $u$ is a weak head normal form, then $s$ is a weak head normal form with the same top-level constructor and the same levels, and $s$ is a spine if $u$ is.
+    \item If $s \mathrel{\Red_\iota} u$ and $u$ is a whnf, then $s$ is a whnf with the same top-level constructor and the same levels, and $s$ is a whne if $u$ is.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
   (1) By induction on the derivation: each rule of $\mathrel{\Red_\iota}$ is a compatibility rule of $\Redb$, in which the premise for the principal argument of an elimination is given by the induction hypothesis.
-  (2) Each rule has a source and a target with the same constructor and levels, which gives the result when $u$ is a canonical type or an introduction. When $u$ is a spine, we proceed by induction on $u$: the rule is the one of its constructor, and its premise for the principal argument gives the induction hypothesis.
+  (2) Each rule has a source and a target with the same constructor and levels, which gives the result when $u$ is a canonical type or an introduction. When $u$ is a whne, we proceed by induction on $u$: the rule is the one of its constructor, and its premise for the principal argument gives the induction hypothesis.
 \end{proof}
 
 \subsection{Factorisation}
@@ -1466,23 +1466,23 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
 
 \section{Proof of the key lemma}\label{sec:known-head}
 
-We now prove the key lemma (\cref{lem:known-head-whnf}): a term convertible to a weak head normal form $w$, at a non-negative type, reduces by weak head reduction to a weak head normal form related to $w$ by head comparison (\cref{def:spine-cmp}).
-By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a weak head normal form related to $w$ by head comparison. Given a step between $a$ and $t$, we \emph{transport} a weak head normal form reached from $a$ to one reached from $t$, related to it by head comparison. The step is \emph{forward} if it goes from $a$ to $t$, in the direction of the transport, and \emph{backward} if it goes from $t$ to $a$. We transport across backward $\beta$-steps by weak head factorisation (\cref{sec:w-fact-whnf}), across forward $\beta$-steps by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across forward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across backward $\eta$-steps by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
+We now prove the key lemma (\cref{lem:known-head-whnf}): a term convertible to a whnf $w$, at a non-negative type, reduces by weak head reduction to a whnf related to $w$ by head comparison (\cref{def:whne-cmp}).
+By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a whnf related to $w$ by head comparison. Given a step between $a$ and $t$, we \emph{transport} a whnf reached from $a$ to one reached from $t$, related to it by head comparison. The step is \emph{forward} if it goes from $a$ to $t$, in the direction of the transport, and \emph{backward} if it goes from $t$ to $a$. We transport across backward $\beta$-steps by weak head factorisation (\cref{sec:w-fact-whnf}), across forward $\beta$-steps by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across forward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across backward $\eta$-steps by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
 These are the commutation and postponement properties used in proofs of confluence and of $\eta$-postponement, but for weak head reduction instead of $\beta$-reduction. This makes them much simpler: a weak head step contracts a single redex, which is not below a binder, so no complete developments are needed.
 
 \subsection{Transport across backward $\beta$-steps}\label{sec:w-fact-whnf}
 
-Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$-reduction after its weak head steps, and does not involve typing. The key lemma needs it in a typed form, which relates the weak head normal forms it produces by head comparison. We first compare weak head normal forms with their $\beta$-reducts.
+Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$-reduction after its weak head steps, and does not involve typing. The key lemma needs it in a typed form, which relates the whnfs it produces by head comparison. We first compare whnfs with their $\beta$-reducts.
 
 \begin{lemma}[Head comparison of $\beta$-reducts]\label{lem:head-cmp-pbeta} \rocq{pbeta_head_cmp,pbeta_star_head_cmp}
-  Assume \cref{hyp:injectivity}. If $w$ is a weak head normal form, $\Gamma \vdash_l w : T$ and $w \Reddb w'$, then $\Gamma \vdash w \sim w'$.
+  Assume \cref{hyp:injectivity}. If $w$ is a whnf, $\Gamma \vdash_l w : T$ and $w \Reddb w'$, then $\Gamma \vdash w \sim w'$.
 \end{lemma}
 \begin{proof}
-  Consider first a single step $w \Redb w'$. It is given by a compatibility rule, since, by induction on spines, the principal argument of an elimination in a weak head normal form is never an introduction, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms. In general, we proceed by induction on the number of steps: after a step, $w'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and it is well typed by \cref{lem:pbeta-sr}, so we conclude by transitivity (\cref{lem:spine-cmp-basic}(2)).
+  Consider first a single step $w \Redb w'$. It is given by a compatibility rule, since, by induction on whnes, the principal argument of an elimination in a whnf is never an introduction, so $w'$ has the same constructor and levels as $w$. We conclude by induction on $w$ for the principal argument of an elimination, which is well typed by inversion of typing, and by \cref{lem:pbeta-sr} for the other immediate subterms. In general, we proceed by induction on the number of steps: after a step, $w'$ is a whnf by \cref{lem:whne-cmp-basic}(1), and it is well typed by \cref{lem:pbeta-sr}, so we conclude by transitivity (\cref{lem:whne-cmp-basic}(2)).
 \end{proof}
 
 \begin{lemma}[Transport across backward $\beta$-steps]\label{lem:w-fact-whnf} \rocq{w_factorisation_whnf}
-  Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
+  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l t : T$, $t \Redb a$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       t \arrow[r, Rightarrow, "\beta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
@@ -1491,7 +1491,7 @@ Weak head factorisation (\cref{sec:w}) postpones the internal steps of a $\beta$
   \]
 \end{lemma}
 \begin{proof}
-  Since ${\red_{\mathsf{w}}} \subseteq {\Redb}$, we have $t \Reddb s$. By \cref{prop:w-factorisation}, $t \red_{\mathsf{w}}^* s' \mathrel{\Red_\iota^*} s$ for some $s'$. By \cref{lem:iota-basic}, applied to each step, $s'$ is a weak head normal form and $s' \Reddb s$. Since $s'$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, we conclude by \cref{lem:head-cmp-pbeta}.
+  Since ${\red_{\mathsf{w}}} \subseteq {\Redb}$, we have $t \Reddb s$. By \cref{prop:w-factorisation}, $t \red_{\mathsf{w}}^* s' \mathrel{\Red_\iota^*} s$ for some $s'$. By \cref{lem:iota-basic}, applied to each step, $s'$ is a whnf and $s' \Reddb s$. Since $s'$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, we conclude by \cref{lem:head-cmp-pbeta}.
 \end{proof}
 
 \subsection{Transport across forward $\beta$-steps}\label{sec:w-beta}
@@ -1518,7 +1518,7 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
 \end{proof}
 
 \begin{lemma}[Transport across forward $\beta$-steps]\label{lem:w-pbeta-whnf} \rocq{w_pbeta_whnf}
-  Assume \cref{hyp:injectivity}, and let $s$ be a weak head normal form. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
+  Assume \cref{hyp:injectivity}, and let $s$ be a whnf. If $\Gamma \vdash_l a : T$, $a \Redb t$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       a \arrow[r, Rightarrow, "\beta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
@@ -1527,7 +1527,7 @@ Weak head reduction commutes with parallel $\beta$-reduction. The proof is the s
   \]
 \end{lemma}
 \begin{proof}
-  By \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s$, we have $t \red_{\mathsf{w}}^* s'$ and $s \Redb s'$ for some $s'$. Since $s$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, $\Gamma \vdash s \sim s'$ by \cref{lem:head-cmp-pbeta}, so that $s'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1).
+  By \cref{lem:w-pbeta}, applied to each step of $a \red_{\mathsf{w}}^* s$, we have $t \red_{\mathsf{w}}^* s'$ and $s \Redb s'$ for some $s'$. Since $s$ has type $T$ in $\Gamma$, by \cref{lem:w-sr}, $\Gamma \vdash s \sim s'$ by \cref{lem:head-cmp-pbeta}, so that $s'$ is a whnf by \cref{lem:whne-cmp-basic}(1).
 \end{proof}
 
 \subsection{Transport across forward $\eta$-steps}\label{sec:w-eta}
@@ -1587,23 +1587,23 @@ Weak head reduction commutes with the steps of $\Rede$ that are not expansions a
   \Cref{lem:peta-w} uses \cref{hyp:injectivity}, through \cref{lem:w-etas}, to know that the expansions of the principal argument of an elimination are along canonical types of the type former of this elimination, and it fails without it. Leaving annotations and levels implicit, consider an extension of the type theory in which $\Pi(x : A).\,A \equiv \Unit$ for some type $A$, so that $\Pi(x : A).\,A$ is negative with canonical form $\Unit$, and let $\Gamma := y : A$. Then $\Gamma \vdash \lambda x.\,x \Rede \tunit : \Pi(x : A).\,A$ by the expansion rule along $\Unit$, so $\Gamma \vdash (\lambda x.\,x)\,y \Redec \tunit\,y : A$ by the compatibility rule for applications. Now $(\lambda x.\,x)\,y \red_{\mathsf{w}} y$, but $\tunit\,y$ has no $\red_{\mathsf{w}}$-step, and $\Gamma \vdash y \Rede \tunit\,y : A$ does not hold: by \cref{lem:peta-inversion}, the $\Rede$-reducts of $y$ are $y$ and its expansions, which are abstractions, pairs or $\tunit$, but never applications.
 \end{remark}
 
-To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a weak head normal form related to $s$ by head comparison, which is the purpose of the next lemma.
+To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a whnf related to $s$ by head comparison, which is the purpose of the next lemma.
 
-\begin{lemma}[Expansions of weak head normal forms]\label{lem:spine-expansions} \rocq{peta_whnf_expansions,peta_head_cmp_l,spine_expansions}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
+\begin{lemma}[Expansions of whnfs]\label{lem:whne-expansions} \rocq{peta_whnf_expansions,peta_head_cmp_l,whne_expansions}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
 \end{lemma}
 \begin{proof}
-  Assuming \cref{hyp:injectivity}, a weak head normal form at a non-negative type is a canonical type, $\zero$, a successor or a spine, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. Moreover, since $T$ is not negative, the step $\Gamma \vdash_l s \Rede c : T$ is an inner step, by \cref{lem:peta-inversion}.
-  If $s$ is a canonical type, $\zero$ or a successor, then $c$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), or by conversion for the annotations, at the premises of $s$. Hence $\Gamma \vdash s \sim c$, so that $c$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := c$.
-  If $s$ is a spine, we show more generally the following claim, at any type, since the principal arguments of a spine can have negative types and be expanded at the root.
+  Assuming \cref{hyp:injectivity}, a whnf at a non-negative type is a canonical type, $\zero$, a successor or a whne, since abstractions, pairs and $\tunitl{l}$ have negative types, by inversion of typing. Moreover, since $T$ is not negative, the step $\Gamma \vdash_l s \Rede c : T$ is an inner step, by \cref{lem:peta-inversion}.
+  If $s$ is a canonical type, $\zero$ or a successor, then $c$ has the same constructor and levels as $s$, and its immediate subterms are related to the ones of $s$ by $\Rede$, hence by conversion (\cref{lem:peta-basic}(2)), or by conversion for the annotations, at the premises of $s$. Hence $\Gamma \vdash s \sim c$, so that $c$ is a whnf by \cref{lem:whne-cmp-basic}(1), and we take $s' := c$.
+  If $s$ is a whne, we show more generally the following claim, at any type, since the principal arguments of a whne can have negative types and be expanded at the root.
   \begin{quote}
-    \emph{Claim.} If $S$ is a spine and $\Gamma \vdash_k S \Redec c : U$, then $c \red_{\mathsf{w}}^* S'$ for a spine $S'$ with $\Gamma \vdash S \simne S'$.
+    \emph{Claim.} If $S$ is a whne and $\Gamma \vdash_k S \Redec c : U$, then $c \red_{\mathsf{w}}^* S'$ for a whne $S'$ with $\Gamma \vdash S \simne S'$.
   \end{quote}
-  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a spine $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for a spine $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a spine with $\Gamma \vdash S \simne S'$.
+  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a whne $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for a whne $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, which is a whne with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
 \begin{lemma}[Transport across forward $\eta$-steps]\label{lem:w-eta-comm} \rocq{peta_w_star,w_eta_comm}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s \sim s'$.
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l a \Rede t : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s \sim s'$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}^*"'] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
@@ -1616,11 +1616,11 @@ To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T
   \[
     \begin{tikzcd}[column sep=4.5em, row sep=2.6em]
       a \arrow[r, Rightarrow, "\eta"] \arrow[d, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:peta-w}}"] & t \arrow[d, dashed, "\mathsf{w}^*"] \\
-      s \arrow[r, Rightarrow, dashed, "\eta"] \arrow[dr, dashed, no head, "\sim"', sloped] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:spine-expansions}}"{xshift=12pt, yshift=6pt}] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
+      s \arrow[r, Rightarrow, dashed, "\eta"] \arrow[dr, dashed, no head, "\sim"', sloped] \arrow[dr, phantom, "\text{\scriptsize\labelcref{lem:whne-expansions}}"{xshift=12pt, yshift=6pt}] & c \arrow[d, dashed, "\mathsf{w}^*"] \\
       & s'
     \end{tikzcd}
   \]
-  By \cref{lem:peta-w}, applied to each step of $a \red_{\mathsf{w}}^* s$, which is an inner step since $T$ is not negative (\cref{lem:peta-inversion}), $t \red_{\mathsf{w}}^* c$ and $\Gamma \vdash_l s \Rede c : T$ for some $c$. We conclude by \cref{lem:spine-expansions}.
+  By \cref{lem:peta-w}, applied to each step of $a \red_{\mathsf{w}}^* s$, which is an inner step since $T$ is not negative (\cref{lem:peta-inversion}), $t \red_{\mathsf{w}}^* c$ and $\Gamma \vdash_l s \Rede c : T$ for some $c$. We conclude by \cref{lem:whne-expansions}.
 \end{proof}
 
 Like the key lemma, this fails at negative types.
@@ -1651,19 +1651,19 @@ We transport across backward $\eta$-steps by postponing parallel $\eta$-expansio
   \end{itemize}
 \end{proof}
 
-Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a weak head normal form, we apply \cref{lem:w-peta} to each step of this reduction, which gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$. Unlike \cref{lem:peta-w}, \cref{lem:w-peta} applies to all the steps of $\Rede$, so the type does not matter here. It then remains to relate $t'$ to $s$ by head comparison, which is the purpose of the next lemma.
+Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:w-peta} to each step of this reduction, which gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$. Unlike \cref{lem:peta-w}, \cref{lem:w-peta} applies to all the steps of $\Rede$, so the type does not matter here. It then remains to relate $t'$ to $s$ by head comparison, which is the purpose of the next lemma.
 
-\begin{lemma}[Expansions to weak head normal forms]\label{lem:head-cmp-peta} \rocq{peta_whnf_head_cmp,peta_head_cmp_r,peta_spine_cmp}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l t \Rede s : T$, then $\Gamma \vdash t \sim s$.
+\begin{lemma}[Expansions to whnfs]\label{lem:head-cmp-peta} \rocq{peta_whnf_head_cmp,peta_head_cmp_r,peta_whne_cmp}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l t \Rede s : T$, then $\Gamma \vdash t \sim s$.
 \end{lemma}
 \begin{proof}
-  As in the proof of \cref{lem:spine-expansions}, $s$ is a canonical type, $\zero$, a successor or a spine, and the step is an inner step.
+  As in the proof of \cref{lem:whne-expansions}, $s$ is a canonical type, $\zero$, a successor or a whne, and the step is an inner step.
   If $s$ is a canonical type, $\zero$ or a successor, then $t$ has the same constructor and levels as $s$, and its immediate subterms are convertible to the ones of $s$, at the premises of $t$, so that $\Gamma \vdash t \sim s$.
-  If $s$ is a spine, we show more generally, at any type, that if $S$ is a spine and $\Gamma \vdash_k v \Rede S : U$, then $\Gamma \vdash v \simne S$, by induction on $S$. Since $S$ is not an introduction, the step is an inner step, by \cref{lem:peta-inversion}, even if $U$ is negative. So $v$ is built with the same constructor and levels as $S$, its principal argument is related to the one of $S$ by $\Rede$, hence by spine comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $S$, by \cref{lem:peta-basic}(2).
+  If $s$ is a whne, we show more generally, at any type, that if $S$ is a whne and $\Gamma \vdash_k v \Rede S : U$, then $\Gamma \vdash v \simne S$, by induction on $S$. Since $S$ is not an introduction, the step is an inner step, by \cref{lem:peta-inversion}, even if $U$ is negative. So $v$ is built with the same constructor and levels as $S$, its principal argument is related to the one of $S$ by $\Rede$, hence by whne comparison by the induction hypothesis, and its other immediate subterms are convertible to the ones of $S$, by \cref{lem:peta-basic}(2).
 \end{proof}
 
 \begin{lemma}[Transport across backward $\eta$-steps]\label{lem:w-eta-post} \rocq{w_peta_star,w_eta_post}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a weak head normal form. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some weak head normal form $s'$ with $\Gamma \vdash s' \sim s$.
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l t \Rede a : T$ and $a \red_{\mathsf{w}}^* s$, then $t \red_{\mathsf{w}}^* s'$ for some whnf $s'$ with $\Gamma \vdash s' \sim s$.
   \[
     \begin{tikzcd}[column sep=3em, row sep=2.6em]
       t \arrow[r, Rightarrow, "\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] & a \arrow[d, "\mathsf{w}^*"] \\
@@ -1679,21 +1679,21 @@ Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-nega
       t' \arrow[r, Rightarrow, dashed, "\eta"] \arrow[r, dashed, no head, bend right=35, "\sim"', "\text{\scriptsize\labelcref{lem:head-cmp-peta}}"{below=7pt}] & s
     \end{tikzcd}
   \]
-  By \cref{lem:w-peta}, applied to each step of $a \red_{\mathsf{w}}^* s$, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a weak head normal form by \cref{lem:spine-cmp-basic}(1), and we take $s' := t'$.
+  By \cref{lem:w-peta}, applied to each step of $a \red_{\mathsf{w}}^* s$, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, so that $t'$ is a whnf by \cref{lem:whne-cmp-basic}(1), and we take $s' := t'$.
 \end{proof}
 
 Like the key lemma, this fails at negative types.
 
-\subsection{Terms convertible to a weak head normal form}
+\subsection{Terms convertible to a whnf}
 
 We can now prove the key lemma, which we recall.
 
 \lemknownhead*
 \begin{proof}
-  Since weak head normal forms have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some weak head normal form $s$ with $\Gamma \vdash s \sim w$.
+  Since whnfs have no $\red_{\mathsf{w}}$-step (\cref{sec:whr}), it suffices to show that $t \red_{\mathsf{w}}^* s$ for some whnf $s$ with $\Gamma \vdash s \sim w$.
   By \cref{lem:conv-red}, $\Gamma \vdash_l t \convr w : T$, that is, $w$ and $t$ are related by a finite sequence of steps $\Gamma \vdash_l a \Redb b : T$ and $\Gamma \vdash_l a \Rede b : T$ between terms of type $T$ in $\Gamma$, each of them forward, in the direction from $w$ to $t$, or backward. We proceed by induction on the length $n$ of this sequence, generalising over $t$.
-  If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:spine-cmp-basic}(2).
-  Otherwise, its last step relates a term $a$ to $t$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a weak head normal form $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:spine-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
+  If the sequence is empty, then $t = w$, and we take $s := w$, by \cref{lem:whne-cmp-basic}(2).
+  Otherwise, its last step relates a term $a$ to $t$, and the induction hypothesis gives $a \red_{\mathsf{w}}^* s_a$ for a whnf $s_a$ with $\Gamma \vdash s_a \sim w$, of type $T$ in $\Gamma$ by \cref{lem:pbeta-sr}. By \cref{lem:whne-cmp-basic}(2), it suffices to find $s$ with $\Gamma \vdash s \sim s_a$, that is, to fill the square on the left of the following diagram:
   \[
     \begin{tikzcd}[column sep=8em, row sep=3.6em]
       t \arrow[r, Leftrightarrow, "\beta\eta"] \arrow[d, dashed, "\mathsf{w}^*"'] \arrow[dr, phantom, "\text{\scriptsize\shortstack{one of the four\\cases below}}"] & a \arrow[r, Leftrightarrow, "(\beta\eta)^{n-1}"] \arrow[d, "\mathsf{w}^*"'] \arrow[r, phantom, "\text{\scriptsize\shortstack{induction\\hypothesis}}"{yshift=-15pt, xshift=-20pt}] & w \\
@@ -1727,16 +1727,16 @@ We can now prove the key lemma, which we recall.
 
 \section{From algorithmic normalisation to lazy conversion checking}\label{sec:lazy}
 
-Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute weak head normal forms, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way, so that they fail as soon as they find two different heads, without normalising the terms fully. Certifying such a checker means showing its \emph{positive soundness} (if it answers that two terms are convertible, they are), its \emph{negative soundness} (if it answers that they are not, they are not) and its \emph{termination}, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}. In this section, we discuss which of these properties follow from our results, for three kinds of checkers, which we describe in the subsections below. The results stated as lemmas, propositions and theorems are formalised; we do not formalise the checkers themselves, and only sketch the arguments about them, which follow the proofs of \cref{sec:completeness}.
+Proof assistants do not decide conversion as in \cref{cor:decide-conversion}, by normalising the two terms and comparing the results. Their conversion checkers compare the two terms \emph{lazily}: they compute whnfs, compare their heads, and recursively compare their subterms, $\eta$-expanding terms along the way, so that they fail as soon as they find two different heads, without normalising the terms fully. Certifying such a checker means showing its \emph{positive soundness} (if it answers that two terms are convertible, they are), its \emph{negative soundness} (if it answers that they are not, they are not) and its \emph{termination}, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}. In this section, we discuss which of these properties follow from our results, for three kinds of checkers, which we describe in the subsections below. The results stated as lemmas, propositions and theorems are formalised; we do not formalise the checkers themselves, and only sketch the arguments about them, which follow the proofs of \cref{sec:completeness}.
 
 \paragraph{Type first or term first.}
-A type-directed checker compares two terms $t$ and $t'$ at a type $T$. Our algorithm suggests reducing $T$ first: at a negative type, $\eta$-expand both terms, and at the other types, reduce both terms to weak head normal forms and compare their heads. We call such a checker \emph{type-first}.
-In practice, however, computing types is costly, and implementations avoid it when it is not needed. For instance, let $\Gamma := f :_0 \Nat \to \Nat, g :_0 \Nat \to \Nat$, and compare $\lambda x.\,\suc\,(f\,x)$ and $\lambda x.\,\suc\,(g\,x)$ at the type $\Pi(x : \Nat).\,F\,x$, where $F := \lambda y.\,\Nat$. A type-first checker compares the bodies at $F\,x$, which it first reduces to $\Nat$. A checker that reduces the terms first finds two successors, whose type can only be $\Nat$, and compares $f\,x$ and $g\,x$, which are spines with different heads, without ever reducing $F\,x$. We call such a checker \emph{term-first}.
-\emph{Untyped} checkers, also called term-directed, are the extreme case: they never compute types, only $\eta$-expand a term when it is compared to an introduction, and compare two spines directly, whatever their type~\cite{lennonbertrand2025certify}.
+A type-directed checker compares two terms $t$ and $t'$ at a type $T$. Our algorithm suggests reducing $T$ first: at a negative type, $\eta$-expand both terms, and at the other types, reduce both terms to whnfs and compare their heads. We call such a checker \emph{type-first}.
+In practice, however, computing types is costly, and implementations avoid it when it is not needed. For instance, let $\Gamma := f :_0 \Nat \to \Nat, g :_0 \Nat \to \Nat$, and compare $\lambda x.\,\suc\,(f\,x)$ and $\lambda x.\,\suc\,(g\,x)$ at the type $\Pi(x : \Nat).\,F\,x$, where $F := \lambda y.\,\Nat$. A type-first checker compares the bodies at $F\,x$, which it first reduces to $\Nat$. A checker that reduces the terms first finds two successors, whose type can only be $\Nat$, and compares $f\,x$ and $g\,x$, which are whnes with different heads, without ever reducing $F\,x$. We call such a checker \emph{term-first}.
+\emph{Untyped} checkers, also called term-directed, are the extreme case: they never compute types, only $\eta$-expand a term when it is compared to an introduction, and compare two whnes directly, whatever their type~\cite{lennonbertrand2025certify}.
 
 \paragraph{Unit types.}
 Which of these checkers our results certify depends on the presence of unit types. We therefore also consider the variant of our type theory without unit types (\cref{rem:unit}), for which all the results of the previous sections hold. Without unit types, $\Pi$ and $\Sigma$ are the only negative type formers, and since $\Unitl{l}$ is not well typed, no well-typed type reduces to it by weak head reduction (\cref{lem:w-sr}).
-The unit types are the only types at which the algorithm answers without inspecting the term, so that a derivation of the algorithm gives no information on the term there. This is the common cause of the two failures we meet with unit types: a reduction-free normalisable term need not have a weak head normal form (\cref{ex:hurkens}), and spines are not injective at all types (\cref{sec:untyped-checkers}).
+The unit types are the only types at which the algorithm answers without inspecting the term, so that a derivation of the algorithm gives no information on the term there. This is the common cause of the two failures we meet with unit types: a reduction-free normalisable term need not have a whnf (\cref{ex:hurkens}), and whnes are not injective at all types (\cref{sec:untyped-checkers}).
 
 \paragraph{Local and global normalisation.}
 In this section, \emph{local normalisation} means that the two terms being compared are reduction-free normalisable, while global normalisation (\cref{def:rfn}) means that every well-typed term is. Like \cref{thm:algorithm}, our results on the positive and negative soundness and the termination of the checkers only assume \cref{hyp:injectivity} and local normalisation. Assuming \cref{hyp:injectivity}, we obtain the following picture, where a check mark means that the positive soundness, the negative soundness and the termination of the checker follow from our results, and a cross that one of these properties fails.
@@ -1754,11 +1754,11 @@ In this section, \emph{local normalisation} means that the two terms being compa
     \bottomrule
   \end{tabular}
 \end{center}
-With unit types and local normalisation, the term-first checker fails in type-in-type, where some reduction-free normalisable term of unit type has no weak head normal form (\cref{ex:hurkens}); the question mark is \cref{q:whn}. With unit types, the untyped checker is not negatively sound, even under global normalisation (\cref{sec:untyped-checkers}); its termination under global normalisation is then open, as for the term-first checker.
+With unit types and local normalisation, the term-first checker fails in type-in-type, where some reduction-free normalisable term of unit type has no whnf (\cref{ex:hurkens}); the question mark is \cref{q:whn}. With unit types, the untyped checker is not negatively sound, even under global normalisation (\cref{sec:untyped-checkers}); its termination under global normalisation is then open, as for the term-first checker.
 
-\subsection{The type-first checker}\label{sec:typed-checkers}\label{sec:spine-injectivity}
+\subsection{The type-first checker}\label{sec:typed-checkers}\label{sec:whne-injectivity}
 
-We describe the checkers by representative rules. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the spines $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Like the algorithm, the checkers never read the type and level annotations of the terms they compare, so that an implementation can omit them (\cref{par:omit-annotations}). The two type-directed checkers share the comparison of spines, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
+We describe the checkers by representative rules. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Like the algorithm, the checkers never read the type and level annotations of the terms they compare, so that an implementation can omit them (\cref{par:omit-annotations}). The two type-directed checkers share the comparison of whnes, which compares their heads and principal arguments structurally, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; for instance:
 \begin{mathpar}
   \inferrule
   {(x :_l A) \in \Gamma}
@@ -1768,7 +1768,7 @@ We describe the checkers by representative rules. The two type-directed checkers
   {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash q \approx q' : A}
   {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \approx_{\mathsf{ne}} \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
 \end{mathpar}
-The \emph{type-first} checker follows our algorithm: it first reduces the type, and then proceeds by its shape. For instance, its rules for $\Pi$-types, unit types and successors, and for spines, are
+The \emph{type-first} checker follows our algorithm: it first reduces the type, and then proceeds by its shape. For instance, its rules for $\Pi$-types, unit types and successors, and for whnes, are
 \begin{mathpar}
   \inferrule
   {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \approx \app{i}{j}{x}{A}{B}{t'}{x} : B}
@@ -1791,14 +1791,14 @@ The \emph{type-first} checker follows our algorithm: it first reduces the type, 
 The type-first checker performs the steps of the algorithm (\cref{def:algorithm}) on $t$ and on $t'$ at once: its reductions of types and terms and its $\eta$-expansions are the ones of the algorithm, and $\approx_{\mathsf{ne}}$ follows the judgements $\nfne{\Gamma}{m}{n}{T}$ and $\nfnew{\Gamma}{m}{n}{C}$. Hence, by induction on its derivation, if it succeeds on $t$ and $t'$ at $T$, then $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$ for some $v$ and $v'$ with $|v| = |v'|$. Positive soundness thus follows from the soundness of the algorithm: assuming \cref{hyp:injectivity}, if $t$ and $t'$ have type $T$, then $v$ and $v'$ are long normal forms convertible to $t$ and $t'$, by \cref{lem:algorithm-soundness}, and to each other, by \cref{prop:erasure}(1).
 
 \paragraph{Negative soundness.}
-Negative soundness follows from the injectivity of weak head normal forms (\cref{cor:whnf-injectivity}). Indeed, the checker $\eta$-expands terms at negative types, so it only compares weak head normal forms at non-negative types: $\Nat$, universes, and types convertible to spines (\cref{sec:key}). When it fails on two weak head normal forms, they are not related by head comparison, whose comparison of spines, spine comparison (\cref{def:spine-cmp}), is the declarative counterpart of $\approx_{\mathsf{ne}}$, so they are not convertible.
+Negative soundness follows from the injectivity of whnfs (\cref{cor:whnf-injectivity}). Indeed, the checker $\eta$-expands terms at negative types, so it only compares whnfs at non-negative types: $\Nat$, universes, and types convertible to whnes (\cref{sec:key}). When it fails on two whnfs, they are not related by head comparison, whose comparison of whnes, whne comparison (\cref{def:whne-cmp}), is the declarative counterpart of $\approx_{\mathsf{ne}}$, so they are not convertible.
 
 \paragraph{Termination.}
 As long as the heads it compares coincide, the type-first checker comparing $t$ and $t'$ at $T$ performs the steps of the algorithm on $t$ and on $t'$ at $T$, and its recursive calls are on the subterms that the algorithm normalises. Hence it terminates as soon as $t$ and $t'$ have derivations of the algorithm, by induction on the derivation for $t$. By \cref{thm:algorithm}, assuming \cref{hyp:injectivity}, this is the case when $t$ and $t'$ are reduction-free normalisable, with or without unit types.
 
 \subsection{The term-first checker}\label{sec:term-first}
 
-The \emph{term-first} checker uses the same judgements and the same comparison of spines as the type-first checker, but it first reduces the terms, and reduces the type only when it needs it. When the two terms are introductions or canonical types with the same constructor, and the same levels for canonical types, it compares their subterms at the types given by the typing rule of this constructor. To make sure that annotations can be omitted in implementations, it does not read the annotations of abstractions and pairs, but recovers the types of their subterms by reducing $T$: for instance, when comparing two abstractions, it recovers $A$ and $B$ by reducing $T$ to $\Pit{i}{j}{x}{A}{B}$. For the other constructors, the typing rule gives the types of the subterms directly. Similarly, when one of the terms is an abstraction or a pair and the other one a spine, it $\eta$-expands the spine along the weak head normal form of $T$, and when the two terms are spines, it reduces $T$ to decide whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for spines, are
+The \emph{term-first} checker uses the same judgements and the same comparison of whnes as the type-first checker, but it first reduces the terms, and reduces the type only when it needs it. When the two terms are introductions or canonical types with the same constructor, and the same levels for canonical types, it compares their subterms at the types given by the typing rule of this constructor. To make sure that annotations can be omitted in implementations, it does not read the annotations of abstractions and pairs, but recovers the types of their subterms by reducing $T$: for instance, when comparing two abstractions, it recovers $A$ and $B$ by reducing $T$ to $\Pit{i}{j}{x}{A}{B}$. For the other constructors, the typing rule gives the types of the subterms directly. Similarly, when one of the terms is an abstraction or a pair and the other one a whne, it $\eta$-expands the whne along the whnf of $T$, and when the two terms are whnes, it reduces $T$ to decide whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i'}{j'}{x}{A'}{B'}{m} \\ t' \wnf \lam{i''}{j''}{x}{A''}{B''}{m'} \\\\ T \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma, x :_i A \vdash m \approx m' : B}
@@ -1821,23 +1821,23 @@ The \emph{term-first} checker uses the same judgements and the same comparison o
   {\Gamma \vdash t \approx t' : T}
 \end{mathpar}
 \paragraph{Lazy types.}
-Compared with the type-first checker, the term-first checker avoids reducing $T$ only in the rules for $\zero$, successors, $\tunitl{l}$ and canonical types, where the typing rule of the constructor gives the types of the subterms. In all the other rules, it still reduces $T$, after the terms, and at a unit type, it even reduces both terms before it finds out that the type is $\Unitl{l}$. At first sight, it thus still performs a lot of computation on types. However, since its rules are selected by the weak head normal forms of the terms, the reduction of $T$ can be delayed until its result is needed, and is often not needed at all.
-This concerns the rules where one of the two terms is an abstraction or a pair, compared either to a term of the same kind or to a spine. In these rules, the premise $T \wnf \Pit{i}{j}{x}{A}{B}$ or $T \wnf \Sigt{i}{j}{x}{A}{B}$ does not select the rule, which is selected by the weak head normal forms of the terms. It only provides the types $A$ and $B$, which are not needed to build the $\eta$-expansion of a spine either, since its annotations can be omitted. These types are only needed later:
+Compared with the type-first checker, the term-first checker avoids reducing $T$ only in the rules for $\zero$, successors, $\tunitl{l}$ and canonical types, where the typing rule of the constructor gives the types of the subterms. In all the other rules, it still reduces $T$, after the terms, and at a unit type, it even reduces both terms before it finds out that the type is $\Unitl{l}$. At first sight, it thus still performs a lot of computation on types. However, since its rules are selected by the whnfs of the terms, the reduction of $T$ can be delayed until its result is needed, and is often not needed at all.
+This concerns the rules where one of the two terms is an abstraction or a pair, compared either to a term of the same kind or to a whne. In these rules, the premise $T \wnf \Pit{i}{j}{x}{A}{B}$ or $T \wnf \Sigt{i}{j}{x}{A}{B}$ does not select the rule, which is selected by the whnfs of the terms. It only provides the types $A$ and $B$, which are not needed to build the $\eta$-expansion of a whne either, since its annotations can be omitted. These types are only needed later:
 \begin{itemize}
-  \item $A$, when the bound variable heads a spine with an elimination, whose synthesised type must then be reduced;
-  \item $B$, when the comparison of the bodies, or of the components, reaches two spines whose type comes from $B$.
+  \item $A$, when the bound variable heads a whne with an elimination, whose synthesised type must then be reduced;
+  \item $B$, when the comparison of the bodies, or of the components, reaches two whnes whose type comes from $B$.
 \end{itemize}
 For instance, comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never reduces $T$.
 Delaying this computation changes neither the answers of the checker nor its termination, since the delayed computation always terminates: $T$ is the type of an abstraction or a pair, so it is convertible to a $\Pi$-type or a $\Sigma$-type, by inversion of typing, and therefore reduces to one, by \cref{lem:known-head-whnf}, since universes are non-negative. This needs no normalisation assumption.
-By contrast, in the rules comparing two spines, the weak head normal form of $T$ selects the rule, deciding whether to $\eta$-expand the spines, so it must be computed.
+By contrast, in the rules comparing two whnes, the whnf of $T$ selects the rule, deciding whether to $\eta$-expand the whnes, so it must be computed.
 
 \paragraph{Soundness.}
-The term-first checker does not follow the algorithm, so its positive soundness is shown step by step: it relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations of the terms to the types read off $T$ and off the synthesised types. Its negative soundness follows as for the type-first checker: it also $\eta$-expands spines at negative types, so it only compares spines at non-negative types, where \cref{cor:whnf-injectivity} applies.
+The term-first checker does not follow the algorithm, so its positive soundness is shown step by step: it relies on the soundness of each step with respect to conversion, which follows from \cref{lem:w-sr}, \cref{lem:eta-typing} and the congruence rules of conversion, using \cref{hyp:injectivity} to relate the annotations of the terms to the types read off $T$ and off the synthesised types. Its negative soundness follows as for the type-first checker: it also $\eta$-expands whnes at negative types, so it only compares whnes at non-negative types, where \cref{cor:whnf-injectivity} applies.
 
 \paragraph{Termination.}
-The term-first checker reduces terms to weak head normal forms without knowing whether their type is negative. At $\Unitl{l}$, however, the algorithm returns $\tunitl{l}$ without inspecting the term, so the existence of a derivation of the algorithm for $t$ does not imply that $t$ has a weak head normal form, as the following example shows.
+The term-first checker reduces terms to whnfs without knowing whether their type is negative. At $\Unitl{l}$, however, the algorithm returns $\tunitl{l}$ without inspecting the term, so the existence of a derivation of the algorithm for $t$ does not imply that $t$ has a whnf, as the following example shows.
 
-\begin{example}[A reduction-free normalisable term without weak head normal form]\label{ex:hurkens}
+\begin{example}[A reduction-free normalisable term without whnf]\label{ex:hurkens}
   In type-in-type (\cref{rem:type-in-type}), Hurkens' simplification of Girard's paradox gives a closed term $p$ of type $\Pi(A : \Univ{0}).\,A$ whose weak head reduction does not terminate~\cite[Section~7]{hurkens1995simplification}. Let $t := p\,\Unitl{0}$, of type $\Unitl{0}$. Its weak head reduction first reduces $p$, so it does not terminate either. However, $\nf{\Gamma}{t}{\tunitl{0}}{\Unitl{0}}$, so $t$ is reduction-free normalisable. The type-first checker compares $t$ and $\tunitl{0}$ at $\Unitl{0}$ without inspecting them, but the term-first checker diverges on them, although they are convertible.
 \end{example}
 
@@ -1847,7 +1847,7 @@ The term-first checker therefore needs a stronger property than the completeness
   A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$.
 \end{definition}
 
-Suppose that every reduction-free normalisable term is weak head normalising. Then the term-first checker terminates on all reduction-free normalisable terms $t$ and $t'$ of the same type, by induction on the long normal form $u$ of $t$, as in the proof of \cref{thm:algorithm}. Compared with that proof, the only new point is that the checker reduces terms without knowing their types. These terms are convertible to subterms of $u$ and of the long normal form of $t'$, or to their $\eta$-expansions, so they are reduction-free normalisable, hence weak head normalising by assumption. The types the checker reduces are, up to conversion, the ones reduced by the algorithm, so they have weak head normal forms by \cref{lem:known-head-whnf}.
+Suppose that every reduction-free normalisable term is weak head normalising. Then the term-first checker terminates on all reduction-free normalisable terms $t$ and $t'$ of the same type, by induction on the long normal form $u$ of $t$, as in the proof of \cref{thm:algorithm}. Compared with that proof, the only new point is that the checker reduces terms without knowing their types. These terms are convertible to subterms of $u$ and of the long normal form of $t'$, or to their $\eta$-expansions, so they are reduction-free normalisable, hence weak head normalising by assumption. The types the checker reduces are, up to conversion, the ones reduced by the algorithm, so they have whnfs by \cref{lem:known-head-whnf}.
 
 Without unit types, reduction-free normalisable terms are weak head normalising.
 
@@ -1855,7 +1855,7 @@ Without unit types, reduction-free normalisable terms are weak head normalising.
   In the variant without unit types, assume \cref{hyp:injectivity}. Every reduction-free normalisable term is weak head normalising.
 \end{theorem}
 \begin{proof}
-  Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. It thus suffices to show that if $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$, then $t$ is weak head normalising, which we do by induction on the derivation. The rule for $\nf{\Gamma}{t}{v}{T}$ follows from the induction hypothesis. At $\Nat$ and at universes, and for the rule for neutral terms, the rules compute a weak head normal form of $t$. At a $\Pi$-type, the premise gives, by the induction hypothesis, a weak head normal form of $\app{i}{j}{x}{A}{B}{t}{x}$. The weak head reduction of $\app{i}{j}{x}{A}{B}{t}{x}$ reduces $t$ by the compatibility rule, until it contracts the application itself or stops. In the first case, $t$ has reached an abstraction. In the second case, $t$ has reached a term $t'$ such that $\app{i}{j}{x}{A}{B}{t'}{x}$ is a weak head normal form, hence a spine, so that $t'$ is a spine. At a $\Sigma$-type, the same argument applies to $\proj{1}{i}{j}{x}{A}{B}{t}$. There is no rule for unit types, which would return $\tunitl{l}$ without reducing $t$.
+  Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. It thus suffices to show that if $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$, then $t$ is weak head normalising, which we do by induction on the derivation. The rule for $\nf{\Gamma}{t}{v}{T}$ follows from the induction hypothesis. At $\Nat$ and at universes, and for the rule for neutral terms, the rules compute a whnf of $t$. At a $\Pi$-type, the premise gives, by the induction hypothesis, a whnf of $\app{i}{j}{x}{A}{B}{t}{x}$. The weak head reduction of $\app{i}{j}{x}{A}{B}{t}{x}$ reduces $t$ by the compatibility rule, until it contracts the application itself or stops. In the first case, $t$ has reached an abstraction. In the second case, $t$ has reached a term $t'$ such that $\app{i}{j}{x}{A}{B}{t'}{x}$ is a whnf, hence a whne, so that $t'$ is a whne. At a $\Sigma$-type, the same argument applies to $\proj{1}{i}{j}{x}{A}{B}{t}$. There is no rule for unit types, which would return $\tunitl{l}$ without reducing $t$.
 \end{proof}
 
 Hence, without unit types, assuming \cref{hyp:injectivity}, the term-first checker terminates on reduction-free normalisable terms.
@@ -1863,7 +1863,7 @@ With unit types, the theorem fails in general, by \cref{ex:hurkens}. Whether it 
 
 \subsection{The untyped checker}\label{sec:untyped-checkers}
 
-The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two spines directly, whatever their type, and compares the arguments of spines without their types. Having no type to read, it $\eta$-expands a spine compared to an abstraction along the annotations of the abstraction, which it only copies into the expansion and never reads, so that they can be omitted as well. For instance, its rules for abstractions and for spines are
+The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two whnes directly, whatever their type, and compares the arguments of whnes without their types. Having no type to read, it $\eta$-expands a whne compared to an abstraction along the annotations of the abstraction, which it only copies into the expansion and never reads, so that they can be omitted as well. For instance, its rules for abstractions and for whnes are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
@@ -1881,42 +1881,42 @@ The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} 
   {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
   {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
 \end{mathpar}
-\paragraph{Negative soundness and injectivity of spines at all types.}
-Since the untyped checker compares spines directly, without $\eta$-expanding them, its negative soundness needs the injectivity of spines at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_spine_cmp}. Without unit types, it holds for reduction-free normalisable spines. We derive it from the algorithm, using the following property of the normalisation of neutral terms.
+\paragraph{Negative soundness and injectivity of whnes at all types.}
+Since the untyped checker compares whnes directly, without $\eta$-expanding them, its negative soundness needs the injectivity of whnes at all types. With unit types, it does not hold: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_whne_cmp}. Without unit types, it holds for reduction-free normalisable whnes. We derive it from the algorithm, using the following property of the normalisation of neutral terms.
 
 \begin{lemma}[Injectivity of neutral normalisation]\label{lem:ne-inj} \rocq{algo_ne_inj}
-  Assume \cref{hyp:injectivity}. If $S$ and $S'$ are well-typed spines with $\nfne{\Gamma}{S}{n}{U}$, $\nfne{\Gamma}{S'}{n'}{U'}$ and $|n| = |n'|$, then $\Gamma \vdash S \simne S'$.
+  Assume \cref{hyp:injectivity}. If $S$ and $S'$ are well-typed whnes with $\nfne{\Gamma}{S}{n}{U}$, $\nfne{\Gamma}{S'}{n'}{U'}$ and $|n| = |n'|$, then $\Gamma \vdash S \simne S'$.
 \end{lemma}
 \begin{proof}
-  By induction on $S$, inverting the two derivations, which end with the rule for the same elimination, since $|n| = |n'|$. If $S$ is a variable, then $S = n = n' = S'$. Otherwise, consider for instance $S = \app{i}{j}{x}{A}{B}{S_1}{q}$ and $S' = \app{i'}{j'}{x}{A'}{B'}{S_1'}{q'}$, with $\nfnew{\Gamma}{S_1}{n_1}{\Pit{i_0}{j_0}{x}{A_0}{B_0}}$, $\nf{\Gamma}{q}{v}{A_0}$, and similarly for $S'$, where $|n_1| = |n_1'|$ and $|v| = |v'|$. By the induction hypothesis, $\Gamma \vdash S_1 \simne S_1'$, so $S_1$ and $S_1'$ are convertible (\cref{lem:spine-cmp-basic}(3)), and so are their types $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$, by uniqueness of types, hence the annotations, by \cref{hyp:injectivity}. By \cref{lem:algorithm-soundness}, $\Pit{i_0}{j_0}{x}{A_0}{B_0}$ is convertible to the type of $S_1$, and similarly for $S'$, so that, by \cref{hyp:injectivity}, the types $A_0$ and $A_0'$ at which $q$ and $q'$ are normalised are convertible to $A$. By \cref{lem:algorithm-soundness}, $v$ and $v'$ are long normal forms convertible to $q$ and $q'$ at $A$, and they are convertible, by \cref{prop:erasure}(1), so that $q$ and $q'$ are convertible. Projections are similar, without arguments, and so are recursors, whose motive and other arguments are compared in the same way.
+  By induction on $S$, inverting the two derivations, which end with the rule for the same elimination, since $|n| = |n'|$. If $S$ is a variable, then $S = n = n' = S'$. Otherwise, consider for instance $S = \app{i}{j}{x}{A}{B}{S_1}{q}$ and $S' = \app{i'}{j'}{x}{A'}{B'}{S_1'}{q'}$, with $\nfnew{\Gamma}{S_1}{n_1}{\Pit{i_0}{j_0}{x}{A_0}{B_0}}$, $\nf{\Gamma}{q}{v}{A_0}$, and similarly for $S'$, where $|n_1| = |n_1'|$ and $|v| = |v'|$. By the induction hypothesis, $\Gamma \vdash S_1 \simne S_1'$, so $S_1$ and $S_1'$ are convertible (\cref{lem:whne-cmp-basic}(3)), and so are their types $\Pit{i}{j}{x}{A}{B}$ and $\Pit{i'}{j'}{x}{A'}{B'}$, by uniqueness of types, hence the annotations, by \cref{hyp:injectivity}. By \cref{lem:algorithm-soundness}, $\Pit{i_0}{j_0}{x}{A_0}{B_0}$ is convertible to the type of $S_1$, and similarly for $S'$, so that, by \cref{hyp:injectivity}, the types $A_0$ and $A_0'$ at which $q$ and $q'$ are normalised are convertible to $A$. By \cref{lem:algorithm-soundness}, $v$ and $v'$ are long normal forms convertible to $q$ and $q'$ at $A$, and they are convertible, by \cref{prop:erasure}(1), so that $q$ and $q'$ are convertible. Projections are similar, without arguments, and so are recursors, whose motive and other arguments are compared in the same way.
 \end{proof}
 
-\begin{proposition}[Injectivity of spines at all types, without unit types]\label{prop:spine-injectivity-all} \rocq{algo_spine_ne,spine_injectivity_all}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $S$ and $S'$ are spines with $\Gamma \vdash_l S \equiv S' : T$, and $S$ is reduction-free normalisable, then $\Gamma \vdash S \simne S'$.
+\begin{proposition}[Injectivity of whnes at all types, without unit types]\label{prop:whne-injectivity-all} \rocq{algo_whne_ne,whne_injectivity_all}
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $S$ and $S'$ are whnes with $\Gamma \vdash_l S \equiv S' : T$, and $S$ is reduction-free normalisable, then $\Gamma \vdash S \simne S'$.
 \end{proposition}
 \begin{proof}
   The term $S'$ is reduction-free normalisable too, since it is convertible to $S$. By \cref{thm:algorithm}, $\nf{\Gamma}{S}{v}{T}$ and $\nf{\Gamma}{S'}{v'}{T}$ for some $v$ and $v'$, and $|v| = |v'|$ by \cref{cor:long-unique}. By \cref{lem:ne-inj}, it thus suffices to show the following claim.
   \begin{quote}
-    \emph{Claim.} If $S$ and $S'$ are spines with $\nf{\Gamma}{S}{v}{T}$, $\nf{\Gamma}{S'}{v'}{T}$ and $|v| = |v'|$, then $\nfne{\Gamma}{S}{n}{U}$ and $\nfne{\Gamma}{S'}{n'}{U'}$ for some $n$, $n'$, $U$ and $U'$ with $|n| = |n'|$. The same holds with $\nfw{\Gamma}{S}{v}{C}$ and $\nfw{\Gamma}{S'}{v'}{C}$ at a weak head normal type $C$.
+    \emph{Claim.} If $S$ and $S'$ are whnes with $\nf{\Gamma}{S}{v}{T}$, $\nf{\Gamma}{S'}{v'}{T}$ and $|v| = |v'|$, then $\nfne{\Gamma}{S}{n}{U}$ and $\nfne{\Gamma}{S'}{n'}{U'}$ for some $n$, $n'$, $U$ and $U'$ with $|n| = |n'|$. The same holds with $\nfw{\Gamma}{S}{v}{C}$ and $\nfw{\Gamma}{S'}{v'}{C}$ at a weak head normal type $C$.
   \end{quote}
-  We show the two statements simultaneously, by induction on the derivation for $S$. The rule reducing the type is handled by the induction hypothesis, since weak head normal forms are unique. At a weak head normal type, the rules for $\zero$, successors and canonical types do not apply, since $S$ and $S'$ are their own weak head normal forms, and there are no rules for unit types. This leaves three rules.
+  We show the two statements simultaneously, by induction on the derivation for $S$. The rule reducing the type is handled by the induction hypothesis, since whnfs are unique. At a weak head normal type, the rules for $\zero$, successors and canonical types do not apply, since $S$ and $S'$ are their own whnfs, and there are no rules for unit types. This leaves three rules.
   \begin{itemize}
     \item \emph{$\Pi$-types.} The derivations go through $\nf{\Gamma, x :_i A}{S\,x}{v_1}{B}$ and $\nf{\Gamma, x :_i A}{S'\,x}{v_1'}{B}$, where $S\,x$ stands for $\app{i}{j}{x}{A}{B}{S}{x}$, with $|v_1| = |v_1'|$. By the induction hypothesis, $\nfne{\Gamma, x :_i A}{S\,x}{n_1\,x}{U_1}$ and similarly for $S'$, with $|n_1| = |n_1'|$, and by inversion, $\nfne{\Gamma, x :_i A}{S}{n_1}{U_2}$ and similarly for $S'$. Since $x$ does not occur in $S$, and the algorithm only looks up the types of the variables that occur in the terms it normalises, this is also a derivation of $\nfne{\Gamma}{S}{n_1}{U_2}$ \rocq{algo_ren_inv}, and similarly for $S'$.
     \item \emph{$\Sigma$-types.} The same, through $\proj{1}{i}{j}{x}{A}{B}{S}$, without extending the context.
-    \item \emph{The rule for neutral terms.} It applies to $S$ and $S'$ themselves, which are their own weak head normal forms, and gives the derivations directly. \qedhere
+    \item \emph{The rule for neutral terms.} It applies to $S$ and $S'$ themselves, which are their own whnfs, and gives the derivations directly. \qedhere
   \end{itemize}
 \end{proof}
 
-Lennon-Bertrand~\cite[Lemma~23]{lennonbertrand2025certify} proves the completeness of neutral comparison at all types by applying the spines to fresh variables, as in the proof above, but by induction on a deep normalisation property proved with a logical relation instead of the derivations of the algorithm.
+Lennon-Bertrand~\cite[Lemma~23]{lennonbertrand2025certify} proves the completeness of neutral comparison at all types by applying the whnes to fresh variables, as in the proof above, but by induction on a deep normalisation property proved with a logical relation instead of the derivations of the algorithm.
 
-\begin{remark}[Injectivity of spines without normalisation]\label{rem:spine-injectivity-all}
-  The proof of \cref{prop:spine-injectivity-all} uses the reduction-free normalisability of $S$, through the derivations of the algorithm, whereas the injectivity of spines at non-negative types (\cref{cor:whnf-injectivity}) only relies on \cref{hyp:injectivity}. One can wonder whether, without unit types, the injectivity of spines at all types also follows from \cref{hyp:injectivity} alone. We conjecture that it does, but it is not clear to us how to show it.
+\begin{remark}[Injectivity of whnes without normalisation]\label{rem:whne-injectivity-all}
+  The proof of \cref{prop:whne-injectivity-all} uses the reduction-free normalisability of $S$, through the derivations of the algorithm, whereas the injectivity of whnes at non-negative types (\cref{cor:whnf-injectivity}) only relies on \cref{hyp:injectivity}. One can wonder whether, without unit types, the injectivity of whnes at all types also follows from \cref{hyp:injectivity} alone. We conjecture that it does, but it is not clear to us how to show it.
 \end{remark}
 
 \paragraph{Termination of the untyped checker.}
-Termination needs weak head normalisation, as for the term-first checker, and the same argument applies, with one more ingredient: since the untyped checker compares spines at negative types without $\eta$-expanding them, the induction on the long normal forms of their expansions, which live in contexts extended with fresh variables, needs a strengthening property, to come back to the original context, as in the termination proof of Lennon-Bertrand~\cite[Proposition~21]{lennonbertrand2025certify}. For reduction-free normalisable terms, it follows from the fact that the algorithm only looks up the types of the variables that occur in the terms it normalises, as in the proof of \cref{prop:spine-injectivity-all}. Hence, by \cref{thm:whn}, without unit types, assuming \cref{hyp:injectivity}, the untyped checker terminates on reduction-free normalisable terms.
+Termination needs weak head normalisation, as for the term-first checker, and the same argument applies, with one more ingredient: since the untyped checker compares whnes at negative types without $\eta$-expanding them, the induction on the long normal forms of their expansions, which live in contexts extended with fresh variables, needs a strengthening property, to come back to the original context, as in the termination proof of Lennon-Bertrand~\cite[Proposition~21]{lennonbertrand2025certify}. For reduction-free normalisable terms, it follows from the fact that the algorithm only looks up the types of the variables that occur in the terms it normalises, as in the proof of \cref{prop:whne-injectivity-all}. Hence, by \cref{thm:whn}, without unit types, assuming \cref{hyp:injectivity}, the untyped checker terminates on reduction-free normalisable terms.
 
-Therefore, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of spines at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
+Therefore, without unit types, assuming \cref{hyp:injectivity}, our results give the properties needed to certify the untyped checker on reduction-free normalisable terms. With unit types, the injectivity of whnes at all types fails, and the untyped checker is not negatively sound, even assuming global normalisation.
 
 \subsection{Weak head normalisation from global normalisation}\label{sec:unit-whnf}\label{rem:unit-whnf}
 
@@ -1926,7 +1926,7 @@ With unit types, reduction-free normalisable terms need not be weak head normali
   With unit types, for an arbitrary level structure, assume \cref{hyp:injectivity} and global normalisation, that is, that every well-typed term is reduction-free normalisable. Is every well-typed term weak head normalising? Equivalently, does the term-first checker terminate on all well-typed terms?
 \end{question}
 
-The two formulations are equivalent: weak head normalisation implies the termination of the term-first checker, by \cref{sec:term-first}, and conversely, comparing a term with itself, the term-first checker first reduces it to a weak head normal form.
+The two formulations are equivalent: weak head normalisation implies the termination of the term-first checker, by \cref{sec:term-first}, and conversely, comparing a term with itself, the term-first checker first reduces it to a whnf.
 
 For specific type theories, weak head normalisation can be shown with logical relations defined in terms of reduction~\cite{abeldecidabilityconversiontype2018}, including with unit types~\cite[Section~3.1]{nawrocki2020decidability}. The question is whether it can be derived from global normalisation, as the other properties of this section are derived from local normalisation.
 
@@ -1957,15 +1957,15 @@ Throughout, $\Gamma \vdash_l t : T$ and \cref{hyp:injectivity} is assumed. We wr
     \midrule
     (a) $\mathsf{rfn}(t) \Rightarrow \mathsf{whn}(t)$, for $T$ non-negative & \checkmark\ (\labelcref{lem:known-head-whnf}) & \checkmark\ (\labelcref{lem:known-head-whnf}) \\
     (a) $\mathsf{rfn}(t) \Rightarrow \mathsf{whn}(t)$, for all $T$ & \checkmark\ (\labelcref{thm:whn}) & $\times$ (\labelcref{ex:hurkens}) \\
-    $\mathsf{rfn}(S) \Rightarrow$ injectivity of the spine $S$ at all types & \checkmark\ (\labelcref{prop:spine-injectivity-all}) & $\times$ (\S\labelcref{sec:untyped-checkers}) \\
+    $\mathsf{rfn}(S) \Rightarrow$ injectivity of the whne $S$ at all types & \checkmark\ (\labelcref{prop:whne-injectivity-all}) & $\times$ (\S\labelcref{sec:untyped-checkers}) \\
     \midrule
     global $\mathsf{rfn} \Rightarrow$ global $\mathsf{whn}$ & \checkmark\ (\labelcref{thm:whn}) & ? (\labelcref{q:whn}) \\
     \bottomrule
   \end{tabular}
-  \caption{Local normalisation properties of a term $t : T$. A crossed arrow is an implication that fails in general. Labels refer to the results, or counterexamples, of the report; the arrow (a) depends on the type and on the presence of unit types, as detailed in the table. Injectivity of weak head normal forms at non-negative types (\cref{cor:whnf-injectivity}) needs no normalisation at all.}\label{fig:summary}
+  \caption{Local normalisation properties of a term $t : T$. A crossed arrow is an implication that fails in general. Labels refer to the results, or counterexamples, of the report; the arrow (a) depends on the type and on the presence of unit types, as detailed in the table. Injectivity of whnfs at non-negative types (\cref{cor:whnf-injectivity}) needs no normalisation at all.}\label{fig:summary}
 \end{figure}
 
-In particular, for a single term, reduction-free and algorithmic normalisation coincide, and both force the type of the term to have a weak head normal form, but not to be reduction-free normalisable. All the counterexamples live in type-in-type, where global normalisation fails; under global normalisation, the crossed arrows become vacuous, which is why the question of the last row is the one that remains open.
+In particular, for a single term, reduction-free and algorithmic normalisation coincide, and both force the type of the term to have a whnf, but not to be reduction-free normalisable. All the counterexamples live in type-in-type, where global normalisation fails; under global normalisation, the crossed arrows become vacuous, which is why the question of the last row is the one that remains open.
 
 \fi
 

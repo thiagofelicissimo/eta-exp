@@ -38,7 +38,7 @@ Proof.
   exact (K.known_head_whnf Γ l T t w).
 Qed.
 
-(** ** Injectivity of weak head normal forms (Corollary 4.4) *)
+(** ** Injectivity of whnfs (Corollary 4.4) *)
 
 (** Corollary 4.4 *)
 Corollary whnf_injectivity Γ l T w w' :
@@ -54,27 +54,27 @@ Proof.
   exact hsw'.
 Qed.
 
-(** Non-confusion of spines and canonical types, a consequence of Corollary 4.4
+(** Non-confusion of whnes and canonical types, a consequence of Corollary 4.4
   (Section 4.2). *)
 
-Lemma spine_canonical_conv Γ l S C :
+Lemma whne_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
-  spine S →
+  whne S →
   canonical C →
   False.
 Proof.
   intros h hS hC.
   pose proof (whnf_injectivity _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h))
     (whnf_ne _ hS) (whnf_can _ hC) h) as hSC.
-  pose proof (proj1 (head_cmp_spine _ _ _ hSC) hS) as hs.
+  pose proof (proj1 (head_cmp_whne _ _ _ hSC) hS) as hs.
   destruct hs. all: inversion hC.
 Qed.
 
-(** Universes, [Nat] and the types convertible to a positive canonical type or a spine
+(** Universes, [Nat] and the types convertible to a positive canonical type or a whne
   are non-negative. *)
-Lemma pos_or_spine_nonneg Γ l T V :
+Lemma pos_or_whne_nonneg Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
-  pos_or_spine V →
+  pos_or_whne V →
   ∀ h, ¬ neg Γ T h.
 Proof.
   intros hTV hV h hh.
@@ -85,7 +85,7 @@ Proof.
   - eapply neg_sort. 1: exact hV'. apply conv_refl. constructor.
     eapply validity_ty_ctx. eapply validity_conv_left. eassumption.
   - destruct hV' as [hh' hV'].
-    eapply spine_canonical_conv. 1: exact hV'. 1: exact hs.
+    eapply whne_canonical_conv. 1: exact hV'. 1: exact hs.
     destruct hh'. all: constructor.
 Qed.
 
@@ -154,10 +154,10 @@ Proof.
   eauto.
 Qed.
 
-Lemma spine_whnf Γ l T t S :
+Lemma whne_whnf Γ l T t S :
   (∀ h, ¬ neg Γ T h) →
   Γ ⊢< l > t ≡ S : T →
-  spine S →
+  whne S →
   ∃ s, t ↘w s ∧ Γ ⊢ s ∼ S.
 Proof.
   intros hT h hS. eapply key_lemma. 1,3: eassumption. apply whnf_ne. assumption.
@@ -166,18 +166,18 @@ Qed.
 (** The types of neutral long normal forms (neutral case of the proof of Theorem 4.7). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
-  pos_or_spine V →
-  ∃ C, T ↘w C ∧ pos_or_spine C.
+  pos_or_whne V →
+  ∃ C, T ↘w C ∧ pos_or_whne C.
 Proof.
   intros h hV. destruct hV as [| k | V hs].
   - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
     inversion hCV. subst. exists Nat. split. 1: assumption. constructor.
   - destruct (canonical_whnf _ _ _ _ h ltac:(constructor)) as (C & hTC & _ & hCV).
     inversion hCV. subst. exists (Sort k). split. 1: assumption. constructor.
-  - destruct (spine_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) h hs)
+  - destruct (whne_whnf _ _ _ _ _ (nonneg_sort _ _ (validity_conv_ctx _ _ _ _ _ h)) h hs)
       as (C & hTC & hCs).
     exists C. split. 1: assumption.
-    apply pos_spine. exact (proj2 (head_cmp_spine _ _ _ hCs) hs).
+    apply pos_whne. exact (proj2 (head_cmp_whne _ _ _ hCs) hs).
 Qed.
 
 Lemma whnf_sort Γ l T k :
@@ -255,7 +255,7 @@ Proof.
   intros h. eapply validity_conv_left. apply ebody_conv. apply conv_refl. assumption.
 Qed.
 
-(** The type of a neutral normal form is convertible to any type of the spine. *)
+(** The type of a neutral normal form is convertible to any type of the whne. *)
 Lemma sound_ne_retype Γ l m n C T0 :
   Γ ⊢ne< l > n : C ∧ Γ ⊢< l > m ≡ n : C →
   Γ ⊢< l > m : T0 →
@@ -291,7 +291,7 @@ Lemma algo_sound_gen :
     Γ ⊢ne< l > n : C ∧ Γ ⊢< l > m ≡ n : C).
 Proof.
   apply algo_mutind.
-  - (* weak head normal form of the type *)
+  - (* whnf of the type *)
     intros Γ t v T C hTC hw ih l ht.
     assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
     { eapply red_w_nf_conv. 2: eassumption. eapply validity_ty_ty. eassumption. }
@@ -524,7 +524,7 @@ Proof.
         apply conv_sym. assumption.
     + eapply conv_conv. 2: (apply conv_sym ; eassumption).
       econstructor. all: eassumption.
-  - (* weak head normal form of the synthesised type *)
+  - (* whnf of the synthesised type *)
     intros Γ m n T C hm ihm hTC l T0 ht.
     destruct (ihm _ _ ht) as (hn & hmn).
     assert (hTC' : Γ ⊢< lsucc l > T ≡ C : Sort l).
@@ -545,8 +545,8 @@ Qed.
 
 (** ** Determinism of the algorithm (Lemma 4.6) *)
 
-(** Two weak head normal forms of the same term are equal; when they have different
-  shapes, or when one of them is a spine and the other is not, this is a
+(** Two whnfs of the same term are equal; when they have different
+  shapes, or when one of them is a whne and the other is not, this is a
   contradiction. *)
 Ltac wcontra :=
   match goal with
@@ -560,7 +560,7 @@ Ltac wcontra :=
   end.
 
 Ltac not_ntype :=
-  exfalso ; match goal with h : pos_or_spine _ |- _ => inversion h as [ | | ? hsp ] ; inversion hsp end.
+  exfalso ; match goal with h : pos_or_whne _ |- _ => inversion h as [ | | ? hsp ] ; inversion hsp end.
 
 (** Lemma 4.6 *)
 Lemma algo_det :
@@ -570,7 +570,7 @@ Lemma algo_det :
   (∀ Γ m n C, Γ ⊢ m ↘new n : C → ∀ n' C', Γ ⊢ m ↘new n' : C' → n = n' ∧ C = C').
 Proof.
   apply algo_mutind.
-  - (* weak head normal form of the type *)
+  - (* whnf of the type *)
     intros Γ t v T C hTC hw ih v' h.
     inversion h as [? ? ? ? C' hTC' hw']. subst.
     pose proof (red_w_nf_det _ _ _ hTC hTC').
@@ -676,7 +676,7 @@ Proof.
     match goal with h : _ ⊢ a ↘nf _ : _ |- _ => pose proof (iha _ h) end.
     match goal with h : _ ⊢ b ↘nf _ : _ |- _ => pose proof (ihb _ h) end.
     subst. auto.
-  - (* weak head normal form of the synthesised type *)
+  - (* whnf of the synthesised type *)
     intros Γ m n T C hm ihm hTC n' C' h'.
     inversion h' as [? ? ? T' ? hm' hTC']. subst.
     destruct (ihm _ _ hm') as [<- <-].
@@ -829,14 +829,14 @@ Proof.
   - (* neutral *)
     intros Γ l n T0 hn ihn hT0 Δ T t hΓΔ hT ht.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
-    destruct (spine_whnf _ _ _ _ _ (pos_or_spine_nonneg _ _ _ _ hT hT0) ht (ne_spine _ _ _ _ hn))
+    destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht (ne_whne _ _ _ _ hn))
       as (s & hts & hsn).
     assert (hs : Δ ⊢< l > s : T).
     { eapply validity_conv_right. eapply red_w_nf_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
     assert (hsn' : Δ ⊢ s ∼ne n).
-    { apply head_cmp_spine_cmp. 2: exact hsn.
-      apply (proj2 (head_cmp_spine _ _ _ hsn)). eapply ne_spine. eassumption. }
+    { apply head_cmp_whne_cmp. 2: exact hsn.
+      apply (proj2 (head_cmp_whne _ _ _ hsn)). eapply ne_whne. eassumption. }
     destruct (ihn Δ T s hΓΔ hT hs hsn') as (n'' & T' & hs' & hn'' & hT').
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. all: eassumption.

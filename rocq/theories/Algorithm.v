@@ -17,19 +17,19 @@ Open Scope subst_scope.
 Set Default Goal Selector "!".
 
 (** The types at which neutral forms are long normal forms: positive canonical types
-  and spines. *)
-Inductive pos_or_spine : term → Prop :=
-| pos_nat : pos_or_spine Nat
-| pos_sort l : pos_or_spine (Sort l)
-| pos_spine T : spine T → pos_or_spine T.
+  and whnes. *)
+Inductive pos_or_whne : term → Prop :=
+| pos_nat : pos_or_whne Nat
+| pos_sort l : pos_or_whne (Sort l)
+| pos_whne T : whne T → pos_or_whne T.
 
-#[export] Hint Constructors pos_or_spine : core.
+#[export] Hint Constructors pos_or_whne : core.
 
 (** ** The algorithm (Definition 3.1)
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
   [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
-  spine [m] normalises to [n] and has type [T], and [Γ ⊢ m ↘new n : C] that the spine
+  whne [m] normalises to [n] and has type [T], and [Γ ⊢ m ↘new n : C] that the whne
   [m] normalises to [n] and has the weak head normal type [C]. The rules have no
   typing premises. In the rule for dependent function types, the fresh variable is
   [var 0], and the term is weakened. *)
@@ -84,7 +84,7 @@ with algow : ctx → term → term → term → Prop :=
     Γ ,, (i , A) ⊢ B ↘nf vB : Sort j →
     Γ ⊢ t ↘nfw Sigma i j vA vB : Sort l
 | algow_ne Γ t s n C T :
-    pos_or_spine C →
+    pos_or_whne C →
     t ↘w s →
     Γ ⊢ s ↘ne n : T →
     Γ ⊢ t ↘nfw n : C

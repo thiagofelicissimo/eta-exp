@@ -79,7 +79,7 @@ Module NatAssumptions.
   Print Assumptions algo_total.
   Print Assumptions decide_conversion.
   Print Assumptions whnf_injectivity.
-  Print Assumptions x_app_not_spine_cmp.
+  Print Assumptions x_app_not_whne_cmp.
   Print Assumptions Lift_eta.
 End NatAssumptions.
 
@@ -96,5 +96,5 @@ Module NatNoUnitAssumptions.
   Import DTTNatNoUnit.
   Print Assumptions whn_no_unit.
   Print Assumptions algo_ne_inj.
-  Print Assumptions spine_injectivity_all.
+  Print Assumptions whne_injectivity_all.
 End NatNoUnitAssumptions.

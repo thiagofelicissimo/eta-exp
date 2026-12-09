@@ -60,10 +60,10 @@ Fixpoint erase (t : term) : eterm :=
 
 (** ** Proposition 3.6 *)
 
-Lemma erase_spine n n' :
-  spine n →
+Lemma erase_whne n n' :
+  whne n →
   erase n = erase n' →
-  spine n'.
+  whne n'.
 Proof.
   intros hs. induction hs in n' |- *.
   all: destruct n' ; cbn ; intro e ; try discriminate.
@@ -164,8 +164,8 @@ Proof.
     assumption.
   - (* neutral *)
     intros Γ l n T hn ihn hT v' hv' e.
-    pose proof (erase_spine _ _ (ne_spine _ _ _ _ hn) e) as hs.
-    destruct (nf_inv_spine _ _ _ _ hv' hs) as (T0 & hn' & hTT0 & _).
+    pose proof (erase_whne _ _ (ne_whne _ _ _ _ hn) e) as hs.
+    destruct (nf_inv_whne _ _ _ _ hv' hs) as (T0 & hn' & hTT0 & _).
     exact (ihn _ _ _ hn' e).
   - (* conversion *)
     intros Γ l v T T' hv ih hT v' hv' e.

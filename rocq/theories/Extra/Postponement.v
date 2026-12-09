@@ -956,7 +956,7 @@ Proof.
   all: try solve [ apply annirr_refl ; eauto using nf_typing, ne_typing, nf, ne ].
   all: try solve [
     exfalso ;
-    match goal with h : _ ⊢ne< _ > _ : _ |- _ => apply ne_spine in h ; inversion h end ].
+    match goal with h : _ ⊢ne< _ > _ : _ |- _ => apply ne_whne in h ; inversion h end ].
   all: try solve [ eapply annirr_conv_ty ; eauto ].
   all: try solve [ eauto ].
   all: econstructor ; eauto using pred_beta_conv.

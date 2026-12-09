@@ -1,7 +1,7 @@
 (** * Weak head reduction (Section 2.5)
 
-  Spines and weak head normal forms, weak head reduction (Definition 2.11), its
-  determinism, and its subject reduction (Lemma 2.12). *)
+  Weak head neutral terms (whnes) and weak head normal forms (whnfs), weak head reduction
+  (Definition 2.11), its determinism, and its subject reduction (Lemma 2.12). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -19,18 +19,19 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** Spines: variables and eliminations whose principal argument is a spine. *)
-Inductive spine : term → Prop :=
-| spine_var x : spine (var x)
-| spine_app i j A B t u : spine t → spine (app i j A B t u)
-| spine_pi1 i j A B t : spine t → spine (pi1 i j A B t)
-| spine_pi2 i j A B t : spine t → spine (pi2 i j A B t)
-| spine_rec l P t a b : spine t → spine (rec l P t a b).
+(** Weak head neutral terms (whnes): variables and eliminations whose principal
+  argument is a whne. *)
+Inductive whne : term → Prop :=
+| whne_var x : whne (var x)
+| whne_app i j A B t u : whne t → whne (app i j A B t u)
+| whne_pi1 i j A B t : whne t → whne (pi1 i j A B t)
+| whne_pi2 i j A B t : whne t → whne (pi2 i j A B t)
+| whne_rec l P t a b : whne t → whne (rec l P t a b).
 
-(** ** Weak head normal forms
+(** ** Weak head normal forms (whnfs)
 
-  Weak head normal forms, defined syntactically: canonical types, introductions and
-  spines. They have no weak head reduction step ([wnf_whnf]). *)
+  Whnfs, defined syntactically: canonical types, introductions and
+  whnes. They have no weak head reduction step ([wnf_whnf]). *)
 
 Inductive whnf : term → Prop :=
 | whnf_can C : canonical C → whnf C
@@ -39,7 +40,7 @@ Inductive whnf : term → Prop :=
 | whnf_star l : whnf (star l)
 | whnf_zero : whnf zero
 | whnf_succ t : whnf (succ t)
-| whnf_ne t : spine t → whnf t.
+| whnf_ne t : whne t → whnf t.
 
 #[export] Hint Constructors whnf : core.
 
@@ -88,9 +89,9 @@ Qed.
 
 (** ** Weak head normalisation (Section 2.5)
 
-  Weak head normal forms have no [→w]-step, and weak head reduction is deterministic.
-  Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a weak head normal form, so
-  the weak head normal form of a term is unique. *)
+  Whnfs have no [→w]-step, and weak head reduction is deterministic.
+  Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a whnf, so
+  the whnf of a term is unique. *)
 Definition wnf (t : term) : Prop :=
   ∀ c, ¬ t →w c.
 
@@ -136,8 +137,8 @@ Proof.
       apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
 Qed.
 
-Lemma spine_red_w C C' :
-  spine C →
+Lemma whne_red_w C C' :
+  whne C →
   ¬ C →w C'.
 Proof.
   intros h. induction h in C' |- *. all: intros hw. all: inversion hw. all: subst.
@@ -145,11 +146,11 @@ Proof.
   all: eapply IHh ; eassumption.
 Qed.
 
-Lemma wnf_spine t :
-  spine t →
+Lemma wnf_whne t :
+  whne t →
   wnf t.
 Proof.
-  intros h c. apply spine_red_w. assumption.
+  intros h c. apply whne_red_w. assumption.
 Qed.
 
 Lemma wnf_whnf t :
@@ -163,7 +164,7 @@ Proof.
   - intros c hc. inversion hc.
   - intros c hc. inversion hc.
   - intros c hc. inversion hc.
-  - apply wnf_spine. assumption.
+  - apply wnf_whne. assumption.
 Qed.
 
 Lemma red_w_nf_det t a b :

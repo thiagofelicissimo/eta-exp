@@ -17,51 +17,51 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Spine comparison and head comparison (Definition 4.1)
+(** ** Whne comparison and head comparison (Definition 4.1)
 
-  Spine comparison relates spines: their principal arguments are compared by spine
+  Whne comparison relates whnes: their principal arguments are compared by whne
   comparison, and their other immediate subterms by conversion, at the premises of the
-  typing rule. Head comparison relates weak head normal forms: spines are compared by
-  spine comparison, canonical types by componentwise conversion (Definition 2.8), and
+  typing rule. Head comparison relates whnfs: whnes are compared by
+  whne comparison, canonical types by componentwise conversion (Definition 2.8), and
   introductions by converting their immediate subterms, at the premises of the typing
   rule. *)
 
-Inductive spine_cmp (Γ : ctx) : term → term → Prop :=
+Inductive whne_cmp (Γ : ctx) : term → term → Prop :=
 
 | sc_var x :
-    spine_cmp Γ (var x) (var x)
+    whne_cmp Γ (var x) (var x)
 
 | sc_app i j A B t u A' B' t' u' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
     Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-    spine_cmp Γ t t' →
+    whne_cmp Γ t t' →
     Γ ⊢< i > u ≡ u' : A →
-    spine_cmp Γ (app i j A B t u) (app i j A' B' t' u')
+    whne_cmp Γ (app i j A B t u) (app i j A' B' t' u')
 
 | sc_pi1 i j A B t A' B' t' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
     Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-    spine_cmp Γ t t' →
-    spine_cmp Γ (pi1 i j A B t) (pi1 i j A' B' t')
+    whne_cmp Γ t t' →
+    whne_cmp Γ (pi1 i j A B t) (pi1 i j A' B' t')
 
 | sc_pi2 i j A B t A' B' t' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
     Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-    spine_cmp Γ t t' →
-    spine_cmp Γ (pi2 i j A B t) (pi2 i j A' B' t')
+    whne_cmp Γ t t' →
+    whne_cmp Γ (pi2 i j A B t) (pi2 i j A' B' t')
 
 | sc_rec l P t a b P' t' a' b' :
     Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
-    spine_cmp Γ t t' →
+    whne_cmp Γ t t' →
     Γ ⊢< l > a ≡ a' : P <[ zero .. ] →
     Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b ≡ b' : P <[ psucc ] →
-    spine_cmp Γ (rec l P t a b) (rec l P' t' a' b').
+    whne_cmp Γ (rec l P t a b) (rec l P' t' a' b').
 
-Notation "Γ ⊢ t ∼ne u" := (spine_cmp Γ t u) (at level 50, t, u at next level).
+Notation "Γ ⊢ t ∼ne u" := (whne_cmp Γ t u) (at level 50, t, u at next level).
 
-Lemma spine_cmp_spine_r Γ t u :
+Lemma whne_cmp_whne_r Γ t u :
   Γ ⊢ t ∼ne u →
-  spine u.
+  whne u.
 Proof.
   intros h. induction h. all: constructor. all: assumption.
 Qed.
@@ -110,7 +110,7 @@ Proof.
   intros hC h. destruct h as [ | | | | | C C' h | t u h].
   all: try solve [ inversion hC ].
   - split. 2: assumption. destruct h. all: constructor.
-  - pose proof (spine_cmp_spine_r _ _ _ h) as hs. destruct hC. all: inversion hs.
+  - pose proof (whne_cmp_whne_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
 (** ** Basic properties (Lemma 4.2) *)
@@ -125,16 +125,16 @@ Proof.
   apply conv_refl. constructor. assumption.
 Qed.
 
-Lemma spine_cmp_spine Γ t u :
+Lemma whne_cmp_whne Γ t u :
   Γ ⊢ t ∼ne u →
-  spine t ∧ spine u.
+  whne t ∧ whne u.
 Proof.
   intros h. induction h. all: split. all: constructor. all: apply IHh.
 Qed.
 
-(** Lemma 4.2(2), for spine comparison: it is a partial equivalence relation, that is,
+(** Lemma 4.2(2), for whne comparison: it is a partial equivalence relation, that is,
   symmetric and transitive. *)
-#[export] Instance spine_cmp_per Γ : PER (spine_cmp Γ).
+#[export] Instance whne_cmp_per Γ : PER (whne_cmp Γ).
 Proof.
   split.
   - intros t u h.
@@ -181,7 +181,7 @@ Proof.
         eapply conv_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
-Lemma spine_cmp_sound Γ l t u T :
+Lemma whne_cmp_sound Γ l t u T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ∼ne u →
   Γ ⊢< l > t ≡ u : T.
@@ -221,18 +221,18 @@ Qed.
 
 (** Lemma 4.2(1) *)
 
-Lemma head_cmp_spine Γ t u :
+Lemma head_cmp_whne Γ t u :
   Γ ⊢ t ∼ u →
-  spine t ↔ spine u.
+  whne t ↔ whne u.
 Proof.
   intros h. destruct h as [ | | | | | C C' h | t u h].
-  7: (pose proof (spine_cmp_spine _ _ _ h) ; intuition).
+  7: (pose proof (whne_cmp_whne _ _ _ h) ; intuition).
   6: destruct h.
   all: split. all: intros hs. all: inversion hs.
 Qed.
 
-Lemma head_cmp_spine_cmp Γ t u :
-  spine t →
+Lemma head_cmp_whne_cmp Γ t u :
+  whne t →
   Γ ⊢ t ∼ u →
   Γ ⊢ t ∼ne u.
 Proof.
@@ -245,7 +245,7 @@ Lemma head_cmp_whnf Γ t u :
   whnf t ∧ whnf u.
 Proof.
   intros h. destruct h as [ | | | | | C C' h | t u h].
-  7: (pose proof (spine_cmp_spine _ _ _ h) as [h1 h2] ; split ; apply whnf_ne ; assumption).
+  7: (pose proof (whne_cmp_whne _ _ _ h) as [h1 h2] ; split ; apply whnf_ne ; assumption).
   6: (destruct h ; split ; apply whnf_can ; constructor).
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
@@ -300,15 +300,15 @@ Proof.
     + constructor. eapply conv_trans. all: eassumption.
 Qed.
 
-(** Spine comparison and head comparison are reflexive on well-typed terms. *)
-Lemma spine_cmp_refl Γ l t T :
-  spine t →
+(** Whne comparison and head comparison are reflexive on well-typed terms. *)
+Lemma whne_cmp_refl Γ l t T :
+  whne t →
   Γ ⊢< l > t : T →
   Γ ⊢ t ∼ne t.
 Proof.
   intros hs. induction hs in l, T |- *. all: intros ht.
   all: apply type_inv in ht. all: inversion ht. all: subst.
-  all: try solve [ match goal with h : spine _ |- _ => inversion h end ].
+  all: try solve [ match goal with h : whne _ |- _ => inversion h end ].
   all: constructor. all: eauto using conv_refl.
 Qed.
 
@@ -318,7 +318,7 @@ Lemma head_cmp_refl Γ l t T :
   Γ ⊢ t ∼ t.
 Proof.
   intros hw. destruct hw as [C hC | | | | | | t hs].
-  7:{ intros ht. apply hc_ne. eapply spine_cmp_refl. all: eassumption. }
+  7:{ intros ht. apply hc_ne. eapply whne_cmp_refl. all: eassumption. }
   1: (destruct hC ; intros ht ; apply type_inv in ht ; inversion ht ; subst ; apply hc_can).
   all: try (intros ht ; apply type_inv in ht ; inversion ht ; subst).
   all: constructor. all: eauto using conv_refl.
