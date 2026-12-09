@@ -1,4 +1,4 @@
-(** * Comparing long normal forms up to erasure (Section 3.4) *)
+(** * Comparing long normal forms up to erasure (Section 3.3) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -16,7 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Erasure (Definition 3.7)
+(** ** Erasure (Definition 3.5)
 
   Erased terms have no type and level annotations on abstractions, applications, pairs,
   projections and on [star], but keep the levels of type formers and the motives of
@@ -58,7 +58,7 @@ Fixpoint erase (t : term) : eterm :=
   | rec l P t a b => erec l (erase P) (erase t) (erase a) (erase b)
   end.
 
-(** ** Proposition 3.8 *)
+(** ** Proposition 3.6 *)
 
 Lemma erase_spine n n' :
   spine n →
@@ -242,7 +242,7 @@ Proof.
     eapply conv_conv. 2: eassumption. exact (ihn _ _ _ hn' e).
 Qed.
 
-(** Proposition 3.8(1) *)
+(** Proposition 3.6(1) *)
 Lemma erase_nf Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -252,7 +252,7 @@ Proof.
   intros. eapply (proj1 erase_nf_ne). all: eassumption.
 Qed.
 
-(** Proposition 3.8(2) *)
+(** Proposition 3.6(2) *)
 Lemma erase_ne Γ l l' n n' T T' :
   Γ ⊢ne< l > n : T →
   Γ ⊢ne< l' > n' : T' →

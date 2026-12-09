@@ -1,4 +1,4 @@
-(** * The algorithm (Section 3.2, Definition 3.3) *)
+(** * The algorithm (Section 3.1, Definition 3.1) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -16,7 +16,16 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** The algorithm (Definition 3.3)
+(** The types at which neutral forms are long normal forms: positive canonical types
+  and spines. *)
+Inductive pos_or_spine : term → Prop :=
+| pos_nat : pos_or_spine Nat
+| pos_sort l : pos_or_spine (Sort l)
+| pos_spine T : spine T → pos_or_spine T.
+
+#[export] Hint Constructors pos_or_spine : core.
+
+(** ** The algorithm (Definition 3.1)
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
   [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the

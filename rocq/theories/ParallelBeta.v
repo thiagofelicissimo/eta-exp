@@ -133,7 +133,7 @@ Lemma pred_beta_conv Γ l t t' T :
 Proof.
   intros ht h. induction h in Γ, l, T, ht |- *.
   (* β-rules: the source weak head reduces to the contractum, convertible by
-     Lemma 3.2 *)
+     Lemma 2.12 *)
   16:{ destruct (app_lam_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hs & hu & hT).
        eapply conv_trans. 1: (eapply red_w_conv ; [ exact ht | constructor ]).
        eapply conv_conv. 2: (apply conv_sym ; eassumption).

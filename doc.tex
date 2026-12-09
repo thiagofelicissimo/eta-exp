@@ -197,11 +197,11 @@ Finally, the normalisation algorithm of \cref{sec:algorithm} follows the type-di
 
 \paragraph{Formalisation.}
 All the results of this report are formalised in the Rocq proof assistant (except the statements about the conversion checkers of \cref{sec:lazy}, which we describe informally), using de Bruijn indices and the Autosubst framework, following the design of the formalisation of Felicissimo and Winterhalter~\cite{felicissimo2026confluence}. The formalisation contains no axioms; \cref{hyp:injectivity} is an explicit assumption of the results that use it.
-The formalisation follows the paper closely, but its files are ordered by the dependencies of the proofs, so that the algorithm comes after the proof of the key lemma; the correspondence between the two is described in the accompanying \texttt{README}.
+The formalisation follows the paper closely, and its files follow the order of the paper, except that the completeness of the algorithm comes after the proof of the key lemma, of which it only uses the statement; the correspondence between the two is described in the accompanying \texttt{README}.
 In the paper, we use named variables and leave the usual details of capture-avoiding substitution implicit.
 
 \paragraph{Outline.}
-\Cref{sec:spec} defines the type system and states \cref{hyp:injectivity}.
+\Cref{sec:spec} defines the type system, states \cref{hyp:injectivity}, and defines weak head reduction.
 \Cref{sec:algorithm} defines the algorithm and the long normal forms it returns, and compares long normal forms up to erasure.
 \Cref{sec:completeness} states the key lemma, and deduces from it the soundness, determinism and completeness of the algorithm, and their consequences.
 \Cref{sec:reduction,sec:w,sec:known-head} prove the key lemma: they define $\beta$-reduction and parallel $\eta$-expansion, show the weak head factorisation of $\beta$-reduction, and the commutation and postponement properties of weak head reduction.
@@ -532,10 +532,6 @@ In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the ne
 A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
 If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types.
 
-\section{Algorithmic normalisation}\label{sec:algorithm}
-
-We now define the main object of study, a type-directed normalisation algorithm of the kind used in proof assistants, together with the weak head reduction that it performs and the $\eta$-long $\beta$-normal forms that it returns. We show that the algorithm is complete in \cref{sec:completeness}.
-
 \subsection{Weak head reduction}\label{sec:whr}
 
 We call \emph{spines}, also known as \emph{weak head neutral terms}, the variables and the eliminations whose principal argument is a spine, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
@@ -597,6 +593,9 @@ Weak head reduction preserves typing. Since it ignores the annotations of the re
   The rules for projections are similar, using injectivity of $\Sigma$, and the recursor rules are instances of the $\beta$-rules of conversion, since the reduct keeps the motive of the recursor.
 \end{proof}
 
+\section{Algorithmic normalisation}\label{sec:algorithm}
+
+We now define the main object of study, a type-directed normalisation algorithm of the kind used in proof assistants, which performs weak head reduction (\cref{sec:whr}), together with the $\eta$-long $\beta$-normal forms that it returns. We show that the algorithm is complete in \cref{sec:completeness}.
 
 \subsection{The algorithm}\label{sec:algo-def}
 

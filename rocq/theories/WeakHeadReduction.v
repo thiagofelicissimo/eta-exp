@@ -1,7 +1,7 @@
-(** * Weak head reduction (Section 3.1)
+(** * Weak head reduction (Section 2.5)
 
-  Spines and weak head normal forms, weak head reduction (Definition 3.1), its
-  determinism, and its subject reduction (Lemma 3.2). *)
+  Spines and weak head normal forms, weak head reduction (Definition 2.11), its
+  determinism, and its subject reduction (Lemma 2.12). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -27,15 +27,6 @@ Inductive spine : term → Prop :=
 | spine_pi2 i j A B t : spine t → spine (pi2 i j A B t)
 | spine_rec l P t a b : spine t → spine (rec l P t a b).
 
-(** The types at which neutral forms are long normal forms: positive canonical types
-  and spines. *)
-Inductive pos_or_spine : term → Prop :=
-| pos_nat : pos_or_spine Nat
-| pos_sort l : pos_or_spine (Sort l)
-| pos_spine T : spine T → pos_or_spine T.
-
-#[export] Hint Constructors pos_or_spine : core.
-
 (** ** Weak head normal forms
 
   Weak head normal forms, defined syntactically: canonical types, introductions and
@@ -52,7 +43,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Weak head reduction (Definition 3.1) *)
+(** ** Weak head reduction (Definition 2.11) *)
 
 Reserved Notation "t →w u" (at level 70).
 
@@ -95,7 +86,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Weak head normalisation (Section 3.1)
+(** ** Weak head normalisation (Section 2.5)
 
   Weak head normal forms have no [→w]-step, and weak head reduction is deterministic.
   Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a weak head normal form, so
@@ -184,7 +175,7 @@ Proof.
   all: apply wnf_whnf. all: assumption.
 Qed.
 
-(** ** Subject reduction for weak head reduction (Lemma 3.2)
+(** ** Subject reduction for weak head reduction (Lemma 2.12)
 
   Weak head reduction ignores the annotations of the redexes it contracts: on
   well-typed terms, they are convertible by Hypothesis 2.9. *)
@@ -193,7 +184,7 @@ Section SubjectReduction.
 
 Context `{HI : Injectivity}.
 
-(** Lemma 3.2, for one step; the typing of the reduct follows by validity. *)
+(** Lemma 2.12, for one step; the typing of the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t →w t' →
@@ -238,7 +229,7 @@ Proof.
     eapply conv_rec_succ. all: assumption.
 Qed.
 
-(** Lemma 3.2 *)
+(** Lemma 2.12 *)
 Lemma red_w_star_conv Γ l t u T :
   Γ ⊢< l > t : T →
   t →w* u →

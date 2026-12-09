@@ -1,4 +1,4 @@
-(** * η-long β-normal forms (Section 3.3, Definition 3.4) *)
+(** * η-long β-normal forms (Section 3.2, Definition 3.2) *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -126,7 +126,7 @@ Scheme nf_mut := Induction for nf Sort Prop
 with ne_mut := Induction for ne Sort Prop.
 Combined Scheme nf_mutind from nf_mut, ne_mut.
 
-(** ** Reduction-free normalisation (Definition 3.5)
+(** ** Reduction-free normalisation (Definition 3.3)
 
   A term is reduction-free normalisable if it is convertible to a long normal form; the
   type theory satisfies reduction-free normalisation if every well-typed term is. *)

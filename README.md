@@ -43,10 +43,10 @@ The files follow the order of the paper, except that [`Lift.v`](rocq/theories/Li
 | [`BasicMetaTheory.v`](rocq/theories/BasicMetaTheory.v) | Basic metatheory (Section 2.3, Proposition 2.6) |
 | [`Lift.v`](rocq/theories/Lift.v) | Lifts of types to higher universes (Remark 2.5) |
 | [`Injectivity.v`](rocq/theories/Injectivity.v) | Injectivity and non-confusion of type formers, and negative types (Section 2.4) |
-| [`WeakHeadReduction.v`](rocq/theories/WeakHeadReduction.v) | Weak head reduction (Section 3.1) |
-| [`Algorithm.v`](rocq/theories/Algorithm.v) | The algorithm (Section 3.2, Definition 3.3) |
-| [`LongNormalForms.v`](rocq/theories/LongNormalForms.v) | η-long β-normal forms (Section 3.3, Definition 3.4) |
-| [`Erasure.v`](rocq/theories/Erasure.v) | Comparing long normal forms up to erasure (Section 3.4) |
+| [`WeakHeadReduction.v`](rocq/theories/WeakHeadReduction.v) | Weak head reduction (Section 2.5) |
+| [`Algorithm.v`](rocq/theories/Algorithm.v) | The algorithm (Section 3.1, Definition 3.1) |
+| [`LongNormalForms.v`](rocq/theories/LongNormalForms.v) | η-long β-normal forms (Section 3.2, Definition 3.2) |
+| [`Erasure.v`](rocq/theories/Erasure.v) | Comparing long normal forms up to erasure (Section 3.3) |
 | [`HeadComparison.v`](rocq/theories/HeadComparison.v) | Head comparison (Section 4.1) |
 | [`NegativeTypes.v`](rocq/theories/NegativeTypes.v) | η-expansion along negative canonical types (Section 5.2) |
 | [`Reduction.v`](rocq/theories/Reduction.v) | Parallel β-reduction and parallel η-expansion (Definitions 5.1 and 5.8, Lemma 5.9) |
@@ -92,18 +92,18 @@ Line numbers refer to the current version of the files.
 | Proposition 2.6(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1063), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1078) |
 | Definition 2.8 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.9 (injectivity and non-confusion of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |
-| Inversion of introductions and of β-redexes, by Hypothesis 2.9 (proofs of Lemmas 3.2 and 5.3) | [`lam_pi_inv`](rocq/theories/Injectivity.v#L108), [`pair_sigma_inv`](rocq/theories/Injectivity.v#L125), [`app_lam_inv`](rocq/theories/Injectivity.v#L181), [`pi1_pair_inv`](rocq/theories/Injectivity.v#L193), [`pi2_pair_inv`](rocq/theories/Injectivity.v#L204) |
+| Inversion of introductions and of β-redexes, by Hypothesis 2.9 (proofs of Lemmas 2.12 and 5.3) | [`lam_pi_inv`](rocq/theories/Injectivity.v#L108), [`pair_sigma_inv`](rocq/theories/Injectivity.v#L125), [`app_lam_inv`](rocq/theories/Injectivity.v#L181), [`pi1_pair_inv`](rocq/theories/Injectivity.v#L193), [`pi2_pair_inv`](rocq/theories/Injectivity.v#L204) |
 | Definition 2.10 (negative types) | [`nlvl`](rocq/theories/Injectivity.v#L226), [`neg`](rocq/theories/Injectivity.v#L234) |
+| Spines and weak head normal forms (Section 2.5) | [`spine`](rocq/theories/WeakHeadReduction.v#L23), [`whnf`](rocq/theories/WeakHeadReduction.v#L35) |
+| Definition 2.11 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadReduction.v#L50), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L435) |
+| Weak head normal forms have no weak head reduction step, and are unique (Section 2.5) | [`wnf`](rocq/theories/WeakHeadReduction.v#L94), [`wnf_whnf`](rocq/theories/WeakHeadReduction.v#L155), [`red_w_det`](rocq/theories/WeakHeadReduction.v#L102), [`red_w_nf`](rocq/theories/WeakHeadReduction.v#L97), [`red_w_nf_det`](rocq/theories/WeakHeadReduction.v#L169) |
+| Lemma 2.12 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadReduction.v#L188), [`red_w_star_conv`](rocq/theories/WeakHeadReduction.v#L233) |
 | **Section 3: algorithmic normalisation** | |
-| Weak head normal forms (Section 3.1) | [`whnf`](rocq/theories/WeakHeadReduction.v#L44) |
-| Definition 3.1 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadReduction.v#L59), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L435) |
-| Weak head normal forms have no weak head reduction step, and are unique (Section 3.1) | [`wnf`](rocq/theories/WeakHeadReduction.v#L103), [`wnf_whnf`](rocq/theories/WeakHeadReduction.v#L164), [`red_w_det`](rocq/theories/WeakHeadReduction.v#L111), [`red_w_nf`](rocq/theories/WeakHeadReduction.v#L106), [`red_w_nf_det`](rocq/theories/WeakHeadReduction.v#L178) |
-| Lemma 3.2 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadReduction.v#L197), [`red_w_star_conv`](rocq/theories/WeakHeadReduction.v#L242) |
-| Definition 3.3 (normalisation algorithm) | [`algo`](rocq/theories/Algorithm.v#L33) |
-| Definition 3.4 (η-long β-normal forms) | [`spine`](rocq/theories/WeakHeadReduction.v#L23), [`pos_or_spine`](rocq/theories/WeakHeadReduction.v#L32), [`nf`](rocq/theories/LongNormalForms.v#L23) |
-| Definition 3.5 (reduction-free normalisation) | [`rfn`](rocq/theories/LongNormalForms.v#L134) |
-| Definition 3.7 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
-| Proposition 3.8 | [`erase_nf_ne`](rocq/theories/Erasure.v#L93), [`erase_nf`](rocq/theories/Erasure.v#L246), [`erase_ne`](rocq/theories/Erasure.v#L256) |
+| Definition 3.1 (normalisation algorithm) | [`algo`](rocq/theories/Algorithm.v#L42) |
+| Definition 3.2 (η-long β-normal forms) | [`pos_or_spine`](rocq/theories/Algorithm.v#L21), [`nf`](rocq/theories/LongNormalForms.v#L23) |
+| Definition 3.3 (reduction-free normalisation) | [`rfn`](rocq/theories/LongNormalForms.v#L134) |
+| Definition 3.5 (erasure) | [`eterm`](rocq/theories/Erasure.v#L25), [`erase`](rocq/theories/Erasure.v#L42) |
+| Proposition 3.6 | [`erase_nf_ne`](rocq/theories/Erasure.v#L93), [`erase_nf`](rocq/theories/Erasure.v#L246), [`erase_ne`](rocq/theories/Erasure.v#L256) |
 | **Section 4: completeness of the algorithm** | |
 | Definition 4.1 (spine comparison and head comparison) | [`spine_cmp`](rocq/theories/HeadComparison.v#L29), [`head_cmp`](rocq/theories/HeadComparison.v#L69), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L105) |
 | Lemma 4.2 (basic properties of spine and head comparison) | [`spine_cmp_spine`](rocq/theories/HeadComparison.v#L128), [`spine_cmp_per`](rocq/theories/HeadComparison.v#L137), [`spine_cmp_sound`](rocq/theories/HeadComparison.v#L184), [`head_cmp_spine`](rocq/theories/HeadComparison.v#L224), [`head_cmp_spine_cmp`](rocq/theories/HeadComparison.v#L234), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L243), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L202), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L211), [`head_cmp_per`](rocq/theories/HeadComparison.v#L254), [`spine_cmp_refl`](rocq/theories/HeadComparison.v#L304), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L315) |
