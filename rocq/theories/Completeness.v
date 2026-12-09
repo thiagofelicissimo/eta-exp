@@ -50,7 +50,7 @@ Corollary whnf_injectivity Γ l T w w' :
 Proof.
   intros hT hw hw' h.
   destruct (key_lemma _ _ _ _ _ hT hw' h) as (s & [hws _] & hsw').
-  pose proof (whnf_refl _ _ (wnf_whnf _ hw) hws). subst.
+  pose proof (whnf_refl _ _ hw hws). subst.
   exact hsw'.
 Qed.
 

@@ -31,7 +31,7 @@ Inductive whne : term → Prop :=
 (** ** Weak head normal forms (whnfs)
 
   Whnfs, defined syntactically: canonical types, introductions and
-  whnes. They have no weak head reduction step ([wnf_whnf]). *)
+  whnes. They have no weak head reduction step ([whnf_red_w]). *)
 
 Inductive whnf : term → Prop :=
 | whnf_can C : canonical C → whnf C
@@ -92,9 +92,6 @@ Qed.
   Whnfs have no [→w]-step, and weak head reduction is deterministic.
   Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a whnf, so
   the whnf of a term is unique. *)
-Definition wnf (t : term) : Prop :=
-  ∀ c, ¬ t →w c.
-
 Definition red_w_nf (t u : term) : Prop :=
   t →w* u ∧ whnf u.
 
@@ -111,32 +108,6 @@ Proof.
   all: f_equal. all: auto.
 Qed.
 
-Lemma whnf_refl C C' :
-  (∀ C'', ¬ C →w C'') →
-  C →w* C' →
-  C' = C.
-Proof.
-  intros hC h. apply clos_rt_rt1n_iff in h. destruct h as [| y z h1 _].
-  - reflexivity.
-  - exfalso. eapply hC. eassumption.
-Qed.
-
-Lemma whnf_unique t a b :
-  t →w* a →
-  t →w* b →
-  (∀ c, ¬ a →w c) →
-  (∀ c, ¬ b →w c) →
-  a = b.
-Proof.
-  intros ha. apply clos_rt_rt1n_iff in ha.
-  induction ha as [t | t t1 a h1 h ih] in b |- *. all: intros hb na nb.
-  - symmetry. eapply whnf_refl. all: eassumption.
-  - apply clos_rt_rt1n_iff in hb. destruct hb as [| t2 b h2 hb].
-    + exfalso. eapply nb. eassumption.
-    + pose proof (red_w_det _ _ _ h1 h2). subst.
-      apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
-Qed.
-
 Lemma whne_red_w C C' :
   whne C →
   ¬ C →w C'.
@@ -146,25 +117,44 @@ Proof.
   all: eapply IHh ; eassumption.
 Qed.
 
-Lemma wnf_whne t :
-  whne t →
-  wnf t.
+Lemma whnf_red_w t c :
+  whnf t →
+  ¬ t →w c.
 Proof.
-  intros h c. apply whne_red_w. assumption.
+  intros h hc. destruct h as [C hC | | | | | | t hs].
+  - destruct hC. all: inversion hc.
+  - inversion hc.
+  - inversion hc.
+  - inversion hc.
+  - inversion hc.
+  - inversion hc.
+  - eapply whne_red_w. all: eassumption.
 Qed.
 
-Lemma wnf_whnf t :
-  whnf t →
-  wnf t.
+Lemma whnf_refl C C' :
+  whnf C →
+  C →w* C' →
+  C' = C.
 Proof.
-  intros h. destruct h as [C hC | | | | | | t hs].
-  - intros c hc. destruct hC. all: inversion hc.
-  - intros c hc. inversion hc.
-  - intros c hc. inversion hc.
-  - intros c hc. inversion hc.
-  - intros c hc. inversion hc.
-  - intros c hc. inversion hc.
-  - apply wnf_whne. assumption.
+  intros hC h. apply clos_rt_rt1n_iff in h. destruct h as [| y z h1 _].
+  - reflexivity.
+  - exfalso. eapply whnf_red_w ; eassumption.
+Qed.
+
+Lemma whnf_unique t a b :
+  t →w* a →
+  t →w* b →
+  whnf a →
+  whnf b →
+  a = b.
+Proof.
+  intros ha. apply clos_rt_rt1n_iff in ha.
+  induction ha as [t | t t1 a h1 h ih] in b |- *. all: intros hb na nb.
+  - symmetry. eapply whnf_refl. all: eassumption.
+  - apply clos_rt_rt1n_iff in hb. destruct hb as [| t2 b h2 hb].
+    + exfalso. eapply whnf_red_w ; eassumption.
+    + pose proof (red_w_det _ _ _ h1 h2). subst.
+      apply ih. 2,3: assumption. apply clos_rt_rt1n_iff. assumption.
 Qed.
 
 Lemma red_w_nf_det t a b :
@@ -172,8 +162,7 @@ Lemma red_w_nf_det t a b :
   t ↘w b →
   a = b.
 Proof.
-  intros [ha na] [hb nb]. eapply whnf_unique. 1,2: eassumption.
-  all: apply wnf_whnf. all: assumption.
+  intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
 Qed.
 
 (** ** Subject reduction for weak head reduction (Lemma 2.12)

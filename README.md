@@ -96,8 +96,8 @@ Line numbers refer to the current version of the files.
 | Definition 2.10 (negative types) | [`nlvl`](rocq/theories/Injectivity.v#L226), [`neg`](rocq/theories/Injectivity.v#L234) |
 | Whnes and whnfs (Section 2.5) | [`whne`](rocq/theories/WeakHeadReduction.v#L24), [`whnf`](rocq/theories/WeakHeadReduction.v#L36) |
 | Definition 2.11 (weak head reduction) | [`red_w`](rocq/theories/WeakHeadReduction.v#L51), [`red_w_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L435) |
-| Whnfs have no weak head reduction step, and are unique (Section 2.5) | [`wnf`](rocq/theories/WeakHeadReduction.v#L95), [`wnf_whnf`](rocq/theories/WeakHeadReduction.v#L156), [`red_w_det`](rocq/theories/WeakHeadReduction.v#L103), [`red_w_nf`](rocq/theories/WeakHeadReduction.v#L98), [`red_w_nf_det`](rocq/theories/WeakHeadReduction.v#L170) |
-| Lemma 2.12 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadReduction.v#L189), [`red_w_star_conv`](rocq/theories/WeakHeadReduction.v#L234) |
+| Whnfs have no weak head reduction step, and are unique (Section 2.5) | [`whnf_red_w`](rocq/theories/WeakHeadReduction.v#L120), [`red_w_det`](rocq/theories/WeakHeadReduction.v#L100), [`red_w_nf`](rocq/theories/WeakHeadReduction.v#L95), [`red_w_nf_det`](rocq/theories/WeakHeadReduction.v#L160) |
+| Lemma 2.12 (subject reduction for weak head reduction) | [`red_w_conv`](rocq/theories/WeakHeadReduction.v#L178), [`red_w_star_conv`](rocq/theories/WeakHeadReduction.v#L223) |
 | **Section 3: algorithmic normalisation** | |
 | Definition 3.1 (normalisation algorithm) | [`algo`](rocq/theories/Algorithm.v#L42) |
 | Definition 3.2 (η-long β-normal forms) | [`pos_or_whne`](rocq/theories/Algorithm.v#L21), [`nf`](rocq/theories/LongNormalForms.v#L23) |

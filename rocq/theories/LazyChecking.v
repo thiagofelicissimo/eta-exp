@@ -580,7 +580,7 @@ Ltac whne_whnf_contra :=
   | hs : whne ?t, hr : ?t ↘w _ |- _ =>
     let hr1 := fresh "hr" in
     destruct hr as [hr1 _] ;
-    pose proof (whnf_refl _ _ (wnf_whne _ hs) hr1) ; subst ; inversion hs
+    pose proof (whnf_refl _ _ (whnf_ne _ hs) hr1) ; subst ; inversion hs
   end.
 
 (** The claim in the proof of Proposition 8.5: without unit types, the algorithm
@@ -647,13 +647,13 @@ Proof.
     exists n0, T1, n, T2. split. 1: exact h1'. split. 1: exact h2'. exact en.
   - (* neutral *)
     intros Γ t s n C T hC hts hn _ t' v' hs hs' h' e.
-    destruct hts as [hts _]. pose proof (whnf_refl _ _ (wnf_whne _ hs) hts). subst.
+    destruct hts as [hts _]. pose proof (whnf_refl _ _ (whnf_ne _ hs) hts). subst.
     inversion h' ; subst.
     all: try solve [ whne_whnf_contra ].
     all: try solve [ inversion hC ; subst ; match goal with hp : whne _ |- _ => inversion hp end ].
     all: try congruence.
     match goal with hr : t' ↘w _ |- _ => destruct hr as [hr _] ;
-      pose proof (whnf_refl _ _ (wnf_whne _ hs') hr) ; subst end.
+      pose proof (whnf_refl _ _ (whnf_ne _ hs') hr) ; subst end.
     do 4 eexists. split. 2: split. all: eassumption.
 Qed.
 

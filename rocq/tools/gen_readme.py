@@ -27,7 +27,7 @@ TABLE = [
   ('Definition 2.10 (negative types)', [('Injectivity.v', 'nlvl'), ('Injectivity.v', 'neg')]),
   ('Whnes and whnfs (Section 2.5)', [('WeakHeadReduction.v', 'whne'), ('WeakHeadReduction.v', 'whnf')]),
   ('Definition 2.11 (weak head reduction)', [('WeakHeadReduction.v', 'red_w'), ('WeakHeadFactorisation.v', 'red_w_pred_beta')]),
-  ('Whnfs have no weak head reduction step, and are unique (Section 2.5)', [('WeakHeadReduction.v', 'wnf'), ('WeakHeadReduction.v', 'wnf_whnf'), ('WeakHeadReduction.v', 'red_w_det'), ('WeakHeadReduction.v', 'red_w_nf'), ('WeakHeadReduction.v', 'red_w_nf_det')]),
+  ('Whnfs have no weak head reduction step, and are unique (Section 2.5)', [('WeakHeadReduction.v', 'whnf_red_w'), ('WeakHeadReduction.v', 'red_w_det'), ('WeakHeadReduction.v', 'red_w_nf'), ('WeakHeadReduction.v', 'red_w_nf_det')]),
   ('Lemma 2.12 (subject reduction for weak head reduction)', [('WeakHeadReduction.v', 'red_w_conv'), ('WeakHeadReduction.v', 'red_w_star_conv')]),
   ('Section 3: algorithmic normalisation', None),
   ('Definition 3.1 (normalisation algorithm)', [('Algorithm.v', 'algo')]),

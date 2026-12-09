@@ -579,7 +579,7 @@ We call \emph{weak head normal forms}, or \emph{whnfs} for short, the canonical 
 
 Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. By induction on whnes, whnfs have no $\red_{\mathsf{w}}$-step.
 
-We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a whnf, in which case we call $s$ a whnf of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the whnf of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{red_w_nf,red_w_nf_det,wnf_whnf}
+We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a whnf, in which case we call $s$ a whnf of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the whnf of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{whnf_red_w,red_w_nf,red_w_nf_det}
 
 Weak head reduction preserves typing. Since it ignores the annotations of the redexes it contracts, this relies on \cref{hyp:injectivity}.
 
