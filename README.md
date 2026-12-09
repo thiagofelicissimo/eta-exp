@@ -149,8 +149,8 @@ Line numbers refer to the current version of the files.
 | Lemma 7.5 (eliminations of iterated expansions) | [`app_etas_w`](rocq/theories/KeyLemma.v#L322), [`pi1_etas_w`](rocq/theories/KeyLemma.v#L344), [`pi2_etas_w`](rocq/theories/KeyLemma.v#L366) |
 | Lemma 7.6 (commutation of →w with inner steps of ⇛η) | [`peta_w`](rocq/theories/KeyLemma.v#L396) |
 | Whnfs at non-negative types | [`whnf_nonneg`](rocq/theories/KeyLemma.v#L162) |
-| Lemma 7.8 (expansions of whnfs) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L577), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L265), [`whne_expansions`](rocq/theories/KeyLemma.v#L513) |
-| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L562), [`w_eta_comm`](rocq/theories/KeyLemma.v#L596) |
+| Lemma 7.8 (expansions of whnfs) | [`peta_whnf_expansions`](rocq/theories/KeyLemma.v#L578), [`peta_head_cmp_l`](rocq/theories/KeyLemma.v#L265), [`whne_expansions`](rocq/theories/KeyLemma.v#L513) |
+| Lemma 7.9 (transport across forward η-steps) | [`peta_w_star`](rocq/theories/KeyLemma.v#L563), [`w_eta_comm`](rocq/theories/KeyLemma.v#L596) |
 | Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L638), [`w_peta_cong`](rocq/theories/KeyLemma.v#L724), [`w_peta`](rocq/theories/KeyLemma.v#L875) |
 | Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
