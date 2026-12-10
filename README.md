@@ -113,10 +113,10 @@ Line numbers refer to the current version of the files.
 | Non-confusion of whnes and canonical types, non-negative types (Section 4.2) | [`whne_canonical_conv`](rocq/theories/Completeness.v#L60), [`pos_or_whne_nonneg`](rocq/theories/Completeness.v#L75) |
 | Lemma 4.5 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Completeness.v#L275), [`algo_sound`](rocq/theories/Completeness.v#L530) |
 | Lemma 4.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Completeness.v#L558) |
-| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_ne`](rocq/theories/Completeness.v#L717), [`algo_complete_gen`](rocq/theories/Completeness.v#L793), [`algo_complete`](rocq/theories/Completeness.v#L914) |
+| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_ne`](rocq/theories/Completeness.v#L717), [`algo_complete`](rocq/theories/Completeness.v#L793) |
 | Remark 4.8 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L53) |
-| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L926), [`erasure_conv`](rocq/theories/Completeness.v#L941) |
-| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L955), [`decide_conversion`](rocq/theories/Completeness.v#L974) |
+| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L920), [`erasure_conv`](rocq/theories/Completeness.v#L935) |
+| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L949), [`decide_conversion`](rocq/theories/Completeness.v#L968) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |

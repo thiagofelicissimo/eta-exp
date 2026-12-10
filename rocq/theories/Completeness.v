@@ -789,10 +789,13 @@ Proof.
     eapply type_conv. 1: exact hm. apply conv_sym. assumption.
 Qed.
 
-(** Statement (P) of the proof of Theorem 4.7, by induction on the size of the term. *)
-Theorem algo_complete_gen u :
-  compl_nf u.
+(** Theorem 4.7, that is, statement (P) of its proof, by induction on the size of [u]. *)
+Theorem algo_complete Γ l t u T :
+  Γ ⊢< l > t ≡ u : T →
+  Γ ⊢nf< l > u : T →
+  ∃ v, Γ ⊢ t ↘nf v : T ∧ erase v = erase u.
 Proof.
+  intros ht hu. revert Γ l T t hu ht. change (compl_nf u).
   induction u as [u ih] using (well_founded_ind (well_founded_ltof _ size)).
   unfold ltof in ih.
   intros Γ l T t hu ht.
@@ -908,15 +911,6 @@ Proof.
     { eapply type_conv. 1: eassumption. assumption. }
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
-Qed.
-
-(** Theorem 4.7 *)
-Theorem algo_complete Γ l t u T :
-  Γ ⊢< l > t ≡ u : T →
-  Γ ⊢nf< l > u : T →
-  ∃ v, Γ ⊢ t ↘nf v : T ∧ erase v = erase u.
-Proof.
-  intros h hu. eapply algo_complete_gen. all: eassumption.
 Qed.
 
 

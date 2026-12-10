@@ -44,7 +44,7 @@ TABLE = [
   ('Non-confusion of whnes and canonical types, non-negative types (Section 4.2)', [('Completeness.v', 'whne_canonical_conv'), ('Completeness.v', 'pos_or_whne_nonneg')]),
   ('Lemma 4.5 (soundness of the algorithm)', [('Completeness.v', 'algo_sound_gen'), ('Completeness.v', 'algo_sound')]),
   ('Lemma 4.6 (determinism of the algorithm)', [('Completeness.v', 'algo_det')]),
-  ('Theorem 4.7 (completeness of the algorithm)', [('Completeness.v', 'algo_complete_ne'), ('Completeness.v', 'algo_complete_gen'), ('Completeness.v', 'algo_complete')]),
+  ('Theorem 4.7 (completeness of the algorithm)', [('Completeness.v', 'algo_complete_ne'), ('Completeness.v', 'algo_complete')]),
   ('Remark 4.8 (type-in-type)', [('Instances.v', 'DTTTypeInType')]),
   ('Corollary 4.9 (uniqueness of η-long β-normal forms)', [('Completeness.v', 'long_unique'), ('Completeness.v', 'erasure_conv')]),
   ('Corollary 4.10 (deciding conversion)', [('Completeness.v', 'algo_total'), ('Completeness.v', 'decide_conversion')]),

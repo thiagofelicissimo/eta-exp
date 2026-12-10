@@ -983,7 +983,7 @@ We first show that, on well-typed inputs, the algorithm only returns long normal
 
 Our main result is the completeness of the algorithm with respect to $\eta$-long $\beta$-normal forms.
 
-\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_ne,algo_complete_gen,algo_complete}
+\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_ne,algo_complete}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
 \end{theorem}
 In other words, the algorithm terminates on every reduction-free normalisable term, and returns its long normal form, up to erasure. The hypothesis is local: it only concerns $t$, and not the whole type theory. In particular, $T$ itself need not be reduction-free normalisable: in the example of \cref{rem:nf-choices}, the algorithm terminates on $y$ at type $X\,\Omega$, which is not convertible to any long normal form.
