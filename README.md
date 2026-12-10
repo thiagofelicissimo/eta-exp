@@ -106,17 +106,17 @@ Line numbers refer to the current version of the files.
 | Proposition 3.6 | [`erase_nf_ne`](rocq/theories/Erasure.v#L93), [`erase_nf`](rocq/theories/Erasure.v#L246), [`erase_ne`](rocq/theories/Erasure.v#L256) |
 | **Section 4: completeness of the algorithm** | |
 | Definition 4.1 (whne comparison and head comparison) | [`whne_cmp`](rocq/theories/HeadComparison.v#L29), [`head_cmp`](rocq/theories/HeadComparison.v#L69), [`head_cmp_canonical_conv`](rocq/theories/HeadComparison.v#L105) |
-| Lemma 4.2 (basic properties of whne and head comparison) | [`whne_cmp_whne`](rocq/theories/HeadComparison.v#L128), [`whne_cmp_per`](rocq/theories/HeadComparison.v#L137), [`whne_cmp_sound`](rocq/theories/HeadComparison.v#L184), [`head_cmp_whne`](rocq/theories/HeadComparison.v#L224), [`head_cmp_whne_cmp`](rocq/theories/HeadComparison.v#L234), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L243), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L202), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L211), [`head_cmp_per`](rocq/theories/HeadComparison.v#L254), [`whne_cmp_refl`](rocq/theories/HeadComparison.v#L304), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L315) |
+| Lemma 4.2 (basic properties of whne and head comparison) | [`whne_cmp_whne`](rocq/theories/HeadComparison.v#L128), [`whne_cmp_per`](rocq/theories/HeadComparison.v#L137), [`whne_cmp_sound`](rocq/theories/HeadComparison.v#L184), [`whne_cmp_typing`](rocq/theories/HeadComparison.v#L200), [`head_cmp_whne`](rocq/theories/HeadComparison.v#L233), [`head_cmp_whne_cmp`](rocq/theories/HeadComparison.v#L243), [`head_cmp_whnf`](rocq/theories/HeadComparison.v#L252), [`canonical_conv_sym`](rocq/theories/HeadComparison.v#L211), [`canonical_conv_trans`](rocq/theories/HeadComparison.v#L220), [`head_cmp_per`](rocq/theories/HeadComparison.v#L263), [`whne_cmp_refl`](rocq/theories/HeadComparison.v#L313), [`head_cmp_refl`](rocq/theories/HeadComparison.v#L324) |
 | Lemma 4.3 (key lemma: weak head normalisation at non-negative types) | [`known_head_whnf`](rocq/theories/KeyLemma.v#L962), [`key_lemma`](rocq/theories/Completeness.v#L32) |
 | Instances of Lemma 4.3 used in Theorem 4.7 | [`canonical_whnf`](rocq/theories/Completeness.v#L105), [`zero_whnf`](rocq/theories/Completeness.v#L123), [`succ_whnf`](rocq/theories/Completeness.v#L136), [`whne_whnf`](rocq/theories/Completeness.v#L149) |
 | Corollary 4.4 (injectivity of whnfs) | [`whnf_injectivity`](rocq/theories/Completeness.v#L44) |
 | Non-confusion of whnes and canonical types, non-negative types (Section 4.2) | [`whne_canonical_conv`](rocq/theories/Completeness.v#L60), [`pos_or_whne_nonneg`](rocq/theories/Completeness.v#L75) |
 | Lemma 4.5 (soundness of the algorithm) | [`algo_sound_gen`](rocq/theories/Completeness.v#L275), [`algo_sound`](rocq/theories/Completeness.v#L530) |
 | Lemma 4.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Completeness.v#L558) |
-| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_ne`](rocq/theories/Completeness.v#L717), [`algo_complete`](rocq/theories/Completeness.v#L793) |
+| Theorem 4.7 (completeness of the algorithm) | [`algo_complete_ne`](rocq/theories/Completeness.v#L717), [`algo_complete`](rocq/theories/Completeness.v#L781) |
 | Remark 4.8 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L53) |
-| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L920), [`erasure_conv`](rocq/theories/Completeness.v#L935) |
-| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L949), [`decide_conversion`](rocq/theories/Completeness.v#L968) |
+| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L904), [`erasure_conv`](rocq/theories/Completeness.v#L919) |
+| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L933), [`decide_conversion`](rocq/theories/Completeness.v#L952) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |

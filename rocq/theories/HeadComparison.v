@@ -196,6 +196,15 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
+(** Lemma 4.2(3), with Lemma 4.2(2): a whne compared to a well-typed whne has its types. *)
+Lemma whne_cmp_typing Γ l t u T :
+  Γ ⊢< l > u : T →
+  Γ ⊢ t ∼ne u →
+  Γ ⊢< l > t : T.
+Proof.
+  intros hu h. eapply validity_conv_right. eapply whne_cmp_sound. 1: exact hu. symmetry. exact h.
+Qed.
+
 (** Symmetry and transitivity of componentwise conversion, used for the canonical
   types in Lemma 4.2(2). *)
 

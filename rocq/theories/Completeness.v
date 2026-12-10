@@ -717,60 +717,49 @@ Definition compl_nf u := ∀ Γ l T t,
 Lemma algo_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
   (∀ u, size u < size n → compl_nf u) →
-  ∀ m, Γ ⊢< l > m : T → Γ ⊢ m ∼ne n →
+  ∀ m, Γ ⊢ m ∼ne n →
   ∃ n'' T', Γ ⊢ m ↘ne n'' : T' ∧ erase n'' = erase n.
 Proof.
   induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
     | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
     | Γ k P0 n1 v1 v2 hP0 hn1 ihn hv1 hv2 | Γ l n T T' hn ihn hTT' ].
-  all: intros hsz m hm hmn.
+  all: intros hsz m hmn.
   - (* variable *)
     inversion hmn. subst.
     eexists _, _. split. 1: (eapply algo_var ; eassumption).
     reflexivity.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (lmax i j))
-      by (apply conv_pi' ; assumption).
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
-    { eapply type_conv. all: eassumption. }
-    destruct (whnf_pi _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
-    assert (cA : Γ ⊢< lsucc i > A0 ≡ A : Sort i).
-    { apply conv_sym. eapply conv_trans. all: eassumption. }
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 cm1) as (n1'' & T1 & hm1a & an1'').
+    destruct (whnf_pi _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a hm1)) as (A & B & hT1w & hAA & hBB).
     destruct (hsz v1 ltac:(cbn ; lia) Γ i A q) as (v1'' & hqa & av1'').
-    { eapply nf_conv. all: eassumption. }
-    { eapply conv_conv. 1: exact cq. apply conv_sym. exact hAA. }
+    { eapply nf_conv. 1: eassumption. apply conv_sym. assumption. }
+    { eapply conv_conv. 1: exact cq. eapply conv_trans. 1: exact cAm. apply conv_sym. exact hAA. }
     exists (app i j A B n1'' v1''), (B <[ q .. ]). split.
     + eapply algo_app. 2: eassumption. eapply algo_new_whnf. all: eassumption.
     + cbn. congruence.
   - (* first projection *)
     inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
-      by (apply conv_sigma' ; assumption).
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
-    { eapply type_conv. all: eassumption. }
-    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 cm1) as (n1'' & T1 & hm1a & an1'').
+    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a hm1)) as (A & B & hT1w & hAA & hBB).
     exists (pi1 i j A B n1''), A. split.
     + eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
     + cbn. congruence.
   - (* second projection *)
     inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
-      by (apply conv_sigma' ; assumption).
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
-    { eapply type_conv. all: eassumption. }
-    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 cm1) as (n1'' & T1 & hm1a & an1'').
+    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a hm1)) as (A & B & hT1w & hAA & hBB).
     exists (pi2 i j A B n1''), (B <[ (pi1 i j A B m1) .. ]). split.
     + eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
     + cbn. congruence.
   - (* recursor *)
     inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 1,2: assumption.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact hm1).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 cm1) as (n1'' & T1 & hm1a & an1'').
     destruct (hsz P0 ltac:(cbn ; lia) (Γ ,, (lzero , Nat)) (lsucc k) (Sort k) Pm) as (V & hPa & aV).
     1,2: assumption.
     destruct (hsz v1 ltac:(cbn ; lia) Γ k (Pm <[ zero .. ]) a) as (v1'' & ha & av1''). 2: assumption.
@@ -785,8 +774,7 @@ Proof.
       eapply whnf_nat. eapply algo_ne_retype. all: eassumption.
     + cbn. congruence.
   - (* conversion *)
-    apply ihn. 1,3: assumption.
-    eapply type_conv. 1: exact hm. apply conv_sym. assumption.
+    apply ihn. all: assumption.
 Qed.
 
 (** Theorem 4.7, that is, statement (P) of its proof, by induction on the size of [u]. *)
@@ -902,13 +890,9 @@ Proof.
     pose proof (ne_whne _ _ _ _ hn) as hs.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
     destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht hs) as (s & hts & hsn).
-    assert (hs' : Γ ⊢< l > s : T).
-    { eapply validity_conv_right. eapply red_w_nf_conv. 2: eassumption.
-      eapply validity_conv_left. eassumption. }
     assert (hsn' : Γ ⊢ s ∼ne u).
     { apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hs. }
-    destruct (algo_complete_ne _ _ _ _ hn ih s) as (n'' & T' & hsa & hn''). 2: assumption.
-    { eapply type_conv. 1: eassumption. assumption. }
+    destruct (algo_complete_ne _ _ _ _ hn ih s hsn') as (n'' & T' & hsa & hn'').
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
 Qed.
