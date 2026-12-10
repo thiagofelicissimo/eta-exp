@@ -3,7 +3,7 @@
   Section 4 only depends on the statement of the key lemma (Lemma 4.3), proved in
   Sections 5 to 7. *)
 
-From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
+From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
 From DTT Require KeyLemma.
@@ -696,80 +696,168 @@ Proof.
   eapply (proj1 (proj2 (proj2 algo_sound_gen))). all: eassumption.
 Qed.
 
+(** The size of a term, its number of constructors. *)
+Fixpoint size (t : term) : nat :=
+  match t with
+  | var _ | Sort _ | Unit _ | star _ | Nat | zero => 1
+  | Pi _ _ A B | Sigma _ _ A B => S (size A + size B)
+  | lam _ _ A B t | pi1 _ _ A B t | pi2 _ _ A B t => S (size A + size B + size t)
+  | app _ _ A B t u | pair _ _ A B t u => S (size A + size B + size t + size u)
+  | succ t => S (size t)
+  | rec _ P t a b => S (size P + size t + size a + size b)
+  end.
+
+(** Statement (P) of the proof of Theorem 4.7. *)
 Definition compl_nf u := ∀ Γ l T t,
   Γ ⊢nf< l > u : T →
   Γ ⊢< l > t ≡ u : T →
   ∃ v, Γ ⊢ t ↘nf v : T ∧ erase v = erase u.
 
-Definition compl_ne n := ∀ Γ l T m,
-  Γ ⊢ne< l > n : T →
-  Γ ⊢< l > m : T →
-  Γ ⊢ m ∼ne n →
+(** Statement (Q) of the proof of Theorem 4.7, assuming (P) for smaller terms. *)
+Lemma algo_complete_ne :
+  ∀ Γ l n T, Γ ⊢ne< l > n : T →
+  (∀ u, size u < size n → compl_nf u) →
+  ∀ m, Γ ⊢< l > m : T → Γ ⊢ m ∼ne n →
   ∃ n'' T', Γ ⊢ m ↘ne n'' : T' ∧ erase n'' = erase n.
-
-Lemma compl_ne_nf n :
-  compl_ne n →
-  (∀ Γ l T, Γ ⊢nf< l > n : T → whne n) →
-  compl_nf n ∧ compl_ne n.
 Proof.
-  intros ihn hw. split. 2: assumption. intros Γ l T t hn ht.
-  pose proof (hw _ _ _ hn) as hs.
-  destruct (nf_inv_whne _ _ _ _ hn hs) as (T0 & hn0 & hT & hT0).
-  destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
-  destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht hs) as (s & hts & hsn).
-  assert (hs' : Γ ⊢< l > s : T).
-  { eapply validity_conv_right. eapply red_w_nf_conv. 2: eassumption.
-    eapply validity_conv_left. eassumption. }
-  assert (hsn' : Γ ⊢ s ∼ne n).
-  { apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hs. }
-  destruct (ihn Γ l T s) as (n'' & T' & hsa & hn''). 2,3: assumption.
-  { eapply ne_conv. 1: eassumption. apply conv_sym. assumption. }
-  exists n''. split. 2: assumption.
-  econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
-Qed.
-
-Ltac compl_not_ne :=
-  split ; [ | intros ? ? ? ? h ; apply ne_whne in h ; inversion h ].
-
-Ltac compl_from_ne :=
-  apply compl_ne_nf ; [ | intros ? ? ? h ; nf_invert h ; eapply ne_whne ; eassumption ].
-
-Theorem algo_complete_gen u :
-  compl_nf u ∧ compl_ne u.
-Proof.
-  induction u as [ x | k | i j A0 ihA B0 ihB | i j A0 _ B0 _ v0 ihv | i j A0 _ B0 _ n1 ihn v1 ihv
-    | i j A0 ihA B0 ihB | i j A0 _ B0 _ a iha b ihb | i j A0 _ B0 _ n1 ihn | i j A0 _ B0 _ n1 ihn
-    | k | k | | | v0 ihv | k P0 ihP n1 ihn v1 ihv1 v2 ihv2 ].
+  induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
+    | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
+    | Γ k P0 n1 v1 v2 hP0 hn1 ihn hv1 hv2 | Γ l n T T' hn ihn hTT' ].
+  all: intros hsz m hm hmn.
   - (* variable *)
-    compl_from_ne. intros Γ l T m hn hm hmn.
     inversion hmn. subst.
-    apply ne_inv in hn. inversion hn. subst.
     eexists _, _. split. 1: (eapply algo_var ; eassumption).
     reflexivity.
+  - (* application *)
+    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
+    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
+    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (lmax i j))
+      by (apply conv_pi' ; assumption).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
+    { eapply type_conv. all: eassumption. }
+    destruct (whnf_pi _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
+    assert (cA : Γ ⊢< lsucc i > A0 ≡ A : Sort i).
+    { apply conv_sym. eapply conv_trans. all: eassumption. }
+    destruct (hsz v1 ltac:(cbn ; lia) Γ i A q) as (v1'' & hqa & av1'').
+    { eapply nf_conv. all: eassumption. }
+    { eapply conv_conv. 1: exact cq. apply conv_sym. exact hAA. }
+    exists (app i j A B n1'' v1''), (B <[ q .. ]). split.
+    + eapply algo_app. 2: eassumption. eapply algo_new_whnf. all: eassumption.
+    + cbn. congruence.
+  - (* first projection *)
+    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
+    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
+      by (apply conv_sigma' ; assumption).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
+    { eapply type_conv. all: eassumption. }
+    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
+    exists (pi1 i j A B n1''), A. split.
+    + eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
+    + cbn. congruence.
+  - (* second projection *)
+    inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
+    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
+    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
+      by (apply conv_sigma' ; assumption).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 2: assumption.
+    { eapply type_conv. all: eassumption. }
+    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
+    exists (pi2 i j A B n1''), (B <[ (pi1 i j A B m1) .. ]). split.
+    + eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
+    + cbn. congruence.
+  - (* recursor *)
+    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
+    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
+    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1) as (n1'' & T1 & hm1a & an1''). 1,2: assumption.
+    destruct (hsz P0 ltac:(cbn ; lia) (Γ ,, (lzero , Nat)) (lsucc k) (Sort k) Pm) as (V & hPa & aV).
+    1,2: assumption.
+    destruct (hsz v1 ltac:(cbn ; lia) Γ k (Pm <[ zero .. ]) a) as (v1'' & ha & av1''). 2: assumption.
+    { eapply nf_conv. 1: eassumption.
+      eapply conv_subst1. 1: (apply conv_sym ; eassumption). apply conv_refl. constructor. assumption. }
+    destruct (hsz v2 ltac:(cbn ; lia) (Γ ,, (lzero , Nat) ,, (k , Pm)) k (Pm <[ psucc ]) b)
+      as (v2'' & hb & av2''). 2: assumption.
+    { eapply nf_conv_ctx. 2: (apply ctx_conv_rec ; apply conv_sym ; eassumption).
+      eapply nf_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption. }
+    exists (rec k V n1'' v1'' v2''), (Pm <[ m1 .. ]). split.
+    + eapply algo_rec. 2-4: eassumption. eapply algo_new_whnf. 1: eassumption.
+      eapply whnf_nat. eapply algo_ne_retype. all: eassumption.
+    + cbn. congruence.
+  - (* conversion *)
+    apply ihn. 1,3: assumption.
+    eapply type_conv. 1: exact hm. apply conv_sym. assumption.
+Qed.
+
+(** Statement (P) of the proof of Theorem 4.7, by induction on the size of the term. *)
+Theorem algo_complete_gen u :
+  compl_nf u.
+Proof.
+  induction u as [u ih] using (well_founded_ind (well_founded_ltof _ size)).
+  unfold ltof in ih.
+  intros Γ l T t hu ht.
+  pose proof hu as hinv. apply nf_inv in hinv.
+  inversion hinv as [ k ? hΓ el hT | i j A0 B0 ? hA0 hB0 el hT | i j A0 B0 ? hA0 hB0 el hT
+    | k ? hΓ el hT | ? hΓ el hT | k ? hΓ el hT | ? hΓ el hT | v0 ? hv0 el hT
+    | i j A0 B0 v0 ? hA0 hB0 hv0 el hT | i j A0 B0 a b ? hA0 hB0 ha hb el hT | ? T0 ? hn hT0 hT ].
+  all: subst.
   - (* universe *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
     exists (Sort k). split. 2: reflexivity.
     econstructor. 1: (eapply whnf_sort ; eassumption).
     constructor. eapply whnf_sort. eapply conv_conv. all: eassumption.
   - (* Π *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
     assert (ht' : Γ ⊢< lsucc (lmax i j) > t ≡ Pi i j A0 B0 : Sort (lmax i j))
       by (eapply conv_conv ; eassumption).
     destruct (whnf_pi _ _ _ _ _ _ _ ht') as (A & B & htw & hAA & hBB).
-    destruct (proj1 ihA Γ (lsucc i) (Sort i) A) as (vA & hvA & hvAA). 1,2: assumption.
-    destruct (proj1 ihB (Γ ,, (i , A)) (lsucc j) (Sort j) B) as (vB & hvB & hvBB). 2: assumption.
+    destruct (ih A0 ltac:(cbn ; lia) Γ (lsucc i) (Sort i) A) as (vA & hvA & hvAA). 1,2: assumption.
+    destruct (ih B0 ltac:(cbn ; lia) (Γ ,, (i , A)) (lsucc j) (Sort j) B) as (vB & hvB & hvBB).
+    2: assumption.
     { eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. apply conv_sym. assumption. }
     exists (Pi i j vA vB). split.
     + econstructor. 1: (eapply whnf_sort ; eassumption). econstructor. all: eassumption.
     + cbn. congruence.
+  - (* Σ *)
+    assert (ht' : Γ ⊢< lsucc (lmax i j) > t ≡ Sigma i j A0 B0 : Sort (lmax i j))
+      by (eapply conv_conv ; eassumption).
+    destruct (whnf_sigma _ _ _ _ _ _ _ ht') as (A & B & htw & hAA & hBB).
+    destruct (ih A0 ltac:(cbn ; lia) Γ (lsucc i) (Sort i) A) as (vA & hvA & hvAA). 1,2: assumption.
+    destruct (ih B0 ltac:(cbn ; lia) (Γ ,, (i , A)) (lsucc j) (Sort j) B) as (vB & hvB & hvBB).
+    2: assumption.
+    { eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. apply conv_sym. assumption. }
+    exists (Sigma i j vA vB). split.
+    + econstructor. 1: (eapply whnf_sort ; eassumption). econstructor. all: eassumption.
+    + cbn. congruence.
+  - (* unit type *)
+    exists (Unit k). split. 2: reflexivity.
+    econstructor. 1: (eapply whnf_sort ; eassumption).
+    constructor.
+    + eapply unit_on_unit. eapply validity_conv_right. eassumption.
+    + eapply whnf_unit. eapply conv_conv. all: eassumption.
+  - (* natural numbers *)
+    exists Nat. split. 2: reflexivity.
+    econstructor. 1: (eapply whnf_sort ; eassumption).
+    constructor. eapply whnf_nat. eapply conv_conv. all: eassumption.
+  - (* unit *)
+    exists (star k). split. 2: reflexivity.
+    econstructor. 1: (eapply whnf_unit ; eassumption).
+    constructor. eapply unit_on_unit. eapply validity_conv_right. eassumption.
+  - (* zero *)
+    exists zero. split. 2: reflexivity.
+    econstructor. 1: (eapply whnf_nat ; eassumption).
+    constructor. eapply zero_whnf. eapply conv_conv. all: eassumption.
+  - (* successor *)
+    destruct (succ_whnf Γ t v0) as (s1 & hts & hs1). 1: (eapply conv_conv ; eassumption).
+    destruct (ih v0 ltac:(cbn ; lia) Γ lzero Nat s1) as (v1' & hv1' & hv1'v0). 1,2: assumption.
+    exists (succ v1'). split.
+    + econstructor. 1: (eapply whnf_nat ; eassumption). econstructor. all: eassumption.
+    + cbn. congruence.
   - (* λ *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
     destruct (whnf_pi Γ (lmax i j) T i j A0 B0) as (A & B & hTw & hAA & hBB). 1: assumption.
     assert (ht' : Γ ⊢< lmax i j > t ≡ lam i j A0 B0 v0 : Pi i j A B).
     { eapply conv_conv. 1: eassumption. eapply red_w_nf_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
     pose proof (ebody_conv _ _ _ _ _ _ _ ht') as hb.
-    destruct (proj1 ihv (Γ ,, (i , A)) j B (ebody i j A B t)) as (v & hv & hvv0).
+    destruct (ih v0 ltac:(cbn ; lia) (Γ ,, (i , A)) j B (ebody i j A B t)) as (v & hv & hvv0).
     { eapply nf_conv. 2: (apply conv_sym ; exact hBB).
       eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. apply conv_sym. assumption. }
     { eapply conv_trans. 1: exact hb.
@@ -779,37 +867,7 @@ Proof.
     exists (lam i j A B v). split.
     + econstructor. 1: eassumption. constructor. exact hv.
     + cbn. congruence.
-  - (* application *)
-    compl_from_ne. intros Γ l T m hn hm hmn.
-    apply ne_inv in hn. inversion hn as [| ? ? ? ? ? ? ? hA0 hB0 hn1 hv1 el hT | | | ]. subst l.
-    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hPi : Γ ⊢< lsucc (lmax i j) > Pi i j Am Bm ≡ Pi i j A0 B0 : Sort (lmax i j))
-      by (apply conv_pi' ; assumption).
-    destruct (proj2 ihn Γ (lmax i j) (Pi i j Am Bm) m1) as (n1'' & T1 & hm1a & an1''). 2,3: assumption.
-    { eapply ne_conv. 1: eassumption. apply conv_sym. assumption. }
-    destruct (whnf_pi _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
-    assert (cA : Γ ⊢< lsucc i > A0 ≡ A : Sort i).
-    { apply conv_sym. eapply conv_trans. all: eassumption. }
-    destruct (proj1 ihv Γ i A q) as (v1'' & hqa & av1'').
-    { eapply nf_conv. all: eassumption. }
-    { eapply conv_conv. 1: exact cq. apply conv_sym. exact hAA. }
-    exists (app i j A B n1'' v1''), (B <[ q .. ]). split.
-    + eapply algo_app. 2: eassumption. eapply algo_new_whnf. all: eassumption.
-    + cbn. congruence.
-  - (* Σ *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    assert (ht' : Γ ⊢< lsucc (lmax i j) > t ≡ Sigma i j A0 B0 : Sort (lmax i j))
-      by (eapply conv_conv ; eassumption).
-    destruct (whnf_sigma _ _ _ _ _ _ _ ht') as (A & B & htw & hAA & hBB).
-    destruct (proj1 ihA Γ (lsucc i) (Sort i) A) as (vA & hvA & hvAA). 1,2: assumption.
-    destruct (proj1 ihB (Γ ,, (i , A)) (lsucc j) (Sort j) B) as (vB & hvB & hvBB). 2: assumption.
-    { eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. apply conv_sym. assumption. }
-    exists (Sigma i j vA vB). split.
-    + econstructor. 1: (eapply whnf_sort ; eassumption). econstructor. all: eassumption.
-    + cbn. congruence.
   - (* pair *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
     destruct (whnf_sigma Γ (lmax i j) T i j A0 B0) as (A & B & hTw & hAA & hBB). 1: assumption.
     assert (hTC : Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j)).
     { eapply red_w_nf_conv. 2: eassumption. eapply validity_conv_left. eassumption. }
@@ -823,7 +881,7 @@ Proof.
       eapply red_w_conv. 2: constructor.
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
-    destruct (proj1 iha Γ i A (pi1 i j A B t)) as (v1 & hv1 & hv1a). 2: assumption.
+    destruct (ih a ltac:(cbn ; lia) Γ i A (pi1 i j A B t)) as (v1 & hv1 & hv1a). 2: assumption.
     { eapply nf_conv. 1: eassumption. apply conv_sym. assumption. }
     assert (hp2 : Γ ⊢< j > pi2 i j A B t ≡ b : B <[ (pi1 i j A B t) .. ]).
     { eapply conv_trans.
@@ -831,85 +889,25 @@ Proof.
       eapply red_w_conv. 2: constructor.
       eapply validity_conv_right.
       econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
-    destruct (proj1 ihb Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t)) as (v2 & hv2 & hv2b). 2: assumption.
+    destruct (ih b ltac:(cbn ; lia) Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t)) as (v2 & hv2 & hv2b).
+    2: assumption.
     { eapply nf_conv. 1: eassumption. apply conv_sym. eapply conv_subst1. all: eassumption. }
     exists (pair i j A B v1 v2). split.
     + econstructor. 1: eassumption. constructor. all: assumption.
     + cbn. congruence.
-  - (* first projection *)
-    compl_from_ne. intros Γ l T m hn hm hmn.
-    apply ne_inv in hn. inversion hn as [| | ? ? ? ? ? ? hA0 hB0 hn1 el hT | | ]. subst l.
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
-      by (apply conv_sigma' ; assumption).
-    destruct (proj2 ihn Γ (lmax i j) (Sigma i j Am Bm) m1) as (n1'' & T1 & hm1a & an1''). 2,3: assumption.
-    { eapply ne_conv. 1: eassumption. apply conv_sym. assumption. }
-    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
-    exists (pi1 i j A B n1''), A. split.
-    + eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
-    + cbn. congruence.
-  - (* second projection *)
-    compl_from_ne. intros Γ l T m hn hm hmn.
-    apply ne_inv in hn. inversion hn as [| | | ? ? ? ? ? ? hA0 hB0 hn1 el hT | ]. subst l.
-    inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j Am Bm ≡ Sigma i j A0 B0 : Sort (lmax i j))
-      by (apply conv_sigma' ; assumption).
-    destruct (proj2 ihn Γ (lmax i j) (Sigma i j Am Bm) m1) as (n1'' & T1 & hm1a & an1''). 2,3: assumption.
-    { eapply ne_conv. 1: eassumption. apply conv_sym. assumption. }
-    destruct (whnf_sigma _ _ _ _ _ _ _ (algo_ne_retype _ _ _ _ _ _ hm1a t_Wt)) as (A & B & hT1w & hAA & hBB).
-    exists (pi2 i j A B n1''), (B <[ (pi1 i j A B m1) .. ]). split.
-    + eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
-    + cbn. congruence.
-  - (* unit type *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    exists (Unit k). split. 2: reflexivity.
-    econstructor. 1: (eapply whnf_sort ; eassumption).
-    constructor.
-    + eapply unit_on_unit. eapply validity_conv_right. eassumption.
-    + eapply whnf_unit. eapply conv_conv. all: eassumption.
-  - (* unit *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    exists (star k). split. 2: reflexivity.
-    econstructor. 1: (eapply whnf_unit ; eassumption).
-    constructor. eapply unit_on_unit. eapply validity_conv_right. eassumption.
-  - (* natural numbers *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    exists Nat. split. 2: reflexivity.
-    econstructor. 1: (eapply whnf_sort ; eassumption).
-    constructor. eapply whnf_nat. eapply conv_conv. all: eassumption.
-  - (* zero *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    exists zero. split. 2: reflexivity.
-    econstructor. 1: (eapply whnf_nat ; eassumption).
-    constructor. eapply zero_whnf. eapply conv_conv. all: eassumption.
-  - (* successor *)
-    compl_not_ne. intros Γ l T t hu ht. nf_invert hu.
-    destruct (succ_whnf Γ t v0) as (s1 & hts & hs1). 1: (eapply conv_conv ; eassumption).
-    destruct (proj1 ihv Γ lzero Nat s1) as (v1' & hv1' & hv1'v0). 1,2: assumption.
-    exists (succ v1'). split.
-    + econstructor. 1: (eapply whnf_nat ; eassumption). econstructor. all: eassumption.
-    + cbn. congruence.
-  - (* recursor *)
-    compl_from_ne. intros Γ l T m hn hm hmn.
-    apply ne_inv in hn. inversion hn as [| | | | ? ? ? ? ? ? hP0 hn1 hv1 hv2 el hT ]. subst l.
-    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
-    pose proof hm as hm'. apply type_inv in hm'. inversion hm'. subst. clear hm'.
-    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
-    destruct (proj2 ihn Γ lzero Nat m1) as (n1'' & T1 & hm1a & an1''). 1-3: assumption.
-    destruct (proj1 ihP (Γ ,, (lzero , Nat)) (lsucc k) (Sort k) Pm) as (V & hPa & aV). 1,2: assumption.
-    destruct (proj1 ihv1 Γ k (Pm <[ zero .. ]) a) as (v1'' & ha & av1''). 2: assumption.
-    { eapply nf_conv. 1: eassumption.
-      eapply conv_subst1. 1: (apply conv_sym ; eassumption). apply conv_refl. constructor. assumption. }
-    destruct (proj1 ihv2 (Γ ,, (lzero , Nat) ,, (k , Pm)) k (Pm <[ psucc ]) b) as (v2'' & hb & av2'').
-    2: assumption.
-    { eapply nf_conv_ctx. 2: (apply ctx_conv_rec ; apply conv_sym ; eassumption).
-      eapply nf_conv. 1: eassumption. apply conv_psucc. apply conv_sym. assumption. }
-    exists (rec k V n1'' v1'' v2''), (Pm <[ m1 .. ]). split.
-    + eapply algo_rec. 2-4: eassumption. eapply algo_new_whnf. 1: eassumption.
-      eapply whnf_nat. eapply algo_ne_retype. all: eassumption.
-    + cbn. congruence.
+  - (* neutral *)
+    pose proof (ne_whne _ _ _ _ hn) as hs.
+    destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
+    destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht hs) as (s & hts & hsn).
+    assert (hs' : Γ ⊢< l > s : T).
+    { eapply validity_conv_right. eapply red_w_nf_conv. 2: eassumption.
+      eapply validity_conv_left. eassumption. }
+    assert (hsn' : Γ ⊢ s ∼ne u).
+    { apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hs. }
+    destruct (algo_complete_ne _ _ _ _ hn ih s) as (n'' & T' & hsa & hn''). 2: assumption.
+    { eapply type_conv. 1: eassumption. assumption. }
+    exists n''. split. 2: assumption.
+    econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
 Qed.
 
 (** Theorem 4.7 *)
@@ -918,7 +916,7 @@ Theorem algo_complete Γ l t u T :
   Γ ⊢nf< l > u : T →
   ∃ v, Γ ⊢ t ↘nf v : T ∧ erase v = erase u.
 Proof.
-  intros h hu. eapply (proj1 (algo_complete_gen u)). all: eassumption.
+  intros h hu. eapply algo_complete_gen. all: eassumption.
 Qed.
 
 
