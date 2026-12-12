@@ -121,10 +121,11 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{w}} #3 : #4}
 \newcommand{\wnf}{\mathrel{\searrow_{\mathsf{w}}}} % weak head normalisation
-\newcommand{\lpia}[1]{\Pi_1(#1)} % lazy types (term-first checker)
-\newcommand{\lpib}[2]{\Pi_2(#1, #2)}
-\newcommand{\lsiga}[1]{\Sigma_1(#1)}
-\newcommand{\lsigb}[2]{\Sigma_2(#1, #2)}
+\colorlet{lazycolor}{green!40!black}
+\newcommand{\lpia}[1]{{\color{lazycolor}\Pi_1}(#1)} % lazy types (term-first checker)
+\newcommand{\lpib}[2]{{\color{lazycolor}\Pi_2}(#1, #2)}
+\newcommand{\lsiga}[1]{{\color{lazycolor}\Sigma_1}(#1)}
+\newcommand{\lsigb}[2]{{\color{lazycolor}\Sigma_2}(#1, #2)}
 \newcommand{\force}[1]{\lfloor #1 \rfloor}
 
 % Meta comment
