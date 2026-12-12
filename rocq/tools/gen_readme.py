@@ -95,7 +95,7 @@ TABLE = [
   ('Figures 5 and 6 (term-first checker)', [('TermFirst.v', 'lz')]),
   ('Definition 8.2 (weak head normalisation)', [('LazyChecking.v', 'whn')]),
   ('Theorem 8.3 (weak head normalisation without unit types)', [('LazyChecking.v', 'algo_whn'), ('LazyChecking.v', 'whn_no_unit')]),
-  ('Section 8.2 (completeness of the term-first checker)', [('TermFirst.v', 'lz_of_tf'), ('TermFirst.v', 'lz_complete'), ('TermFirst.v', 'lz_complete_no_unit')]),
+  ('Section 8.2 (completeness of the term-first checker)', [('TermFirst.v', 'lz_complete_ne'), ('TermFirst.v', 'lz_complete_gen'), ('TermFirst.v', 'lz_complete'), ('TermFirst.v', 'lz_of_tf'), ('TermFirst.v', 'lz_complete_no_unit')]),
   ('Section 8.3: untyped checker', None),
   ('Section 8.3 (injectivity of whnes fails with unit types)', [('LazyChecking.v', 'x_app_conv'), ('LazyChecking.v', 'x_app_not_whne_cmp')]),
   ('Lemma 8.4 (injectivity of neutral normalisation)', [('LazyChecking.v', 'algo_ne_inj')]),

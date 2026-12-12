@@ -158,7 +158,7 @@ Line numbers refer to the current version of the files.
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
 | **Section 8: conversion checkers** | |
 | Section 8 (soundness of the type-first checker) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L174), [`tf_sound`](rocq/theories/TypeFirst.v#L391) |
-| Section 8 (soundness of the term-first checker) | [`lz_sound_gen`](rocq/theories/TermFirst.v#L612), [`lz_sound`](rocq/theories/TermFirst.v#L986) |
+| Section 8 (soundness of the term-first checker) | [`lz_sound_gen`](rocq/theories/TermFirst.v#L588), [`lz_sound`](rocq/theories/TermFirst.v#L962) |
 | **Section 8.1: type-first checker** | |
 | Figure 4 (type-first checker) | [`tf`](rocq/theories/TypeFirst.v#L34) |
 | Section 8.1 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L425), [`tf_complete`](rocq/theories/TypeFirst.v#L584) |
@@ -166,7 +166,7 @@ Line numbers refer to the current version of the files.
 | Figures 5 and 6 (term-first checker) | [`lz`](rocq/theories/TermFirst.v#L181) |
 | Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L162) |
 | Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L186), [`whn_no_unit`](rocq/theories/LazyChecking.v#L221) |
-| Section 8.2 (completeness of the term-first checker) | [`lz_of_tf`](rocq/theories/TermFirst.v#L1048), [`lz_complete`](rocq/theories/TermFirst.v#L1501), [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1522) |
+| Section 8.2 (completeness of the term-first checker) | [`lz_complete_ne`](rocq/theories/TermFirst.v#L1005), [`lz_complete_gen`](rocq/theories/TermFirst.v#L1097), [`lz_complete`](rocq/theories/TermFirst.v#L1306), [`lz_of_tf`](rocq/theories/TermFirst.v#L1319), [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1337) |
 | **Section 8.3: untyped checker** | |
 | Section 8.3 (injectivity of whnes fails with unit types) | [`x_app_conv`](rocq/theories/LazyChecking.v#L68), [`x_app_not_whne_cmp`](rocq/theories/LazyChecking.v#L81) |
 | Lemma 8.4 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L491) |
