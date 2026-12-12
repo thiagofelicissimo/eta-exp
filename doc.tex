@@ -1977,7 +1977,7 @@ The second point is immediate with named variables, but not with de Bruijn indic
 
 With unit types, the untyped checker is not complete, even under global normalisation.
 
-\begin{example}[Incompleteness with unit types]\label{ex:x-app} \rocq{x_app_conv,x_app_not_whne_cmp}
+\begin{example}[Incompleteness with unit types]\label{ex:x-app}
   Let $\Gamma := x :_0 \Nat \to \Unitl{0}$. Then $x\,\zero$ and $x\,(\suc\,\zero)$ are convertible, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, hence reduction-free normalisable. However, they are whnes that are not related by whne comparison, since $\zero$ and $\suc\,\zero$ are not convertible. The untyped checker compares them as whnes, hence compares $\zero$ and $\suc\,\zero$, and fails.
 \end{example}
 

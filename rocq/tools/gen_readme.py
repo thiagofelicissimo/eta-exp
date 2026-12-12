@@ -102,7 +102,6 @@ TABLE = [
   ('Lemma 8.14 (inversion)', [('Untyped.v', 'ut_whne_inv'), ('Untyped.v', 'ut_ren_inv')]),
   ('Theorem 8.15 (the untyped checker extends the term-first checker)', [('Untyped.v', 'ut_of_lz')]),
   ('Corollary 8.16 (completeness of the untyped checker without unit types)', [('Untyped.v', 'ut_complete')]),
-  ('Example 8.17 (incompleteness with unit types)', [('Untyped.v', 'x_app_conv'), ('Untyped.v', 'x_app_not_whne_cmp')]),
 ]
 
 DECL = r'^\s*(?:#\[[^\]]*\]\s*)?(Inductive|Lemma|Theorem|Corollary|Proposition|Definition|Fixpoint|Class|Instance|Example|Module Type|Module)\s+%s\b'

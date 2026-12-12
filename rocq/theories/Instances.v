@@ -79,7 +79,6 @@ Module NatAssumptions.
   Print Assumptions algo_total.
   Print Assumptions decide_conversion.
   Print Assumptions whnf_injectivity.
-  Print Assumptions x_app_not_whne_cmp.
   Print Assumptions Lift_eta.
   Print Assumptions tf_sound.
   Print Assumptions tf_complete.

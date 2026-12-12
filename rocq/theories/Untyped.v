@@ -1,8 +1,7 @@
 (** * The untyped checker (Section 8.3, Definition 8.13, Figure 7)
 
   The untyped checker, its soundness (Section 8), and its completeness without unit types
-  (Corollary 8.16), derived from that of the term-first checker (Theorem 8.15), and its
-  incompleteness with unit types (Example 8.17). *)
+  (Corollary 8.16), derived from that of the term-first checker (Theorem 8.15). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -401,74 +400,5 @@ Proof.
 Qed.
 
 End Untyped.
-
-(** ** Incompleteness with unit types (Example 8.17)
-
-  In the context [x : ℕ → 𝟏₀], the whnes [x 0] and [x 1] are convertible, by the
-  η-rule for the unit type, but not related by whne comparison, since [0] and [1] are
-  not convertible. *)
-
-Definition nat_to_unit : term := Pi lzero lzero Nat (Unit lzero).
-
-Definition ctx_unit : ctx := ∙ ,, (lmax lzero lzero , nat_to_unit).
-
-Definition x_app (n : term) : term := app lzero lzero Nat (Unit lzero) (var 0) n.
-
-Section Counterexample.
-
-Context (hon : unit_on = true).
-
-Lemma ctx_unit_wf : ⊢ ctx_unit.
-Proof.
-  constructor. 1: constructor.
-  unfold nat_to_unit. constructor.
-  - constructor. constructor.
-  - constructor. 1: exact hon. constructor. 1: constructor. constructor. constructor.
-Qed.
-
-Lemma x_app_typing n :
-  ctx_unit ⊢< lzero > n : Nat →
-  ctx_unit ⊢< lzero > x_app n : Unit lzero.
-Proof.
-  intros hn.
-  pose proof ctx_unit_wf as hΓ.
-  assert (hN : ctx_unit ⊢< lsucc lzero > Nat : Sort lzero) by (constructor ; assumption).
-  assert (hU : ctx_unit ,, (lzero , Nat) ⊢< lsucc lzero > Unit lzero : Sort lzero).
-  { constructor. 1: exact hon. constructor. 1: assumption. assumption. }
-  eapply meta_conv.
-  - unfold x_app. econstructor. 1,2,4: eassumption.
-    eapply meta_conv.
-    + constructor. 1: assumption. constructor.
-    + reflexivity.
-  - reflexivity.
-Qed.
-
-Lemma x_app_conv :
-  ctx_unit ⊢< lzero > x_app zero ≡ x_app (succ zero) : Unit lzero.
-Proof.
-  pose proof ctx_unit_wf as hΓ.
-  assert (h0 : ctx_unit ⊢< lzero > zero : Nat) by (constructor ; assumption).
-  assert (h1 : ctx_unit ⊢< lzero > succ zero : Nat) by (constructor ; assumption).
-  eapply conv_trans.
-  - apply conv_eta_unit. 1: exact hon. apply x_app_typing. assumption.
-  - apply conv_sym. apply conv_eta_unit. 1: exact hon. apply x_app_typing. assumption.
-Qed.
-
-Context `{HI : Injectivity}.
-
-Lemma x_app_not_whne_cmp :
-  ¬ ctx_unit ⊢ x_app zero ∼ne x_app (succ zero).
-Proof.
-  intros h. unfold x_app in h. inversion h. subst.
-  pose proof ctx_unit_wf as hΓ.
-  assert (hz : ctx_unit ⊢nf< lzero > zero : Nat) by (constructor ; assumption).
-  assert (hs : ctx_unit ⊢nf< lzero > succ zero : Nat) by (constructor ; assumption).
-  match goal with
-  | hu : _ ⊢< _ > zero ≡ succ zero : _ |- _ => pose proof (long_unique _ _ _ _ _ hz hs hu) as e
-  end.
-  cbn in e. discriminate.
-Qed.
-
-End Counterexample.
 
 End Make.
