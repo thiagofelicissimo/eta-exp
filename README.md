@@ -157,23 +157,23 @@ Line numbers refer to the current version of the files.
 | Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
 | **Section 8: conversion checkers** | |
-| Section 8 (soundness of the three checkers) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L174), [`tf_sound`](rocq/theories/TypeFirst.v#L391), [`lz_sound_gen`](rocq/theories/TermFirst.v#L707), [`lz_sound`](rocq/theories/TermFirst.v#L1087), [`ut_sound_gen`](rocq/theories/Untyped.v#L286), [`ut_sound`](rocq/theories/Untyped.v#L548) |
+| Section 8 (soundness of the three checkers) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L666), [`tf_sound`](rocq/theories/TypeFirst.v#L778), [`lz_sound_gen`](rocq/theories/TermFirst.v#L541), [`lz_sound`](rocq/theories/TermFirst.v#L693), [`ut_sound_gen`](rocq/theories/Untyped.v#L286), [`ut_sound`](rocq/theories/Untyped.v#L380) |
 | **Section 8.1: type-first checker** | |
 | Definition 8.1 and Figure 4 (type-first checker) | [`tf`](rocq/theories/TypeFirst.v#L34) |
-| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L405), [`tf_complete`](rocq/theories/TypeFirst.v#L564) |
+| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L792), [`tf_complete`](rocq/theories/TypeFirst.v#L951) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.3 (lazy types, forcing, contexts of lazy types) | [`ltype`](rocq/theories/TermFirst.v#L148), [`force`](rocq/theories/TermFirst.v#L155), [`lctx`](rocq/theories/TermFirst.v#L206), [`lrel`](rocq/theories/TermFirst.v#L418) |
 | Definition 8.4 and Figures 5 and 6 (term-first checker) | [`lz`](rocq/theories/TermFirst.v#L255) |
-| Definition 8.8 (weak head normalisation) | [`whn`](rocq/theories/TermFirst.v#L1101) |
-| Theorem 8.9 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/TermFirst.v#L1125), [`whn_no_unit`](rocq/theories/TermFirst.v#L1160) |
-| Theorem 8.10 (completeness of the term-first checker) | [`lz_complete_ne`](rocq/theories/TermFirst.v#L1195), [`lz_complete_gen`](rocq/theories/TermFirst.v#L1287), [`lz_complete`](rocq/theories/TermFirst.v#L1531) |
-| Corollary 8.11 (completeness of the term-first checker without unit types) | [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1546) |
+| Definition 8.8 (weak head normalisation) | [`whn`](rocq/theories/TermFirst.v#L707) |
+| Theorem 8.9 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/TermFirst.v#L731), [`whn_no_unit`](rocq/theories/TermFirst.v#L766) |
+| Theorem 8.10 (completeness of the term-first checker) | [`lz_complete_ne`](rocq/theories/TermFirst.v#L801), [`lz_complete_gen`](rocq/theories/TermFirst.v#L893), [`lz_complete`](rocq/theories/TermFirst.v#L1137) |
+| Corollary 8.11 (completeness of the term-first checker without unit types) | [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1152) |
 | **Section 8.3: untyped checker** | |
 | Definition 8.13 and Figure 7 (untyped checker) | [`ut`](rocq/theories/Untyped.v#L29) |
 | Lemma 8.14 (inversion) | [`ut_whne_inv`](rocq/theories/Untyped.v#L176), [`ut_ren_inv`](rocq/theories/Untyped.v#L192) |
 | Theorem 8.15 (the untyped checker extends the term-first checker) | [`ut_of_lz`](rocq/theories/Untyped.v#L236) |
-| Corollary 8.16 (completeness of the untyped checker without unit types) | [`ut_complete`](rocq/theories/Untyped.v#L561) |
-| Example 8.17 (incompleteness with unit types) | [`x_app_conv`](rocq/theories/Untyped.v#L614), [`x_app_not_whne_cmp`](rocq/theories/Untyped.v#L627) |
+| Corollary 8.16 (completeness of the untyped checker without unit types) | [`ut_complete`](rocq/theories/Untyped.v#L393) |
+| Example 8.17 (incompleteness with unit types) | [`x_app_conv`](rocq/theories/Untyped.v#L446), [`x_app_not_whne_cmp`](rocq/theories/Untyped.v#L459) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollary 4.10 (reduction-free normalisation) is taken as an assumption.

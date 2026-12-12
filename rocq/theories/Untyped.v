@@ -291,211 +291,43 @@ Lemma ut_sound_gen :
     Γ ⊢< l > S ≡ S' : T).
 Proof.
   apply ut_mutind.
+  all: try solve [ sound_leaf ].
   - (* abstractions *)
     intros t t' i j A B m i' j' A' B' m' hw hw' h ih Γ l T ht ht'.
-    destruct (lam_type _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTP.
-    assert (htP : Γ ⊢< lmax i j > t : Pi i j A0 B0) by (eapply type_conv ; eassumption).
-    assert (htP' : Γ ⊢< lmax i j > t' : Pi i j A0 B0) by (eapply type_conv ; eassumption).
-    pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP hw) as hm.
-    pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP' hw') as hm'.
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_pi_ext. 1,2: assumption.
-    eapply conv_trans. 1: exact hm.
-    eapply conv_trans. 2: (apply conv_sym ; exact hm').
-    eapply ih.
-    + eapply validity_conv_right. exact hm.
-    + eapply validity_conv_right. exact hm'.
+    eapply sound_lam. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor.
+    intros. apply ih. all: assumption.
   - (* abstraction and whne *)
     intros t t' i j A B m s' hw hw' hs' h ih Γ l T ht ht'.
-    destruct (lam_type _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTP.
-    assert (htP : Γ ⊢< lmax i j > t : Pi i j A0 B0) by (eapply type_conv ; eassumption).
-    assert (htP' : Γ ⊢< lmax i j > t' : Pi i j A0 B0) by (eapply type_conv ; eassumption).
-    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htP hw)) as (_ & _ & hAA & hBB & _).
-    pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP hw) as hm.
-    pose proof (red_w_nf_conv _ _ _ _ _ htP' hw') as hts'.
-    pose proof (ebody_conv _ _ _ _ _ _ _ hts') as hs.
-    pose proof (ebody_conv_annot _ _ _ _ _ _ _ _ _ hAA hBB
-      (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hts'))) as he.
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_pi_ext. 1,2: assumption.
-    eapply conv_trans. 1: exact hm.
-    eapply conv_trans. 2: (apply conv_sym ; exact hs).
-    eapply conv_trans. 2: (apply conv_sym ; exact he).
-    eapply ih.
-    + eapply validity_conv_right. exact hm.
-    + eapply validity_conv_right. exact he.
+    eapply sound_lam. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor. 1: assumption.
+    intros. apply ih. all: assumption.
   - (* whne and abstraction *)
     intros t t' s i' j' A' B' m' hw hs hw' h ih Γ l T ht ht'.
-    destruct (lam_type _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht' hw')) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTP.
-    assert (htP : Γ ⊢< lmax i' j' > t : Pi i' j' A0 B0) by (eapply type_conv ; eassumption).
-    assert (htP' : Γ ⊢< lmax i' j' > t' : Pi i' j' A0 B0) by (eapply type_conv ; eassumption).
-    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htP' hw')) as (_ & _ & hAA & hBB & _).
-    pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP' hw') as hm'.
-    pose proof (red_w_nf_conv _ _ _ _ _ htP hw) as hts.
-    pose proof (ebody_conv _ _ _ _ _ _ _ hts) as hs'.
-    pose proof (ebody_conv_annot _ _ _ _ _ _ _ _ _ hAA hBB
-      (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hts))) as he.
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_pi_ext. 1,2: assumption.
-    eapply conv_trans. 1: exact hs'.
-    eapply conv_trans. 1: exact he.
-    eapply conv_trans. 2: (apply conv_sym ; exact hm').
-    eapply ih.
-    + eapply validity_conv_right. exact he.
-    + eapply validity_conv_right. exact hm'.
+    eapply sound_lam. 1-4: eassumption. 1: (right ; reflexivity). 1,2: constructor. 1: assumption.
+    intros. apply ih. all: assumption.
   - (* pairs *)
     intros t t' i j A B m1 m2 i' j' A' B' m1' m2' hw hw' h1 ih1 h2 ih2 Γ l T ht ht'.
-    destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i j > t : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
-    destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS hw) as (hm1 & hm2).
-    destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS' hw') as (hm1' & hm2').
-    assert (e1 : Γ ⊢< i > m1 ≡ m1' : A0).
-    { eapply ih1. all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i > pi1 i j A0 B0 t ≡ pi1 i j A0 B0 t' : A0).
-    { eapply conv_trans. 1: exact hm1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hm1'. }
-    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
-    assert (hBB : Γ ⊢< lsucc j > B0 <[ (pi1 i j A0 B0 t') .. ] ≡ B0 <[ (pi1 i j A0 B0 t) .. ] : Sort j).
-    { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_sigma_ext. 1-3: assumption.
-    eapply conv_trans. 1: exact hm2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBB ]).
-    eapply ih2.
-    + eapply validity_conv_right. exact hm2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBB.
+    eapply sound_pair. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor.
+    intros. split. 1: apply ih1. apply ih2.
   - (* pair and whne *)
     intros t t' i j A B m1 m2 s' hw hw' hs' h1 ih1 h2 ih2 Γ l T ht ht'.
-    destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i j > t : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
-    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
-    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htS hw))
-      as (_ & _ & hAA & hBB0 & _).
-    destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS hw) as (hm1 & hm2).
-    pose proof (red_w_nf_conv _ _ _ _ _ htS' hw') as hts'.
-    pose proof (pi1_conv _ _ _ _ _ _ _ _ _ hAA hBB0 hts') as hp1.
-    pose proof (pi2_conv _ _ _ _ _ _ _ _ _ hAA hBB0 hts') as hp2.
-    assert (e1 : Γ ⊢< i > m1 ≡ pi1 i j A B s' : A0).
-    { eapply ih1. all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i > pi1 i j A0 B0 t ≡ pi1 i j A0 B0 t' : A0).
-    { eapply conv_trans. 1: exact hm1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hp1. }
-    assert (hBB : Γ ⊢< lsucc j > B0 <[ (pi1 i j A0 B0 t') .. ] ≡ B0 <[ (pi1 i j A0 B0 t) .. ] : Sort j).
-    { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_sigma_ext. 1-3: assumption.
-    eapply conv_trans. 1: exact hm2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hp2 | exact hBB ]).
-    eapply ih2.
-    + eapply validity_conv_right. exact hm2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hp2. exact hBB.
+    eapply sound_pair. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor. 1: assumption.
+    intros. split. 1: apply ih1. apply ih2.
   - (* whne and pair *)
     intros t t' s i' j' A' B' m1' m2' hw hs hw' h1 ih1 h2 ih2 Γ l T ht ht'.
-    destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht' hw')) as (-> & A0 & B0 & hT).
-    pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i' j' > t : Sigma i' j' A0 B0) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i' j' > t' : Sigma i' j' A0 B0) by (eapply type_conv ; eassumption).
-    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
-    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htS' hw'))
-      as (_ & _ & hAA & hBB0 & _).
-    destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS' hw') as (hm1' & hm2').
-    pose proof (red_w_nf_conv _ _ _ _ _ htS hw) as hts.
-    pose proof (pi1_conv _ _ _ _ _ _ _ _ _ hAA hBB0 hts) as hp1.
-    pose proof (pi2_conv _ _ _ _ _ _ _ _ _ hAA hBB0 hts) as hp2.
-    assert (e1 : Γ ⊢< i' > pi1 i' j' A' B' s ≡ m1' : A0).
-    { eapply ih1. all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i' > pi1 i' j' A0 B0 t ≡ pi1 i' j' A0 B0 t' : A0).
-    { eapply conv_trans. 1: exact hp1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hm1'. }
-    assert (hBB : Γ ⊢< lsucc j' > B0 <[ (pi1 i' j' A0 B0 t') .. ] ≡ B0 <[ (pi1 i' j' A0 B0 t) .. ] : Sort j').
-    { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply eta_sigma_ext. 1-3: assumption.
-    eapply conv_trans. 1: exact hp2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBB ]).
-    eapply ih2.
-    + eapply validity_conv_right. exact hp2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBB.
-  - (* units *)
-    intros t t' k k' hon hw hw' Γ l T ht ht'.
-    eapply eta_unit_ext. 1,2: eassumption.
-    apply star_type. eapply red_w_typing. 1: exact ht. exact hw.
-  - (* unit and whne *)
-    intros t t' k s' hon hw hw' hs' Γ l T ht ht'.
-    eapply eta_unit_ext. 1,2: eassumption.
-    apply star_type. eapply red_w_typing. 1: exact ht. exact hw.
-  - (* whne and unit *)
-    intros t t' s k' hon hw hs hw' Γ l T ht ht'.
-    eapply eta_unit_ext. 1,2: eassumption.
-    apply star_type. eapply red_w_typing. 1: exact ht'. exact hw'.
-  - (* zero *)
-    intros t t' hw hw' Γ l T ht ht'.
-    eapply conv_trans. 1: (eapply red_w_nf_conv ; eassumption).
-    apply conv_sym. eapply red_w_nf_conv. all: eassumption.
+    eapply sound_pair. 1-4: eassumption. 1: (right ; reflexivity). 1,2: constructor. 1: assumption.
+    intros. split. 1: apply ih1. apply ih2.
   - (* successor *)
     intros t t' m m' hw hw' h ih Γ l T ht ht'.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht hw) as htm.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht' hw') as htm'.
-    pose proof (validity_conv_right _ _ _ _ _ htm) as hs. apply type_inv in hs. inversion hs. subst.
-    pose proof (validity_conv_right _ _ _ _ _ htm') as hs'. apply type_inv in hs'. inversion hs'. subst.
-    eapply conv_trans. 1: exact htm.
-    eapply conv_trans. 2: (apply conv_sym ; exact htm').
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    constructor. eapply ih. all: assumption.
-  - (* universe *)
-    intros t t' k hw hw' Γ l T ht ht'.
-    eapply conv_trans. 1: (eapply red_w_nf_conv ; eassumption).
-    apply conv_sym. eapply red_w_nf_conv. all: eassumption.
-  - (* unit type *)
-    intros t t' k hw hw' Γ l T ht ht'.
-    eapply conv_trans. 1: (eapply red_w_nf_conv ; eassumption).
-    apply conv_sym. eapply red_w_nf_conv. all: eassumption.
-  - (* natural numbers *)
-    intros t t' hw hw' Γ l T ht ht'.
-    eapply conv_trans. 1: (eapply red_w_nf_conv ; eassumption).
-    apply conv_sym. eapply red_w_nf_conv. all: eassumption.
+    eapply sound_succ. 1-4: eassumption. apply ih.
   - (* Π types *)
     intros t t' i j A B A' B' hw hw' hA ihA hB ihB Γ l T ht ht'.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht hw) as htP.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht' hw') as htP'.
-    pose proof (validity_conv_right _ _ _ _ _ htP) as hP. apply type_inv in hP.
-    inversion hP. subst. clear hP.
-    pose proof (validity_conv_right _ _ _ _ _ htP') as hP'. apply type_inv in hP'.
-    inversion hP'. subst. clear hP'.
-    assert (hAA : Γ ⊢< lsucc i > A ≡ A' : Sort i) by (eapply ihA ; assumption).
-    eapply conv_trans. 1: exact htP.
-    eapply conv_trans. 2: (apply conv_sym ; exact htP').
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply conv_pi'. 1: assumption.
-    eapply ihB. 1: assumption.
-    eapply ty_conv_ext. 1: eassumption. apply conv_sym. assumption.
+    eapply sound_pi_ty. 1-4: eassumption. 1: apply ihA. intros. apply ihB. all: assumption.
   - (* Σ types *)
     intros t t' i j A B A' B' hw hw' hA ihA hB ihB Γ l T ht ht'.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht hw) as htP.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht' hw') as htP'.
-    pose proof (validity_conv_right _ _ _ _ _ htP) as hP. apply type_inv in hP.
-    inversion hP. subst. clear hP.
-    pose proof (validity_conv_right _ _ _ _ _ htP') as hP'. apply type_inv in hP'.
-    inversion hP'. subst. clear hP'.
-    assert (hAA : Γ ⊢< lsucc i > A ≡ A' : Sort i) by (eapply ihA ; assumption).
-    eapply conv_trans. 1: exact htP.
-    eapply conv_trans. 2: (apply conv_sym ; exact htP').
-    eapply conv_conv. 2: (apply conv_sym ; eassumption).
-    apply conv_sigma'. 1: assumption.
-    eapply ihB. 1: assumption.
-    eapply ty_conv_ext. 1: eassumption. apply conv_sym. assumption.
+    eapply sound_sigma_ty. 1-4: eassumption. 1: apply ihA. intros. apply ihB. all: assumption.
   - (* whnes *)
     intros t t' s s' hw hw' hs hs' h ih Γ l T ht ht'.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht hw) as hts.
-    pose proof (red_w_nf_conv _ _ _ _ _ ht' hw') as hts'.
-    assert (hss' : Γ ⊢< l > s ≡ s' : T) by (eapply ih ; eapply validity_conv_right ; eassumption).
-    eapply conv_trans. 1: exact hts.
-    eapply conv_trans. 1: exact hss'.
-    apply conv_sym. exact hts'.
+    eapply sound_whne. 1-4: eassumption. apply ih.
   - (* variable *)
     intros x Γ l T l' T' hS hS'. apply conv_refl. assumption.
   - (* application *)
