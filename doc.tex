@@ -121,8 +121,10 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{w}} #3 : #4}
 \newcommand{\wnf}{\mathrel{\searrow_{\mathsf{w}}}} % weak head normalisation
-\newcommand{\ldom}[1]{\mathsf{dom}(#1)} % lazy types (term-first checker)
-\newcommand{\lcod}[2]{\mathsf{cod}(#1, #2)}
+\newcommand{\lpia}[1]{\Pi_1(#1)} % lazy types (term-first checker)
+\newcommand{\lpib}[2]{\Pi_2(#1, #2)}
+\newcommand{\lsiga}[1]{\Sigma_1(#1)}
+\newcommand{\lsigb}[2]{\Sigma_2(#1, #2)}
 \newcommand{\force}[1]{\lfloor #1 \rfloor}
 
 % Meta comment
@@ -1803,25 +1805,25 @@ The \emph{term-first} checker first reduces the terms, and computes with the typ
 \paragraph{Lazy types.}
 \emph{Lazy types} are given by the grammar
 \[
-  L ::= T \mid \ldom{L} \mid \lcod{L}{u}
+  L ::= T \mid \lpia{L} \mid \lpib{L}{u} \mid \lsiga{L} \mid \lsigb{L}{u}
 \]
-where $T$ and $u$ are terms. A lazy type is a delayed computation of a type, performed by \emph{forcing} it, which returns a type $\force{L}$, the \emph{forced type} of $L$: $\force{T}$ is $T$, and when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$ or $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$, $\force{\ldom{L}}$ is $A$ and $\force{\lcod{L}{u}}$ is $B[u/x]$. Forcing is deterministic, since whnfs are unique, and the type it returns need not be a whnf. Building $\ldom{L}$ or $\lcod{L}{u}$ computes nothing. In implementations, lazy types are shared, together with the whnfs of their forced types, so that each of them is computed at most once; we leave this aside.
+where $T$ and $u$ are terms. A lazy type is a delayed computation of a type, performed by \emph{forcing} it, which returns a type $\force{L}$, the \emph{forced type} of $L$: $\force{T}$ is $T$, and when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$, $\force{\lpia{L}}$ is $A$ and $\force{\lpib{L}{u}}$ is $B[u/x]$, and similarly for $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$. Forcing is deterministic, since whnfs are unique, and the type it returns need not be a whnf. Building a lazy type computes nothing. In implementations, lazy types are shared, together with the whnfs of their forced types, so that each of them is computed at most once; we leave this aside.
 
 \paragraph{Rules.}
-\emph{Contexts of lazy types} are given by the grammar $\Xi ::= \cdot \mid \Xi, x : L$, leaving the levels of their entries implicit; since types are lazy types, contexts are contexts of lazy types. The term-first checker uses the judgements $\Xi \vdash t \approx t' : L$ and $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ at lazy types, in contexts of lazy types. Its comparison of whnes is the one of the type-first checker, made lazy: the type of a variable is its lazy type in the context, and the types of the other arguments of an elimination, as well as its synthesised type, are lazy types built from the synthesised type of the principal argument, which is not forced. For instance:
+\emph{Contexts of lazy types} are given by the grammar $\Xi ::= \cdot \mid \Xi, x :_l L$, where, as in contexts, the level $l$ records the universe of the forced type of $L$; since types are lazy types, contexts are contexts of lazy types. Like annotations, these levels are never read, so that implementations can omit them. The term-first checker uses the judgements $\Xi \vdash t \approx t' : L$ and $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ at lazy types, in contexts of lazy types. Its comparison of whnes is the one of the type-first checker, made lazy: the type of a variable is its lazy type in the context, and the types of the other arguments of an elimination, as well as its synthesised type, are lazy types built from the synthesised type of the principal argument, which is not forced. For instance:
 \begin{mathpar}
   \inferrule
-  {(x : L) \in \Xi}
+  {(x :_l L) \in \Xi}
   {\Xi \vdash x \approx_{\mathsf{ne}} x : L}
   \and
   \inferrule
-  {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \ldom{U}}
-  {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lcod{U}{q}}
+  {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \lpia{U}}
+  {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
 \end{mathpar}
 The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type either: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne along the annotations of the abstraction or the pair, which it only copies into the expansion and never reads, as the untyped checker of \cref{sec:untyped-checkers} does. The type is only forced, and its forced type reduced to a whnf, when the two terms are whnes, since this whnf then selects the rule, deciding whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
 \begin{mathpar}
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x : \ldom{L} \vdash m \approx m' : \lcod{L}{x}}
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdash m \approx m' : \lpib{L}{x}}
   {\Xi \vdash t \approx t' : L}
   \and
   \inferrule
@@ -1829,27 +1831,27 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {\Xi \vdash t \approx t' : L}
   \\
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lcod{L}{x}}
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
   {\Xi \vdash t \approx t' : L}
   \\
   \inferrule
-  {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x : A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+  {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
   {\Xi \vdash t \approx t' : L}
   \and
   \inferrule
   {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Xi \vdash S \approx_{\mathsf{ne}} S' : U}
   {\Xi \vdash t \approx t' : L}
 \end{mathpar}
-The pairs, projections and recursors are similar: the components of two pairs are compared at $\ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, where $A$ and $B$ are the annotations of the pair $t$ reduces to, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, where $A$ and $B$ are its own annotations, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
+The pairs, projections and recursors are similar: the components of two pairs are compared at $\lsiga{L}$ and $\lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, where $A$ and $B$ are the annotations of the pair $t$ reduces to, the first projection synthesises $\lsiga{U}$ and the second one $\lsigb{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, where $A$ and $B$ are its own annotations, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
 
 \paragraph{When types are computed.}
-Hence, the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\ldom{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
+Hence, the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\lpia{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
 
 \paragraph{Forced types are defined.}
-When the checker compares well-typed terms, the lazy types that it builds have forced types, without any normalisation assumption, so that they could be forced at any time. Indeed, by induction on $L$, the checker only builds $\ldom{L}$ and $\lcod{L}{u}$ when $\force{L}$ is the type of an abstraction or a pair, or the synthesised type of the principal argument of an elimination, so $\force{L}$ is convertible to a $\Pi$-type or a $\Sigma$-type, by inversion of typing and uniqueness of types, and therefore reduces to one, by \cref{lem:known-head-whnf}, since universes are non-negative. Laziness thus only changes when types are computed, and below, we read each lazy type $L$ as its forced type $\force{L}$, and each context of lazy types as the context of the forced types of its entries.
+When the checker compares well-typed terms, the lazy types that it builds have forced types, without any normalisation assumption, so that they could be forced at any time. Indeed, by induction on $L$, the checker only builds $\lpia{L}$ and $\lpib{L}{u}$ when $\force{L}$ is the type of an abstraction or the synthesised type of the principal argument of an application, and $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L}$ is the type of a pair or the synthesised type of the principal argument of a projection, so $\force{L}$ is convertible to a $\Pi$-type, respectively a $\Sigma$-type, by inversion of typing and uniqueness of types, and therefore reduces to one, by \cref{lem:known-head-whnf}, since universes are non-negative. Laziness thus only changes when types are computed, and below, we read each lazy type $L$ as its forced type $\force{L}$, and each context of lazy types as the context of the forced types of its entries.
 
 \paragraph{Completeness.}
-The term-first checker reduces terms to whnfs without knowing whether their type is negative, so it needs these whnfs to exist. Assuming \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising (\cref{def:whn} below), the term-first checker is complete on reduction-free normalisable terms: if $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$, reading $\Gamma$ and $T$ as a context of lazy types and a lazy type \rocq{lz_complete_ne,lz_complete_gen,lz_complete}. We follow the proof of \cref{thm:algorithm}, in the context and at the types of the term-first checker: we show, by induction on the size of $u$, that (P) if $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Xi \vdash t \approx t' : L$ for all $\Xi$ and $L$ whose forced types are those of $\Gamma$ and $T$, and that (Q) if $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ for some $L$ whose forced type is convertible to $U$. The terms $t$ and $t'$ are reduction-free normalisable, so they have whnfs. At a $\Pi$-type, $u$ is an abstraction $\lam{i}{j}{x}{A}{B}{v}$ and the whnfs of $t$ and $t'$ are abstractions or whnes, by \cref{lem:w-sr} and \cref{hyp:injectivity}. In each of the four cases, the term-first checker compares terms convertible to $v$, at the forced type of $\lcod{L}{x}$ and in $\Xi$ extended with $\ldom{L}$, so that we conclude by (P) for $v$. Similarly at $\Sigma$-types, where $u$ is a pair of $v_1$ and $v_2$, and the components and projections compared are convertible to $v_1$ and $v_2$ at the forced types of the lazy types of the rules. At unit types, the whnfs are $\tunitl{k}$ or whnes, and the rules for $\tunitl{k}$ and for whnes apply. At the other types, the whnfs of $t$ and $t'$ have the head of $u$, by \cref{lem:known-head-whnf}, and we conclude by (P) and (Q) for the subterms of $u$; for (Q), the types of the arguments of the whnes are convertible to those of the arguments of $n$, by \cref{hyp:injectivity}. Since the term-first checker succeeds on all convertible reduction-free normalisable terms, it succeeds whenever the type-first checker does \rocq{lz_of_tf}. We do not show this by induction on the derivation of the type-first checker, since the two checkers compare different terms, at types read off different terms, which are only convertible: for instance, when $t$ reduces to a pair whose second component is $m_2$, the term-first checker compares $m_2$ at a type built from $\proj{1}{i}{j}{x}{A}{B}{t}$, while the type-first checker compares $\proj{2}{i}{j}{x}{A}{B}{t}$ at the same type, and one level below, the type-first checker reads its types off $\proj{2}{i}{j}{x}{A}{B}{t}$, and the term-first checker off $m_2$.
+The term-first checker reduces terms to whnfs without knowing whether their type is negative, so it needs these whnfs to exist. Assuming \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising (\cref{def:whn} below), the term-first checker is complete on reduction-free normalisable terms: if $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$, reading $\Gamma$ and $T$ as a context of lazy types and a lazy type \rocq{lz_complete_ne,lz_complete_gen,lz_complete}. We follow the proof of \cref{thm:algorithm}, in the context and at the types of the term-first checker: we show, by induction on the size of $u$, that (P) if $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Xi \vdash t \approx t' : L$ for all $\Xi$ and $L$ whose forced types are those of $\Gamma$ and $T$, and that (Q) if $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ for some $L$ whose forced type is convertible to $U$. The terms $t$ and $t'$ are reduction-free normalisable, so they have whnfs. At a $\Pi$-type, $u$ is an abstraction $\lam{i}{j}{x}{A}{B}{v}$ and the whnfs of $t$ and $t'$ are abstractions or whnes, by \cref{lem:w-sr} and \cref{hyp:injectivity}. In each of the four cases, the term-first checker compares terms convertible to $v$, at the forced type of $\lpib{L}{x}$ and in $\Xi$ extended with $\lpia{L}$, so that we conclude by (P) for $v$. Similarly at $\Sigma$-types, where $u$ is a pair of $v_1$ and $v_2$, and the components and projections compared are convertible to $v_1$ and $v_2$ at the forced types of the lazy types of the rules. At unit types, the whnfs are $\tunitl{k}$ or whnes, and the rules for $\tunitl{k}$ and for whnes apply. At the other types, the whnfs of $t$ and $t'$ have the head of $u$, by \cref{lem:known-head-whnf}, and we conclude by (P) and (Q) for the subterms of $u$; for (Q), the types of the arguments of the whnes are convertible to those of the arguments of $n$, by \cref{hyp:injectivity}. Since the term-first checker succeeds on all convertible reduction-free normalisable terms, it succeeds whenever the type-first checker does \rocq{lz_of_tf}. We do not show this by induction on the derivation of the type-first checker, since the two checkers compare different terms, at types read off different terms, which are only convertible: for instance, when $t$ reduces to a pair whose second component is $m_2$, the term-first checker compares $m_2$ at a type built from $\proj{1}{i}{j}{x}{A}{B}{t}$, while the type-first checker compares $\proj{2}{i}{j}{x}{A}{B}{t}$ at the same type, and one level below, the type-first checker reads its types off $\proj{2}{i}{j}{x}{A}{B}{t}$, and the term-first checker off $m_2$.
 
 At unit types, however, the algorithm returns $\tunitl{l}$ without inspecting the term, so the existence of a derivation of the algorithm for $t$ does not imply that $t$ has a whnf, and the term-first checker is not complete, as the following example shows.
 
@@ -2061,27 +2063,27 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \small
   \begin{mathpar}
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x : \ldom{L} \vdash m \approx m' : \lcod{L}{x}}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdash m \approx m' : \lpib{L}{x}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lcod{L}{x}}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x : \ldom{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : \lcod{L}{x}}
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_{i'} \lpia{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : \lpib{L}{x}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash m_1 \approx m_1' : \ldom{L} \\ \Xi \vdash m_2 \approx m_2' : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash m_1 \approx m_1' : \lsiga{L} \\ \Xi \vdash m_2 \approx m_2' : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Xi \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : \ldom{L} \\\\ \Xi \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Xi \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : \lsiga{L} \\\\ \Xi \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : \ldom{L} \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : \lcod{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t}}}
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : \lsiga{L} \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : \lsigb{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t}}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
@@ -2126,15 +2128,15 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x : A \vdash B \approx B' : \Univ{j}}
+    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x :_i A \vdash B \approx B' : \Univ{j}}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x : A \vdash B \approx B' : \Univ{j}}
+    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x :_i A \vdash B \approx B' : \Univ{j}}
     {\Xi \vdash t \approx t' : L}
     \\
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x : A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
@@ -2150,23 +2152,23 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     {\Xi \vdash t \approx t' : L}
     \\
     \inferrule
-    {(x : L) \in \Xi}
+    {(x :_l L) \in \Xi}
     {\Xi \vdash x \approx_{\mathsf{ne}} x : L}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \ldom{U}}
-    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lcod{U}{q}}
+    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \lpia{U}}
+    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
     \and
     \inferrule
     {\Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'} : \ldom{U}}
+    {\Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'} : \lsiga{U}}
     \and
     \inferrule
     {\Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
+    {\Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lsigb{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi, z : \Nat \vdash P \approx P' : \Univ{l} \\\\ \Xi \vdash a \approx a' : P[\zero/z] \\ \Xi, x : \Nat, y : P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
+    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi, z :_0 \Nat \vdash P \approx P' : \Univ{l} \\\\ \Xi \vdash a \approx a' : P[\zero/z] \\ \Xi, x :_0 \Nat, y :_l P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
     {\Xi \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
   \end{mathpar}
   \caption{The term-first checker (continued): rules for $\zero$, successors, canonical types and whnes. In the rule for whnes at $\Pi$-types, the bound variable $x$ is chosen fresh. The rules for $\Unitl{k}$ and for whnes at unit types require unit types to be present.}
