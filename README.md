@@ -57,6 +57,7 @@ The files follow the order of the paper, except that [`Lift.v`](rocq/theories/Li
 | [`KeyLemma.v`](rocq/theories/KeyLemma.v) | Proof of the key lemma (Section 7) |
 | [`Completeness.v`](rocq/theories/Completeness.v) | Completeness of the algorithm (Sections 4.2 to 4.5) |
 | [`LazyChecking.v`](rocq/theories/LazyChecking.v) | Lazy conversion checking (Section 8) |
+| [`TypeFirst.v`](rocq/theories/TypeFirst.v) | The type-first checker (Section 8.1, Figure 4) |
 | [`Instances.v`](rocq/theories/Instances.v) | Instances of the levels (Remark 2.2) |
 
 ## From the paper to the formalisation
@@ -154,13 +155,18 @@ Line numbers refer to the current version of the files.
 | Lemma 7.10 (postponement of ⇛η after →w) | [`pc_app_inv_r`](rocq/theories/KeyLemma.v#L638), [`w_peta_cong`](rocq/theories/KeyLemma.v#L724), [`w_peta`](rocq/theories/KeyLemma.v#L875) |
 | Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
+| **Section 8: conversion checkers** | |
+| Section 8 (soundness of the type-first checker) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L174), [`tf_sound`](rocq/theories/TypeFirst.v#L391) |
+| **Section 8.1: type-first checker** | |
+| Figure 4 (type-first checker) | [`tf`](rocq/theories/TypeFirst.v#L34) |
+| Section 8.1 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L425), [`tf_complete`](rocq/theories/TypeFirst.v#L584) |
 | **Section 8.2: term-first checker** | |
-| Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L161) |
-| Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L185), [`whn_no_unit`](rocq/theories/LazyChecking.v#L220) |
+| Definition 8.2 (weak head normalisation) | [`whn`](rocq/theories/LazyChecking.v#L162) |
+| Theorem 8.3 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/LazyChecking.v#L186), [`whn_no_unit`](rocq/theories/LazyChecking.v#L221) |
 | **Section 8.3: untyped checker** | |
-| Section 8.3 (injectivity of whnes fails with unit types) | [`x_app_conv`](rocq/theories/LazyChecking.v#L67), [`x_app_not_whne_cmp`](rocq/theories/LazyChecking.v#L80) |
-| Lemma 8.4 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L490) |
-| Proposition 8.5 (injectivity of whnes at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L292), [`algo_whne_ne`](rocq/theories/LazyChecking.v#L590), [`whne_injectivity_all`](rocq/theories/LazyChecking.v#L661) |
+| Section 8.3 (injectivity of whnes fails with unit types) | [`x_app_conv`](rocq/theories/LazyChecking.v#L68), [`x_app_not_whne_cmp`](rocq/theories/LazyChecking.v#L81) |
+| Lemma 8.4 (injectivity of neutral normalisation) | [`algo_ne_inj`](rocq/theories/LazyChecking.v#L491) |
+| Proposition 8.5 (injectivity of whnes at all types, without unit types) | [`algo_ren_inv`](rocq/theories/LazyChecking.v#L293), [`algo_whne_ne`](rocq/theories/LazyChecking.v#L591), [`whne_injectivity_all`](rocq/theories/LazyChecking.v#L662) |
 
 The remarks of the paper, and the claims made in passing in the text, are not formalised.
 The hypothesis of Corollary 4.10 (reduction-free normalisation) is taken as an assumption.

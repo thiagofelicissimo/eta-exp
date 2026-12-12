@@ -7,7 +7,7 @@
 
 From Stdlib Require Import Utf8 Arith.
 From DTT Require Import Levels UnitTypes.
-From DTT Require LazyChecking.
+From DTT Require TypeFirst.
 
 (** ** Levels *)
 
@@ -44,13 +44,13 @@ End UnitsOff.
 (** ** The instances *)
 
 (** The hierarchy of the report *)
-Module DTTNat := LazyChecking.Make NatLevels UnitsOn.
+Module DTTNat := TypeFirst.Make NatLevels UnitsOn.
 
 (** The hierarchy of the report, without unit types (Section 8) *)
-Module DTTNatNoUnit := LazyChecking.Make NatLevels UnitsOff.
+Module DTTNatNoUnit := TypeFirst.Make NatLevels UnitsOff.
 
 (** Type-in-type *)
-Module DTTTypeInType := LazyChecking.Make TypeInType UnitsOn.
+Module DTTTypeInType := TypeFirst.Make TypeInType UnitsOn.
 
 (** In the type-in-type instance, the universe has itself as type. Theorem 4.7 for this
   instance is the result of Remark 4.8. *)
@@ -81,6 +81,8 @@ Module NatAssumptions.
   Print Assumptions whnf_injectivity.
   Print Assumptions x_app_not_whne_cmp.
   Print Assumptions Lift_eta.
+  Print Assumptions tf_sound.
+  Print Assumptions tf_complete.
 End NatAssumptions.
 
 Module TypeInTypeAssumptions.
