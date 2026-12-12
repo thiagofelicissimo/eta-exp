@@ -23,33 +23,36 @@ Set Default Goal Selector "!".
 
 (** ** Lazy types (Section 8.2)
 
-  [Ldom L] and [Lcod L u] are the lazy types [dom(L)] and [cod(L,u)]. Forcing is a
-  relation: [force L T] states that the forced type of [L] is [T]. *)
+  [LPi1 L], [LPi2 L u], [LSig1 L] and [LSig2 L u] are the lazy types [Π₁(L)], [Π₂(L,u)],
+  [Σ₁(L)] and [Σ₂(L,u)]. Forcing is a relation: [force L T] states that the forced type of
+  [L] is [T]. *)
 
 Inductive ltype : Type :=
 | LT (T : term)
-| Ldom (L : ltype)
-| Lcod (L : ltype) (u : term).
+| LPi1 (L : ltype)
+| LPi2 (L : ltype) (u : term)
+| LSig1 (L : ltype)
+| LSig2 (L : ltype) (u : term).
 
 Inductive force : ltype → term → Prop :=
 | force_T T :
     force (LT T) T
-| force_dom_pi L F i j A B :
+| force_pi1 L F i j A B :
     force L F →
     F ↘w Pi i j A B →
-    force (Ldom L) A
-| force_dom_sigma L F i j A B :
-    force L F →
-    F ↘w Sigma i j A B →
-    force (Ldom L) A
-| force_cod_pi L F i j A B u :
+    force (LPi1 L) A
+| force_pi2 L F i j A B u :
     force L F →
     F ↘w Pi i j A B →
-    force (Lcod L u) (B <[ u .. ])
-| force_cod_sigma L F i j A B u :
+    force (LPi2 L u) (B <[ u .. ])
+| force_sig1 L F i j A B :
     force L F →
     F ↘w Sigma i j A B →
-    force (Lcod L u) (B <[ u .. ]).
+    force (LSig1 L) A
+| force_sig2 L F i j A B u :
+    force L F →
+    F ↘w Sigma i j A B →
+    force (LSig2 L u) (B <[ u .. ]).
 
 (** Forcing is deterministic, since whnfs are unique. *)
 Lemma force_det L T T' :
@@ -75,16 +78,19 @@ Qed.
 Fixpoint lren (ρ : nat → nat) (L : ltype) : ltype :=
   match L with
   | LT T => LT (ρ ⋅ T)
-  | Ldom L => Ldom (lren ρ L)
-  | Lcod L u => Lcod (lren ρ L) (ρ ⋅ u)
+  | LPi1 L => LPi1 (lren ρ L)
+  | LPi2 L u => LPi2 (lren ρ L) (ρ ⋅ u)
+  | LSig1 L => LSig1 (lren ρ L)
+  | LSig2 L u => LSig2 (lren ρ L) (ρ ⋅ u)
   end.
 
-Definition lctx := list ltype.
+(** Contexts of lazy types, whose entries record their level, as in contexts. *)
+Definition lctx := list (level * ltype).
 
-(** [lvar Ξ x L]: the variable [x] has the lazy type [L] in [Ξ]. *)
-Inductive lvar : lctx → nat → ltype → Prop :=
-| lvar_O Ξ L : lvar (L :: Ξ) 0 (lren S L)
-| lvar_S Ξ L L' x : lvar Ξ x L → lvar (L' :: Ξ) (S x) (lren S L).
+(** [lvar Ξ x l L]: the variable [x] has the lazy type [L], at level [l], in [Ξ]. *)
+Inductive lvar : lctx → nat → level → ltype → Prop :=
+| lvar_O Ξ l L : lvar ((l , L) :: Ξ) 0 l (lren S L)
+| lvar_S Ξ l L d x : lvar Ξ x l L → lvar (d :: Ξ) (S x) l (lren S L).
 
 (** *** Forcing and renamings *)
 
@@ -138,30 +144,20 @@ Lemma force_ren ρ L T :
 Proof.
   intros h. induction h. all: cbn.
   - constructor.
-  - eapply force_dom_pi. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
-  - eapply force_dom_sigma. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
-  - rewrite <- ren_subst1. eapply force_cod_pi. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
-  - rewrite <- ren_subst1. eapply force_cod_sigma. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
+  - eapply force_pi1. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
+  - rewrite <- ren_subst1. eapply force_pi2. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
+  - eapply force_sig1. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
+  - rewrite <- ren_subst1. eapply force_sig2. 1: eauto. eapply (red_w_nf_ren ρ) in H. exact H.
 Qed.
 
-(** The forced type of [cod(L, x)], under the binder [x], is the codomain itself. *)
-Lemma force_cod_var_pi L T i j A B :
+(** The forced type of [Π₂(L, x)], under the binder [x], is the codomain itself. *)
+Lemma force_pi2_var L T i j A B :
   force L T →
   T ↘w Pi i j A B →
-  force (Lcod (lren S L) (var 0)) B.
+  force (LPi2 (lren S L) (var 0)) B.
 Proof.
   intros hL hT. rewrite <- (ren_up_subst_var0 B).
-  eapply force_cod_pi. 1: (apply force_ren ; eassumption).
-  apply (red_w_nf_ren S) in hT. exact hT.
-Qed.
-
-Lemma force_cod_var_sigma L T i j A B :
-  force L T →
-  T ↘w Sigma i j A B →
-  force (Lcod (lren S L) (var 0)) B.
-Proof.
-  intros hL hT. rewrite <- (ren_up_subst_var0 B).
-  eapply force_cod_sigma. 1: (apply force_ren ; eassumption).
+  eapply force_pi2. 1: (apply force_ren ; eassumption).
   apply (red_w_nf_ren S) in hT. exact hT.
 Qed.
 
@@ -169,11 +165,9 @@ Qed.
 
   [Ξ ⊩ t ≈ t' : L] means that the term-first checker accepts [t] and [t'] at the lazy
   type [L], in the context of lazy types [Ξ], and [Ξ ⊩ S ≈ne S' : L] that it accepts the
-  whnes [S] and [S'], synthesising the lazy type [L] from [S]. The lazy types named in
-  the premises of the paper ([L₁ := dom(L)], [L₂ := cod(L, x)], [L₃]) are inlined; the
-  forced types annotating the expansions are premises of the rules, which the checker
-  never computes. In the rules for abstractions, the fresh variable is [var 0], and the
-  terms are weakened. *)
+  whnes [S] and [S'], synthesising the lazy type [L] from [S]. A whne compared to an
+  abstraction or a pair is η-expanded along the annotations of the latter. In the rules
+  for abstractions, the fresh variable is [var 0], and the terms are weakened. *)
 
 Reserved Notation "Ξ ⊩ t ≈ u : L" (at level 50, t, u, L at next level).
 Reserved Notation "Ξ ⊩ t ≈ne u : L" (at level 50, t, u, L at next level).
@@ -182,49 +176,39 @@ Inductive lz : lctx → term → term → ltype → Prop :=
 | lz_lam Ξ L t t' i j A B m i' j' A' B' m' :
     t ↘w lam i j A B m →
     t' ↘w lam i' j' A' B' m' →
-    (Ldom L :: Ξ) ⊩ m ≈ m' : Lcod (lren S L) (var 0) →
+    ((i , LPi1 L) :: Ξ) ⊩ m ≈ m' : LPi2 (lren S L) (var 0) →
     Ξ ⊩ t ≈ t' : L
-| lz_lam_ne Ξ L t t' i j A B m s' F1 F2 :
+| lz_lam_ne Ξ L t t' i j A B m s' :
     t ↘w lam i j A B m →
     t' ↘w s' →
     whne s' →
-    force (Ldom L) F1 →
-    force (Lcod (lren S L) (var 0)) F2 →
-    (Ldom L :: Ξ) ⊩ m ≈ app i j (S ⋅ F1) (up_ren S ⋅ F2) (S ⋅ s') (var 0) : Lcod (lren S L) (var 0) →
+    ((i , LPi1 L) :: Ξ) ⊩ m ≈ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LPi2 (lren S L) (var 0) →
     Ξ ⊩ t ≈ t' : L
-| lz_ne_lam Ξ L t t' s i' j' A' B' m' F1 F2 :
+| lz_ne_lam Ξ L t t' s i' j' A' B' m' :
     t ↘w s →
     whne s →
     t' ↘w lam i' j' A' B' m' →
-    force (Ldom L) F1 →
-    force (Lcod (lren S L) (var 0)) F2 →
-    (Ldom L :: Ξ) ⊩ app i' j' (S ⋅ F1) (up_ren S ⋅ F2) (S ⋅ s) (var 0) ≈ m' : Lcod (lren S L) (var 0) →
+    ((i' , LPi1 L) :: Ξ) ⊩ app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≈ m' : LPi2 (lren S L) (var 0) →
     Ξ ⊩ t ≈ t' : L
-| lz_pair Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' F1 F2 :
+| lz_pair Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w pair i' j' A' B' m1' m2' →
-    force (Ldom L) F1 →
-    force (Lcod (lren S L) (var 0)) F2 →
-    Ξ ⊩ m1 ≈ m1' : Ldom L →
-    Ξ ⊩ m2 ≈ m2' : Lcod L (pi1 i j F1 F2 t) →
+    Ξ ⊩ m1 ≈ m1' : LSig1 L →
+    Ξ ⊩ m2 ≈ m2' : LSig2 L (pi1 i j A B t) →
     Ξ ⊩ t ≈ t' : L
-| lz_pair_ne Ξ L t t' i j A B m1 m2 s' F1 F2 :
+| lz_pair_ne Ξ L t t' i j A B m1 m2 s' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w s' →
     whne s' →
-    force (Ldom L) F1 →
-    force (Lcod (lren S L) (var 0)) F2 →
-    Ξ ⊩ m1 ≈ pi1 i j F1 F2 s' : Ldom L →
-    Ξ ⊩ m2 ≈ pi2 i j F1 F2 s' : Lcod L (pi1 i j F1 F2 t) →
+    Ξ ⊩ m1 ≈ pi1 i j A B s' : LSig1 L →
+    Ξ ⊩ m2 ≈ pi2 i j A B s' : LSig2 L (pi1 i j A B t) →
     Ξ ⊩ t ≈ t' : L
-| lz_ne_pair Ξ L t t' s i' j' A' B' m1' m2' F1 F2 :
+| lz_ne_pair Ξ L t t' s i' j' A' B' m1' m2' :
     t ↘w s →
     whne s →
     t' ↘w pair i' j' A' B' m1' m2' →
-    force (Ldom L) F1 →
-    force (Lcod (lren S L) (var 0)) F2 →
-    Ξ ⊩ pi1 i' j' F1 F2 s ≈ m1' : Ldom L →
-    Ξ ⊩ pi2 i' j' F1 F2 s ≈ m2' : Lcod L (pi1 i' j' F1 F2 t) →
+    Ξ ⊩ pi1 i' j' A' B' s ≈ m1' : LSig1 L →
+    Ξ ⊩ pi2 i' j' A' B' s ≈ m2' : LSig2 L (pi1 i' j' A' B' t) →
     Ξ ⊩ t ≈ t' : L
 | lz_star Ξ L t t' k k' :
     unit_on = true →
@@ -269,13 +253,13 @@ Inductive lz : lctx → term → term → ltype → Prop :=
     t ↘w Pi i j A B →
     t' ↘w Pi i j A' B' →
     Ξ ⊩ A ≈ A' : LT (Sort i) →
-    (LT A :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
+    ((i , LT A) :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
     Ξ ⊩ t ≈ t' : L
 | lz_sigma_ty Ξ L t t' i j A B A' B' :
     t ↘w Sigma i j A B →
     t' ↘w Sigma i j A' B' →
     Ξ ⊩ A ≈ A' : LT (Sort i) →
-    (LT A :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
+    ((i , LT A) :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
     Ξ ⊩ t ≈ t' : L
 | lz_ne_pi Ξ L t t' s s' F i j A B :
     t ↘w s →
@@ -284,7 +268,7 @@ Inductive lz : lctx → term → term → ltype → Prop :=
     whne s' →
     force L F →
     F ↘w Pi i j A B →
-    (LT A :: Ξ) ⊩ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
+    ((i , LT A) :: Ξ) ⊩ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
       ≈ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LT B →
     Ξ ⊩ t ≈ t' : L
 | lz_ne_sigma Ξ L t t' s s' F i j A B :
@@ -318,26 +302,24 @@ Inductive lz : lctx → term → term → ltype → Prop :=
     Ξ ⊩ t ≈ t' : L
 
 with lz_ne : lctx → term → term → ltype → Prop :=
-| lz_var Ξ x L :
-    lvar Ξ x L →
+| lz_var Ξ x l L :
+    lvar Ξ x l L →
     Ξ ⊩ var x ≈ne var x : L
 | lz_app Ξ i j A B i' j' A' B' m m' q q' U :
     Ξ ⊩ m ≈ne m' : U →
-    Ξ ⊩ q ≈ q' : Ldom U →
-    Ξ ⊩ app i j A B m q ≈ne app i' j' A' B' m' q' : Lcod U q
+    Ξ ⊩ q ≈ q' : LPi1 U →
+    Ξ ⊩ app i j A B m q ≈ne app i' j' A' B' m' q' : LPi2 U q
 | lz_pi1 Ξ i j A B i' j' A' B' m m' U :
     Ξ ⊩ m ≈ne m' : U →
-    Ξ ⊩ pi1 i j A B m ≈ne pi1 i' j' A' B' m' : Ldom U
-| lz_pi2 Ξ i j A B i' j' A' B' m m' U F1 F2 :
+    Ξ ⊩ pi1 i j A B m ≈ne pi1 i' j' A' B' m' : LSig1 U
+| lz_pi2 Ξ i j A B i' j' A' B' m m' U :
     Ξ ⊩ m ≈ne m' : U →
-    force (Ldom U) F1 →
-    force (Lcod (lren S U) (var 0)) F2 →
-    Ξ ⊩ pi2 i j A B m ≈ne pi2 i' j' A' B' m' : Lcod U (pi1 i j F1 F2 m)
+    Ξ ⊩ pi2 i j A B m ≈ne pi2 i' j' A' B' m' : LSig2 U (pi1 i j A B m)
 | lz_rec Ξ l P P' m m' a a' b b' U :
     Ξ ⊩ m ≈ne m' : U →
-    (LT Nat :: Ξ) ⊩ P ≈ P' : LT (Sort l) →
+    ((lzero , LT Nat) :: Ξ) ⊩ P ≈ P' : LT (Sort l) →
     Ξ ⊩ a ≈ a' : LT (P <[ zero .. ]) →
-    (LT P :: LT Nat :: Ξ) ⊩ b ≈ b' : LT (P <[ psucc ]) →
+    ((l , LT P) :: (lzero , LT Nat) :: Ξ) ⊩ b ≈ b' : LT (P <[ psucc ]) →
     Ξ ⊩ rec l P m a b ≈ne rec l P' m' a' b' : LT (P <[ m .. ])
 
 where "Ξ ⊩ t ≈ u : L" := (lz Ξ t u L)
@@ -359,10 +341,10 @@ Inductive lrel : lctx → ctx → Prop :=
     lrel Ξ Γ →
     force L A0 →
     Γ ⊢< lsucc l > A0 ≡ A : Sort l →
-    lrel (L :: Ξ) (Γ ,, (l , A)).
+    lrel ((l , L) :: Ξ) (Γ ,, (l , A)).
 
 (** The context of lazy types of a context *)
-Definition lctx_of (Γ : ctx) : lctx := map (λ d, LT (snd d)) Γ.
+Definition lctx_of (Γ : ctx) : lctx := map (λ d, (fst d , LT (snd d))) Γ.
 
 Section TermFirst.
 
@@ -376,19 +358,19 @@ Proof.
   econstructor. 1: assumption. 1: constructor. apply conv_refl. assumption.
 Qed.
 
-Lemma lrel_var_sound Ξ Γ x L :
+Lemma lrel_var_sound Ξ Γ x l L :
   lrel Ξ Γ →
-  lvar Ξ x L →
-  ∃ l A A0, Γ ∋< l > x : A ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  lvar Ξ x l L →
+  ∃ A A0, Γ ∋< l > x : A ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
 Proof.
   intros hr hx. induction hx in Γ, hr |- *.
   all: inversion hr as [ | ? Γ0 ? l0 A1 A2 hr' hL hA ]. all: subst.
-  - exists l0, (S ⋅ A1), (S ⋅ A2). split. 2: split.
+  - exists (S ⋅ A1), (S ⋅ A2). split. 2: split.
     + constructor.
     + apply force_ren. assumption.
     + eapply conv_weak in hA. 2: (eapply validity_conv_right ; exact hA). exact hA.
-  - destruct (IHhx _ hr') as (l & A & A0 & hx' & hL' & hA0).
-    exists l, (S ⋅ A), (S ⋅ A0). split. 2: split.
+  - destruct (IHhx _ hr') as (A & A0 & hx' & hL' & hA0).
+    exists (S ⋅ A), (S ⋅ A0). split. 2: split.
     + constructor. assumption.
     + apply force_ren. assumption.
     + eapply conv_weak in hA0. 2: (eapply validity_conv_right ; exact hA). exact hA0.
@@ -397,7 +379,7 @@ Qed.
 Lemma lrel_var_complete Ξ Γ x l A :
   lrel Ξ Γ →
   Γ ∋< l > x : A →
-  ∃ L A0, lvar Ξ x L ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  ∃ L A0, lvar Ξ x l L ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
 Proof.
   intros hr hx. induction hx in Ξ, hr |- *.
   all: inversion hr as [ | Ξ0 ? L0 ? ? A2 hr' hL hA ]. all: subst.
@@ -583,6 +565,63 @@ Proof.
   intros ht hw. eapply validity_conv_right. eapply red_w_nf_conv. all: eassumption.
 Qed.
 
+(** Eliminations with convertible annotations *)
+
+Lemma pi1_conv Γ i j A B A' B' t u :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< lmax i j > t ≡ u : Sigma i j A B →
+  Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A' B' u : A.
+Proof.
+  intros. econstructor. 2-4: eassumption. eapply validity_conv_left. eassumption.
+Qed.
+
+Lemma pi2_conv Γ i j A B A' B' t u :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< lmax i j > t ≡ u : Sigma i j A B →
+  Γ ⊢< j > pi2 i j A B t ≡ pi2 i j A' B' u : B <[ (pi1 i j A B t) .. ].
+Proof.
+  intros. econstructor. 2-4: eassumption. eapply validity_conv_left. eassumption.
+Qed.
+
+Lemma ebody_conv_annot Γ i j A B A' B' t u :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< lmax i j > t ≡ u : Pi i j A B →
+  Γ ,, (i , A) ⊢< j > ebody i j A B t ≡ ebody i j A' B' u : B.
+Proof.
+  intros hAA hBB h.
+  assert (hPP : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j A' B' : Sort (lmax i j))
+    by (apply conv_pi' ; assumption).
+  assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
+  pose proof (conv_weak _ _ _ _ _ i A hPP hA) as hPPw. cbn in hPPw.
+  destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPPw) as (_ & _ & hAAw & hBBw).
+  pose proof (conv_weak _ _ _ _ _ i A h hA) as hw. cbn in hw.
+  pose proof (validity_conv_left _ _ _ _ _ hAAw) as hAw.
+  unfold ebody. eapply meta_conv_conv.
+  1: eapply conv_app.
+  - exact hAw.
+  - exact hAAw.
+  - exact hBBw.
+  - exact hw.
+  - apply conv_refl. econstructor. 1: (eapply validity_ty_ctx ; exact hAw). constructor.
+  - apply ren_up_subst_var0.
+Qed.
+
+(** The type of the second component of a pair, with the first projection annotated by
+  convertible annotations *)
+Lemma pi1_annot Γ i j A B A' B' t :
+  Γ ⊢< lsucc i > A ≡ A' : Sort i →
+  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
+  Γ ⊢< lmax i j > t : Sigma i j A B →
+  Γ ⊢< lsucc j > B <[ (pi1 i j A' B' t) .. ] ≡ B <[ (pi1 i j A B t) .. ] : Sort j.
+Proof.
+  intros hAA hBB ht. eapply conv_subst1.
+  - apply conv_refl. eapply validity_conv_left. exact hBB.
+  - apply conv_sym. apply pi1_conv. 1,2: assumption. apply conv_refl. exact ht.
+Qed.
+
 (** ** Soundness (Section 8) *)
 
 Lemma lz_sound_gen :
@@ -607,136 +646,147 @@ Proof.
     eapply conv_trans. 1: exact hm.
     eapply conv_trans. 2: (apply conv_sym ; exact hm').
     eapply ih.
-    + econstructor. 1: exact hr. 1: (eapply force_dom_pi ; eassumption). apply conv_refl. assumption.
-    + eapply force_cod_var_pi. all: eassumption.
+    + econstructor. 1: exact hr. 1: (eapply force_pi1 ; eassumption). apply conv_refl. assumption.
+    + eapply force_pi2_var. all: eassumption.
     + eapply validity_conv_right. exact hm.
     + eapply validity_conv_right. exact hm'.
   - (* abstraction and whne *)
-    intros Ξ L t t' i j A B m s' F1 F2 hw hw' hs' hF1 hF2 h ih Γ l T hr hL ht ht'.
+    intros Ξ L t t' i j A B m s' hw hw' hs' h ih Γ l T hr hL ht ht'.
     destruct (lam_type _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (force_det _ _ _ hF1 (force_dom_pi _ _ _ _ _ _ hL hT)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_pi _ _ _ _ _ _ hL hT)) as eF2. subst A0 B0.
     pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTP.
-    assert (htP : Γ ⊢< lmax i j > t : Pi i j F1 F2) by (eapply type_conv ; eassumption).
-    assert (htP' : Γ ⊢< lmax i j > t' : Pi i j F1 F2) by (eapply type_conv ; eassumption).
+    assert (htP : Γ ⊢< lmax i j > t : Pi i j A0 B0) by (eapply type_conv ; eassumption).
+    assert (htP' : Γ ⊢< lmax i j > t' : Pi i j A0 B0) by (eapply type_conv ; eassumption).
+    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htP hw)) as (_ & _ & hAA & hBB & _).
     pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP hw) as hm.
-    pose proof (ebody_conv _ _ _ _ _ _ _ (red_w_nf_conv _ _ _ _ _ htP' hw')) as hs.
+    pose proof (red_w_nf_conv _ _ _ _ _ htP' hw') as hts'.
+    pose proof (ebody_conv _ _ _ _ _ _ _ hts') as hs.
+    pose proof (ebody_conv_annot _ _ _ _ _ _ _ _ _ hAA hBB
+      (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hts'))) as he.
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     apply eta_pi_ext. 1,2: assumption.
     eapply conv_trans. 1: exact hm.
     eapply conv_trans. 2: (apply conv_sym ; exact hs).
+    eapply conv_trans. 2: (apply conv_sym ; exact he).
     eapply ih.
-    + econstructor. 1: exact hr. 1: exact hF1. apply conv_refl.
-      eapply validity_conv_left. eapply pi_inj. apply conv_refl. eapply validity_conv_right. exact hTP.
-    + exact hF2.
+    + econstructor. 1: exact hr. 1: (eapply force_pi1 ; eassumption).
+      apply conv_refl. eapply validity_conv_left. exact hAA.
+    + eapply force_pi2_var. all: eassumption.
     + eapply validity_conv_right. exact hm.
-    + eapply validity_conv_right. exact hs.
+    + eapply validity_conv_right. exact he.
   - (* whne and abstraction *)
-    intros Ξ L t t' s i' j' A' B' m' F1 F2 hw hs hw' hF1 hF2 h ih Γ l T hr hL ht ht'.
+    intros Ξ L t t' s i' j' A' B' m' hw hs hw' h ih Γ l T hr hL ht ht'.
     destruct (lam_type _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht' hw')) as (-> & A0 & B0 & hT).
-    pose proof (force_det _ _ _ hF1 (force_dom_pi _ _ _ _ _ _ hL hT)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_pi _ _ _ _ _ _ hL hT)) as eF2. subst A0 B0.
     pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTP.
-    assert (htP : Γ ⊢< lmax i' j' > t : Pi i' j' F1 F2) by (eapply type_conv ; eassumption).
-    assert (htP' : Γ ⊢< lmax i' j' > t' : Pi i' j' F1 F2) by (eapply type_conv ; eassumption).
+    assert (htP : Γ ⊢< lmax i' j' > t : Pi i' j' A0 B0) by (eapply type_conv ; eassumption).
+    assert (htP' : Γ ⊢< lmax i' j' > t' : Pi i' j' A0 B0) by (eapply type_conv ; eassumption).
+    destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htP' hw')) as (_ & _ & hAA & hBB & _).
     pose proof (ebody_whnf_lam _ _ _ _ _ _ _ _ _ _ _ htP' hw') as hm'.
-    pose proof (ebody_conv _ _ _ _ _ _ _ (red_w_nf_conv _ _ _ _ _ htP hw)) as hs'.
+    pose proof (red_w_nf_conv _ _ _ _ _ htP hw) as hts.
+    pose proof (ebody_conv _ _ _ _ _ _ _ hts) as hs'.
+    pose proof (ebody_conv_annot _ _ _ _ _ _ _ _ _ hAA hBB
+      (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hts))) as he.
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     apply eta_pi_ext. 1,2: assumption.
     eapply conv_trans. 1: exact hs'.
+    eapply conv_trans. 1: exact he.
     eapply conv_trans. 2: (apply conv_sym ; exact hm').
     eapply ih.
-    + econstructor. 1: exact hr. 1: exact hF1. apply conv_refl.
-      eapply validity_conv_left. eapply pi_inj. apply conv_refl. eapply validity_conv_right. exact hTP.
-    + exact hF2.
-    + eapply validity_conv_right. exact hs'.
+    + econstructor. 1: exact hr. 1: (eapply force_pi1 ; eassumption).
+      apply conv_refl. eapply validity_conv_left. exact hAA.
+    + eapply force_pi2_var. all: eassumption.
+    + eapply validity_conv_right. exact he.
     + eapply validity_conv_right. exact hm'.
   - (* pairs *)
-    intros Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' F1 F2 hw hw' hF1 hF2 h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
+    intros Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' hw hw' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (force_det _ _ _ hF1 (force_dom_sigma _ _ _ _ _ _ hL hT)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_sigma _ _ _ _ _ _ hL hT)) as eF2. subst A0 B0.
     pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i j > t : Sigma i j F1 F2) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j F1 F2) by (eapply type_conv ; eassumption).
+    assert (htS : Γ ⊢< lmax i j > t : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
+    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
+    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htS hw))
+      as (_ & _ & hAA & hBB & _).
+    pose proof (pi1_annot _ _ _ _ _ _ _ _ hAA hBB htS) as hX.
     destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS hw) as (hm1 & hm2).
     destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS' hw') as (hm1' & hm2').
-    assert (e1 : Γ ⊢< i > m1 ≡ m1' : F1).
-    { eapply ih1. 1: exact hr. 1: exact hF1.
+    assert (e1 : Γ ⊢< i > m1 ≡ m1' : A0).
+    { eapply ih1. 1: exact hr. 1: (eapply force_sig1 ; eassumption).
       all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i > pi1 i j F1 F2 t ≡ pi1 i j F1 F2 t' : F1).
+    assert (e11 : Γ ⊢< i > pi1 i j A0 B0 t ≡ pi1 i j A0 B0 t' : A0).
     { eapply conv_trans. 1: exact hm1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hm1'. }
-    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
-    assert (hBB : Γ ⊢< lsucc j > F2 <[ (pi1 i j F1 F2 t') .. ] ≡ F2 <[ (pi1 i j F1 F2 t) .. ] : Sort j).
+    assert (hBt : Γ ⊢< lsucc j > B0 <[ (pi1 i j A0 B0 t') .. ] ≡ B0 <[ (pi1 i j A0 B0 t) .. ] : Sort j).
     { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     apply eta_sigma_ext. 1-3: assumption.
     eapply conv_trans. 1: exact hm2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBB ]).
+    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBt ]).
+    eapply conv_conv. 2: exact hX.
     eapply ih2. 1: exact hr.
-    + eapply force_cod_sigma. all: eassumption.
-    + eapply validity_conv_right. exact hm2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBB.
+    + eapply force_sig2. all: eassumption.
+    + eapply type_conv. 1: (eapply validity_conv_right ; exact hm2). apply conv_sym. exact hX.
+    + eapply type_conv. 2: (apply conv_sym ; exact hX).
+      eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBt.
   - (* pair and whne *)
-    intros Ξ L t t' i j A B m1 m2 s' F1 F2 hw hw' hs' hF1 hF2 h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
+    intros Ξ L t t' i j A B m1 m2 s' hw hw' hs' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht hw)) as (-> & A0 & B0 & hT).
-    pose proof (force_det _ _ _ hF1 (force_dom_sigma _ _ _ _ _ _ hL hT)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_sigma _ _ _ _ _ _ hL hT)) as eF2. subst A0 B0.
     pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i j > t : Sigma i j F1 F2) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j F1 F2) by (eapply type_conv ; eassumption).
+    assert (htS : Γ ⊢< lmax i j > t : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
+    assert (htS' : Γ ⊢< lmax i j > t' : Sigma i j A0 B0) by (eapply type_conv ; eassumption).
     destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htS hw))
+      as (_ & _ & hAA & hBB & _).
+    pose proof (pi1_annot _ _ _ _ _ _ _ _ hAA hBB htS) as hX.
     destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS hw) as (hm1 & hm2).
     pose proof (red_w_nf_conv _ _ _ _ _ htS' hw') as hts'.
-    assert (hp1 : Γ ⊢< i > pi1 i j F1 F2 t' ≡ pi1 i j F1 F2 s' : F1).
-    { econstructor. 1: exact hA0. 1,2: apply conv_refl ; assumption. exact hts'. }
-    assert (hp2 : Γ ⊢< j > pi2 i j F1 F2 t' ≡ pi2 i j F1 F2 s' : F2 <[ (pi1 i j F1 F2 t') .. ]).
-    { econstructor. 1: exact hA0. 1,2: apply conv_refl ; assumption. exact hts'. }
-    assert (e1 : Γ ⊢< i > m1 ≡ pi1 i j F1 F2 s' : F1).
-    { eapply ih1. 1: exact hr. 1: exact hF1.
+    pose proof (pi1_conv _ _ _ _ _ _ _ _ _ hAA hBB hts') as hp1.
+    pose proof (pi2_conv _ _ _ _ _ _ _ _ _ hAA hBB hts') as hp2.
+    assert (e1 : Γ ⊢< i > m1 ≡ pi1 i j A B s' : A0).
+    { eapply ih1. 1: exact hr. 1: (eapply force_sig1 ; eassumption).
       all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i > pi1 i j F1 F2 t ≡ pi1 i j F1 F2 t' : F1).
+    assert (e11 : Γ ⊢< i > pi1 i j A0 B0 t ≡ pi1 i j A0 B0 t' : A0).
     { eapply conv_trans. 1: exact hm1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hp1. }
-    assert (hBB : Γ ⊢< lsucc j > F2 <[ (pi1 i j F1 F2 t') .. ] ≡ F2 <[ (pi1 i j F1 F2 t) .. ] : Sort j).
+    assert (hBt : Γ ⊢< lsucc j > B0 <[ (pi1 i j A0 B0 t') .. ] ≡ B0 <[ (pi1 i j A0 B0 t) .. ] : Sort j).
     { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     apply eta_sigma_ext. 1-3: assumption.
     eapply conv_trans. 1: exact hm2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hp2 | exact hBB ]).
+    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hp2 | exact hBt ]).
+    eapply conv_conv. 2: exact hX.
     eapply ih2. 1: exact hr.
-    + eapply force_cod_sigma. all: eassumption.
-    + eapply validity_conv_right. exact hm2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hp2. exact hBB.
+    + eapply force_sig2. all: eassumption.
+    + eapply type_conv. 1: (eapply validity_conv_right ; exact hm2). apply conv_sym. exact hX.
+    + eapply type_conv. 2: (apply conv_sym ; exact hX).
+      eapply validity_conv_right. eapply conv_conv. 1: exact hp2. exact hBt.
   - (* whne and pair *)
-    intros Ξ L t t' s i' j' A' B' m1' m2' F1 F2 hw hs hw' hF1 hF2 h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
+    intros Ξ L t t' s i' j' A' B' m1' m2' hw hs hw' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     destruct (pair_type _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ ht' hw')) as (-> & A0 & B0 & hT).
-    pose proof (force_det _ _ _ hF1 (force_dom_sigma _ _ _ _ _ _ hL hT)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_sigma _ _ _ _ _ _ hL hT)) as eF2. subst A0 B0.
     pose proof (red_w_ty_conv _ _ _ _ _ ht hT) as hTS.
-    assert (htS : Γ ⊢< lmax i' j' > t : Sigma i' j' F1 F2) by (eapply type_conv ; eassumption).
-    assert (htS' : Γ ⊢< lmax i' j' > t' : Sigma i' j' F1 F2) by (eapply type_conv ; eassumption).
+    assert (htS : Γ ⊢< lmax i' j' > t : Sigma i' j' A0 B0) by (eapply type_conv ; eassumption).
+    assert (htS' : Γ ⊢< lmax i' j' > t' : Sigma i' j' A0 B0) by (eapply type_conv ; eassumption).
     destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA0 & hB0).
+    destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (red_w_typing _ _ _ _ _ htS' hw'))
+      as (_ & _ & hAA & hBB & _).
+    pose proof (pi1_annot _ _ _ _ _ _ _ _ hAA hBB htS) as hX.
     destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ htS' hw') as (hm1' & hm2').
     pose proof (red_w_nf_conv _ _ _ _ _ htS hw) as hts.
-    assert (hp1 : Γ ⊢< i' > pi1 i' j' F1 F2 t ≡ pi1 i' j' F1 F2 s : F1).
-    { econstructor. 1: exact hA0. 1,2: apply conv_refl ; assumption. exact hts. }
-    assert (hp2 : Γ ⊢< j' > pi2 i' j' F1 F2 t ≡ pi2 i' j' F1 F2 s : F2 <[ (pi1 i' j' F1 F2 t) .. ]).
-    { econstructor. 1: exact hA0. 1,2: apply conv_refl ; assumption. exact hts. }
-    assert (e1 : Γ ⊢< i' > pi1 i' j' F1 F2 s ≡ m1' : F1).
-    { eapply ih1. 1: exact hr. 1: exact hF1.
+    pose proof (pi1_conv _ _ _ _ _ _ _ _ _ hAA hBB hts) as hp1.
+    pose proof (pi2_conv _ _ _ _ _ _ _ _ _ hAA hBB hts) as hp2.
+    assert (e1 : Γ ⊢< i' > pi1 i' j' A' B' s ≡ m1' : A0).
+    { eapply ih1. 1: exact hr. 1: (eapply force_sig1 ; eassumption).
       all: eapply validity_conv_right ; eassumption. }
-    assert (e11 : Γ ⊢< i' > pi1 i' j' F1 F2 t ≡ pi1 i' j' F1 F2 t' : F1).
+    assert (e11 : Γ ⊢< i' > pi1 i' j' A0 B0 t ≡ pi1 i' j' A0 B0 t' : A0).
     { eapply conv_trans. 1: exact hp1. eapply conv_trans. 1: exact e1. apply conv_sym. exact hm1'. }
-    assert (hBB : Γ ⊢< lsucc j' > F2 <[ (pi1 i' j' F1 F2 t') .. ] ≡ F2 <[ (pi1 i' j' F1 F2 t) .. ] : Sort j').
+    assert (hBt : Γ ⊢< lsucc j' > B0 <[ (pi1 i' j' A0 B0 t') .. ] ≡ B0 <[ (pi1 i' j' A0 B0 t) .. ] : Sort j').
     { eapply conv_subst1. 1: (apply conv_refl ; exact hB0). apply conv_sym. exact e11. }
     eapply conv_conv. 2: (apply conv_sym ; eassumption).
     apply eta_sigma_ext. 1-3: assumption.
     eapply conv_trans. 1: exact hp2.
-    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBB ]).
+    eapply conv_trans. 2: (apply conv_sym ; eapply conv_conv ; [ exact hm2' | exact hBt ]).
+    eapply conv_conv. 2: exact hX.
     eapply ih2. 1: exact hr.
-    + eapply force_cod_sigma. all: eassumption.
-    + eapply validity_conv_right. exact hp2.
-    + eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBB.
+    + eapply force_sig2. all: eassumption.
+    + eapply type_conv. 1: (eapply validity_conv_right ; exact hp2). apply conv_sym. exact hX.
+    + eapply type_conv. 2: (apply conv_sym ; exact hX).
+      eapply validity_conv_right. eapply conv_conv. 1: exact hm2'. exact hBt.
   - (* units *)
     intros Ξ L t t' k k' hon hw hw' Γ l T hr hL ht ht'.
     eapply eta_unit_ext. 1,2: eassumption.
@@ -872,8 +922,8 @@ Proof.
     eapply conv_trans. 1: eassumption.
     apply conv_sym. assumption.
   - (* variable *)
-    intros Ξ x L hx Γ l T l' T' hr hS hS'.
-    destruct (lrel_var_sound _ _ _ _ hr hx) as (l0 & A & A0 & hx' & hL & hA).
+    intros Ξ x l0 L hx Γ l T l' T' hr hS hS'.
+    destruct (lrel_var_sound _ _ _ _ _ hr hx) as (A & A0 & hx' & hL & hA).
     pose proof hS as hS0. apply type_inv in hS0. inversion hS0. subst.
     destruct (var_unique _ _ _ _ _ _ hx' var_in_ctx) as [<- <-].
     exists A0. split. 1: assumption. split.
@@ -888,12 +938,12 @@ Proof.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
     assert (hqq : Γ ⊢< i > q ≡ q' : A0).
-    { eapply ihq. 1: exact hr. 1: (eapply force_dom_pi ; eassumption).
+    { eapply ihq. 1: exact hr. 1: (eapply force_pi1 ; eassumption).
       - eapply type_conv. 1: eassumption. apply conv_sym. assumption.
       - eapply type_conv. 1: eassumption. apply conv_sym. eapply conv_trans. 1: eassumption.
         exact hAA'. }
     exists (B0 <[ q .. ]). split. 2: split.
-    + eapply force_cod_pi. all: eassumption.
+    + eapply force_pi2. all: eassumption.
     + eapply conv_trans. 2: (apply conv_sym ; eassumption).
       eapply conv_subst1.
       * eapply conv_conv_ext. 1: exact hB0. exact hA0.
@@ -910,29 +960,24 @@ Proof.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
     exists A0. split. 2: split.
-    + eapply force_dom_sigma. all: eassumption.
+    + eapply force_sig1. all: eassumption.
     + eapply conv_trans. 1: eassumption. apply conv_sym. assumption.
     + eapply conv_conv. 2: (apply conv_sym ; eassumption).
       econstructor. all: eassumption.
   - (* second projection *)
-    intros Ξ i j A B i' j' A' B' m m' U F1 F2 hm ihm hF1 hF2 Γ l T l' T' hr hS hS'.
+    intros Ξ i j A B i' j' A' B' m m' U hm ihm Γ l T l' T' hr hS hS'.
     apply type_inv in hS. inversion hS. subst. clear hS.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
     destruct (ihm _ _ _ _ _ hr t_Wt t_Wt0) as (U0 & hU & hUP & hmm').
     destruct (whnf_sigma _ _ _ _ _ _ _ hUP) as (A0 & B0 & hUw & hA0 & hB0).
-    pose proof (force_det _ _ _ hF1 (force_dom_sigma _ _ _ _ _ _ hU hUw)) as eF1.
-    pose proof (force_det _ _ _ hF2 (force_cod_var_sigma _ _ _ _ _ _ hU hUw)) as eF2. subst A0 B0.
     destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
-    assert (hp : Γ ⊢< i > pi1 i j A B m ≡ pi1 i j F1 F2 m : A).
-    { econstructor. 1: assumption. 1: (apply conv_sym ; exact hA0).
-      - apply conv_sym. eapply conv_conv_ext. 1: exact hB0. exact hA0.
-      - apply conv_refl. assumption. }
-    exists (F2 <[ (pi1 i j F1 F2 m) .. ]). split. 2: split.
-    + eapply force_cod_sigma. all: eassumption.
+    exists (B0 <[ (pi1 i j A B m) .. ]). split. 2: split.
+    + eapply force_sig2. all: eassumption.
     + eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: exact hB0.
-      apply conv_sym. eapply conv_conv. 1: exact hp. apply conv_sym. exact hA0.
+      eapply conv_subst1.
+      * eapply conv_conv_ext. 1: exact hB0. exact hA0.
+      * apply conv_refl. econstructor. all: eassumption.
     + eapply conv_conv. 2: (apply conv_sym ; eassumption).
       econstructor. all: eassumption.
   - (* recursor *)
@@ -941,7 +986,7 @@ Proof.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
     destruct (ihm _ _ _ _ _ hr t_Wt t_Wt0) as (U0 & _ & _ & hmm').
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
-    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
+    assert (hrN : lrel ((lzero , LT Nat) :: Ξ) (Γ ,, (lzero , Nat))).
     { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
     pose proof (ihP _ _ _ hrN (force_T _) P_Wt P_Wt0) as hPP.
     exists (P <[ m .. ]). split. 2: split.
@@ -978,15 +1023,6 @@ Qed.
 
 Definition rfn_whn := ∀ Γ l t T, rfn Γ l t T → whn t.
 
-Lemma pi1_conv Γ i j A B A' B' t u :
-  Γ ⊢< lsucc i > A ≡ A' : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-  Γ ⊢< lmax i j > t ≡ u : Sigma i j A B →
-  Γ ⊢< i > pi1 i j A B t ≡ pi1 i j A' B' u : A.
-Proof.
-  intros. econstructor. 2-4: eassumption. eapply validity_conv_left. eassumption.
-Qed.
-
 (** Statement (P) of the proof, for the term-first checker. *)
 Definition lz_compl u := ∀ Ξ Γ l L T t t',
   lrel Ξ Γ →
@@ -1016,7 +1052,7 @@ Proof.
     inversion hmn. inversion hmn'. subst.
     destruct (lrel_var_complete _ _ _ _ _ hr hx) as (L & A1 & hlv & hL & hA1).
     exists L, A1. split. 2: split. 2,3: assumption.
-    constructor. assumption.
+    eapply lz_var. eassumption.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
     inversion hmn' as [| ? ? Am' Bm' m1' q' ? ? ? ? cAm' cBm' cm1' cq' | | | ]. subst.
@@ -1026,21 +1062,21 @@ Proof.
     { eapply conv_conv. 1: exact cq. eapply conv_trans. 1: exact cAm. apply conv_sym. exact hAA. }
     assert (hq'v : Γ ⊢< i > q' ≡ v1 : A).
     { eapply conv_conv. 1: exact cq'. eapply conv_trans. 1: exact cAm'. apply conv_sym. exact hAA. }
-    exists (Lcod LU q), (B <[ q .. ]). split. 2: split.
+    exists (LPi2 LU q), (B <[ q .. ]). split. 2: split.
     + eapply lz_app. 1: exact hn.
-      eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_dom_pi ; eassumption).
+      eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_pi1 ; eassumption).
       1: (eapply nf_conv ; [ exact hv1 | apply conv_sym ; exact hAA ]).
       1: exact hqv. exact hq'v.
-    + eapply force_cod_pi. all: eassumption.
+    + eapply force_pi2. all: eassumption.
     + eapply conv_subst1. 1: exact hBB. exact hqv.
   - (* first projection *)
     inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
     inversion hmn' as [| | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | | ]. subst.
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & U & hn & hLU & hU).
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
-    exists (Ldom LU), A. split. 2: split.
+    exists (LSig1 LU), A. split. 2: split.
     + eapply lz_pi1. exact hn.
-    + eapply force_dom_sigma. all: eassumption.
+    + eapply force_sig1. all: eassumption.
     + exact hAA.
   - (* second projection *)
     inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
@@ -1048,13 +1084,13 @@ Proof.
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & U & hn & hLU & hU).
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
     pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) cm1) as hm1.
-    exists (Lcod LU (pi1 i j A B m1)), (B <[ (pi1 i j A B m1) .. ]). split. 2: split.
-    + eapply lz_pi2. 1: exact hn.
-      * eapply force_dom_sigma. all: eassumption.
-      * eapply force_cod_var_sigma. all: eassumption.
-    + eapply force_cod_sigma. all: eassumption.
-    + eapply conv_subst1. 1: exact hBB. apply pi1_conv. 1,2: assumption.
-      eapply conv_conv. 1: exact hm1. apply conv_sym. apply conv_sigma'. all: assumption.
+    exists (LSig2 LU (pi1 i j Am Bm m1)), (B <[ (pi1 i j Am Bm m1) .. ]). split. 2: split.
+    + eapply lz_pi2. exact hn.
+    + eapply force_sig2. all: eassumption.
+    + eapply conv_subst1. 1: exact hBB. eapply conv_conv.
+      * apply pi1_conv. 1,2: assumption.
+        eapply conv_conv. 1: exact hm1. apply conv_sym. apply conv_sigma'. all: assumption.
+      * eapply conv_trans. 1: exact cAm. apply conv_sym. exact hAA.
   - (* recursor *)
     inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
     inversion hmn' as [| | | | ? Pm' m1' a' b' ? ? ? ? cPm' cm1' cav' cbv']. subst.
@@ -1062,7 +1098,7 @@ Proof.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact hn1t).
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & U & hn & _).
     pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ hn1t cm1) cm1) as hm1.
-    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
+    assert (hrN : lrel ((lzero , LT Nat) :: Ξ) (Γ ,, (lzero , Nat))).
     { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
@@ -1171,8 +1207,10 @@ Proof.
       eapply nf_conv_ctx. 1: exact hv0. apply ctx_conv_ext. apply conv_sym. exact hAA. }
     (* the whnfs of the terms convertible to [u] *)
     assert (hcase : ∀ x, Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v0 : T →
-      (∃ A1 B1 m, x ↘w lam i j A1 B1 m ∧ Γ ,, (i , A) ⊢< j > m ≡ v0 : B) ∨
-      (∃ s, x ↘w s ∧ whne s ∧ Γ ,, (i , A) ⊢< j > ebody i j A B s ≡ v0 : B)).
+      (∃ A1 B1 m, x ↘w lam i j A1 B1 m ∧ Γ ,, (i , A) ⊢< j > m ≡ v0 : B ∧
+        Γ ⊢< lsucc i > A ≡ A1 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) ∨
+      (∃ s, x ↘w s ∧ whne s ∧ Γ ⊢< lmax i j > s : Pi i j A B ∧
+        Γ ,, (i , A) ⊢< j > ebody i j A B s ≡ v0 : B)).
     { intros x hx.
       assert (hxP : Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v0 : Pi i j A B) by (eapply conv_conv ; eassumption).
       pose proof (ebody_conv _ _ _ _ _ _ _ hxP) as hb.
@@ -1186,24 +1224,31 @@ Proof.
       destruct (whnf_pi_cases _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw)
         (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hTP)) (proj2 hw))
         as [(i1 & j1 & A1 & B1 & m & ->) | hs].
-      - left. destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw)) as (<- & <- & _).
-        exists A1, B1, m. split. 1: exact hw.
+      - left.
+        destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw))
+          as (<- & <- & hA1 & hB1 & _).
+        exists A1, B1, m. split. 1: exact hw. split. 2: split. 2,3: assumption.
         eapply conv_trans. 2: exact he. apply conv_sym.
         eapply ebody_whnf_lam. 1: (eapply validity_conv_left ; exact hxP). exact hw.
-      - right. exists w. split. 1: exact hw. split. 1: exact hs.
-        eapply conv_trans. 2: exact he. apply ebody_conv. apply conv_sym. exact hxw. }
-    pose proof (force_dom_pi _ _ _ _ _ _ hL hTw) as hL1.
-    pose proof (force_cod_var_pi _ _ _ _ _ _ hL hTw) as hL2.
-    assert (hrx : lrel (Ldom L :: Ξ) (Γ ,, (i , A))).
+      - right. exists w. split. 1: exact hw. split. 1: exact hs. split.
+        + eapply validity_conv_right. exact hxw.
+        + eapply conv_trans. 2: exact he. apply ebody_conv. apply conv_sym. exact hxw. }
+    pose proof (force_pi1 _ _ _ _ _ _ hL hTw) as hL1.
+    pose proof (force_pi2_var _ _ _ _ _ _ hL hTw) as hL2.
+    assert (hrx : lrel ((i , LPi1 L) :: Ξ) (Γ ,, (i , A))).
     { econstructor. 1: exact hr. 1: exact hL1. apply conv_refl. eapply validity_conv_left. exact hAA. }
-    destruct (hcase t ht) as [(A1 & B1 & m & hw & hm) | (s & hw & hs & hm)].
-    all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm') | (s' & hw' & hs' & hm')].
+    destruct (hcase t ht) as [(A1 & B1 & m & hw & hm & hA1 & hB1) | (s & hw & hs & hsP & hm)].
+    all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm' & hA1' & hB1') | (s' & hw' & hs' & hs'P & hm')].
     + eapply lz_lam. 1: exact hw. 1: exact hw'.
       eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm. exact hm'.
-    + eapply lz_lam_ne. 1: exact hw. 1: exact hw'. 1: exact hs'. 1: exact hL1. 1: exact hL2.
-      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm. exact hm'.
-    + eapply lz_ne_lam. 1: exact hw. 1: exact hs. 1: exact hw'. 1: exact hL1. 1: exact hL2.
-      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm. exact hm'.
+    + eapply lz_lam_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
+      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm.
+      eapply conv_trans. 2: exact hm'. apply conv_sym.
+      apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hs'P.
+    + eapply lz_ne_lam. 1: exact hw. 1: exact hs. 1: exact hw'.
+      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 2: exact hm'.
+      eapply conv_trans. 2: exact hm. apply conv_sym.
+      apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hsP.
     + eapply lz_ne_pi. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
       eapply (ih v0 ltac:(cbn ; lia)). 2: constructor. 2: exact hv. 2: exact hm. 2: exact hm'.
       econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
@@ -1240,10 +1285,29 @@ Proof.
     assert (hv2 : ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢nf< j > b : B <[ (pi1 i j A B y) .. ]).
     { intros y hy. eapply nf_conv. 1: exact hb. apply conv_sym.
       eapply conv_subst1. 1: exact hBB. apply hp1. exact hy. }
+    (* the types of second components, with other annotations *)
+    assert (hB3 : ∀ x A1 B1, Γ ⊢< lsucc i > A ≡ A1 : Sort i → Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+      Γ ⊢< lmax i j > x ≡ p : Sigma i j A B →
+      Γ ⊢< lsucc j > B <[ (pi1 i j A B x) .. ] ≡ B <[ (pi1 i j A1 B1 x) .. ] : Sort j).
+    { intros x A1 B1 hA1 hB1 hx. apply conv_sym. apply pi1_annot. 1,2: assumption.
+      eapply validity_conv_left. exact hx. }
+    (* projections of a whne along other annotations *)
+    assert (hann : ∀ s A1 B1, Γ ⊢< lsucc i > A ≡ A1 : Sort i → Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+      Γ ⊢< lmax i j > s ≡ p : Sigma i j A B →
+      Γ ⊢< i > pi1 i j A1 B1 s ≡ a : A ∧
+      ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢< j > pi2 i j A1 B1 s ≡ b : B <[ (pi1 i j A B y) .. ]).
+    { intros s A1 B1 hA1 hB1 hs. split.
+      - eapply conv_trans. 2: exact (hp1 s hs). apply conv_sym.
+        apply pi1_conv. 1,2: assumption. apply conv_refl. eapply validity_conv_left. exact hs.
+      - intros y hy. eapply conv_trans. 2: exact (hp2' s y hs hy). apply conv_sym.
+        eapply conv_conv.
+        + apply pi2_conv. 1,2: eassumption. apply conv_refl. eapply validity_conv_left. exact hs.
+        + apply hB2. eapply conv_trans. 1: exact hs. apply conv_sym. exact hy. }
     (* the whnfs of the terms convertible to [u] *)
     assert (hcase : ∀ x, Γ ⊢< lmax i j > x ≡ p : T →
       (∃ A1 B1 m1 m2, x ↘w pair i j A1 B1 m1 m2 ∧ Γ ⊢< i > m1 ≡ a : A ∧
-        ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢< j > m2 ≡ b : B <[ (pi1 i j A B y) .. ]) ∨
+        (∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢< j > m2 ≡ b : B <[ (pi1 i j A B y) .. ]) ∧
+        Γ ⊢< lsucc i > A ≡ A1 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) ∨
       (∃ s, x ↘w s ∧ whne s ∧ Γ ⊢< lmax i j > s ≡ p : Sigma i j A B)).
     { intros x hx.
       assert (hxS : Γ ⊢< lmax i j > x ≡ p : Sigma i j A B) by (eapply conv_conv ; eassumption).
@@ -1254,34 +1318,41 @@ Proof.
         (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) (proj2 hw))
         as [(i1 & j1 & A1 & B1 & m1 & m2 & ->) | hs].
       - left.
-        destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw)) as (<- & <- & _).
+        destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw))
+          as (<- & <- & hA1 & hB1 & _).
         destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ (validity_conv_left _ _ _ _ _ hxS) hw) as (hm1 & hm2).
-        exists A1, B1, m1, m2. split. 1: exact hw. split.
+        exists A1, B1, m1, m2. split. 1: exact hw. split. 2: split. 3: split. 3,4: assumption.
         + eapply conv_trans. 1: (apply conv_sym ; exact hm1). apply hp1. exact hxS.
         + intros y hy. eapply conv_trans. 2: exact (hp2' x y hxS hy). apply conv_sym.
           eapply conv_conv. 1: exact hm2. apply hB2.
           eapply conv_trans. 1: exact hxS. apply conv_sym. exact hy.
       - right. exists w. split. 1: exact hw. split. 1: exact hs.
         eapply conv_trans. 2: exact hxS. apply conv_sym. exact hxw. }
-    pose proof (force_dom_sigma _ _ _ _ _ _ hL hTw) as hL1.
-    pose proof (force_cod_var_sigma _ _ _ _ _ _ hL hTw) as hL2.
+    pose proof (force_sig1 _ _ _ _ _ _ hL hTw) as hL1.
     assert (htS : Γ ⊢< lmax i j > t ≡ p : Sigma i j A B) by (eapply conv_conv ; eassumption).
-    destruct (hcase t ht) as [(A1 & B1 & m1 & m2 & hw & hm1 & hm2) | (s & hw & hs & hsp)].
-    all: destruct (hcase t' ht') as [(A1' & B1' & m1' & m2' & hw' & hm1' & hm2') | (s' & hw' & hs' & hs'p)].
-    + eapply lz_pair. 1: exact hw. 1: exact hw'. 1: exact hL1. 1: exact hL2.
+    (* the second components, at the type given by [t] and other annotations *)
+    assert (hsnd : ∀ A1 B1 x y, Γ ⊢< lsucc i > A ≡ A1 : Sort i → Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
+      Γ ⊢< j > x ≡ b : B <[ (pi1 i j A B t) .. ] → Γ ⊢< j > y ≡ b : B <[ (pi1 i j A B t) .. ] →
+      Ξ ⊩ x ≈ y : LSig2 L (pi1 i j A1 B1 t)).
+    { intros A1 B1 x y hA1 hB1 hx hy. pose proof (hB3 t A1 B1 hA1 hB1 htS) as e.
+      eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_sig2 ; eassumption).
+      - eapply nf_conv. 1: exact (hv2 t htS). exact e.
+      - eapply conv_conv. 1: exact hx. exact e.
+      - eapply conv_conv. 1: exact hy. exact e. }
+    destruct (hcase t ht) as [(A1 & B1 & m1 & m2 & hw & hm1 & hm2 & hA1 & hB1) | (s & hw & hs & hsp)].
+    all: destruct (hcase t' ht')
+      as [(A1' & B1' & m1' & m2' & hw' & hm1' & hm2' & hA1' & hB1') | (s' & hw' & hs' & hs'p)].
+    + eapply lz_pair. 1: exact hw. 1: exact hw'.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hm1. exact hm1'.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_cod_sigma ; eassumption).
-        1: exact (hv2 t htS). 1: exact (hm2 t htS). exact (hm2' t htS).
-    + eapply lz_pair_ne. 1: exact hw. 1: exact hw'. 1: exact hs'. 1: exact hL1. 1: exact hL2.
-      * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hm1.
-        apply hp1. exact hs'p.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_cod_sigma ; eassumption).
-        1: exact (hv2 t htS). 1: exact (hm2 t htS). exact (hp2' s' t hs'p htS).
-    + eapply lz_ne_pair. 1: exact hw. 1: exact hs. 1: exact hw'. 1: exact hL1. 1: exact hL2.
-      * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 2: exact hm1'.
-        apply hp1. exact hsp.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_cod_sigma ; eassumption).
-        1: exact (hv2 t htS). 1: exact (hp2' s t hsp htS). exact (hm2' t htS).
+      * apply hsnd. 1,2: assumption. 1: exact (hm2 t htS). exact (hm2' t htS).
+    + destruct (hann s' A1 B1 hA1 hB1 hs'p) as (hn1 & hn2).
+      eapply lz_pair_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
+      * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hm1. exact hn1.
+      * apply hsnd. 1,2: assumption. 1: exact (hm2 t htS). exact (hn2 t htS).
+    + destruct (hann s A1' B1' hA1' hB1' hsp) as (hn1 & hn2).
+      eapply lz_ne_pair. 1: exact hw. 1: exact hs. 1: exact hw'.
+      * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hn1. exact hm1'.
+      * apply hsnd. 1,2: assumption. 1: exact (hn2 t htS). exact (hm2' t htS).
     + eapply lz_ne_sigma. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hv1.
         1: (apply hp1 ; exact hsp). apply hp1. exact hs'p.

@@ -99,7 +99,7 @@ TABLE = [
   ('Section 8.2 (completeness of the term-first checker)', [('TermFirst.v', 'lz_complete_ne'), ('TermFirst.v', 'lz_complete_gen'), ('TermFirst.v', 'lz_complete'), ('TermFirst.v', 'lz_of_tf'), ('TermFirst.v', 'lz_complete_no_unit')]),
   ('Section 8.3: untyped checker', None),
   ('Figure 7 (untyped checker)', [('Untyped.v', 'ut')]),
-  ('Section 8.3 (completeness of the untyped checker, without unit types)', [('Untyped.v', 'ut_ren_inv'), ('Untyped.v', 'ut_complete_ne'), ('Untyped.v', 'ut_complete_gen'), ('Untyped.v', 'ut_complete')]),
+  ('Section 8.3 (the untyped checker succeeds whenever the term-first checker does, and is complete without unit types)', [('Untyped.v', 'ut_ren_inv'), ('Untyped.v', 'ut_of_lz'), ('Untyped.v', 'ut_complete')]),
   ('Section 8.3 (injectivity of whnes fails with unit types)', [('LazyChecking.v', 'x_app_conv'), ('LazyChecking.v', 'x_app_not_whne_cmp')]),
   ('Lemma 8.4 (injectivity of neutral normalisation)', [('LazyChecking.v', 'algo_ne_inj')]),
   ('Proposition 8.5 (injectivity of whnes at all types, without unit types)', [('LazyChecking.v', 'algo_ren_inv'), ('LazyChecking.v', 'algo_whne_ne'), ('LazyChecking.v', 'whne_injectivity_all')]),

@@ -1,7 +1,7 @@
 (** * The untyped checker (Section 8.3, Figure 7)
 
   The untyped checker, its soundness (Section 8), and its completeness without unit types
-  (Section 8.3), as for the algorithm (Theorem 4.7). *)
+  (Section 8.3), derived from that of the term-first checker. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -210,44 +210,60 @@ Proof.
     end.
 Qed.
 
+(** ** The term-first checker and the untyped checker (Section 8.3)
+
+  Without unit types, the untyped checker succeeds whenever the term-first checker does,
+  by induction on the derivation of the latter. The rules correspond one to one, except
+  for two whnes at a Π-type or a Σ-type, which the term-first checker η-expands: the
+  untyped checker then succeeds on the expansions, hence, by inversion, on the whnes,
+  using [ut_ren_inv] for the weakenings at Π-types. *)
+Lemma ut_of_lz :
+  unit_on = false →
+  (∀ Ξ t t' L, Ξ ⊩ t ≈ t' : L → ut t t') ∧
+  (∀ Ξ S S' L, Ξ ⊩ S ≈ne S' : L → ut_ne S S').
+Proof.
+  intros hoff. apply lz_mutind.
+  all: intros.
+  (* the rules for unit types require them *)
+  all: try congruence.
+  - eapply ut_lam. all: eassumption.
+  - eapply ut_lam_ne. all: eassumption.
+  - eapply ut_ne_lam. all: eassumption.
+  - eapply ut_pair. all: eassumption.
+  - eapply ut_pair_ne. all: eassumption.
+  - eapply ut_ne_pair. all: eassumption.
+  - eapply ut_zero. all: eassumption.
+  - eapply ut_succ. all: eassumption.
+  - eapply ut_sort. all: eassumption.
+  - eapply ut_nat. all: eassumption.
+  - eapply ut_pi_ty. all: eassumption.
+  - eapply ut_sigma_ty. all: eassumption.
+  - (* whnes at Π-types *)
+    eapply ut_whne. 1-4: eassumption.
+    match goal with h : ut (app _ _ _ _ _ _) (app _ _ _ _ _ _) |- _ =>
+      apply ut_whne_inv in h ; [ | constructor ; apply whne_ren ; assumption .. ] ;
+      inversion h ; subst
+    end.
+    eapply (proj2 ut_ren_inv). 1: eassumption. 2,3: reflexivity.
+    intros x y e. injection e. auto.
+  - (* whnes at Σ-types *)
+    eapply ut_whne. 1-4: eassumption.
+    match goal with h : ut (pi1 _ _ _ _ _) (pi1 _ _ _ _ _) |- _ =>
+      apply ut_whne_inv in h ; [ | constructor ; assumption .. ] ;
+      inversion h ; subst
+    end.
+    assumption.
+  - eapply ut_whne. all: eassumption.
+  - constructor.
+  - constructor. all: assumption.
+  - constructor. assumption.
+  - constructor. assumption.
+  - constructor. all: assumption.
+Qed.
+
 Section Untyped.
 
 Context `{HI : Injectivity}.
-
-(** ** Auxiliary lemmas *)
-
-Lemma ebody_conv_annot Γ i j A B A' B' t u :
-  Γ ⊢< lsucc i > A ≡ A' : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-  Γ ⊢< lmax i j > t ≡ u : Pi i j A B →
-  Γ ,, (i , A) ⊢< j > ebody i j A B t ≡ ebody i j A' B' u : B.
-Proof.
-  intros hAA hBB h.
-  assert (hPP : Γ ⊢< lsucc (lmax i j) > Pi i j A B ≡ Pi i j A' B' : Sort (lmax i j))
-    by (apply conv_pi' ; assumption).
-  assert (hA : Γ ⊢< lsucc i > A : Sort i) by (eapply validity_conv_left ; eassumption).
-  pose proof (conv_weak _ _ _ _ _ i A hPP hA) as hPPw. cbn in hPPw.
-  destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPPw) as (_ & _ & hAAw & hBBw).
-  pose proof (conv_weak _ _ _ _ _ i A h hA) as hw. cbn in hw.
-  pose proof (validity_conv_left _ _ _ _ _ hAAw) as hAw.
-  unfold ebody. eapply meta_conv_conv.
-  1: eapply conv_app.
-  - exact hAw.
-  - exact hAAw.
-  - exact hBBw.
-  - exact hw.
-  - apply conv_refl. econstructor. 1: (eapply validity_ty_ctx ; exact hAw). constructor.
-  - apply ren_up_subst_var0.
-Qed.
-
-Lemma pi2_conv Γ i j A B A' B' t u :
-  Γ ⊢< lsucc i > A ≡ A' : Sort i →
-  Γ ,, (i , A) ⊢< lsucc j > B ≡ B' : Sort j →
-  Γ ⊢< lmax i j > t ≡ u : Sigma i j A B →
-  Γ ⊢< j > pi2 i j A B t ≡ pi2 i j A' B' u : B <[ (pi1 i j A B t) .. ].
-Proof.
-  intros. econstructor. 2-4: eassumption. eapply validity_conv_left. eassumption.
-Qed.
 
 (** ** Soundness (Section 8) *)
 
@@ -545,294 +561,17 @@ Qed.
 
 (** ** Completeness without unit types (Section 8.3)
 
-  As for the completeness of the algorithm (Theorem 4.7), by induction on the size of a
-  long normal form [u] of the terms compared. Without unit types, these terms are weak
-  head normalising (Theorem 8.3). *)
-
-(** Statement (P) of the proof, for the untyped checker. *)
-Definition ut_compl u := ∀ Γ l T t t',
-  Γ ⊢nf< l > u : T →
-  Γ ⊢< l > t ≡ u : T →
-  Γ ⊢< l > t' ≡ u : T →
-  ut t t'.
-
-Section Completeness.
-
-Context (hoff : unit_on = false).
-
-(** Statement (Q) of the proof, for the untyped checker, assuming (P) for smaller
-  terms. *)
-Lemma ut_complete_ne :
-  ∀ Γ l n T, Γ ⊢ne< l > n : T →
-  (∀ u, size u < size n → ut_compl u) →
-  ∀ m m', Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n → ut_ne m m'.
-Proof.
-  induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
-    | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
-    | Γ k P0 n1 v1 v2 hP0 hn1 ihn hv1 hv2 | Γ l n T T' hn ihn hTT' ].
-  all: intros hsz m m' hmn hmn'.
-  - (* variable *)
-    inversion hmn. inversion hmn'. subst. constructor.
-  - (* application *)
-    inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
-    inversion hmn' as [| ? ? Am' Bm' m1' q' ? ? ? ? cAm' cBm' cm1' cq' | | | ]. subst.
-    constructor.
-    + exact (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1').
-    + eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hv1.
-      * eapply conv_conv. 1: exact cq. exact cAm.
-      * eapply conv_conv. 1: exact cq'. exact cAm'.
-  - (* first projection *)
-    inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
-    inversion hmn' as [| | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | | ]. subst.
-    constructor. exact (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1').
-  - (* second projection *)
-    inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
-    inversion hmn' as [| | | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | ]. subst.
-    constructor. exact (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1').
-  - (* recursor *)
-    inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
-    inversion hmn' as [| | | | ? Pm' m1' a' b' ? ? ? ? cPm' cm1' cav' cbv']. subst.
-    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eapply ne_typing ; exact hn1).
-    constructor.
-    + exact (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1').
-    + eapply (hsz P0 ltac:(cbn ; lia)). 1: exact hP0. 1: exact cPm. exact cPm'.
-    + eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hv1.
-      * eapply conv_conv. 1: exact cav.
-        eapply conv_subst1. 1: exact cPm. apply conv_refl. constructor. assumption.
-      * eapply conv_conv. 1: exact cav'.
-        eapply conv_subst1. 1: exact cPm'. apply conv_refl. constructor. assumption.
-    + eapply (hsz v2 ltac:(cbn ; lia)). 1: exact hv2.
-      * eapply conv_conv_ext. 2: exact cPm.
-        eapply conv_conv. 1: exact cbv. apply conv_psucc. exact cPm.
-      * eapply conv_conv_ext. 2: exact cPm'.
-        eapply conv_conv. 1: exact cbv'. apply conv_psucc. exact cPm'.
-  - (* conversion *)
-    exact (ihn hsz m m' hmn hmn').
-Qed.
-
-(** Statement (P) of the proof, by induction on the size of [u]. *)
-Lemma ut_complete_gen u : ut_compl u.
-Proof.
-  induction u as [u ih] using (well_founded_ind (well_founded_ltof _ size)).
-  unfold ltof in ih.
-  intros Γ l T t t' hu ht ht'.
-  pose proof hu as hinv. apply nf_inv in hinv.
-  inversion hinv as [ k ? hΓ el hT | i j A0 B0 ? hA0 hB0 el hT | i j A0 B0 ? hA0 hB0 el hT
-    | k ? hΓ el hT | ? hΓ el hT | k ? hΓ el hT | ? hΓ el hT | v0 ? hv0 el hT
-    | i j A0 B0 v0 ? hA0 hB0 hv0 el hT | i j A0 B0 a b ? hA0 hB0 ha hb el hT | ? T0 ? hn hT0 hT ].
-  all: subst.
-  - (* universe *)
-    apply ut_sort with (k := k).
-    + eapply whnf_sort. eapply conv_conv. 1: exact ht. exact hT.
-    + eapply whnf_sort. eapply conv_conv. 1: exact ht'. exact hT.
-  - (* Π *)
-    destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
-    destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply ut_pi_ty. 1: exact htw. 1: exact htw'.
-    + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hA0. 1: exact hAA. exact hAA'.
-    + eapply (ih B0 ltac:(cbn ; lia)).
-      * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
-      * exact hBB.
-      * eapply conv_conv_ext. 1: exact hBB'. eapply conv_trans. 1: exact hAA'. apply conv_sym. exact hAA.
-  - (* Σ *)
-    destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
-    destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply ut_sigma_ty. 1: exact htw. 1: exact htw'.
-    + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hA0. 1: exact hAA. exact hAA'.
-    + eapply (ih B0 ltac:(cbn ; lia)).
-      * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
-      * exact hBB.
-      * eapply conv_conv_ext. 1: exact hBB'. eapply conv_trans. 1: exact hAA'. apply conv_sym. exact hAA.
-  - (* unit type *)
-    apply ut_unit_ty with (k := k).
-    + eapply whnf_unit. eapply conv_conv. 1: exact ht. exact hT.
-    + eapply whnf_unit. eapply conv_conv. 1: exact ht'. exact hT.
-  - (* natural numbers *)
-    apply ut_nat.
-    + eapply whnf_nat. eapply conv_conv. 1: exact ht. exact hT.
-    + eapply whnf_nat. eapply conv_conv. 1: exact ht'. exact hT.
-  - (* unit: impossible without unit types *)
-    pose proof (unit_on_unit _ _ _ _ (validity_conv_right _ _ _ _ _ hT)) as hon.
-    congruence.
-  - (* zero *)
-    apply ut_zero.
-    + eapply zero_whnf. eapply conv_conv. 1: exact ht. exact hT.
-    + eapply zero_whnf. eapply conv_conv. 1: exact ht'. exact hT.
-  - (* successor *)
-    destruct (succ_whnf Γ t v0) as (s & hts & hs). 1: (eapply conv_conv ; [ exact ht | exact hT ]).
-    destruct (succ_whnf Γ t' v0) as (s' & hts' & hs'). 1: (eapply conv_conv ; [ exact ht' | exact hT ]).
-    eapply ut_succ. 1: exact hts. 1: exact hts'.
-    eapply (ih v0 ltac:(cbn ; lia)). 1: exact hv0. 1: exact hs. exact hs'.
-  - (* λ *)
-    destruct (whnf_pi Γ (lmax i j) T i j A0 B0 hT) as (A & B & hTw & hAA & hBB).
-    assert (hTP : Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j)).
-    { eapply red_w_nf_conv. 2: exact hTw. eapply validity_conv_left. exact hT. }
-    assert (hv : Γ ,, (i , A) ⊢nf< j > v0 : B).
-    { eapply nf_conv. 2: (apply conv_sym ; exact hBB).
-      eapply nf_conv_ctx. 1: exact hv0. apply ctx_conv_ext. apply conv_sym. exact hAA. }
-    (* the whnfs of the terms convertible to [u] *)
-    assert (hcase : ∀ x, Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v0 : T →
-      (∃ A1 B1 m, x ↘w lam i j A1 B1 m ∧ Γ ,, (i , A) ⊢< j > m ≡ v0 : B ∧
-        Γ ⊢< lsucc i > A ≡ A1 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) ∨
-      (∃ s, x ↘w s ∧ whne s ∧ Γ ⊢< lmax i j > s : Pi i j A B ∧
-        Γ ,, (i , A) ⊢< j > ebody i j A B s ≡ v0 : B)).
-    { intros x hx.
-      assert (hxP : Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v0 : Pi i j A B) by (eapply conv_conv ; eassumption).
-      pose proof (ebody_conv _ _ _ _ _ _ _ hxP) as hb.
-      assert (he : Γ ,, (i , A) ⊢< j > ebody i j A B x ≡ v0 : B).
-      { eapply conv_trans. 1: exact hb. eapply red_w_conv.
-        - eapply validity_conv_right. exact hb.
-        - apply ebody_lam. }
-      destruct (whn_no_unit _ _ _ _ hoff (ex_intro _ _ (conj hu hx))) as (w & hw).
-      assert (hxw : Γ ⊢< lmax i j > x ≡ w : Pi i j A B).
-      { eapply red_w_nf_conv. 2: exact hw. eapply validity_conv_left. exact hxP. }
-      destruct (whnf_pi_cases _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw)
-        (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hTP)) (proj2 hw))
-        as [(i1 & j1 & A1 & B1 & m & ->) | hs].
-      - left.
-        destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw))
-          as (<- & <- & hA1 & hB1 & _).
-        exists A1, B1, m. split. 1: exact hw. split. 2: split. 2,3: assumption.
-        eapply conv_trans. 2: exact he. apply conv_sym.
-        eapply ebody_whnf_lam. 1: (eapply validity_conv_left ; exact hxP). exact hw.
-      - right. exists w. split. 1: exact hw. split. 1: exact hs. split.
-        + eapply validity_conv_right. exact hxw.
-        + eapply conv_trans. 2: exact he. apply ebody_conv. apply conv_sym. exact hxw. }
-    destruct (hcase t ht) as [(A1 & B1 & m & hw & hm & hA1 & hB1) | (s & hw & hs & hsP & hm)].
-    all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm' & hA1' & hB1') | (s' & hw' & hs' & hs'P & hm')].
-    + eapply ut_lam. 1: exact hw. 1: exact hw'.
-      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hv. 1: exact hm. exact hm'.
-    + eapply ut_lam_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
-      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hv. 1: exact hm.
-      eapply conv_trans. 2: exact hm'. apply conv_sym.
-      apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hs'P.
-    + eapply ut_ne_lam. 1: exact hw. 1: exact hs. 1: exact hw'.
-      eapply (ih v0 ltac:(cbn ; lia)). 1: exact hv. 2: exact hm'.
-      eapply conv_trans. 2: exact hm. apply conv_sym.
-      apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hsP.
-    + (* two whnes: by the induction hypothesis on their η-expansions *)
-      eapply ut_whne. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'.
-      assert (h : ut (ebody i j A B s) (ebody i j A B s')).
-      { eapply (ih v0 ltac:(cbn ; lia)). 1: exact hv. 1: exact hm. exact hm'. }
-      apply ut_whne_inv in h. 2,3: (constructor ; apply whne_ren ; assumption).
-      inversion h. subst.
-      eapply (proj2 ut_ren_inv). 1: eassumption. 2,3: reflexivity.
-      intros x y e. injection e. auto.
-  - (* pair *)
-    destruct (whnf_sigma Γ (lmax i j) T i j A0 B0 hT) as (A & B & hTw & hAA & hBB).
-    assert (hTS : Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j)).
-    { eapply red_w_nf_conv. 2: exact hTw. eapply validity_conv_left. exact hT. }
-    destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA & hB).
-    pose (p := pair i j A0 B0 a b).
-    assert (hp1 : ∀ x, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B → Γ ⊢< i > pi1 i j A B x ≡ a : A).
-    { intros x hx. eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]. }
-    assert (hp2 : ∀ x, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B →
-      Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B x) .. ]).
-    { intros x hx. eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]. }
-    assert (hB2 : ∀ x y, Γ ⊢< lmax i j > x ≡ y : Sigma i j A B →
-      Γ ⊢< lsucc j > B <[ (pi1 i j A B x) .. ] ≡ B <[ (pi1 i j A B y) .. ] : Sort j).
-    { intros x y hxy. eapply conv_subst1. 1: (apply conv_refl ; exact hB).
-      apply pi1_conv. 1,2: apply conv_refl ; assumption. assumption. }
-    assert (hp2' : ∀ x y, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B →
-      Γ ⊢< lmax i j > y ≡ p : Sigma i j A B →
-      Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B y) .. ]).
-    { intros x y hx hy. eapply conv_conv. 1: exact (hp2 x hx).
-      apply hB2. eapply conv_trans. 1: exact hx. apply conv_sym. exact hy. }
-    assert (hv1 : Γ ⊢nf< i > a : A) by (eapply nf_conv ; [ exact ha | apply conv_sym ; exact hAA ]).
-    assert (hv2 : ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢nf< j > b : B <[ (pi1 i j A B y) .. ]).
-    { intros y hy. eapply nf_conv. 1: exact hb. apply conv_sym.
-      eapply conv_subst1. 1: exact hBB. apply hp1. exact hy. }
-    (* projections of a whne along other annotations *)
-    assert (hann : ∀ s A1 B1, Γ ⊢< lsucc i > A ≡ A1 : Sort i → Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
-      Γ ⊢< lmax i j > s ≡ p : Sigma i j A B →
-      Γ ⊢< i > pi1 i j A1 B1 s ≡ a : A ∧
-      ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢< j > pi2 i j A1 B1 s ≡ b : B <[ (pi1 i j A B y) .. ]).
-    { intros s A1 B1 hA1 hB1 hs. split.
-      - eapply conv_trans. 2: exact (hp1 s hs). apply conv_sym.
-        apply pi1_conv. 1,2: assumption. apply conv_refl. eapply validity_conv_left. exact hs.
-      - intros y hy. eapply conv_trans. 2: exact (hp2' s y hs hy). apply conv_sym.
-        eapply conv_conv.
-        + apply pi2_conv. 1,2: eassumption. apply conv_refl. eapply validity_conv_left. exact hs.
-        + apply hB2. eapply conv_trans. 1: exact hs. apply conv_sym. exact hy. }
-    (* the whnfs of the terms convertible to [u] *)
-    assert (hcase : ∀ x, Γ ⊢< lmax i j > x ≡ p : T →
-      (∃ A1 B1 m1 m2, x ↘w pair i j A1 B1 m1 m2 ∧ Γ ⊢< i > m1 ≡ a : A ∧
-        (∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢< j > m2 ≡ b : B <[ (pi1 i j A B y) .. ]) ∧
-        Γ ⊢< lsucc i > A ≡ A1 : Sort i ∧ Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j) ∨
-      (∃ s, x ↘w s ∧ whne s ∧ Γ ⊢< lmax i j > s ≡ p : Sigma i j A B)).
-    { intros x hx.
-      assert (hxS : Γ ⊢< lmax i j > x ≡ p : Sigma i j A B) by (eapply conv_conv ; eassumption).
-      destruct (whn_no_unit _ _ _ _ hoff (ex_intro _ _ (conj hu hx))) as (w & hw).
-      assert (hxw : Γ ⊢< lmax i j > x ≡ w : Sigma i j A B).
-      { eapply red_w_nf_conv. 2: exact hw. eapply validity_conv_left. exact hxS. }
-      destruct (whnf_sigma_cases _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw)
-        (conv_refl _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) (proj2 hw))
-        as [(i1 & j1 & A1 & B1 & m1 & m2 & ->) | hs].
-      - left.
-        destruct (pair_sigma_inv _ _ _ _ _ _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hxw))
-          as (<- & <- & hA1 & hB1 & _).
-        destruct (pi1_whnf_pair _ _ _ _ _ _ _ _ _ _ _ _ (validity_conv_left _ _ _ _ _ hxS) hw) as (hm1 & hm2).
-        exists A1, B1, m1, m2. split. 1: exact hw. split. 2: split. 3: split. 3,4: assumption.
-        + eapply conv_trans. 1: (apply conv_sym ; exact hm1). apply hp1. exact hxS.
-        + intros y hy. eapply conv_trans. 2: exact (hp2' x y hxS hy). apply conv_sym.
-          eapply conv_conv. 1: exact hm2. apply hB2.
-          eapply conv_trans. 1: exact hxS. apply conv_sym. exact hy.
-      - right. exists w. split. 1: exact hw. split. 1: exact hs.
-        eapply conv_trans. 2: exact hxS. apply conv_sym. exact hxw. }
-    assert (htS : Γ ⊢< lmax i j > t ≡ p : Sigma i j A B) by (eapply conv_conv ; eassumption).
-    destruct (hcase t ht) as [(A1 & B1 & m1 & m2 & hw & hm1 & hm2 & hA1 & hB1) | (s & hw & hs & hsp)].
-    all: destruct (hcase t' ht')
-      as [(A1' & B1' & m1' & m2' & hw' & hm1' & hm2' & hA1' & hB1') | (s' & hw' & hs' & hs'p)].
-    + eapply ut_pair. 1: exact hw. 1: exact hw'.
-      * eapply (ih a ltac:(cbn ; lia)). 1: exact hv1. 1: exact hm1. exact hm1'.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact (hv2 t htS). 1: exact (hm2 t htS). exact (hm2' t htS).
-    + destruct (hann s' A1 B1 hA1 hB1 hs'p) as (hn1 & hn2).
-      eapply ut_pair_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
-      * eapply (ih a ltac:(cbn ; lia)). 1: exact hv1. 1: exact hm1. exact hn1.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact (hv2 t htS). 1: exact (hm2 t htS). exact (hn2 t htS).
-    + destruct (hann s A1' B1' hA1' hB1' hsp) as (hn1 & hn2).
-      eapply ut_ne_pair. 1: exact hw. 1: exact hs. 1: exact hw'.
-      * eapply (ih a ltac:(cbn ; lia)). 1: exact hv1. 1: exact hn1. exact hm1'.
-      * eapply (ih b ltac:(cbn ; lia)). 1: exact (hv2 t htS). 1: exact (hn2 t htS). exact (hm2' t htS).
-    + (* two whnes: by the induction hypothesis on their first projections *)
-      eapply ut_whne. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'.
-      assert (h : ut (pi1 i j A B s) (pi1 i j A B s')).
-      { eapply (ih a ltac:(cbn ; lia)). 1: exact hv1. 1: (apply hp1 ; exact hsp). apply hp1. exact hs'p. }
-      apply ut_whne_inv in h. 2,3: (constructor ; assumption).
-      inversion h. subst. assumption.
-  - (* neutral *)
-    pose proof (ne_whne _ _ _ _ hn) as hsn0.
-    pose proof (pos_or_whne_nonneg _ _ _ _ hT hT0) as hnn.
-    destruct (whne_whnf _ _ _ _ _ hnn ht hsn0) as (s & hts & hsn).
-    destruct (whne_whnf _ _ _ _ _ hnn ht' hsn0) as (s' & hts' & hs'n).
-    pose proof (proj2 (head_cmp_whne _ _ _ hsn) hsn0) as hs.
-    pose proof (proj2 (head_cmp_whne _ _ _ hs'n) hsn0) as hs'.
-    eapply ut_whne. 1: exact hts. 1: exact hts'. 1: exact hs. 1: exact hs'.
-    eapply ut_complete_ne. 1: exact hn. 1: exact ih.
-    + exact (head_cmp_whne_cmp _ _ _ hs hsn).
-    + exact (head_cmp_whne_cmp _ _ _ hs' hs'n).
-Qed.
-
-(** Completeness of the untyped checker without unit types (Section 8.3) *)
+  Without unit types, the untyped checker is complete on reduction-free normalisable
+  terms, since it succeeds whenever the term-first checker does. *)
 Theorem ut_complete Γ l t t' T :
+  unit_on = false →
   rfn Γ l t T →
   Γ ⊢< l > t ≡ t' : T →
   ut t t'.
 Proof.
-  intros (u & hu & htu) h.
-  eapply (ut_complete_gen u). 1: exact hu. 1: exact htu.
-  eapply conv_trans. 1: (apply conv_sym ; exact h). exact htu.
+  intros hoff ht h. eapply (proj1 (ut_of_lz hoff)).
+  eapply lz_complete_no_unit. all: eassumption.
 Qed.
-
-End Completeness.
 
 End Untyped.
 
