@@ -1818,7 +1818,7 @@ where $T$ and $u$ are terms. A lazy type is a delayed computation of a type, per
   {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \ldom{U}}
   {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lcod{U}{q}}
 \end{mathpar}
-The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type either: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne, annotating the expansion with the forced types of $\ldom{L}$ and $\lcod{L}{x}$. Since annotations are never read, these forced types are never computed: an implementation that omits annotations does not build them, and a lazy one does not force them. They are nevertheless defined, as we show below, and they make the expansions coincide with those of the type-first checker. The type is only forced, and its forced type reduced to a whnf, when the two terms are whnes, since this whnf then selects the rule, deciding whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
+The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type either: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne along the annotations of the abstraction or the pair, which it only copies into the expansion and never reads, as the untyped checker of \cref{sec:untyped-checkers} does. The type is only forced, and its forced type reduced to a whnf, when the two terms are whnes, since this whnf then selects the rule, deciding whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash m \approx m' : L_2}
@@ -1829,7 +1829,7 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {\Xi \vdash t \approx t' : L}
   \\
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash m \approx \app{i}{j}{x}{\force{L_1}}{\force{L_2}}{S'}{x} : L_2}
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : L_2}
   {\Xi \vdash t \approx t' : L}
   \\
   \inferrule
@@ -1840,7 +1840,7 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Xi \vdash S \approx_{\mathsf{ne}} S' : U}
   {\Xi \vdash t \approx t' : L}
 \end{mathpar}
-The pairs, projections and recursors are similar: the components of two pairs are compared at $L_1 := \ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{\force{L_1}}{\force{L_2}}{t}}$, where $L_2 := \lcod{L}{x}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{\force{U_1}}{\force{U_2}}{S}}$, where $U_1 := \ldom{U}$ and $U_2 := \lcod{U}{x}$, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
+The pairs, projections and recursors are similar: the components of two pairs are compared at $L_1 := \ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{\force{L_1}}{\force{L_2}}{t}}$, where $L_2 := \lcod{L}{x}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{\force{U_1}}{\force{U_2}}{S}}$, where $U_1 := \ldom{U}$ and $U_2 := \lcod{U}{x}$, so that these types coincide with those of the type-first checker, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types. The forced types of $L_1$, $L_2$, $U_1$ and $U_2$ only occur in annotations, which are never read, so they are never computed: an implementation that omits annotations does not build them, and a lazy one does not force them. They are nevertheless defined, as we show below.
 
 \paragraph{When types are computed.}
 Hence, apart from the annotations, which are never read, the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\ldom{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
@@ -1877,7 +1877,7 @@ With unit types, the theorem fails in general, by \cref{ex:hurkens}. Whether it 
 
 \subsection{The untyped checker}\label{sec:untyped-checkers}
 
-The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two whnes directly, whatever their type, and compares the arguments of whnes without their types. Having no type to read, it $\eta$-expands a whne compared to an abstraction along the annotations of the abstraction, which it only copies into the expansion and never reads, so that they can be omitted as well. For instance, its rules for abstractions and for whnes are
+The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$ without types. It proceeds as the term-first checker, except that it compares two whnes directly, whatever their type, and compares the arguments of whnes without their types. Like the term-first checker, it $\eta$-expands a whne compared to an abstraction along the annotations of the abstraction, which it only copies into the expansion and never reads, so that they can be omitted as well. For instance, its rules for abstractions and for whnes are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
@@ -2065,11 +2065,11 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash m \approx \app{i}{j}{x}{\force{L_1}}{\force{L_2}}{S'}{x} : L_2}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : L_2}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash \app{i'}{j'}{x}{\force{L_1}}{\force{L_2}}{S}{x} \approx m' : L_2}
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\\\ \Xi, x : L_1 \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : L_2}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
@@ -2077,11 +2077,11 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\ L_3 := \lcod{L}{\proj{1}{i}{j}{x}{\force{L_1}}{\force{L_2}}{t}} \\\\ \Xi \vdash m_1 \approx \proj{1}{i}{j}{x}{\force{L_1}}{\force{L_2}}{S'} : L_1 \\\\ \Xi \vdash m_2 \approx \proj{2}{i}{j}{x}{\force{L_1}}{\force{L_2}}{S'} : L_3}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\ L_3 := \lcod{L}{\proj{1}{i}{j}{x}{\force{L_1}}{\force{L_2}}{t}} \\\\ \Xi \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : L_1 \\\\ \Xi \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : L_3}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\ L_3 := \lcod{L}{\proj{1}{i'}{j'}{x}{\force{L_1}}{\force{L_2}}{t}} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{\force{L_1}}{\force{L_2}}{S} \approx m_1' : L_1 \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{\force{L_1}}{\force{L_2}}{S} \approx m_2' : L_3}
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ L_1 := \ldom{L} \\ L_2 := \lcod{L}{x} \\ L_3 := \lcod{L}{\proj{1}{i'}{j'}{x}{\force{L_1}}{\force{L_2}}{t}} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : L_1 \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : L_3}
     {\Xi \vdash t \approx t' : L}
     \and
     \inferrule
