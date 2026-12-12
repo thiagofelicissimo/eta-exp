@@ -973,11 +973,7 @@ Proof.
         Γ ,, (i , A) ⊢< j > ebody i j A B s ≡ v0 : B)).
     { intros x hx.
       assert (hxP : Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v0 : Pi i j A B) by (eapply conv_conv ; eassumption).
-      pose proof (ebody_conv _ _ _ _ _ _ _ hxP) as hb.
-      assert (he : Γ ,, (i , A) ⊢< j > ebody i j A B x ≡ v0 : B).
-      { eapply conv_trans. 1: exact hb. eapply red_w_conv.
-        - eapply validity_conv_right. exact hb.
-        - apply ebody_lam. }
+      pose proof (ebody_conv_lam _ _ _ _ _ _ _ _ _ hxP) as he.
       destruct (HW _ _ _ _ (ex_intro _ _ (conj hu hx))) as (w & hw).
       assert (hxw : Γ ⊢< lmax i j > x ≡ w : Pi i j A B).
       { eapply red_w_nf_conv. 2: exact hw. eapply validity_conv_left. exact hxP. }
@@ -1018,29 +1014,13 @@ Proof.
     { eapply red_w_nf_conv. 2: exact hTw. eapply validity_conv_left. exact hT. }
     destruct (sigma_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hTS)) as (_ & hA & hB).
     pose (p := pair i j A0 B0 a b).
-    assert (hp1 : ∀ x, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B → Γ ⊢< i > pi1 i j A B x ≡ a : A).
-    { intros x hx. eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]. }
-    assert (hp2 : ∀ x, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B →
-      Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B x) .. ]).
-    { intros x hx. eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact hx ]. }
+    pose proof (λ x, pi1_conv_pair Γ i j A B A0 B0 a b x) as hp1.
+    (* the second projections, at the type given by any term convertible to [u] *)
+    pose proof (λ x y, pi2_conv_pair Γ i j A B A0 B0 a b x y) as hp2'.
     assert (hB2 : ∀ x y, Γ ⊢< lmax i j > x ≡ y : Sigma i j A B →
       Γ ⊢< lsucc j > B <[ (pi1 i j A B x) .. ] ≡ B <[ (pi1 i j A B y) .. ] : Sort j).
     { intros x y hxy. eapply conv_subst1. 1: (apply conv_refl ; exact hB).
       apply pi1_conv. 1,2: apply conv_refl ; assumption. assumption. }
-    (* the second projections, at the type given by any term convertible to [u] *)
-    assert (hp2' : ∀ x y, Γ ⊢< lmax i j > x ≡ p : Sigma i j A B →
-      Γ ⊢< lmax i j > y ≡ p : Sigma i j A B →
-      Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B y) .. ]).
-    { intros x y hx hy. eapply conv_conv. 1: exact (hp2 x hx).
-      apply hB2. eapply conv_trans. 1: exact hx. apply conv_sym. exact hy. }
     assert (hv1 : Γ ⊢nf< i > a : A) by (eapply nf_conv ; [ exact ha | apply conv_sym ; exact hAA ]).
     assert (hv2 : ∀ y, Γ ⊢< lmax i j > y ≡ p : Sigma i j A B → Γ ⊢nf< j > b : B <[ (pi1 i j A B y) .. ]).
     { intros y hy. eapply nf_conv. 1: exact hb. apply conv_sym.
@@ -1119,15 +1099,12 @@ Proof.
       * eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: constructor.
         1: exact (hv2 s hsp). 1: exact (hp2' s s hsp hsp). exact (hp2' s' s hs'p hsp).
   - (* neutral *)
-    pose proof (ne_whne _ _ _ _ hn) as hsn0.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
-    pose proof (pos_or_whne_nonneg _ _ _ _ hT hT0) as hnn.
-    destruct (whne_whnf _ _ _ _ _ hnn ht hsn0) as (s & hts & hsn).
-    destruct (whne_whnf _ _ _ _ _ hnn ht' hsn0) as (s' & hts' & hs'n).
-    pose proof (proj2 (head_cmp_whne _ _ _ hsn) hsn0) as hs.
-    pose proof (proj2 (head_cmp_whne _ _ _ hs'n) hsn0) as hs'.
-    destruct (lz_complete_ne _ _ _ _ hn ih Ξ s s' hr (head_cmp_whne_cmp _ _ _ hs hsn)
-      (head_cmp_whne_cmp _ _ _ hs' hs'n)) as (LU & U & hlz & _).
+    destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn).
+    destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
+    pose proof (proj1 (whne_cmp_whne _ _ _ hsn)) as hs.
+    pose proof (proj1 (whne_cmp_whne _ _ _ hs'n)) as hs'.
+    destruct (lz_complete_ne _ _ _ _ hn ih Ξ s s' hr hsn hs'n) as (LU & U & hlz & _).
     eapply lz_whne. 1: exact hts. 1: exact hts'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTC.
     1: exact hC. exact hlz.
 Qed.

@@ -766,50 +766,6 @@ Qed.
   long normal form [u] of the terms compared, with the statements (P) and (Q) of the
   proof of Theorem 8.2. *)
 
-(** The η-expansion of a term convertible to an abstraction, and the projections of a
-  term convertible to a pair *)
-
-Lemma ebody_conv_lam Γ i j A B A0 B0 x v :
-  Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v : Pi i j A B →
-  Γ ,, (i , A) ⊢< j > ebody i j A B x ≡ v : B.
-Proof.
-  intros hx. pose proof (ebody_conv _ _ _ _ _ _ _ hx) as hb.
-  eapply conv_trans. 1: exact hb. eapply red_w_conv.
-  - eapply validity_conv_right. exact hb.
-  - apply ebody_lam.
-Qed.
-
-Lemma pi1_conv_pair Γ i j A B A0 B0 a b x :
-  Γ ⊢< lmax i j > x ≡ pair i j A0 B0 a b : Sigma i j A B →
-  Γ ⊢< i > pi1 i j A B x ≡ a : A.
-Proof.
-  intros hx.
-  destruct (sigma_ty_inv _ _ _ _ _ _ (validity_ty_ty _ _ _ _ (validity_conv_left _ _ _ _ _ hx)))
-    as (_ & hA & hB).
-  assert (h : Γ ⊢< i > pi1 i j A B x ≡ pi1 i j A B (pair i j A0 B0 a b) : A).
-  { econstructor. 1: exact hA. 1,2: apply conv_refl ; assumption. exact hx. }
-  eapply conv_trans. 1: exact h.
-  eapply red_w_conv. 2: constructor. eapply validity_conv_right. exact h.
-Qed.
-
-Lemma pi2_conv_pair Γ i j A B A0 B0 a b x y :
-  Γ ⊢< lmax i j > x ≡ pair i j A0 B0 a b : Sigma i j A B →
-  Γ ⊢< lmax i j > y ≡ pair i j A0 B0 a b : Sigma i j A B →
-  Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B y) .. ].
-Proof.
-  intros hx hy.
-  destruct (sigma_ty_inv _ _ _ _ _ _ (validity_ty_ty _ _ _ _ (validity_conv_left _ _ _ _ _ hx)))
-    as (_ & hA & hB).
-  assert (h : Γ ⊢< j > pi2 i j A B x ≡ pi2 i j A B (pair i j A0 B0 a b) : B <[ (pi1 i j A B x) .. ]).
-  { econstructor. 1: exact hA. 1,2: apply conv_refl ; assumption. exact hx. }
-  eapply conv_conv.
-  - eapply conv_trans. 1: exact h.
-    eapply red_w_conv. 2: constructor. eapply validity_conv_right. exact h.
-  - eapply conv_subst1. 1: (apply conv_refl ; exact hB).
-    apply pi1_conv. 1,2: apply conv_refl ; assumption.
-    eapply conv_trans. 1: exact hx. apply conv_sym. exact hy.
-Qed.
-
 (** Statement (P) of the proof *)
 Definition tf_compl u := ∀ Γ l T t t',
   Γ ⊢nf< l > u : T →
@@ -973,15 +929,10 @@ Proof.
       * eapply pi2_conv_pair. all: eassumption.
       * eapply pi2_conv_pair. all: eassumption.
   - (* neutral *)
-    pose proof (ne_whne _ _ _ _ hn) as hsn0.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
-    pose proof (pos_or_whne_nonneg _ _ _ _ hT hT0) as hnn.
-    destruct (whne_whnf _ _ _ _ _ hnn ht hsn0) as (s & hts & hsn).
-    destruct (whne_whnf _ _ _ _ _ hnn ht' hsn0) as (s' & hts' & hs'n).
-    pose proof (proj2 (head_cmp_whne _ _ _ hsn) hsn0) as hs.
-    pose proof (proj2 (head_cmp_whne _ _ _ hs'n) hsn0) as hs'.
-    destruct (tf_complete_ne _ _ _ _ hn ih s s' (head_cmp_whne_cmp _ _ _ hs hsn)
-      (head_cmp_whne_cmp _ _ _ hs' hs'n)) as (U & htf & _).
+    destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn).
+    destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
+    destruct (tf_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf & _).
     eapply tf_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'. exact htf.
 Qed.
 

@@ -686,6 +686,67 @@ Proof.
   constructor.
 Qed.
 
+(** The cases of abstractions and pairs: the η-expansion of a term convertible to an
+  abstraction is convertible to its body, and the projections of a term convertible to a
+  pair are convertible to its components. *)
+
+Lemma ebody_conv_lam Γ i j A B A0 B0 x v :
+  Γ ⊢< lmax i j > x ≡ lam i j A0 B0 v : Pi i j A B →
+  Γ ,, (i , A) ⊢< j > ebody i j A B x ≡ v : B.
+Proof.
+  intros hx. pose proof (ebody_conv _ _ _ _ _ _ _ hx) as hb.
+  eapply conv_trans. 1: exact hb. eapply red_w_conv.
+  - eapply validity_conv_right. exact hb.
+  - apply ebody_lam.
+Qed.
+
+Lemma pi1_conv_pair Γ i j A B A0 B0 a b x :
+  Γ ⊢< lmax i j > x ≡ pair i j A0 B0 a b : Sigma i j A B →
+  Γ ⊢< i > pi1 i j A B x ≡ a : A.
+Proof.
+  intros hx.
+  destruct (sigma_ty_inv _ _ _ _ _ _ (validity_ty_ty _ _ _ _ (validity_conv_left _ _ _ _ _ hx)))
+    as (_ & hA & hB).
+  assert (h : Γ ⊢< i > pi1 i j A B x ≡ pi1 i j A B (pair i j A0 B0 a b) : A).
+  { econstructor. 1: exact hA. 1,2: apply conv_refl ; assumption. exact hx. }
+  eapply conv_trans. 1: exact h.
+  eapply red_w_conv. 2: constructor. eapply validity_conv_right. exact h.
+Qed.
+
+Lemma pi2_conv_pair Γ i j A B A0 B0 a b x y :
+  Γ ⊢< lmax i j > x ≡ pair i j A0 B0 a b : Sigma i j A B →
+  Γ ⊢< lmax i j > y ≡ pair i j A0 B0 a b : Sigma i j A B →
+  Γ ⊢< j > pi2 i j A B x ≡ b : B <[ (pi1 i j A B y) .. ].
+Proof.
+  intros hx hy.
+  destruct (sigma_ty_inv _ _ _ _ _ _ (validity_ty_ty _ _ _ _ (validity_conv_left _ _ _ _ _ hx)))
+    as (_ & hA & hB).
+  assert (h : Γ ⊢< j > pi2 i j A B x ≡ pi2 i j A B (pair i j A0 B0 a b) : B <[ (pi1 i j A B x) .. ]).
+  { econstructor. 1: exact hA. 1,2: apply conv_refl ; assumption. exact hx. }
+  eapply conv_conv.
+  - eapply conv_trans. 1: exact h.
+    eapply red_w_conv. 2: constructor. eapply validity_conv_right. exact h.
+  - eapply conv_subst1. 1: (apply conv_refl ; exact hB).
+    econstructor. 1: exact hA. 1,2: apply conv_refl ; assumption.
+    eapply conv_trans. 1: exact hx. apply conv_sym. exact hy.
+Qed.
+
+(** The case of neutral terms: a term convertible to a neutral term at a type convertible
+  to a positive canonical type or a whne reduces to a whne compared to it. *)
+Lemma whne_of_ne Γ l n T T0 t :
+  Γ ⊢ne< l > n : T0 →
+  Γ ⊢< lsucc l > T ≡ T0 : Sort l →
+  pos_or_whne T0 →
+  Γ ⊢< l > t ≡ n : T →
+  ∃ s, t ↘w s ∧ Γ ⊢ s ∼ne n.
+Proof.
+  intros hn hT hT0 ht.
+  pose proof (ne_whne _ _ _ _ hn) as hsn0.
+  destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht hsn0) as (s & hts & hsn).
+  exists s. split. 1: exact hts.
+  apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hsn0.
+Qed.
+
 (** The type synthesised for a whne is convertible to any of its types (Lemma 4.5). *)
 Lemma algo_ne_retype Γ l m n T T0 :
   Γ ⊢ m ↘ne n : T →
@@ -847,14 +908,10 @@ Proof.
     assert (ht' : Γ ⊢< lmax i j > t ≡ lam i j A0 B0 v0 : Pi i j A B).
     { eapply conv_conv. 1: eassumption. eapply red_w_nf_conv. 2: eassumption.
       eapply validity_conv_left. eassumption. }
-    pose proof (ebody_conv _ _ _ _ _ _ _ ht') as hb.
     destruct (ih v0 ltac:(cbn ; lia) (Γ ,, (i , A)) j B (ebody i j A B t)) as (v & hv & hvv0).
+    2: (eapply ebody_conv_lam ; exact ht').
     { eapply nf_conv. 2: (apply conv_sym ; exact hBB).
       eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. apply conv_sym. assumption. }
-    { eapply conv_trans. 1: exact hb.
-      eapply red_w_conv.
-      - eapply validity_conv_right. exact hb.
-      - apply ebody_lam. }
     exists (lam i j A B v). split.
     + econstructor. 1: eassumption. constructor. exact hv.
     + cbn. congruence.
@@ -863,35 +920,18 @@ Proof.
     assert (hTC : Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j)).
     { eapply red_w_nf_conv. 2: eassumption. eapply validity_conv_left. eassumption. }
     assert (ht' : Γ ⊢< lmax i j > t ≡ pair i j A0 B0 a b : Sigma i j A B) by (eapply conv_conv ; eassumption).
-    assert (hSig : Γ ⊢< lsucc (lmax i j) > Sigma i j A B : Sort (lmax i j)).
-    { eapply validity_conv_right. eassumption. }
-    destruct (sigma_ty_inv _ _ _ _ _ _ hSig) as (_ & hA & hB).
-    assert (hp1 : Γ ⊢< i > pi1 i j A B t ≡ a : A).
-    { eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
+    pose proof (pi1_conv_pair _ _ _ _ _ _ _ _ _ _ ht') as hp1.
     destruct (ih a ltac:(cbn ; lia) Γ i A (pi1 i j A B t)) as (v1 & hv1 & hv1a). 2: assumption.
     { eapply nf_conv. 1: eassumption. apply conv_sym. assumption. }
-    assert (hp2 : Γ ⊢< j > pi2 i j A B t ≡ b : B <[ (pi1 i j A B t) .. ]).
-    { eapply conv_trans.
-      1: (econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]).
-      eapply red_w_conv. 2: constructor.
-      eapply validity_conv_right.
-      econstructor ; [ exact hA | apply conv_refl ; exact hA | apply conv_refl ; exact hB | exact ht' ]. }
     destruct (ih b ltac:(cbn ; lia) Γ j (B <[ (pi1 i j A B t) .. ]) (pi2 i j A B t)) as (v2 & hv2 & hv2b).
-    2: assumption.
+    2: (eapply pi2_conv_pair ; exact ht').
     { eapply nf_conv. 1: eassumption. apply conv_sym. eapply conv_subst1. all: eassumption. }
     exists (pair i j A B v1 v2). split.
     + econstructor. 1: eassumption. constructor. all: assumption.
     + cbn. congruence.
   - (* neutral *)
-    pose proof (ne_whne _ _ _ _ hn) as hs.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
-    destruct (whne_whnf _ _ _ _ _ (pos_or_whne_nonneg _ _ _ _ hT hT0) ht hs) as (s & hts & hsn).
-    assert (hsn' : Γ ⊢ s ∼ne u).
-    { apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hs. }
+    destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn').
     destruct (algo_complete_ne _ _ _ _ hn ih s hsn') as (n'' & T' & hsa & hn'').
     exists n''. split. 2: assumption.
     econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
