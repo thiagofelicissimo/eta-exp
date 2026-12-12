@@ -26,7 +26,6 @@ theories/ParallelBeta.v
 theories/WeakHeadFactorisation.v
 theories/KeyLemma.v
 theories/Completeness.v
-theories/LazyChecking.v
 theories/TypeFirst.v
 theories/TermFirst.v
 theories/Untyped.v

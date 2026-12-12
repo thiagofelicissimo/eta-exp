@@ -1,9 +1,9 @@
-(** * The term-first checker (Section 8.2, Figures 5 and 6)
+(** * The term-first checker (Section 8.2, Definition 8.4, Figures 5 and 6)
 
   Lazy types and their forcing, the term-first checker, its soundness (Section 8), and
-  its completeness (Section 8.2), as for the algorithm (Theorem 4.7), assuming that
+  its completeness (Theorem 8.10), as for the algorithm (Theorem 4.7), assuming that
   every reduction-free normalisable term is weak head normalising, which holds without
-  unit types (Theorem 8.3). *)
+  unit types (Theorem 8.9). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -21,7 +21,125 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Lazy types (Section 8.2)
+(** ** Weak head reduction and renamings *)
+
+Lemma whne_ren ρ t :
+  whne t →
+  whne (ρ ⋅ t).
+Proof.
+  intros h. induction h in ρ |- *. all: cbn. all: constructor. all: auto.
+Qed.
+
+Lemma red_w_eq t u u' :
+  t →w u →
+  u = u' →
+  t →w u'.
+Proof.
+  intros h ->. assumption.
+Qed.
+
+Lemma red_w_ren ρ t u :
+  t →w u →
+  ρ ⋅ t →w ρ ⋅ u.
+Proof.
+  intros h. induction h in ρ |- *. all: cbn.
+  all: try solve [ constructor ; auto ].
+  all: eapply red_w_eq ; [ constructor | asimpl ; reflexivity ].
+Qed.
+
+Lemma whnf_ren ρ t :
+  whnf t →
+  whnf (ρ ⋅ t).
+Proof.
+  intros h. destruct h as [C hC | | | | | | t hs]. all: cbn.
+  all: first [ apply whnf_ne ; apply whne_ren ; assumption
+    | destruct hC ; cbn ; apply whnf_can ; constructor
+    | apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
+Qed.
+
+Lemma red_w_nf_ren ρ t u :
+  t ↘w u →
+  ρ ⋅ t ↘w ρ ⋅ u.
+Proof.
+  intros [h hu]. split. 2: (apply whnf_ren ; assumption).
+  clear hu. induction h.
+  - apply rt_step. apply red_w_ren. assumption.
+  - apply rt_refl.
+  - eapply rt_trans. all: eassumption.
+Qed.
+
+Lemma red_w_ren_inv ρ t u :
+  ρ ⋅ t →w u →
+  ∃ u0, t →w u0 ∧ u = ρ ⋅ u0.
+Proof.
+  induction t in ρ, u |- * ; intros h ; cbn in h ; inversion h ; subst.
+  all: repeat match goal with
+    | H : _ = ?r ⋅ ?t |- _ =>
+      destruct t ; cbn in H ; try discriminate ; inversion H ; subst ; clear H
+    end.
+  all: try solve [ eexists ; split ; [ constructor | asimpl ; reflexivity ] ].
+  all: match goal with
+    | ih : ∀ ρ u, ρ ⋅ ?t →w u → _, H : ?r ⋅ ?t →w _ |- _ =>
+      destruct (ih _ _ H) as (u0 & hu0 & ->) ;
+      eexists ; split ; [ constructor ; eassumption | reflexivity ]
+    end.
+Qed.
+
+Lemma whne_ren_inv ρ t :
+  whne (ρ ⋅ t) →
+  whne t.
+Proof.
+  induction t in ρ |- *. all: cbn. all: intros h. all: inversion h ; subst.
+  all: constructor. all: eauto.
+Qed.
+
+Lemma whnf_ren_inv ρ t :
+  whnf (ρ ⋅ t) →
+  whnf t.
+Proof.
+  intros h. destruct t. all: cbn in h.
+  all: try solve [ eauto using whne, canonical ].
+  all: apply whnf_ne ; apply (whne_ren_inv ρ) ; cbn.
+  all: inversion h ; subst.
+  all: first [ assumption | match goal with hc : canonical _ |- _ => inversion hc end ].
+Qed.
+
+Lemma red_w_star_ren_inv ρ t s :
+  ρ ⋅ t →w* s →
+  whnf s →
+  ∃ s0, t ↘w s0.
+Proof.
+  intros h. apply clos_rt_rt1n_iff in h.
+  remember (ρ ⋅ t) as t' eqn:e. induction h in t, e |- * ; intros hs ; subst.
+  - exists t. split. 1: apply rt_refl. eapply whnf_ren_inv. eassumption.
+  - destruct (red_w_ren_inv _ _ _ H) as (u0 & hu0 & ->).
+    destruct (IHh u0 eq_refl hs) as (s0 & hs0 & hs0').
+    exists s0. split. 2: assumption.
+    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+Qed.
+
+Lemma red_w_star_ren_inv' ρ t s :
+  ρ ⋅ t →w* s →
+  ∃ s0, s = ρ ⋅ s0 ∧ t →w* s0.
+Proof.
+  intros h. apply clos_rt_rt1n_iff in h.
+  remember (ρ ⋅ t) as t' eqn:e. induction h in t, e |- * ; subst.
+  - exists t. split. 1: reflexivity. apply rt_refl.
+  - destruct (red_w_ren_inv _ _ _ H) as (u0 & hu0 & ->).
+    destruct (IHh u0 eq_refl) as (s0 & -> & hs0).
+    exists s0. split. 1: reflexivity.
+    eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+Qed.
+
+Lemma red_w_nf_ren_inv ρ t s :
+  ρ ⋅ t ↘w s →
+  ∃ s0, s = ρ ⋅ s0 ∧ t ↘w s0.
+Proof.
+  intros [h hs]. destruct (red_w_star_ren_inv' _ _ _ h) as (s0 & -> & hs0).
+  exists s0. split. 1: reflexivity. split. 1: assumption. eapply whnf_ren_inv. eassumption.
+Qed.
+
+(** ** Lazy types (Definition 8.3)
 
   [LPi1 L], [LPi2 L u], [LSig1 L] and [LSig2 L u] are the lazy types [Π₁(L)], [Π₂(L,u)],
   [Σ₁(L)] and [Σ₂(L,u)]. Forcing is a relation: [force L T] states that the forced type of
@@ -93,44 +211,6 @@ Inductive lvar : lctx → nat → level → ltype → Prop :=
 | lvar_S Ξ l L d x : lvar Ξ x l L → lvar (d :: Ξ) (S x) l (lren S L).
 
 (** *** Forcing and renamings *)
-
-Lemma red_w_eq t u u' :
-  t →w u →
-  u = u' →
-  t →w u'.
-Proof.
-  intros h ->. assumption.
-Qed.
-
-Lemma red_w_ren ρ t u :
-  t →w u →
-  ρ ⋅ t →w ρ ⋅ u.
-Proof.
-  intros h. induction h in ρ |- *. all: cbn.
-  all: try solve [ constructor ; auto ].
-  all: eapply red_w_eq ; [ constructor | asimpl ; reflexivity ].
-Qed.
-
-Lemma whnf_ren ρ t :
-  whnf t →
-  whnf (ρ ⋅ t).
-Proof.
-  intros h. destruct h as [C hC | | | | | | t hs]. all: cbn.
-  all: first [ apply whnf_ne ; apply whne_ren ; assumption
-    | destruct hC ; cbn ; apply whnf_can ; constructor
-    | apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
-Qed.
-
-Lemma red_w_nf_ren ρ t u :
-  t ↘w u →
-  ρ ⋅ t ↘w ρ ⋅ u.
-Proof.
-  intros [h hu]. split. 2: (apply whnf_ren ; assumption).
-  clear hu. induction h.
-  - apply rt_step. apply red_w_ren. assumption.
-  - apply rt_refl.
-  - eapply rt_trans. all: eassumption.
-Qed.
 
 Lemma ren_subst1 ρ B u :
   (up_ren ρ ⋅ B) <[ (ρ ⋅ u) .. ] = ρ ⋅ (B <[ u .. ]).
@@ -1014,12 +1094,86 @@ Proof.
   apply lrel_of. eapply validity_ty_ctx. eassumption.
 Qed.
 
-(** ** Completeness (Section 8.2)
+(** ** Weak head normalisation without unit types (Theorem 8.9) *)
+
+(** A term is weak head normalising if it has a whnf
+  (Definition 8.8). *)
+Definition whn (t : term) : Prop := ∃ s, t ↘w s.
+
+(** An elimination whose weak head reduction terminates has a principal argument whose
+  weak head reduction terminates. *)
+Lemma whn_elim (f : term → term) t s :
+  (∀ m m', m →w m' → f m →w f m') →
+  (∀ m c, f m →w c → (∃ m', m →w m' ∧ c = f m') ∨ whnf m) →
+  (∀ m, whnf (f m) → whnf m) →
+  f t →w* s →
+  whnf s →
+  whn t.
+Proof.
+  intros hcong hinv hwf h. apply clos_rt_rt1n_iff in h.
+  remember (f t) as ft eqn:e. induction h in t, e |- * ; intros hs ; subst.
+  - exists t. split. 1: apply rt_refl. apply hwf. assumption.
+  - destruct (hinv _ _ H) as [(m' & hm' & ->) | hw].
+    + destruct (IHh m' eq_refl hs) as (s0 & hs0 & hs0').
+      exists s0. split. 2: assumption.
+      eapply rt_trans. 2: eassumption. apply rt_step. assumption.
+    + exists t. split. 1: apply rt_refl. assumption.
+Qed.
+
+(** The claim in the proof of Theorem 8.9: without unit types, a term with a derivation
+  of the algorithm is weak head normalising. *)
+Lemma algo_whn :
+  unit_on = false →
+  (∀ Γ t v T, Γ ⊢ t ↘nf v : T → whn t) ∧
+  (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → whn t) ∧
+  (∀ Γ m n T, Γ ⊢ m ↘ne n : T → True) ∧
+  (∀ Γ m n C, Γ ⊢ m ↘new n : C → True).
+Proof.
+  intros hoff.
+  apply algo_mutind. all: try solve [ intros ; auto ].
+  all: try solve [ intros ; eexists ; eassumption ].
+  - (* Π *)
+    intros Γ i j A B t v _ (s & hs & hs').
+    assert (h1 : whn (S ⋅ t)).
+    { eapply (whn_elim (λ m, app i j (S ⋅ A) (up_ren S ⋅ B) m (var 0))). 4,5: eassumption.
+      - intros m m' hm. constructor. assumption.
+      - intros m c hc. inversion hc. all: subst.
+        + right. apply whnf_lam.
+        + left. eexists. split. 1: eassumption. reflexivity.
+      - intros m hm. inversion hm as [C hC | | | | | | ? hsp]. 1: inversion hC.
+        inversion hsp. subst. apply whnf_ne. assumption. }
+    destruct h1 as (s0 & hs0 & hs0'). eapply red_w_star_ren_inv. all: eassumption.
+  - (* unit *)
+    intros. congruence.
+  - (* Σ *)
+    intros Γ i j A B t v1 v2 _ (s & hs & hs') _ _.
+    eapply (whn_elim (pi1 i j A B)). 4,5: eassumption.
+    + intros m m' hm. constructor. assumption.
+    + intros m c hc. inversion hc. all: subst.
+      * right. apply whnf_pair.
+      * left. eexists. split. 1: eassumption. reflexivity.
+    + intros m hm. inversion hm as [C hC | | | | | | ? hsp]. 1: inversion hC.
+      inversion hsp. subst. apply whnf_ne. assumption.
+Qed.
+
+(** Theorem 8.9 *)
+Theorem whn_no_unit Γ l t T :
+  unit_on = false →
+  rfn Γ l t T →
+  whn t.
+Proof.
+  intros hoff (u & hu & h).
+  destruct (algo_complete _ _ _ _ _ h hu) as (v & hv & _).
+  eapply (proj1 (algo_whn hoff)). eassumption.
+Qed.
+
+(** ** Completeness (Theorem 8.10)
 
   As for the completeness of the algorithm (Theorem 4.7), by induction on the size of a
   long normal form [u] of the terms compared, assuming that every reduction-free
-  normalisable term is weak head normalising (Theorem 8.3, Question 8.6). The context
-  and the type are those of the term-first checker: the forced types of [Ξ] and [L]. *)
+  normalisable term is weak head normalising (Theorem 8.9, Question 8.12). The context
+  and the type are those of the term-first checker: [Ξ] represents [Γ] ([lrel], Definition
+  8.3), and the forced type of [L] is [T]. *)
 
 Definition rfn_whn := ∀ Γ l t T, rfn Γ l t T → whn t.
 
@@ -1372,7 +1526,7 @@ Proof.
     1: exact hC. exact hlz.
 Qed.
 
-(** Completeness of the term-first checker (Section 8.2), assuming that every
+(** Theorem 8.10: completeness of the term-first checker, assuming that every
   reduction-free normalisable term is weak head normalising. *)
 Theorem lz_complete Γ l t t' T :
   rfn Γ l t T →
@@ -1386,7 +1540,7 @@ Proof.
 Qed.
 
 (** The term-first checker succeeds whenever the type-first checker does, under the same
-  assumption (Section 8.2). *)
+  assumption (Corollary 8.11). *)
 Corollary lz_of_tf Γ l t t' T :
   Γ ⊢ t ≈ t' : T →
   Γ ⊢< l > t : T →
@@ -1404,7 +1558,7 @@ Qed.
 End Completeness.
 
 (** Without unit types, the term-first checker is complete on reduction-free normalisable
-  terms (Section 8.2), by Theorem 8.3. *)
+  terms (Corollary 8.11), by Theorem 8.9. *)
 Corollary lz_complete_no_unit Γ l t t' T :
   unit_on = false →
   rfn Γ l t T →

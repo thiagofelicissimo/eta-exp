@@ -104,6 +104,4 @@ Module NatNoUnitAssumptions.
   Print Assumptions lz_complete_no_unit.
   Print Assumptions ut_of_lz.
   Print Assumptions ut_complete.
-  Print Assumptions algo_ne_inj.
-  Print Assumptions whne_injectivity_all.
 End NatNoUnitAssumptions.

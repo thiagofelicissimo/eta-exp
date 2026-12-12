@@ -1,16 +1,16 @@
-(** * The type-first checker (Section 8.1, Figure 4)
+(** * The type-first checker (Section 8.1, Definition 8.1, Figure 4)
 
-  The type-first checker, its soundness (Section 8), and its completeness (Section 8.1),
+  The type-first checker, its soundness (Section 8), and its completeness (Theorem 8.2),
   from the completeness of the algorithm (Theorem 4.7). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
-From DTT Require LazyChecking.
+From DTT Require Completeness.
 
 Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export LazyCheckingL := LazyChecking.Make L U.
+Module Export CompletenessL := Completeness.Make L U.
 
 Import ListNotations.
 Import CombineNotations.
@@ -417,7 +417,7 @@ Proof.
   - eapply algo_rec. 2-4: eassumption. eapply algo_new_whnf. all: eassumption.
 Qed.
 
-(** ** Completeness (Section 8.1)
+(** ** Completeness (Theorem 8.2)
 
   By induction on the run of the algorithm on the left term, with the statements (P)
   and (Q) of the proof. *)
@@ -579,7 +579,7 @@ Proof.
     exists T. split. 2: assumption. eapply ihm. all: eassumption.
 Qed.
 
-(** Completeness of the type-first checker (Section 8.1): it accepts convertible terms
+(** Theorem 8.2: completeness of the type-first checker: it accepts convertible terms
   when the left one is reduction-free normalisable. *)
 Theorem tf_complete Γ l t t' T :
   rfn Γ l t T →
