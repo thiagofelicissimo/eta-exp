@@ -157,10 +157,10 @@ Line numbers refer to the current version of the files.
 | Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
 | **Section 8: conversion checkers** | |
-| Section 8 (soundness of the three checkers) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L666), [`tf_sound`](rocq/theories/TypeFirst.v#L778), [`lz_sound_gen`](rocq/theories/TermFirst.v#L541), [`lz_sound`](rocq/theories/TermFirst.v#L693), [`ut_sound_gen`](rocq/theories/Untyped.v#L286), [`ut_sound`](rocq/theories/Untyped.v#L380) |
+| Section 8 (soundness of the three checkers) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L642), [`tf_sound`](rocq/theories/TypeFirst.v#L754), [`lz_sound_gen`](rocq/theories/TermFirst.v#L541), [`lz_sound`](rocq/theories/TermFirst.v#L693), [`ut_sound_gen`](rocq/theories/Untyped.v#L286), [`ut_sound`](rocq/theories/Untyped.v#L380) |
 | **Section 8.1: type-first checker** | |
 | Definition 8.1 and Figure 4 (type-first checker) | [`tf`](rocq/theories/TypeFirst.v#L34) |
-| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L792), [`tf_complete`](rocq/theories/TypeFirst.v#L951) |
+| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_ne`](rocq/theories/TypeFirst.v#L821), [`tf_complete_gen`](rocq/theories/TypeFirst.v#L895), [`tf_complete`](rocq/theories/TypeFirst.v#L990) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.3 (lazy types, forcing, contexts of lazy types) | [`ltype`](rocq/theories/TermFirst.v#L148), [`force`](rocq/theories/TermFirst.v#L155), [`lctx`](rocq/theories/TermFirst.v#L206), [`lrel`](rocq/theories/TermFirst.v#L418) |
 | Definition 8.4 and Figures 5 and 6 (term-first checker) | [`lz`](rocq/theories/TermFirst.v#L255) |

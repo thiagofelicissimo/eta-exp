@@ -775,8 +775,8 @@ Qed.
 
 (** ** Completeness (Theorem 8.10)
 
-  As for the completeness of the algorithm (Theorem 4.7), by induction on the size of a
-  long normal form [u] of the terms compared, assuming that every reduction-free
+  As for the type-first checker (Theorem 8.2), by induction on the size of a long normal
+  form [u] of the terms compared, assuming that every reduction-free
   normalisable term is weak head normalising (Theorem 8.9, Question 8.12). The context
   and the type are those of the term-first checker: [Ξ] represents [Γ] ([lrel], Definition
   8.3), and the forced type of [L] is [T]. *)

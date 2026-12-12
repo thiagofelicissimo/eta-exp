@@ -89,7 +89,7 @@ TABLE = [
   ('Section 8 (soundness of the three checkers)', [('TypeFirst.v', 'tf_sound_gen'), ('TypeFirst.v', 'tf_sound'), ('TermFirst.v', 'lz_sound_gen'), ('TermFirst.v', 'lz_sound'), ('Untyped.v', 'ut_sound_gen'), ('Untyped.v', 'ut_sound')]),
   ('Section 8.1: type-first checker', None),
   ('Definition 8.1 and Figure 4 (type-first checker)', [('TypeFirst.v', 'tf')]),
-  ('Theorem 8.2 (completeness of the type-first checker)', [('TypeFirst.v', 'tf_complete_gen'), ('TypeFirst.v', 'tf_complete')]),
+  ('Theorem 8.2 (completeness of the type-first checker)', [('TypeFirst.v', 'tf_complete_ne'), ('TypeFirst.v', 'tf_complete_gen'), ('TypeFirst.v', 'tf_complete')]),
   ('Section 8.2: term-first checker', None),
   ('Definition 8.3 (lazy types, forcing, contexts of lazy types)', [('TermFirst.v', 'ltype'), ('TermFirst.v', 'force'), ('TermFirst.v', 'lctx'), ('TermFirst.v', 'lrel')]),
   ('Definition 8.4 and Figures 5 and 6 (term-first checker)', [('TermFirst.v', 'lz')]),
