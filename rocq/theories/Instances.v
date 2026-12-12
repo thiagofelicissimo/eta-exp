@@ -7,7 +7,7 @@
 
 From Stdlib Require Import Utf8 Arith.
 From DTT Require Import Levels UnitTypes.
-From DTT Require TypeFirst.
+From DTT Require TermFirst.
 
 (** ** Levels *)
 
@@ -44,13 +44,13 @@ End UnitsOff.
 (** ** The instances *)
 
 (** The hierarchy of the report *)
-Module DTTNat := TypeFirst.Make NatLevels UnitsOn.
+Module DTTNat := TermFirst.Make NatLevels UnitsOn.
 
 (** The hierarchy of the report, without unit types (Section 8) *)
-Module DTTNatNoUnit := TypeFirst.Make NatLevels UnitsOff.
+Module DTTNatNoUnit := TermFirst.Make NatLevels UnitsOff.
 
 (** Type-in-type *)
-Module DTTTypeInType := TypeFirst.Make TypeInType UnitsOn.
+Module DTTTypeInType := TermFirst.Make TypeInType UnitsOn.
 
 (** In the type-in-type instance, the universe has itself as type. Theorem 4.7 for this
   instance is the result of Remark 4.8. *)
@@ -83,6 +83,8 @@ Module NatAssumptions.
   Print Assumptions Lift_eta.
   Print Assumptions tf_sound.
   Print Assumptions tf_complete.
+  Print Assumptions lz_sound.
+  Print Assumptions lz_complete.
 End NatAssumptions.
 
 Module TypeInTypeAssumptions.
@@ -97,6 +99,7 @@ End TypeInTypeAssumptions.
 Module NatNoUnitAssumptions.
   Import DTTNatNoUnit.
   Print Assumptions whn_no_unit.
+  Print Assumptions lz_complete_no_unit.
   Print Assumptions algo_ne_inj.
   Print Assumptions whne_injectivity_all.
 End NatNoUnitAssumptions.

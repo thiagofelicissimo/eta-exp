@@ -28,6 +28,7 @@ theories/KeyLemma.v
 theories/Completeness.v
 theories/LazyChecking.v
 theories/TypeFirst.v
+theories/TermFirst.v
 theories/Instances.v
 theories/Extra/AbstractRewriting.v
 theories/Extra/AnnotIrr.v
