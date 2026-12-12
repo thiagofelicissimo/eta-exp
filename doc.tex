@@ -1818,7 +1818,7 @@ The term-first checker uses the judgements $\Gamma \vdash t \approx t' : L$ and 
   {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ \Gamma \vdash q \approx q' : \ldom{U}}
   {\Gamma \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lcod{U}{q}}
 \end{mathpar}
-The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type either: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne along the annotations of the abstraction or the pair, which it only copies into the expansion and never reads, as the untyped checker does (\cref{sec:untyped-checkers}). The type is only forced, and its forced type reduced to a whnf, when the two terms are whnes, since this whnf then selects the rule, deciding whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
+The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type either: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne, annotating the expansion with the forced types $\force{\ldom{L}}$ and $\force{\lcod{L}{x}}$. Since annotations are never read, these forced types are never computed: an implementation that omits annotations does not build them, and a lazy one does not force them. They are nevertheless defined, as we show below, and they make the expansions coincide with those of the type-first checker. The type is only forced, and its forced type reduced to a whnf, when the two terms are whnes, since this whnf then selects the rule, deciding whether to $\eta$-expand them. For instance, its rules for abstractions and successors, and for whnes, are
 \begin{mathpar}
   \inferrule
   {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Gamma, x : \ldom{L} \vdash m \approx m' : \lcod{L}{x}}
@@ -1829,7 +1829,7 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {\Gamma \vdash t \approx t' : L}
   \\
   \inferrule
-  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Gamma, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lcod{L}{x}}
+  {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Gamma, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S'}{x} : \lcod{L}{x}}
   {\Gamma \vdash t \approx t' : L}
   \\
   \inferrule
@@ -1840,16 +1840,16 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
   {\Gamma \vdash t \approx t' : L}
 \end{mathpar}
-The pairs, projections and recursors are similar: the components of two pairs are compared at $\ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
+The pairs, projections and recursors are similar: the components of two pairs are compared at $\ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{t}}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{\force{\ldom{U}}}{\force{\lcod{U}{x}}}{S}}$, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
 
 \paragraph{When types are computed.}
-Hence the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\ldom{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
+Hence, apart from the annotations, which are never read, the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\ldom{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
 
 \paragraph{Forced types are defined.}
 When the checker compares well-typed terms, the lazy types that it builds have forced types, without any normalisation assumption, so that they could be forced at any time. Indeed, by induction on $L$, the checker only builds $\ldom{L}$ and $\lcod{L}{u}$ when $\force{L}$ is the type of an abstraction or a pair, or the synthesised type of the principal argument of an elimination, so $\force{L}$ is convertible to a $\Pi$-type or a $\Sigma$-type, by inversion of typing and uniqueness of types, and therefore reduces to one, by \cref{lem:known-head-whnf}, since universes are non-negative. Laziness thus only changes when types are computed, and below, we read each lazy type $L$ as its forced type $\force{L}$, in contexts and in judgements.
 
 \paragraph{Completeness.}
-The term-first checker reduces terms to whnfs without knowing whether their type is negative, so it needs these whnfs to exist. Assuming \cref{hyp:injectivity}, if the type-first checker succeeds on well-typed terms $t$ and $t'$ at $T$, and all the terms that the term-first checker reduces have whnfs, then the term-first checker succeeds on $t$ and $t'$ at $T$ too. We show it by induction on the derivation of the type-first checker. The rules of the term-first checker only depend on the whnfs of the terms. At a $\Pi$-type, the whnfs of $t$ and $t'$ are abstractions or whnes, by \cref{lem:w-sr} and \cref{hyp:injectivity}, and in each of the four cases, the term-first checker compares terms whose whnfs are those of the terms $\app{i}{j}{x}{A}{B}{t}{x}$ and $\app{i}{j}{x}{A}{B}{t'}{x}$ compared by the type-first checker, so that we conclude by the induction hypothesis; similarly at $\Sigma$-types. At unit types, the whnfs are $\tunitl{k}$ or whnes, and all four cases are handled by the rules for $\tunitl{k}$ and for whnes. At the other types, the rules correspond one to one, and the forced types of the lazy types of the term-first checker are the types computed by the type-first checker. However, the two checkers do not build the same terms: for instance, the term-first checker $\eta$-expands a whne compared to an abstraction along the annotations of the abstraction, and the type-first checker along those of the type. The terms they compare, and the types at which they compare them, thus only have the same erasure (\cref{def:erasure}). Since the checkers do not read annotations, and weak head reduction preserves the equality of erasures, we state the induction hypothesis up to erasure.
+The term-first checker reduces terms to whnfs without knowing whether their type is negative, so it needs these whnfs to exist. Assuming \cref{hyp:injectivity}, if the type-first checker succeeds on well-typed terms $t$ and $t'$ at $T$, and all the terms that the term-first checker reduces have whnfs, then the term-first checker succeeds on $t$ and $t'$ at $T$ too. We show it by induction on the derivation of the type-first checker. The rules of the term-first checker only depend on the whnfs of the terms. At a $\Pi$-type, the whnfs of $t$ and $t'$ are abstractions or whnes, by \cref{lem:w-sr} and \cref{hyp:injectivity}, and in each of the four cases, the term-first checker compares terms whose whnfs are those of the terms $\app{i}{j}{x}{A}{B}{t}{x}$ and $\app{i}{j}{x}{A}{B}{t'}{x}$ compared by the type-first checker, so that we conclude by the induction hypothesis; similarly at $\Sigma$-types. At unit types, the whnfs are $\tunitl{k}$ or whnes, and all four cases are handled by the rules for $\tunitl{k}$ and for whnes. At the other types, the rules correspond one to one, and the forced types of the lazy types of the term-first checker are the types computed by the type-first checker. Since the term-first checker annotates the terms it builds with forced types, and the levels of the abstractions, pairs and projections it reads them from are those of the types, by inversion of typing and \cref{hyp:injectivity}, these terms are those of the type-first checker.
 
 At unit types, however, the algorithm returns $\tunitl{l}$ without inspecting the term, so the existence of a derivation of the algorithm for $t$ does not imply that $t$ has a whnf, and the term-first checker is not complete, as the following example shows.
 
@@ -1896,7 +1896,7 @@ The untyped checker uses judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} 
   {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
 \end{mathpar}
 \paragraph{Completeness and injectivity of whnes at all types.}
-Without unit types, assuming \cref{hyp:injectivity}, the untyped checker succeeds whenever the term-first checker does, by induction on the derivation of the term-first checker. The rules correspond one to one, except for two whnes $S$ and $S'$ at a $\Pi$-type, which the term-first checker $\eta$-expands: by the induction hypothesis, the untyped checker succeeds on $\app{i}{j}{x}{A}{B}{S}{x}$ and $\app{i}{j}{x}{A}{B}{S'}{x}$, which are whnes, so that $\app{i}{j}{x}{A}{B}{S}{x} \approx_{\mathsf{ne}} \app{i}{j}{x}{A}{B}{S'}{x}$, and thus $S \approx_{\mathsf{ne}} S'$, by inversion; similarly at $\Sigma$-types, with the first projections. Hence, without unit types, the untyped checker is complete on reduction-free normalisable terms. With unit types, it is not complete: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_whne_cmp}, and the untyped checker compares $x\,t$ and $x\,u$ as whnes, hence compares $t$ and $u$. Indeed, the completeness of the untyped checker implies the injectivity of whnes at all types, which fails with unit types. Without unit types, it holds for reduction-free normalisable whnes. Since the checkers are not formalised, we also derive it directly from the algorithm, using the following property of the normalisation of neutral terms.
+Without unit types, assuming \cref{hyp:injectivity}, the untyped checker succeeds whenever the term-first checker does, by induction on the derivation of the term-first checker. The rules correspond one to one, except for two whnes $S$ and $S'$ at a $\Pi$-type, which the term-first checker $\eta$-expands: by the induction hypothesis, the untyped checker succeeds on $\app{i}{j}{x}{A}{B}{S}{x}$ and $\app{i}{j}{x}{A}{B}{S'}{x}$, which are whnes, so that $\app{i}{j}{x}{A}{B}{S}{x} \approx_{\mathsf{ne}} \app{i}{j}{x}{A}{B}{S'}{x}$, and thus $S \approx_{\mathsf{ne}} S'$, by inversion; similarly at $\Sigma$-types, with the first projections. The two checkers do not annotate the expansions of whnes in the same way, but the untyped checker never reads these annotations, since whnes are their own whnfs, so that we state the induction hypothesis up to the annotations of the eliminations in whnes. Hence, without unit types, the untyped checker is complete on reduction-free normalisable terms. With unit types, it is not complete: if $x : \Nat \to \Unitl{0}$, then $x\,t$ and $x\,u$ are convertible for all $t, u : \Nat$, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, while $t$ and $u$ need not be convertible \rocq{x_app_conv,x_app_not_whne_cmp}, and the untyped checker compares $x\,t$ and $x\,u$ as whnes, hence compares $t$ and $u$. Indeed, the completeness of the untyped checker implies the injectivity of whnes at all types, which fails with unit types. Without unit types, it holds for reduction-free normalisable whnes. Since the checkers are not formalised, we also derive it directly from the algorithm, using the following property of the normalisation of neutral terms.
 
 \begin{lemma}[Injectivity of neutral normalisation]\label{lem:ne-inj} \rocq{algo_ne_inj}
   Assume \cref{hyp:injectivity}. If $S$ and $S'$ are well-typed whnes with $\nfne{\Gamma}{S}{n}{U}$, $\nfne{\Gamma}{S'}{n'}{U'}$ and $|n| = |n'|$, then $\Gamma \vdash S \simne S'$.
@@ -2065,23 +2065,23 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Gamma, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lcod{L}{x}}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Gamma, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S'}{x} : \lcod{L}{x}}
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Gamma, x : \ldom{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : \lcod{L}{x}}
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Gamma, x : \ldom{L} \vdash \app{i'}{j'}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S}{x} \approx m' : \lcod{L}{x}}
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash m_1 \approx m_1' : \ldom{L} \\ \Gamma \vdash m_2 \approx m_2' : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash m_1 \approx m_1' : \ldom{L} \\ \Gamma \vdash m_2 \approx m_2' : \lcod{L}{\proj{1}{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{t}}}
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Gamma \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : \ldom{L} \\\\ \Gamma \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Gamma \vdash m_1 \approx \proj{1}{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S'} : \ldom{L} \\\\ \Gamma \vdash m_2 \approx \proj{2}{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S'} : \lcod{L}{\proj{1}{i}{j}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{t}}}
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : \ldom{L} \\\\ \Gamma \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : \lcod{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t'}}}
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash \proj{1}{i'}{j'}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S} \approx m_1' : \ldom{L} \\\\ \Gamma \vdash \proj{2}{i'}{j'}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{S} \approx m_2' : \lcod{L}{\proj{1}{i'}{j'}{x}{\force{\ldom{L}}}{\force{\lcod{L}{x}}}{t}}}
     {\Gamma \vdash t \approx t' : L}
     \and
     \inferrule
@@ -2162,7 +2162,7 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
     \and
     \inferrule
     {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
+    {\Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lcod{U}{\proj{1}{i}{j}{x}{\force{\ldom{U}}}{\force{\lcod{U}{x}}}{S}}}
     \and
     \inferrule
     {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ \Gamma, z : \Nat \vdash P \approx P' : \Univ{l} \\\\ \Gamma \vdash a \approx a' : P[\zero/z] \\ \Gamma, x : \Nat, y : P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
