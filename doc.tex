@@ -1816,7 +1816,7 @@ The \emph{term-first} checker first reduces the terms, and computes with the typ
     \qquad\qquad
     \Xi ::= \cdot \mid \Xi, x :_l L
   \]
-  where $T$ and $u$ are terms. The \emph{forced type} $\force{L}$ of $L$, when it is defined, is given by $\force{T} := T$, and, when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$, by $\force{\lpia{L}} := A$ and $\force{\lpib{L}{u}} := B[u/x]$, and similarly for $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$. A context of lazy types $\Xi$ \emph{represents} a context $\Gamma$ if they have the same variables and levels, and the forced type of each entry of $\Xi$ is defined and convertible to the type of the corresponding entry of $\Gamma$ \rocq{lrel}.
+  where $T$ and $u$ are terms. The \emph{forced type} $\force{L}$ of $L$, when it is defined, is given by $\force{T} := T$, and, when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$, by $\force{\lpia{L}} := A$ and $\force{\lpib{L}{u}} := B[u/x]$, and similarly for $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$. A context of lazy types $\Xi$ \emph{represents} a context $\Gamma$ if they have the same variables and levels, and the forced type of each entry of $\Xi$ is convertible to the type of the corresponding entry of $\Gamma$ \rocq{lrel}.
 \end{definition}
 A lazy type is a delayed computation of a type, performed by \emph{forcing} it. Forcing is deterministic, since whnfs are unique, and the type it returns need not be a whnf. Building a lazy type computes nothing. In implementations, lazy types are shared, together with the whnfs of their forced types, so that each of them is computed at most once; we leave this aside. As in contexts, the level $l$ in $\Xi, x :_l L$ records the universe of the forced type of $L$; like annotations, these levels are never read, so that implementations can omit them. Every type is a lazy type, and every context a context of lazy types, which represents itself when it is well formed \rocq{lrel_of}.
 
@@ -1886,7 +1886,7 @@ The term-first checker reduces terms to whnfs without knowing whether their type
   We follow the proof of \cref{thm:algorithm}, with the following two statements.
   \begin{enumerate}
     \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$, $\Gamma \vdash_l t' \equiv u : T$, $\Xi$ represents $\Gamma$ and $\force{L} = T$, then $\Xi \vdash t \approx t' : L$.
-    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ for some $L$ such that $\force{L}$ is defined and convertible to $U$.
+    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ for some $L$ such that $\force{L}$ is convertible to $U$.
   \end{enumerate}
   The theorem follows from (P), with $u$ a long normal form of $t$, $\Xi := \Gamma$ and $L := T$. As in the proof of \cref{thm:algorithm}, we show (P) by induction on the size of $u$, and (Q) for $n$ when (P) holds for all terms smaller than $n$, by induction on the derivation of $\Gamma \vdashne_l n : U$.
 
@@ -1969,7 +1969,7 @@ The second point is immediate with named variables, but not with de Bruijn indic
 With unit types, the untyped checker is not complete, even under global normalisation.
 
 \begin{example}[Incompleteness with unit types]\label{ex:x-app} \rocq{x_app_conv,x_app_not_whne_cmp}
-  Let $\Gamma := x :_0 \Nat \to \Unitl{0}$. Then $x\,\zero$ and $x\,(\suc\,\zero)$ are convertible, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, and they are reduction-free normalisable. However, they are whnes that are not related by whne comparison, since $\zero$ and $\suc\,\zero$ are not convertible. The untyped checker compares them as whnes, hence compares $\zero$ and $\suc\,\zero$, and fails.
+  Let $\Gamma := x :_0 \Nat \to \Unitl{0}$. Then $x\,\zero$ and $x\,(\suc\,\zero)$ are convertible, since both are convertible to $\tunitl{0}$ by the $\eta$-rule for the unit type, hence reduction-free normalisable. However, they are whnes that are not related by whne comparison, since $\zero$ and $\suc\,\zero$ are not convertible. The untyped checker compares them as whnes, hence compares $\zero$ and $\suc\,\zero$, and fails.
 \end{example}
 
 \begin{remark}[Injectivity of whnes at all types]\label{rem:whne-injectivity-all}

@@ -288,7 +288,7 @@ Lemma ut_sound_gen :
     Γ ⊢< l > t : T → Γ ⊢< l > t' : T → Γ ⊢< l > t ≡ t' : T) ∧
   (∀ S S', ut_ne S S' → ∀ Γ l T l' T',
     Γ ⊢< l > S : T → Γ ⊢< l' > S' : T' →
-    l = l' ∧ Γ ⊢< lsucc l > T ≡ T' : Sort l ∧ Γ ⊢< l > S ≡ S' : T).
+    Γ ⊢< l > S ≡ S' : T).
 Proof.
   apply ut_mutind.
   - (* abstractions *)
@@ -492,77 +492,56 @@ Proof.
     intros t t' s s' hw hw' hs hs' h ih Γ l T ht ht'.
     pose proof (red_w_nf_conv _ _ _ _ _ ht hw) as hts.
     pose proof (red_w_nf_conv _ _ _ _ _ ht' hw') as hts'.
-    destruct (ih Γ l T l T) as (_ & _ & hss').
-    1,2: eapply validity_conv_right ; eassumption.
+    assert (hss' : Γ ⊢< l > s ≡ s' : T) by (eapply ih ; eapply validity_conv_right ; eassumption).
     eapply conv_trans. 1: exact hts.
     eapply conv_trans. 1: exact hss'.
     apply conv_sym. exact hts'.
   - (* variable *)
-    intros x Γ l T l' T' hS hS'.
-    pose proof hS as hS0. apply type_inv in hS0. inversion hS0. subst.
-    pose proof hS' as hS0'. apply type_inv in hS0'. inversion hS0'. subst.
-    match goal with
-    | h : Γ ∋< _ > x : _, h' : Γ ∋< _ > x : _ |- _ => destruct (var_unique _ _ _ _ _ _ h h') as [<- <-]
-    end.
-    split. 1: reflexivity. split.
-    + eapply conv_trans. 1: eassumption. apply conv_sym. eassumption.
-    + apply conv_refl. assumption.
+    intros x Γ l T l' T' hS hS'. apply conv_refl. assumption.
   - (* application *)
     intros i j A B i' j' A' B' m m' q q' hm ihm hq ihq Γ l T l' T' hS hS'.
     apply type_inv in hS. inversion hS. subst. clear hS.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
-    destruct (ihm _ _ _ _ _ t_Wt t_Wt0) as (_ & hPP & hmm').
+    pose proof (ihm _ _ _ _ _ t_Wt t_Wt0) as hmm'.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (pi_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
     assert (hqq : Γ ⊢< i > q ≡ q' : A).
     { eapply ihq. 1: assumption. eapply type_conv. 1: eassumption. apply conv_sym. assumption. }
-    split. 1: reflexivity. split.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: exact hBB'. exact hqq.
-    + eapply conv_conv. 2: (apply conv_sym ; eassumption).
-      eapply conv_app. all: eassumption.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_app. all: eassumption.
   - (* first projection *)
     intros i j A B i' j' A' B' m m' hm ihm Γ l T l' T' hS hS'.
     apply type_inv in hS. inversion hS. subst. clear hS.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
-    destruct (ihm _ _ _ _ _ t_Wt t_Wt0) as (_ & hPP & hmm').
+    pose proof (ihm _ _ _ _ _ t_Wt t_Wt0) as hmm'.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
-    split. 1: reflexivity. split.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_trans. 1: exact hAA'. apply conv_sym. assumption.
-    + eapply conv_conv. 2: (apply conv_sym ; eassumption).
-      eapply conv_pi1. all: eassumption.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_pi1. all: eassumption.
   - (* second projection *)
     intros i j A B i' j' A' B' m m' hm ihm Γ l T l' T' hS hS'.
     apply type_inv in hS. inversion hS. subst. clear hS.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
-    destruct (ihm _ _ _ _ _ t_Wt t_Wt0) as (_ & hPP & hmm').
+    pose proof (ihm _ _ _ _ _ t_Wt t_Wt0) as hmm'.
+    destruct (type_sort_unique _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ hmm') t_Wt0) as (hPP & _).
     destruct (sigma_inj _ _ _ _ _ _ _ _ _ _ hPP) as (<- & <- & hAA' & hBB').
-    split. 1: reflexivity. split.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: exact hBB'. apply pi1_conv. 1,2: assumption. exact hmm'.
-    + eapply conv_conv. 2: (apply conv_sym ; eassumption).
-      eapply conv_pi2. all: eassumption.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    eapply conv_pi2. all: eassumption.
   - (* recursor *)
     intros k P P' m m' a a' b b' hm ihm hP ihP ha iha hb ihb Γ l T l' T' hS hS'.
     apply type_inv in hS. inversion hS. subst. clear hS.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
-    destruct (ihm _ _ _ _ _ t_Wt t_Wt0) as (_ & _ & hmm').
+    pose proof (ihm _ _ _ _ _ t_Wt t_Wt0) as hmm'.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
     pose proof (ihP _ _ _ P_Wt P_Wt0) as hPP.
-    split. 1: reflexivity. split.
-    + eapply conv_trans. 1: eassumption.
-      eapply conv_trans. 2: (apply conv_sym ; eassumption).
-      eapply conv_subst1. 1: exact hPP. exact hmm'.
-    + eapply conv_conv. 2: (apply conv_sym ; eassumption).
-      econstructor. 1-3: assumption.
-      * eapply iha. 1: assumption.
-        eapply type_conv. 1: eassumption.
-        eapply conv_subst1. 1: (apply conv_sym ; eassumption). apply conv_refl. constructor. assumption.
-      * eapply ihb. 1: assumption.
-        eapply ty_conv_ext. 2: (apply conv_sym ; exact hPP).
-        eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
+    eapply conv_conv. 2: (apply conv_sym ; eassumption).
+    econstructor. 1-3: assumption.
+    * eapply iha. 1: assumption.
+      eapply type_conv. 1: eassumption.
+      eapply conv_subst1. 1: (apply conv_sym ; eassumption). apply conv_refl. constructor. assumption.
+    * eapply ihb. 1: assumption.
+      eapply ty_conv_ext. 2: (apply conv_sym ; exact hPP).
+      eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
 (** Soundness of the untyped checker (Section 8) *)
