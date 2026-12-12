@@ -1761,7 +1761,7 @@ With unit types and local normalisation, the term-first checker fails in type-in
 
 \subsection{The type-first checker}\label{sec:typed-checkers}\label{sec:whne-injectivity}
 
-We describe the checkers by representative rules. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Like the algorithm, the checkers never read the type and level annotations of the terms they compare, so that an implementation can omit them (\cref{par:omit-annotations}). The type-first checker compares whnes structurally: it compares their heads and principal arguments, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; the term-first checker uses a lazy variant of this comparison (\cref{sec:term-first}). For instance:
+We describe the checkers by representative rules; all their rules are given in \cref{app:checkers}. The two type-directed checkers use judgements $\Gamma \vdash t \approx t' : T$, stating that the checker succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$. A checker fails when no rule applies. Like the algorithm, the checkers never read the type and level annotations of the terms they compare, so that an implementation can omit them (\cref{par:omit-annotations}). The type-first checker compares whnes structurally: it compares their heads and principal arguments, reducing the synthesised type of the principal argument to read off the types of the other arguments, and ignores the annotations; the term-first checker uses a lazy variant of this comparison (\cref{sec:term-first}). For instance:
 \begin{mathpar}
   \inferrule
   {(x :_l A) \in \Gamma}
@@ -1786,7 +1786,7 @@ The \emph{type-first} checker follows our algorithm: it first reduces the type, 
   {\Gamma \vdash t \approx t' : T}
   \and
   \inferrule
-  {T \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+  {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
   {\Gamma \vdash t \approx t' : T}
 \end{mathpar}
 
@@ -1840,10 +1840,10 @@ The rules comparing two terms are selected by their whnfs. When one of them is a
   {\Gamma \vdash t \approx t' : L}
   \and
   \inferrule
-  {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is not $\Pi$, $\Sigma$ or $\Unit$} \\\\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+  {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
   {\Gamma \vdash t \approx t' : L}
 \end{mathpar}
-The pairs, projections and recursors are similar: the components of two pairs are compared at $\ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, and the types of the arguments of a recursor are given by its motive.
+The pairs, projections and recursors are similar: the components of two pairs are compared at $\ldom{L}$ and $\lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, the first projection synthesises $\ldom{U}$ and the second one $\lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
 
 \paragraph{When types are computed.}
 Hence the term-first checker forces a lazy type only when it compares two whnes at it. For instance, the type $A$ of the bound variable of two abstractions is only computed when the comparison of their bodies reaches two whnes at a type built from $\ldom{L}$, such as the arguments of two applications of the bound variable; and comparing $\lambda x.\,\zero$ and $\lambda x.\,(\lambda y.\,y)\,\zero$, with annotations omitted, never computes with the type.
@@ -1988,6 +1988,298 @@ Throughout, $\Gamma \vdash_l t : T$ and \cref{hyp:injectivity} is assumed. We wr
 In particular, for a single term, reduction-free and algorithmic normalisation coincide, and both force the type of the term to have a whnf, but not to be reduction-free normalisable. All the counterexamples live in type-in-type, where global normalisation fails; under global normalisation, the crossed arrows become vacuous, which is why the question of the last row is the one that remains open.
 
 \fi
+
+\appendix
+
+\section{Rules of the checkers}\label{app:checkers}
+
+This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-first checker (\cref{fig:type-first}), the term-first checker (\cref{fig:term-first,fig:term-first-ne}) and the untyped checker (\cref{fig:untyped}).
+
+\begin{figure}
+  \centering
+  \small
+  \begin{mathpar}
+    \inferrule
+    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \approx \app{i}{j}{x}{A}{B}{t'}{x} : B}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{t} \approx \proj{1}{i}{j}{x}{A}{B}{t'} : A \\\\ \Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{t} \approx \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Unitl{l}}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Nat \\ t \wnf \zero \\ t' \wnf \zero}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\\\ \Gamma \vdash m \approx m' : \Nat}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Univ{l} \\ t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Univ{l} \\ t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Univ{l} \\ t \wnf \Nat \\ t' \wnf \Nat}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Univ{l} \\ t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \approx B' : \Univ{j}}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf \Univ{l} \\ t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \approx B' : \Univ{j}}
+    {\Gamma \vdash t \approx t' : T}
+    \and
+    \inferrule
+    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+    {\Gamma \vdash t \approx t' : T}
+    \\
+    \inferrule
+    {(x :_l A) \in \Gamma}
+    {\Gamma \vdash x \approx_{\mathsf{ne}} x : A}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash q \approx q' : A}
+    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \approx_{\mathsf{ne}} \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx_{\mathsf{ne}} \proj{1}{i''}{j''}{x}{A''}{B''}{S'} : A}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx_{\mathsf{ne}} \proj{2}{i''}{j''}{x}{A''}{B''}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Nat \\ \Gamma, z :_0 \Nat \vdash P \approx P' : \Univ{l} \\\\ \Gamma \vdash a \approx a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
+    {\Gamma \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
+  \end{mathpar}
+  \caption{The type-first checker. The rule for unit types requires unit types to be present, and in the rule for $\Pi$-types, $x$ is chosen fresh.}
+  \label{fig:type-first}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \small
+  \begin{mathpar}
+    \inferrule
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Gamma, x : \ldom{L} \vdash m \approx m' : \lcod{L}{x}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Gamma, x : \ldom{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lcod{L}{x}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Gamma, x : \ldom{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : \lcod{L}{x}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash m_1 \approx m_1' : \ldom{L} \\ \Gamma \vdash m_2 \approx m_2' : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Gamma \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : \ldom{L} \\\\ \Gamma \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : \lcod{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Gamma \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : \ldom{L} \\\\ \Gamma \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : \lcod{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t'}}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \tunitl{k} \\ t' \wnf \tunitl{k'}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \tunitl{k} \\ t' \wnf S'}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \tunitl{k'}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \zero \\ t' \wnf \zero}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdash m \approx m' : \Nat}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \Nat \\ t' \wnf \Nat}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x : A \vdash B \approx B' : \Univ{j}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x : A \vdash B \approx B' : \Univ{j}}
+    {\Gamma \vdash t \approx t' : L}
+  \end{mathpar}
+  \caption{The term-first checker, at lazy types $L$ and in contexts of lazy types: rules for introductions and canonical types. In each rule, the whnfs are computed from left to right, and $S$, $S'$ stand for whnes. In the rules for abstractions, the bound variable $x$ is chosen fresh. The rules for $\tunitl{k}$ require unit types to be present. The rules for whnes are in \cref{fig:term-first-ne}.}
+  \label{fig:term-first}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \small
+  \begin{mathpar}
+    \inferrule
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x : A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx \proj{1}{i}{j}{x}{A}{B}{S'} : A \\\\ \Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx \proj{2}{i}{j}{x}{A}{B}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Unitl{l}}
+    {\Gamma \vdash t \approx t' : L}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\\\ \text{$C$ is a positive canonical type or a whne} \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+    {\Gamma \vdash t \approx t' : L}
+    \\
+    \inferrule
+    {(x : L) \in \Gamma}
+    {\Gamma \vdash x \approx_{\mathsf{ne}} x : L}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ \Gamma \vdash q \approx q' : \ldom{U}}
+    {\Gamma \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lcod{U}{q}}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+    {\Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'} : \ldom{U}}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
+    {\Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lcod{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
+    \and
+    \inferrule
+    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ \Gamma, z : \Nat \vdash P \approx P' : \Univ{l} \\\\ \Gamma \vdash a \approx a' : P[\zero/z] \\ \Gamma, x : \Nat, y : P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
+    {\Gamma \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
+  \end{mathpar}
+  \caption{The term-first checker (continued): rules for whnes. In the rule for whnes at $\Pi$-types, the bound variable $x$ is chosen fresh. The rule for whnes at unit types requires unit types to be present.}
+  \label{fig:term-first-ne}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \small
+  \begin{mathpar}
+    \inferrule
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \approx \app{i}{j}{x}{A}{B}{S'}{x}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\ m_1 \approx m_1' \\ m_2 \approx m_2'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} \\ m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' \\ \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \tunitl{k} \\ t' \wnf \tunitl{k'}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \tunitl{k} \\ t' \wnf S'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf \tunitl{k'}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \zero \\ t' \wnf \zero}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ m \approx m'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \Nat \\ t' \wnf \Nat}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\ A \approx A' \\ B \approx B'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\ A \approx A' \\ B \approx B'}
+    {t \approx t'}
+    \and
+    \inferrule
+    {t \wnf S \\ t' \wnf S' \\ S \approx_{\mathsf{ne}} S'}
+    {t \approx t'}
+    \\
+    \inferrule
+    { }
+    {x \approx_{\mathsf{ne}} x}
+    \and
+    \inferrule
+    {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
+    {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
+    \and
+    \inferrule
+    {S \approx_{\mathsf{ne}} S'}
+    {\proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'}}
+    \and
+    \inferrule
+    {S \approx_{\mathsf{ne}} S'}
+    {\proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'}}
+    \and
+    \inferrule
+    {S \approx_{\mathsf{ne}} S' \\ P \approx P' \\ a \approx a' \\ b \approx b'}
+    {\rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'}}
+  \end{mathpar}
+  \caption{The untyped checker. In each rule, the whnfs are computed from left to right, and $S$, $S'$ stand for whnes. In the rules for abstractions, the bound variable $x$ is chosen fresh. The rules for $\tunitl{k}$ require unit types to be present.}
+  \label{fig:untyped}
+\end{figure}
+
+\clearpage
 
 \bibliographystyle{alpha}
 \bibliography{ref}
