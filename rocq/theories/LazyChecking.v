@@ -4,8 +4,8 @@
   failure of the injectivity of whnes at all types with unit types (Section 8.3), and,
   in the variant without unit types ([unit_on = false], UnitTypes.v), weak head
   normalisation (Theorem 8.3) and the injectivity of whnes at all types (Lemma 8.4 and
-  Proposition 8.5). The type-first and term-first checkers are in TypeFirst.v and
-  TermFirst.v; the untyped checker is not formalised. *)
+  Proposition 8.5). The type-first, term-first and untyped checkers are in
+  TypeFirst.v, TermFirst.v and Untyped.v. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
