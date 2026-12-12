@@ -85,7 +85,6 @@ Module NatAssumptions.
   Print Assumptions tf_complete.
   Print Assumptions lz_sound.
   Print Assumptions lz_complete.
-  Print Assumptions lz_of_tf.
   Print Assumptions ut_sound.
 End NatAssumptions.
 

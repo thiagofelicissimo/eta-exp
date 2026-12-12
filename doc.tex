@@ -1902,13 +1902,12 @@ The term-first checker reduces terms to whnfs without knowing whether their type
   \end{itemize}
 \end{proof}
 
-\begin{corollary}\label{cor:lz-complete-no-unit} \rocq{lz_complete_no_unit,lz_of_tf}
-  Assume \cref{hyp:injectivity}. In the variant without unit types, if $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$. With or without unit types, if every reduction-free normalisable term is weak head normalising, then the term-first checker succeeds on two terms of type $T$ whenever the type-first checker succeeds on them at $T$.
+\begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{lz_complete_no_unit}
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$.
 \end{corollary}
 \begin{proof}
-  The first part follows from \cref{thm:whn,thm:lz-complete}. For the second one, a derivation of the type-first checker on $t$ at $T$ contains a derivation of the algorithm on $t$ at $T$ \rocq{tf_algo}, so that $t$ is reduction-free normalisable, by \cref{lem:algorithm-soundness}, and $t$ and $t'$ are convertible, by soundness of the type-first checker, so that we conclude by \cref{thm:lz-complete}.
+  By \cref{thm:whn,thm:lz-complete}.
 \end{proof}
-We do not show the second part by induction on the derivation of the type-first checker, since the two checkers compare different terms, at types read off different terms, which are only convertible: for instance, when $t$ reduces to a pair whose second component is $m_2$, the term-first checker compares $m_2$ at a type built from $\proj{1}{i}{j}{x}{A}{B}{t}$, while the type-first checker compares $\proj{2}{i}{j}{x}{A}{B}{t}$.
 
 With unit types, \cref{thm:whn} fails in general, by \cref{ex:hurkens}, and so does the completeness of the term-first checker. This leaves the following question, which is the question mark of the table at the beginning of this section.
 

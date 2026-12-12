@@ -96,7 +96,7 @@ TABLE = [
   ('Definition 8.8 (weak head normalisation)', [('TermFirst.v', 'whn')]),
   ('Theorem 8.9 (weak head normalisation without unit types)', [('TermFirst.v', 'algo_whn'), ('TermFirst.v', 'whn_no_unit')]),
   ('Theorem 8.10 (completeness of the term-first checker)', [('TermFirst.v', 'lz_complete_ne'), ('TermFirst.v', 'lz_complete_gen'), ('TermFirst.v', 'lz_complete')]),
-  ('Corollary 8.11', [('TermFirst.v', 'lz_complete_no_unit'), ('TermFirst.v', 'lz_of_tf')]),
+  ('Corollary 8.11 (completeness of the term-first checker without unit types)', [('TermFirst.v', 'lz_complete_no_unit')]),
   ('Section 8.3: untyped checker', None),
   ('Definition 8.13 and Figure 7 (untyped checker)', [('Untyped.v', 'ut')]),
   ('Lemma 8.14 (inversion)', [('Untyped.v', 'ut_whne_inv'), ('Untyped.v', 'ut_ren_inv')]),

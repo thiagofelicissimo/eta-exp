@@ -1539,22 +1539,6 @@ Proof.
   - eapply conv_trans. 1: (apply conv_sym ; exact h). exact htu.
 Qed.
 
-(** The term-first checker succeeds whenever the type-first checker does, under the same
-  assumption (Corollary 8.11). *)
-Corollary lz_of_tf Γ l t t' T :
-  Γ ⊢ t ≈ t' : T →
-  Γ ⊢< l > t : T →
-  Γ ⊢< l > t' : T →
-  lctx_of Γ ⊩ t ≈ t' : LT T.
-Proof.
-  intros h ht ht'.
-  destruct (proj1 tf_algo _ _ _ _ h) as (v & hv).
-  destruct (algo_sound _ _ _ _ _ ht hv) as (hvnf & htv).
-  apply lz_complete with (l := l).
-  - exists v. split. all: assumption.
-  - exact (tf_sound _ _ _ _ _ ht ht' h).
-Qed.
-
 End Completeness.
 
 (** Without unit types, the term-first checker is complete on reduction-free normalisable

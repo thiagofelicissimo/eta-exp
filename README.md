@@ -160,14 +160,14 @@ Line numbers refer to the current version of the files.
 | Section 8 (soundness of the three checkers) | [`tf_sound_gen`](rocq/theories/TypeFirst.v#L174), [`tf_sound`](rocq/theories/TypeFirst.v#L391), [`lz_sound_gen`](rocq/theories/TermFirst.v#L707), [`lz_sound`](rocq/theories/TermFirst.v#L1087), [`ut_sound_gen`](rocq/theories/Untyped.v#L286), [`ut_sound`](rocq/theories/Untyped.v#L548) |
 | **Section 8.1: type-first checker** | |
 | Definition 8.1 and Figure 4 (type-first checker) | [`tf`](rocq/theories/TypeFirst.v#L34) |
-| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L425), [`tf_complete`](rocq/theories/TypeFirst.v#L584) |
+| Theorem 8.2 (completeness of the type-first checker) | [`tf_complete_gen`](rocq/theories/TypeFirst.v#L405), [`tf_complete`](rocq/theories/TypeFirst.v#L564) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.3 (lazy types, forcing, contexts of lazy types) | [`ltype`](rocq/theories/TermFirst.v#L148), [`force`](rocq/theories/TermFirst.v#L155), [`lctx`](rocq/theories/TermFirst.v#L206), [`lrel`](rocq/theories/TermFirst.v#L418) |
 | Definition 8.4 and Figures 5 and 6 (term-first checker) | [`lz`](rocq/theories/TermFirst.v#L255) |
 | Definition 8.8 (weak head normalisation) | [`whn`](rocq/theories/TermFirst.v#L1101) |
 | Theorem 8.9 (weak head normalisation without unit types) | [`algo_whn`](rocq/theories/TermFirst.v#L1125), [`whn_no_unit`](rocq/theories/TermFirst.v#L1160) |
 | Theorem 8.10 (completeness of the term-first checker) | [`lz_complete_ne`](rocq/theories/TermFirst.v#L1195), [`lz_complete_gen`](rocq/theories/TermFirst.v#L1287), [`lz_complete`](rocq/theories/TermFirst.v#L1531) |
-| Corollary 8.11 | [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1562), [`lz_of_tf`](rocq/theories/TermFirst.v#L1544) |
+| Corollary 8.11 (completeness of the term-first checker without unit types) | [`lz_complete_no_unit`](rocq/theories/TermFirst.v#L1546) |
 | **Section 8.3: untyped checker** | |
 | Definition 8.13 and Figure 7 (untyped checker) | [`ut`](rocq/theories/Untyped.v#L29) |
 | Lemma 8.14 (inversion) | [`ut_whne_inv`](rocq/theories/Untyped.v#L176), [`ut_ren_inv`](rocq/theories/Untyped.v#L192) |

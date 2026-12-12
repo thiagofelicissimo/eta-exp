@@ -397,26 +397,6 @@ Proof.
   intros ht ht' h. eapply (proj1 tf_sound_gen). all: eassumption.
 Qed.
 
-(** ** Projection
-
-  A run of the checker contains a run of the algorithm on its left term. *)
-
-Lemma tf_algo :
-  (∀ Γ t t' T, Γ ⊢ t ≈ t' : T → ∃ v, Γ ⊢ t ↘nf v : T) ∧
-  (∀ Γ S S' U, Γ ⊢ S ≈ne S' : U → ∃ n, Γ ⊢ S ↘ne n : U).
-Proof.
-  apply tf_mutind.
-  all: intros.
-  all: repeat match goal with h : ∃ _, _ |- _ => destruct h end.
-  all: eexists.
-  all: try solve [ econstructor ; [ eassumption | econstructor ; eauto ] ].
-  - eapply algo_var. eassumption.
-  - eapply algo_app. 2: eassumption. eapply algo_new_whnf. all: eassumption.
-  - eapply algo_pi1. eapply algo_new_whnf. all: eassumption.
-  - eapply algo_pi2. eapply algo_new_whnf. all: eassumption.
-  - eapply algo_rec. 2-4: eassumption. eapply algo_new_whnf. all: eassumption.
-Qed.
-
 (** ** Completeness (Theorem 8.2)
 
   By induction on the run of the algorithm on the left term, with the statements (P)
