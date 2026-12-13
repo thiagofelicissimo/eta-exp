@@ -399,7 +399,7 @@ Proof.
       eapply nf_conv_ctx. 1: eassumption. apply ctx_conv_ext. assumption.
     + eapply conv_trans. 1: eassumption. apply conv_sigma'. all: assumption.
   - (* neutral *)
-    intros Γ t s n C T hC hts hs ih l ht.
+    intros Γ t s n C T hC hts _ hs ih l ht.
     assert (hts' : Γ ⊢< l > t ≡ s : C) by (eapply red_w_nf_conv ; eassumption).
     assert (hsC : Γ ⊢< l > s : C) by (eapply validity_conv_right ; eassumption).
     destruct (sound_ne_retype _ _ _ _ _ _ (ih l C hsC) hsC) as (_ & hn & hsn).
@@ -625,7 +625,7 @@ Proof.
     end.
     f_equal. all: auto.
   - (* neutral *)
-    intros Γ t s n C T hC hts hs ih v' h'.
+    intros Γ t s n C T hC hts hws hs ih v' h'.
     inversion h'. all: subst. all: try not_ntype. all: try wcontra.
     match goal with h1 : t ↘w ?s', h2 : _ ⊢ ?s' ↘ne _ : _ |- _ =>
       pose proof (red_w_nf_det _ _ _ hts h1) as e ; subst s'
@@ -934,7 +934,8 @@ Proof.
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn').
     destruct (algo_complete_ne _ _ _ _ hn ih s hsn') as (n'' & T' & hsa & hn'').
     exists n''. split. 2: assumption.
-    econstructor. 1: eassumption. eapply algow_ne. all: eassumption.
+    econstructor. 1: eassumption. eapply algow_ne. 1,2,4: eassumption.
+    exact (proj1 (whne_cmp_whne _ _ _ hsn')).
 Qed.
 
 

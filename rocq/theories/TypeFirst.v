@@ -92,6 +92,8 @@ Inductive ty : ctx → term → term → term → Prop :=
     pos_or_whne C →
     t ↘w s →
     t' ↘w s' →
+    whne s →
+    whne s' →
     Γ ⊢ty s ≅ne s' : U →
     Γ ⊢ty t ≅ t' : T
 
@@ -666,7 +668,7 @@ Proof.
     eapply sound_sigma_ty. 1-4: eassumption.
     all: intros ; first [ apply ihA | apply ihB ]. all: assumption.
   - (* neutral *)
-    intros Γ T C t t' s s' U hT hC hw hw' h ih l ht ht'.
+    intros Γ T C t t' s s' U hT hC hw hw' _ _ h ih l ht ht'.
     eapply sound_whne. 1-4: eassumption.
     intros hs hs'. apply (ih l T l T hs hs').
   - (* variable *)
@@ -933,7 +935,8 @@ Proof.
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn).
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
     destruct (ty_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf & _).
-    eapply ty_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'. exact htf.
+    eapply ty_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'.
+    1: exact (proj1 (whne_cmp_whne _ _ _ hsn)). 1: exact (proj1 (whne_cmp_whne _ _ _ hs'n)). exact htf.
 Qed.
 
 (** Theorem 8.2: completeness of the type-first checker: it accepts convertible terms

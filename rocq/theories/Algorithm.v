@@ -86,6 +86,7 @@ with algow : ctx → term → term → term → Prop :=
 | algow_ne Γ t s n C T :
     pos_or_whne C →
     t ↘w s →
+    whne s →
     Γ ⊢ s ↘ne n : T →
     Γ ⊢ t ↘nfw n : C
 

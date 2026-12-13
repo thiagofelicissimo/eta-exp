@@ -552,6 +552,7 @@ We call \emph{weak head normal forms}, or \emph{whnfs} for short, the canonical 
 \[
   w ::= C \mid \lam{i}{j}{x}{A}{B}{t} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \tunitl{l} \mid \zero \mid \suc\,t \mid S
 \]
+In rules, $S$ and $S'$ stand for whnes: a premise $t \wnf S$ states that the whnf of $t$ is a whne.
 
 \begin{definition}[Weak head reduction]\label{def:w} \rocq{red_w}
   The relation $\red_{\mathsf{w}}$ is defined by the following rules, where $k \in \{1, 2\}$.
@@ -670,7 +671,7 @@ The type at which a term is normalised need not be syntactically a type former, 
   Neutral terms:
   \begin{mathpar}
     \inferrule
-    {\text{$C$ is a positive canonical type or a whne} \\ t \wnf s \\ \nfne{\Gamma}{s}{n}{T}}
+    {\text{$C$ is a positive canonical type or a whne} \\ t \wnf S \\ \nfne{\Gamma}{S}{n}{T}}
     {\nfw{\Gamma}{t}{n}{C}}
     \\
     \inferrule
@@ -696,7 +697,7 @@ The type at which a term is normalised need not be syntactically a type former, 
   In the rule for dependent function types, $x$ is chosen fresh, by renaming the bound variable of $\Pit{i}{j}{x}{A}{B}$ if necessary.
 \end{definition}
 
-A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the algorithm on $t$ at type $T$, returning $v$.
+A derivation of $\nf{\Gamma}{t}{v}{T}$ corresponds to a terminating run of the algorithm on $t$ at type $T$, returning $v$. In the rule for neutral terms, the condition that the whnf $S$ of $t$ is a whne is admissible, since $\nfne{\Gamma}{S}{n}{T}$ only holds when $S$ is a whne; the same holds in the rules for whnes of the checkers of \cref{sec:lazy}.
 The judgement $\nf{\Gamma}{t}{v}{T}$ first computes the whnf $C$ of $T$, and $\nfw{\Gamma}{t}{v}{C}$ then proceeds by cases: its rule is determined by the shape of $C$ and, at $\Nat$ and at universes, by the shape of the whnf of $t$.
 The rule for neutral terms applies when $C$ is $\Nat$, a universe, or a whne, such as $F\,x$ with $F : \Nat \to \Univ{0}$, which is the condition of the rule from neutral to long normal forms (\cref{def:long-nf}); at $\Nat$ and at universes, it handles the terms whose whnf is neutral, such as type variables.
 For $\nfne{\Gamma}{m}{n}{T}$, the rule is determined by the top-level constructor of $m$, and the type $T$ is an output: the type of a variable is read off the context, and the type of an elimination is computed from the whnf of the type of its principal argument, given by $\nfnew{\Gamma}{m}{n}{C}$.
@@ -965,7 +966,7 @@ We first show that, on well-typed inputs, the algorithm only returns long normal
     \item Rules for $\Sigma$ and $\Unit$. Similarly, by the $\eta$-rules.
     \item Rules for $\Nat$. Then $t \red_{\mathsf{w}}^* \zero$, or $t \red_{\mathsf{w}}^* \suc\,m$ with $\Gamma \vdash_0 m : \Nat$ by inversion, and we conclude by the induction hypothesis in the second case.
     \item Rules for universes. For instance, if $t \wnf \Pit{i}{j}{x}{A}{B}$, then $\Gamma \vdash_l t \equiv \Pit{i}{j}{x}{A}{B} : \Univ{k}$, where $C = \Univ{k}$, so by inversion and uniqueness of types, $k = i \vee j$, $\Gamma \vdash A : \Univ{i}$ and $\Gamma, x :_i A \vdash B : \Univ{j}$. By the induction hypothesis, $v_A$ and $v_B$ are long normal forms convertible to $A$ and $B$, the latter in $\Gamma, x :_i v_A$ by context conversion, and we conclude by the congruence rule for $\Pi$. The other type formers are similar, using \cref{hyp:injectivity} for $\Univ{k'}$ and $\Unitl{k'}$, whose types $\Univ{k'^+}$ and $\Univ{k'}$ must be convertible to $\Univ{k}$, so that $k = k'^+$ and $k = k'$, respectively.
-    \item Rule for neutral terms. Then $t \wnf s$ and $\nfne{\Gamma}{s}{n}{T}$, and $\Gamma \vdash_l s : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv s \equiv n : C$. By the premise of the rule, $C$ is a positive canonical type or a whne. Hence $\Gamma \vdashnf_l n : C$.
+    \item Rule for neutral terms. Then $t \wnf S$ and $\nfne{\Gamma}{S}{n}{T}$, and $\Gamma \vdash_l S : C$, so by (3), $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l t \equiv S \equiv n : C$. By the premise of the rule, $C$ is a positive canonical type or a whne. Hence $\Gamma \vdashnf_l n : C$.
     \item Rule for variables. Immediate.
     \item Rule for applications. Then $m = \app{i'}{j'}{x}{A'}{B'}{m_1}{q}$, and by inversion, $l = j'$, $\Gamma \vdash_{i' \vee j'} m_1 : \Pit{i'}{j'}{x}{A'}{B'}$, $\Gamma \vdash_{i'} q : A'$ and $\Gamma \vdash T_0 \equiv B'[q/x] : \Univ{l}$. By the induction hypothesis, $n_1$ is a neutral form of type $\Pit{i}{j}{x}{A}{B}$ convertible to $m_1$, so $\Pit{i}{j}{x}{A}{B}$ is convertible to $\Pit{i'}{j'}{x}{A'}{B'}$, and by \cref{hyp:injectivity}, $i = i'$, $j = j'$, and $A$ and $B$ are convertible to $A'$ and $B'$. By the induction hypothesis for $q$ at type $A$, $v$ is a long normal form of type $A$ convertible to $q$. Hence $\app{i}{j}{x}{A}{B}{n_1}{v}$ is a neutral form of type $B[v/x]$, which is convertible to $B[q/x]$, and it is convertible to $m$ by the congruence rule.
     \item Rules for projections and recursors. Similar; for recursors, the induction hypothesis gives that the motive $V$ is a long normal form convertible to $P$. \qedhere

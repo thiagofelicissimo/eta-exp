@@ -117,8 +117,8 @@ Line numbers refer to the current version of the files.
 | Lemma 4.6 (determinism of the algorithm) | [`algo_det`](rocq/theories/Completeness.v#L558) |
 | Theorem 4.7 (completeness of the algorithm) | [`algo_complete_ne`](rocq/theories/Completeness.v#L778), [`algo_complete`](rocq/theories/Completeness.v#L842) |
 | Remark 4.8 (type-in-type) | [`DTTTypeInType`](rocq/theories/Instances.v#L53) |
-| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L944), [`erasure_conv`](rocq/theories/Completeness.v#L959) |
-| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L973), [`decide_conversion`](rocq/theories/Completeness.v#L992) |
+| Corollary 4.9 (uniqueness of η-long β-normal forms) | [`long_unique`](rocq/theories/Completeness.v#L945), [`erasure_conv`](rocq/theories/Completeness.v#L960) |
+| Corollary 4.10 (deciding conversion) | [`algo_total`](rocq/theories/Completeness.v#L974), [`decide_conversion`](rocq/theories/Completeness.v#L993) |
 | **Section 5: reduction** | |
 | Definition 5.1 (parallel β-reduction) | [`pred_beta`](rocq/theories/Reduction.v#L25), [`pred_beta_refl`](rocq/theories/Reduction.v#L87) |
 | Lemma 5.2 (basic properties of ⇛β) | [`pred_beta_lam_inv`](rocq/theories/ParallelBeta.v#L23), [`pred_beta_subst`](rocq/theories/ParallelBeta.v#L80) |
@@ -157,10 +157,10 @@ Line numbers refer to the current version of the files.
 | Lemma 7.11 (expansions to whnfs) | [`peta_whnf_head_cmp`](rocq/theories/KeyLemma.v#L900), [`peta_head_cmp_r`](rocq/theories/KeyLemma.v#L278), [`peta_whne_cmp`](rocq/theories/KeyLemma.v#L238) |
 | Lemma 7.12 (transport across backward η-steps) | [`w_peta_star`](rocq/theories/KeyLemma.v#L885), [`w_eta_post`](rocq/theories/KeyLemma.v#L913) |
 | **Section 8: conversion checkers** | |
-| Section 8 (soundness of the three checkers) | [`ty_sound_gen`](rocq/theories/TypeFirst.v#L642), [`ty_sound`](rocq/theories/TypeFirst.v#L754), [`tm_sound_gen`](rocq/theories/TermFirst.v#L541), [`tm_sound`](rocq/theories/TermFirst.v#L693), [`ut_sound_gen`](rocq/theories/Untyped.v#L291), [`ut_sound`](rocq/theories/Untyped.v#L385) |
+| Section 8 (soundness of the three checkers) | [`ty_sound_gen`](rocq/theories/TypeFirst.v#L644), [`ty_sound`](rocq/theories/TypeFirst.v#L756), [`tm_sound_gen`](rocq/theories/TermFirst.v#L541), [`tm_sound`](rocq/theories/TermFirst.v#L693), [`ut_sound_gen`](rocq/theories/Untyped.v#L291), [`ut_sound`](rocq/theories/Untyped.v#L385) |
 | **Section 8.1: type-first checker** | |
 | Definition 8.1 and Figure 4 (type-first checker) | [`ty`](rocq/theories/TypeFirst.v#L34) |
-| Theorem 8.2 (completeness of the type-first checker) | [`ty_complete_ne`](rocq/theories/TypeFirst.v#L777), [`ty_complete_gen`](rocq/theories/TypeFirst.v#L851), [`ty_complete`](rocq/theories/TypeFirst.v#L941) |
+| Theorem 8.2 (completeness of the type-first checker) | [`ty_complete_ne`](rocq/theories/TypeFirst.v#L779), [`ty_complete_gen`](rocq/theories/TypeFirst.v#L853), [`ty_complete`](rocq/theories/TypeFirst.v#L944) |
 | **Section 8.2: term-first checker** | |
 | Definition 8.3 (lazy types, forcing, contexts of lazy types) | [`ltype`](rocq/theories/TermFirst.v#L148), [`force`](rocq/theories/TermFirst.v#L155), [`lctx`](rocq/theories/TermFirst.v#L206), [`lrel`](rocq/theories/TermFirst.v#L418) |
 | Definition 8.4 and Figures 5 and 6 (term-first checker) | [`tm`](rocq/theories/TermFirst.v#L255) |
