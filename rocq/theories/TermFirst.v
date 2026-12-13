@@ -202,13 +202,13 @@ Fixpoint lren (ρ : nat → nat) (L : ltype) : ltype :=
   | LSig2 L u => LSig2 (lren ρ L) (ρ ⋅ u)
   end.
 
-(** Contexts of lazy types, whose entries record their level, as in contexts. *)
-Definition lctx := list (level * ltype).
+(** Contexts of lazy types, which record no levels. *)
+Definition lctx := list ltype.
 
-(** [lvar Ξ x l L]: the variable [x] has the lazy type [L], at level [l], in [Ξ]. *)
-Inductive lvar : lctx → nat → level → ltype → Prop :=
-| lvar_O Ξ l L : lvar ((l , L) :: Ξ) 0 l (lren S L)
-| lvar_S Ξ l L d x : lvar Ξ x l L → lvar (d :: Ξ) (S x) l (lren S L).
+(** [lvar Ξ x L]: the variable [x] has the lazy type [L] in [Ξ]. *)
+Inductive lvar : lctx → nat → ltype → Prop :=
+| lvar_O Ξ L : lvar (L :: Ξ) 0 (lren S L)
+| lvar_S Ξ L d x : lvar Ξ x L → lvar (d :: Ξ) (S x) (lren S L).
 
 (** *** Forcing and renamings *)
 
@@ -256,19 +256,19 @@ Inductive tm : lctx → term → term → ltype → Prop :=
 | tm_lam Ξ L t t' i j A B m i' j' A' B' m' :
     t ↘w lam i j A B m →
     t' ↘w lam i' j' A' B' m' →
-    ((i , LPi1 L) :: Ξ) ⊢tm m ≅ m' : LPi2 (lren S L) (var 0) →
+    (LPi1 L :: Ξ) ⊢tm m ≅ m' : LPi2 (lren S L) (var 0) →
     Ξ ⊢tm t ≅ t' : L
 | tm_lam_ne Ξ L t t' i j A B m s' :
     t ↘w lam i j A B m →
     t' ↘w s' →
     whne s' →
-    ((i , LPi1 L) :: Ξ) ⊢tm m ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LPi2 (lren S L) (var 0) →
+    (LPi1 L :: Ξ) ⊢tm m ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LPi2 (lren S L) (var 0) →
     Ξ ⊢tm t ≅ t' : L
 | tm_ne_lam Ξ L t t' s i' j' A' B' m' :
     t ↘w s →
     whne s →
     t' ↘w lam i' j' A' B' m' →
-    ((i' , LPi1 L) :: Ξ) ⊢tm app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≅ m' : LPi2 (lren S L) (var 0) →
+    (LPi1 L :: Ξ) ⊢tm app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≅ m' : LPi2 (lren S L) (var 0) →
     Ξ ⊢tm t ≅ t' : L
 | tm_pair Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' :
     t ↘w pair i j A B m1 m2 →
@@ -333,13 +333,13 @@ Inductive tm : lctx → term → term → ltype → Prop :=
     t ↘w Pi i j A B →
     t' ↘w Pi i j A' B' →
     Ξ ⊢tm A ≅ A' : LT (Sort i) →
-    ((i , LT A) :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
+    (LT A :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
     Ξ ⊢tm t ≅ t' : L
 | tm_sigma_ty Ξ L t t' i j A B A' B' :
     t ↘w Sigma i j A B →
     t' ↘w Sigma i j A' B' →
     Ξ ⊢tm A ≅ A' : LT (Sort i) →
-    ((i , LT A) :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
+    (LT A :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
     Ξ ⊢tm t ≅ t' : L
 | tm_ne_pi Ξ L t t' s s' F i j A B :
     t ↘w s →
@@ -348,7 +348,7 @@ Inductive tm : lctx → term → term → ltype → Prop :=
     whne s' →
     force L F →
     F ↘w Pi i j A B →
-    ((i , LT A) :: Ξ) ⊢tm app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
+    (LT A :: Ξ) ⊢tm app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
       ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LT B →
     Ξ ⊢tm t ≅ t' : L
 | tm_ne_sigma Ξ L t t' s s' F i j A B :
@@ -382,8 +382,8 @@ Inductive tm : lctx → term → term → ltype → Prop :=
     Ξ ⊢tm t ≅ t' : L
 
 with tm_ne : lctx → term → term → ltype → Prop :=
-| tm_var Ξ x l L :
-    lvar Ξ x l L →
+| tm_var Ξ x L :
+    lvar Ξ x L →
     Ξ ⊢tm var x ≅ne var x : L
 | tm_app Ξ i j A B i' j' A' B' m m' q q' U :
     Ξ ⊢tm m ≅ne m' : U →
@@ -397,9 +397,9 @@ with tm_ne : lctx → term → term → ltype → Prop :=
     Ξ ⊢tm pi2 i j A B m ≅ne pi2 i' j' A' B' m' : LSig2 U (pi1 i j A B m)
 | tm_rec Ξ l P P' m m' a a' b b' U :
     Ξ ⊢tm m ≅ne m' : U →
-    ((lzero , LT Nat) :: Ξ) ⊢tm P ≅ P' : LT (Sort l) →
+    (LT Nat :: Ξ) ⊢tm P ≅ P' : LT (Sort l) →
     Ξ ⊢tm a ≅ a' : LT (P <[ zero .. ]) →
-    ((l , LT P) :: (lzero , LT Nat) :: Ξ) ⊢tm b ≅ b' : LT (P <[ psucc ]) →
+    (LT P :: LT Nat :: Ξ) ⊢tm b ≅ b' : LT (P <[ psucc ]) →
     Ξ ⊢tm rec l P m a b ≅ne rec l P' m' a' b' : LT (P <[ m .. ])
 
 where "Ξ ⊢tm t ≅ u : L" := (tm Ξ t u L)
@@ -421,10 +421,10 @@ Inductive lrel : lctx → ctx → Prop :=
     lrel Ξ Γ →
     force L A0 →
     Γ ⊢< lsucc l > A0 ≡ A : Sort l →
-    lrel ((l , L) :: Ξ) (Γ ,, (l , A)).
+    lrel (L :: Ξ) (Γ ,, (l , A)).
 
-(** The context of lazy types of a context *)
-Definition lctx_of (Γ : ctx) : lctx := map (λ d, (fst d , LT (snd d))) Γ.
+(** The context of lazy types of a context, with its levels erased *)
+Definition lctx_of (Γ : ctx) : lctx := map (λ d, LT (snd d)) Γ.
 
 Section TermFirst.
 
@@ -438,19 +438,19 @@ Proof.
   econstructor. 1: assumption. 1: constructor. apply conv_refl. assumption.
 Qed.
 
-Lemma lrel_var_sound Ξ Γ x l L :
+Lemma lrel_var_sound Ξ Γ x L :
   lrel Ξ Γ →
-  lvar Ξ x l L →
-  ∃ A A0, Γ ∋< l > x : A ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  lvar Ξ x L →
+  ∃ l A A0, Γ ∋< l > x : A ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
 Proof.
   intros hr hx. induction hx in Γ, hr |- *.
   all: inversion hr as [ | ? Γ0 ? l0 A1 A2 hr' hL hA ]. all: subst.
-  - exists (S ⋅ A1), (S ⋅ A2). split. 2: split.
+  - exists l0, (S ⋅ A1), (S ⋅ A2). split. 2: split.
     + constructor.
     + apply force_ren. assumption.
     + eapply conv_weak in hA. 2: (eapply validity_conv_right ; exact hA). exact hA.
-  - destruct (IHhx _ hr') as (A & A0 & hx' & hL' & hA0).
-    exists (S ⋅ A), (S ⋅ A0). split. 2: split.
+  - destruct (IHhx _ hr') as (l & A & A0 & hx' & hL' & hA0).
+    exists l, (S ⋅ A), (S ⋅ A0). split. 2: split.
     + constructor. assumption.
     + apply force_ren. assumption.
     + eapply conv_weak in hA0. 2: (eapply validity_conv_right ; exact hA). exact hA0.
@@ -459,7 +459,7 @@ Qed.
 Lemma lrel_var_complete Ξ Γ x l A :
   lrel Ξ Γ →
   Γ ∋< l > x : A →
-  ∃ L A0, lvar Ξ x l L ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  ∃ L A0, lvar Ξ x L ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
 Proof.
   intros hr hx. induction hx in Ξ, hr |- *.
   all: inversion hr as [ | Ξ0 ? L0 ? ? A2 hr' hL hA ]. all: subst.
@@ -608,8 +608,8 @@ Proof.
     eapply sound_whne. 1-4: eassumption.
     intros hsT hsT'. destruct (ih Γ l T l T hr hsT hsT') as (U0 & _ & _ & hss'). exact hss'.
   - (* variable *)
-    intros Ξ x l0 L hx Γ l T l' T' hr hS hS'.
-    destruct (lrel_var_sound _ _ _ _ _ hr hx) as (A & A0 & hx' & hL & hA).
+    intros Ξ x L hx Γ l T l' T' hr hS hS'.
+    destruct (lrel_var_sound _ _ _ _ hr hx) as (l0 & A & A0 & hx' & hL & hA).
     pose proof hS as hS0. apply type_inv in hS0. inversion hS0. subst.
     destruct (var_unique _ _ _ _ _ _ hx' var_in_ctx) as [<- <-].
     exists A0. split. 1: assumption. split.
@@ -672,7 +672,7 @@ Proof.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
     destruct (ihm _ _ _ _ _ hr t_Wt t_Wt0) as (U0 & _ & _ & hmm').
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
-    assert (hrN : lrel ((lzero , LT Nat) :: Ξ) (Γ ,, (lzero , Nat))).
+    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
     { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
     pose proof (ihP _ _ _ hrN (force_T _) P_Wt P_Wt0) as hPP.
     exists (P <[ m .. ]). split. 2: split.
@@ -858,7 +858,7 @@ Proof.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact hn1t).
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & U & hn & _).
     pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ hn1t cm1) cm1) as hm1.
-    assert (hrN : lrel ((lzero , LT Nat) :: Ξ) (Γ ,, (lzero , Nat))).
+    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
     { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
@@ -991,7 +991,7 @@ Proof.
         + eapply conv_trans. 2: exact he. apply ebody_conv. apply conv_sym. exact hxw. }
     pose proof (force_pi1 _ _ _ _ _ _ hL hTw) as hL1.
     pose proof (force_pi2_var _ _ _ _ _ _ hL hTw) as hL2.
-    assert (hrx : lrel ((i , LPi1 L) :: Ξ) (Γ ,, (i , A))).
+    assert (hrx : lrel (LPi1 L :: Ξ) (Γ ,, (i , A))).
     { econstructor. 1: exact hr. 1: exact hL1. apply conv_refl. eapply validity_conv_left. exact hAA. }
     destruct (hcase t ht) as [(A1 & B1 & m & hw & hm & hA1 & hB1) | (s & hw & hs & hsP & hm)].
     all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm' & hA1' & hB1') | (s' & hw' & hs' & hs'P & hm')].
