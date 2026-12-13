@@ -126,8 +126,8 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\lpib}[2]{{\color{lazycolor}\Pi_2}(#1, #2)}
 \newcommand{\lsiga}[1]{{\color{lazycolor}\Sigma_1}(#1)}
 \newcommand{\lsigb}[2]{{\color{lazycolor}\Sigma_2}(#1, #2)}
-\newcommand{\vdashty}{\mathrel{\vdash^{\mathsf{ty}}}} % type-first checker
-\newcommand{\vdashtm}{\mathrel{\vdash^{\mathsf{tm}}}} % term-first checker
+\newcommand{\vdashty}{\vdash} % type-first checker (\vdash^{\mathsf{ty}} to tell the checkers apart)
+\newcommand{\vdashtm}{\vdash} % term-first checker (\vdash^{\mathsf{tm}} to tell the checkers apart)
 \newcommand{\chk}{\cong} % comparison of the checkers
 \newcommand{\chkne}{\mathrel{\cong_{\mathsf{ne}}}} % comparison of whnes by the checkers
 \newcommand{\force}[1]{\lfloor #1 \rfloor}
@@ -1894,7 +1894,7 @@ The term-first checker reduces terms to whnfs without knowing whether their type
 \end{proof}
 
 \begin{theorem}[Completeness of the term-first checker]\label{thm:lz-complete} \rocq{tm_complete_ne,tm_complete_gen,tm_complete}
-  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
+  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$, that is, $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
 \end{theorem}
 \begin{proof}
   We consider the statements of the proof of \cref{thm:tf-complete}, read in a context of lazy types and at lazy types.
@@ -1917,7 +1917,7 @@ The term-first checker reduces terms to whnfs without knowing whether their type
 \end{proof}
 
 \begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{tm_complete_no_unit}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashtm t \chk t' : T$.
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$.
 \end{corollary}
 \begin{proof}
   By \cref{thm:whn,thm:lz-complete}.
