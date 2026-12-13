@@ -126,6 +126,10 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\lpib}[2]{{\color{lazycolor}\Pi_2}(#1, #2)}
 \newcommand{\lsiga}[1]{{\color{lazycolor}\Sigma_1}(#1)}
 \newcommand{\lsigb}[2]{{\color{lazycolor}\Sigma_2}(#1, #2)}
+\newcommand{\vdashty}{\mathrel{\vdash^{\mathsf{ty}}}} % type-first checker
+\newcommand{\vdashtm}{\mathrel{\vdash^{\mathsf{tm}}}} % term-first checker
+\newcommand{\chk}{\cong} % comparison of the checkers
+\newcommand{\chkne}{\mathrel{\cong_{\mathsf{ne}}}} % comparison of whnes by the checkers
 \newcommand{\force}[1]{\lfloor #1 \rfloor}
 
 % Meta comment
@@ -1763,54 +1767,54 @@ In this section, \emph{local normalisation} means that the two terms being compa
 The check marks are \cref{thm:tf-complete,cor:lz-complete-no-unit,cor:ut-complete}. With unit types and local normalisation, the term-first checker is not complete in type-in-type (\cref{ex:hurkens}), and the question mark is \cref{q:whn}. With unit types, the untyped checker is not complete, even under global normalisation (\cref{ex:x-app}).
 
 \paragraph{Soundness.}
-Assuming \cref{hyp:injectivity}, the three checkers are sound: when they succeed on two terms of a type $T$, at $T$ for the type-directed ones, these terms are convertible at $T$ \rocq{tf_sound,lz_sound,ut_sound}. The proofs are by induction on the derivations of the checkers, using \cref{lem:w-sr}, \cref{lem:eta-typing} and \cref{hyp:injectivity}, which relates the annotations of the terms to the types read off the whnfs of types. We thus only discuss completeness below. We do not discuss the runs that fail: showing that a checker fails on terms that are not convertible, and that it terminates, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}, requires describing its failures, which we leave to future work.
+Assuming \cref{hyp:injectivity}, the three checkers are sound: when they succeed on two terms of a type $T$, at $T$ for the type-directed ones, these terms are convertible at $T$ \rocq{ty_sound,tm_sound,ut_sound}. The proofs are by induction on the derivations of the checkers, using \cref{lem:w-sr}, \cref{lem:eta-typing} and \cref{hyp:injectivity}, which relates the annotations of the terms to the types read off the whnfs of types. We thus only discuss completeness below. We do not discuss the runs that fail: showing that a checker fails on terms that are not convertible, and that it terminates, as analysed by Lennon-Bertrand~\cite{lennonbertrand2025certify}, requires describing its failures, which we leave to future work.
 
 \subsection{The type-first checker}\label{sec:typed-checkers}
 
-\begin{definition}[Type-first checker]\label{def:type-first} \rocq{tf}
-  The \emph{type-first checker} is given by the judgements $\Gamma \vdash t \approx t' : T$, stating that it succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$, defined by the rules of \cref{fig:type-first}. For instance, its rules for $\Pi$-types, unit types, successors and whnes, and its rules for variables and applications, are
+\begin{definition}[Type-first checker]\label{def:type-first} \rocq{ty}
+  The \emph{type-first checker} is given by the judgements $\Gamma \vdashty t \chk t' : T$, stating that it succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdashty S \chkne S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$, defined by the rules of \cref{fig:type-first}. For instance, its rules for $\Pi$-types, unit types, successors and whnes, and its rules for variables and applications, are
   \begin{mathpar}
     \inferrule
-    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \approx \app{i}{j}{x}{A}{B}{t'}{x} : B}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \chk \app{i}{j}{x}{A}{B}{t'}{x} : B}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Unitl{l}}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdash m \approx m' : \Nat}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdashty m \chk m' : \Nat}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdashty S \chkne S' : U}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {(x :_l A) \in \Gamma}
-    {\Gamma \vdash x \approx_{\mathsf{ne}} x : A}
+    {\Gamma \vdashty x \chkne x : A}
     \and
     \inferrule
-    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash q \approx q' : A}
-    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \approx_{\mathsf{ne}} \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
+    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdashty q \chk q' : A}
+    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \chkne \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
   \end{mathpar}
 \end{definition}
 The type-first checker thus follows the algorithm: it first reduces the type, and then proceeds by its shape. It compares whnes structurally, reading the types of the arguments of an elimination off the whnf of the synthesised type of its principal argument, and not off its annotations.
 
-\begin{theorem}[Completeness of the type-first checker]\label{thm:tf-complete} \rocq{tf_complete_ne,tf_complete_gen,tf_complete}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$.
+\begin{theorem}[Completeness of the type-first checker]\label{thm:tf-complete} \rocq{ty_complete_ne,ty_complete_gen,ty_complete}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashty t \chk t' : T$.
 \end{theorem}
 \begin{proof}
   We consider the following two statements.
   \begin{enumerate}
-    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Gamma \vdash t \approx t' : T$.
-    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U'$ for some $U'$ convertible to $U$.
+    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Gamma \vdashty t \chk t' : T$.
+    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Gamma \vdashty S \chkne S' : U'$ for some $U'$ convertible to $U$.
   \end{enumerate}
   The theorem follows from (P), with $u$ a long normal form of $t$. The proof is the one of \cref{thm:algorithm}, applied to two terms in parallel: we show (P) by induction on the size of $u$, and (Q) for $n$ when (P) holds for all terms smaller than $n$, by induction on the derivation of $\Gamma \vdashne_l n : U$, and each step made on $t$ in the proof of \cref{thm:algorithm} is made on $t$ and on $t'$. No new ingredient is needed, since the checker reduces the type exactly when the algorithm does. At negative types, it $\eta$-expands or projects both terms, as the algorithm does with $t$, and at unit types it accepts both terms without looking at them. At non-negative types, \cref{lem:known-head-whnf} gives the whnfs of both terms and their heads. In (Q), as in the algorithm, the types of the arguments other than the principal one are read off the whnf of the synthesised type of the principal argument, and \cref{lem:known-head-whnf} makes them convertible to the annotations of $n$. We detail three representative cases; the others are adapted from the proof of \cref{thm:algorithm} in the same way.
   \begin{itemize}
-    \item (Q), case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash S \simne n$, we have $S = \app{i'}{j'}{x}{A_1}{B_1}{S_1}{q}$ with $\Gamma \vdash S_1 \simne n_1$ and $q$ convertible to $v_1$ at $A_0$, and similarly $S' = \app{i''}{j''}{x}{A_1'}{B_1'}{S_1'}{q'}$. By the induction hypothesis for $n_1$, $\Gamma \vdash S_1 \approx_{\mathsf{ne}} S_1' : U_1$ with $U_1$ convertible to $\Pit{i}{j}{x}{A_0}{B_0}$, so that $U_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, by \cref{lem:known-head-whnf}. By (P) for $v_1$, $\Gamma \vdash q \approx q' : A$, and we conclude with the application rule, since $B[q/x]$ is convertible to $B_0[v_1/x]$.
+    \item (Q), case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash S \simne n$, we have $S = \app{i'}{j'}{x}{A_1}{B_1}{S_1}{q}$ with $\Gamma \vdash S_1 \simne n_1$ and $q$ convertible to $v_1$ at $A_0$, and similarly $S' = \app{i''}{j''}{x}{A_1'}{B_1'}{S_1'}{q'}$. By the induction hypothesis for $n_1$, $\Gamma \vdashty S_1 \chkne S_1' : U_1$ with $U_1$ convertible to $\Pit{i}{j}{x}{A_0}{B_0}$, so that $U_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, by \cref{lem:known-head-whnf}. By (P) for $v_1$, $\Gamma \vdashty q \chk q' : A$, and we conclude with the application rule, since $B[q/x]$ is convertible to $B_0[v_1/x]$.
     \item (P), case $u = \lam{i}{j}{x}{A_0}{B_0}{v}$ with $\Gamma, x :_i A_0 \vdashnf_j v : B_0$, where we may assume $x \notin \FV(t) \cup \FV(t')$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. As in the proof of \cref{thm:algorithm}, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv v : B$, and similarly for $t'$. By (P) for $v$, in the context $\Gamma, x :_i A$, the $\eta$-expansions of $t$ and $t'$ are compared at $B$, and we conclude with the rule for $\Pi$-types.
-    \item (P), case $u = n$ with $\Gamma \vdashne_l n : T_0$. As in the proof of \cref{thm:algorithm}, $T \wnf C$ with $C$ a positive canonical type or a whne, and $T$ is non-negative, so that, by \cref{lem:known-head-whnf}, $t \wnf S$ and $t' \wnf S'$ with $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$. By (Q) for $n$, $\Gamma \vdash S \approx_{\mathsf{ne}} S' : U'$, and we conclude with the rule for whnes. \qedhere
+    \item (P), case $u = n$ with $\Gamma \vdashne_l n : T_0$. As in the proof of \cref{thm:algorithm}, $T \wnf C$ with $C$ a positive canonical type or a whne, and $T$ is non-negative, so that, by \cref{lem:known-head-whnf}, $t \wnf S$ and $t' \wnf S'$ with $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$. By (Q) for $n$, $\Gamma \vdashty S \chkne S' : U'$, and we conclude with the rule for whnes. \qedhere
   \end{itemize}
 \end{proof}
 Since the type-first checker only reduces terms at non-negative types, where \cref{lem:known-head-whnf} gives their whnfs, its completeness needs no weak head normalisation, with or without unit types.
@@ -1830,36 +1834,36 @@ The \emph{term-first} checker first reduces the terms, and computes with the typ
 \end{definition}
 A lazy type is a delayed computation of a type, performed by \emph{forcing} it. Forcing is deterministic, since whnfs are unique, and the type it returns need not be a whnf. Building a lazy type computes nothing. In implementations, lazy types are shared, together with the whnfs of their forced types, so that each of them is computed at most once; we leave this aside. As in contexts, the level $l$ in $\Xi, x :_l L$ records the universe of the forced type of $L$; like annotations, these levels are never read, so that implementations can omit them. Every type is a lazy type, and every context a context of lazy types, which represents itself when it is well formed \rocq{lrel_of}.
 
-\begin{definition}[Term-first checker]\label{def:term-first} \rocq{lz}
-  The \emph{term-first checker} is given by the judgements $\Xi \vdash t \approx t' : L$ and $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$, at lazy types and in contexts of lazy types, defined by the rules of \cref{fig:term-first,fig:term-first-ne}. For instance, its rules for two abstractions, an abstraction and a whne, two successors and two whnes, and its rules for variables and applications, are
+\begin{definition}[Term-first checker]\label{def:term-first} \rocq{tm}
+  The \emph{term-first checker} is given by the judgements $\Xi \vdashtm t \chk t' : L$ and $\Xi \vdashtm S \chkne S' : L$, at lazy types and in contexts of lazy types, defined by the rules of \cref{fig:term-first,fig:term-first-ne}. For instance, its rules for two abstractions, an abstraction and a whne, two successors and two whnes, and its rules for variables and applications, are
   \begin{mathpar}
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdash m \approx m' : \lpib{L}{x}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdashtm m \chk m' : \lpib{L}{x}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdashtm m \chk \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Xi \vdash m \approx m' : \Nat}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Xi \vdashtm m \chk m' : \Nat}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x} : B}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Xi \vdashtm S \chkne S' : U}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {(x :_l L) \in \Xi}
-    {\Xi \vdash x \approx_{\mathsf{ne}} x : L}
+    {\Xi \vdashtm x \chkne x : L}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \lpia{U}}
-    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
+    {\Xi \vdashtm S \chkne S' : U \\ \Xi \vdashtm q \chk q' : \lpia{U}}
+    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
   \end{mathpar}
 \end{definition}
 The rules comparing two terms are selected by their whnfs. When one of them is an abstraction or a pair, the rule does not force the type: it compares the subterms at lazy types, and, when the other term is a whne, it $\eta$-expands the whne along the annotations of the abstraction or the pair, which it only copies into the expansion and never reads. The components of two pairs are compared at $\lsiga{L}$ and $\lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}$, where $A$ and $B$ are the annotations of the pair $t$ reduces to. The comparison of whnes is the one of the type-first checker, made lazy: the type of a variable is its lazy type in the context, and the types of the other arguments of an elimination, as well as its synthesised type, are lazy types built from the synthesised type of the principal argument, which is not forced. The first projection synthesises $\lsiga{U}$ and the second one $\lsigb{U}{\proj{1}{i}{j}{x}{A}{B}{S}}$, where $A$ and $B$ are its own annotations, and the types of the arguments of a recursor are given by its motive. When one of the terms is $\tunitl{k}$ and the other one a whne, the checker succeeds, by the $\eta$-rule for unit types.
@@ -1889,14 +1893,14 @@ The term-first checker reduces terms to whnfs without knowing whether their type
   Let $\Gamma \vdash_l t \equiv u : T$ with $\Gamma \vdashnf_l u : T$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$. It thus suffices to show that if $\nf{\Gamma}{t}{v}{T}$ or $\nfw{\Gamma}{t}{v}{C}$, then $t$ is weak head normalising, which we do by induction on the derivation. The rule for $\nf{\Gamma}{t}{v}{T}$ follows from the induction hypothesis. At $\Nat$ and at universes, and for the rule for neutral terms, the rules compute a whnf of $t$. At a $\Pi$-type, the premise gives, by the induction hypothesis, a whnf of $\app{i}{j}{x}{A}{B}{t}{x}$. The weak head reduction of $\app{i}{j}{x}{A}{B}{t}{x}$ reduces $t$ by the compatibility rule, until it contracts the application itself or stops. In the first case, $t$ has reached an abstraction. In the second case, $t$ has reached a term $t'$ such that $\app{i}{j}{x}{A}{B}{t'}{x}$ is a whnf, hence a whne, so that $t'$ is a whne. At a $\Sigma$-type, the same argument applies to $\proj{1}{i}{j}{x}{A}{B}{t}$. There is no rule for unit types, which would return $\tunitl{l}$ without reducing $t$.
 \end{proof}
 
-\begin{theorem}[Completeness of the term-first checker]\label{thm:lz-complete} \rocq{lz_complete_ne,lz_complete_gen,lz_complete}
-  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
+\begin{theorem}[Completeness of the term-first checker]\label{thm:lz-complete} \rocq{tm_complete_ne,tm_complete_gen,tm_complete}
+  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
 \end{theorem}
 \begin{proof}
   We consider the statements of the proof of \cref{thm:tf-complete}, read in a context of lazy types and at lazy types.
   \begin{enumerate}
-    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$, $\Gamma \vdash_l t' \equiv u : T$, $\Xi$ represents $\Gamma$ and $\force{L} = T$, then $\Xi \vdash t \approx t' : L$.
-    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$ for some $L$ such that $\force{L}$ is convertible to $U$.
+    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$, $\Gamma \vdash_l t' \equiv u : T$, $\Xi$ represents $\Gamma$ and $\force{L} = T$, then $\Xi \vdashtm t \chk t' : L$.
+    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdashtm S \chkne S' : L$ for some $L$ such that $\force{L}$ is convertible to $U$.
   \end{enumerate}
   The theorem follows from (P), with $u$ a long normal form of $t$, $\Xi := \Gamma$ and $L := T$. We follow the proof of \cref{thm:tf-complete}, maintaining the invariant that $\Xi$ represents $\Gamma$ and that the forced type of the lazy type is the type (\cref{rem:forced-defined}). With $\force{L}$ in place of $T$, the proof of (Q) and the cases of (P) at non-negative types, those of $\zero$, successors, type formers and neutral terms, carry over unchanged, since they only use the whnfs of the forced types and, at non-negative types, \cref{lem:known-head-whnf}. For instance, in the case of an application, $\force{U_1} \wnf \Pit{i}{j}{x}{A}{B}$, so that $\force{\lpia{U_1}} = A$ and $\force{\lpib{U_1}{q}} = B[q/x]$. The proof differs in the cases of abstractions, pairs and $\tunitl{k}$, at negative types, in three respects.
   \begin{enumerate}
@@ -1912,8 +1916,8 @@ The term-first checker reduces terms to whnfs without knowing whether their type
   \end{itemize}
 \end{proof}
 
-\begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{lz_complete_no_unit}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdash t \approx t' : T$.
+\begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{tm_complete_no_unit}
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashtm t \chk t' : T$.
 \end{corollary}
 \begin{proof}
   By \cref{thm:whn,thm:lz-complete}.
@@ -1929,31 +1933,31 @@ The two formulations are equivalent: weak head normalisation implies the complet
 \subsection{The untyped checker}\label{sec:untyped-checkers}
 
 \begin{definition}[Untyped checker]\label{def:untyped} \rocq{ut}
-  The \emph{untyped checker} is given by the judgements $t \approx t'$ and $S \approx_{\mathsf{ne}} S'$, without contexts and types, defined by the rules of \cref{fig:untyped}. For instance, its rules for abstractions, for whnes and for applications are
+  The \emph{untyped checker} is given by the judgements $t \chk t'$ and $S \chkne S'$, without contexts and types, defined by the rules of \cref{fig:untyped}. For instance, its rules for abstractions, for whnes and for applications are
   \begin{mathpar}
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
-    {t \approx t'}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \chk m'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \approx \app{i}{j}{x}{A}{B}{S'}{x}}
-    {t \approx t'}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \chk \app{i}{j}{x}{A}{B}{S'}{x}}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ S \approx_{\mathsf{ne}} S'}
-    {t \approx t'}
+    {t \wnf S \\ t' \wnf S' \\ S \chkne S'}
+    {t \chk t'}
     \and
     \inferrule
-    {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
-    {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
+    {S \chkne S' \\ q \chk q'}
+    {\app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
   \end{mathpar}
 \end{definition}
 The untyped checker thus proceeds as the term-first checker, forgetting the types, except that it compares two whnes directly, whatever their type. In particular, it $\eta$-expands a whne compared to an abstraction or a pair along the annotations of the latter.
 
 \begin{lemma}[Inversion]\label{lem:ut-inv} \rocq{ut_whne_inv,ut_ren_inv}
   \begin{enumerate}
-    \item If $S$ and $S'$ are whnes and $S \approx S'$, then $S \approx_{\mathsf{ne}} S'$.
-    \item If $\rho$ is an injective renaming and $\rho \cdot t \approx \rho \cdot t'$, then $t \approx t'$, and similarly for $\approx_{\mathsf{ne}}$.
+    \item If $S$ and $S'$ are whnes and $S \chk S'$, then $S \chkne S'$.
+    \item If $\rho$ is an injective renaming and $\rho \cdot t \chk \rho \cdot t'$, then $t \chk t'$, and similarly for $\chkne$.
   \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -1961,15 +1965,15 @@ The untyped checker thus proceeds as the term-first checker, forgetting the type
 \end{proof}
 The second point is immediate with named variables, but not with de Bruijn indices, as in the formalisation, where it is needed for the following theorem.
 
-\begin{theorem}[The untyped checker extends the term-first checker]\label{thm:ut-of-lz} \rocq{ut_of_lz}
-  In the variant without unit types, if $\Xi \vdash t \approx t' : L$, then $t \approx t'$, and if $\Xi \vdash S \approx_{\mathsf{ne}} S' : L$, then $S \approx_{\mathsf{ne}} S'$.
+\begin{theorem}[The untyped checker extends the term-first checker]\label{thm:ut-of-lz} \rocq{ut_of_tm}
+  In the variant without unit types, if $\Xi \vdashtm t \chk t' : L$, then $t \chk t'$, and if $\Xi \vdashtm S \chkne S' : L$, then $S \chkne S'$.
 \end{theorem}
 \begin{proof}
-  By induction on the derivation of the term-first checker. Without unit types, the rules correspond one to one, since both checkers $\eta$-expand a whne compared to an abstraction or a pair along the annotations of the latter, except for the rules comparing two whnes $S$ and $S'$ at a negative type, which the term-first checker $\eta$-expands. At a $\Pi$-type, by the induction hypothesis, $\app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x}$, where $x$ is fresh, so that $\app{i}{j}{x}{A}{B}{S}{x} \approx_{\mathsf{ne}} \app{i}{j}{x}{A}{B}{S'}{x}$, by \cref{lem:ut-inv}(1), and thus $S \approx_{\mathsf{ne}} S'$, by inversion and \cref{lem:ut-inv}(2), since $S$ and $S'$ are weakened in the premise. We conclude with the rule for whnes. At a $\Sigma$-type, similarly with the first projections, without extending the context.
+  By induction on the derivation of the term-first checker. Without unit types, the rules correspond one to one, since both checkers $\eta$-expand a whne compared to an abstraction or a pair along the annotations of the latter, except for the rules comparing two whnes $S$ and $S'$ at a negative type, which the term-first checker $\eta$-expands. At a $\Pi$-type, by the induction hypothesis, $\app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x}$, where $x$ is fresh, so that $\app{i}{j}{x}{A}{B}{S}{x} \chkne \app{i}{j}{x}{A}{B}{S'}{x}$, by \cref{lem:ut-inv}(1), and thus $S \chkne S'$, by inversion and \cref{lem:ut-inv}(2), since $S$ and $S'$ are weakened in the premise. We conclude with the rule for whnes. At a $\Sigma$-type, similarly with the first projections, without extending the context.
 \end{proof}
 
 \begin{corollary}[Completeness of the untyped checker without unit types]\label{cor:ut-complete} \rocq{ut_complete}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $t \approx t'$.
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $t \chk t'$.
 \end{corollary}
 \begin{proof}
   By \cref{cor:lz-complete-no-unit,thm:ut-of-lz}.
@@ -2025,75 +2029,75 @@ In particular, for a single term, reduction-free and algorithmic normalisation c
 
 \section{Rules of the checkers}\label{app:checkers}
 
-This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-first checker (\cref{fig:type-first}) \rocq{tf}, the term-first checker (\cref{fig:term-first,fig:term-first-ne}) \rocq{lz} and the untyped checker (\cref{fig:untyped}) \rocq{ut}.
+This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-first checker (\cref{fig:type-first}) \rocq{ty}, the term-first checker (\cref{fig:term-first,fig:term-first-ne}) \rocq{tm} and the untyped checker (\cref{fig:untyped}) \rocq{ut}.
 
 \begin{figure}
   \centering
   \small
   \begin{mathpar}
     \inferrule
-    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \approx \app{i}{j}{x}{A}{B}{t'}{x} : B}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \chk \app{i}{j}{x}{A}{B}{t'}{x} : B}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{t} \approx \proj{1}{i}{j}{x}{A}{B}{t'} : A \\\\ \Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{t} \approx \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Gamma \vdash \proj{1}{i}{j}{x}{A}{B}{t} \chk \proj{1}{i}{j}{x}{A}{B}{t'} : A \\\\ \Gamma \vdash \proj{2}{i}{j}{x}{A}{B}{t} \chk \proj{2}{i}{j}{x}{A}{B}{t'} : B[\proj{1}{i}{j}{x}{A}{B}{t}/x]}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Unitl{l}}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Nat \\ t \wnf \zero \\ t' \wnf \zero}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\\\ \Gamma \vdash m \approx m' : \Nat}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\\\ \Gamma \vdashty m \chk m' : \Nat}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Univ{l} \\ t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Univ{l} \\ t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
     {T \wnf \Univ{l} \\ t \wnf \Nat \\ t' \wnf \Nat}
-    {\Gamma \vdash t \approx t' : T}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf \Univ{l} \\ t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \approx B' : \Univ{j}}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Univ{l} \\ t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdashty A \chk A' : \Univ{i} \\ \Gamma, x :_i A \vdashty B \chk B' : \Univ{j}}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf \Univ{l} \\ t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdash A \approx A' : \Univ{i} \\ \Gamma, x :_i A \vdash B \approx B' : \Univ{j}}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf \Univ{l} \\ t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Gamma \vdashty A \chk A' : \Univ{i} \\ \Gamma, x :_i A \vdashty B \chk B' : \Univ{j}}
+    {\Gamma \vdashty t \chk t' : T}
     \and
     \inferrule
-    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Gamma \vdash t \approx t' : T}
+    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdashty S \chkne S' : U}
+    {\Gamma \vdashty t \chk t' : T}
     \\
     \inferrule
     {(x :_l A) \in \Gamma}
-    {\Gamma \vdash x \approx_{\mathsf{ne}} x : A}
+    {\Gamma \vdashty x \chkne x : A}
     \and
     \inferrule
-    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdash q \approx q' : A}
-    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \approx_{\mathsf{ne}} \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
+    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdashty q \chk q' : A}
+    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \chkne \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
     \and
     \inferrule
-    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
-    {\Gamma \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx_{\mathsf{ne}} \proj{1}{i''}{j''}{x}{A''}{B''}{S'} : A}
+    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \chkne \proj{1}{i''}{j''}{x}{A''}{B''}{S'} : A}
     \and
     \inferrule
-    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
-    {\Gamma \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx_{\mathsf{ne}} \proj{2}{i''}{j''}{x}{A''}{B''}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
+    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Sigt{i}{j}{x}{A}{B}}
+    {\Gamma \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \chkne \proj{2}{i''}{j''}{x}{A''}{B''}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
     \and
     \inferrule
-    {\Gamma \vdash S \approx_{\mathsf{ne}} S' : U \\ U \wnf \Nat \\ \Gamma, z :_0 \Nat \vdash P \approx P' : \Univ{l} \\\\ \Gamma \vdash a \approx a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
-    {\Gamma \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
+    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Nat \\ \Gamma, z :_0 \Nat \vdashty P \chk P' : \Univ{l} \\\\ \Gamma \vdashty a \chk a' : P[\zero/z] \\ \Gamma, x :_0 \Nat, y :_l P[x/z] \vdashty b \chk b' : P[\suc\,x/z]}
+    {\Gamma \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \chkne \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
   \end{mathpar}
   \caption{The type-first checker. The rules for unit types and for $\Unitl{k}$ require unit types to be present, and in the rule for $\Pi$-types, $x$ is chosen fresh.}
   \label{fig:type-first}
@@ -2104,40 +2108,40 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \small
   \begin{mathpar}
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdash m \approx m' : \lpib{L}{x}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_i \lpia{L} \vdashtm m \chk m' : \lpib{L}{x}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdash m \approx \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x :_i \lpia{L} \vdashtm m \chk \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_{i'} \lpia{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m' : \lpib{L}{x}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x :_{i'} \lpia{L} \vdash \app{i'}{j'}{x}{A'}{B'}{S}{x} \chk m' : \lpib{L}{x}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash m_1 \approx m_1' : \lsiga{L} \\ \Xi \vdash m_2 \approx m_2' : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdashtm m_1 \chk m_1' : \lsiga{L} \\ \Xi \vdashtm m_2 \chk m_2' : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Xi \vdash m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} : \lsiga{L} \\\\ \Xi \vdash m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'} : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ \Xi \vdashtm m_1 \chk \proj{1}{i}{j}{x}{A}{B}{S'} : \lsiga{L} \\\\ \Xi \vdashtm m_2 \chk \proj{2}{i}{j}{x}{A}{B}{S'} : \lsigb{L}{\proj{1}{i}{j}{x}{A}{B}{t}}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' : \lsiga{L} \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2' : \lsigb{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t}}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \Xi \vdash \proj{1}{i'}{j'}{x}{A'}{B'}{S} \chk m_1' : \lsiga{L} \\\\ \Xi \vdash \proj{2}{i'}{j'}{x}{A'}{B'}{S} \chk m_2' : \lsigb{L}{\proj{1}{i'}{j'}{x}{A'}{B'}{t}}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf \tunitl{k} \\ t' \wnf \tunitl{k'}}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf \tunitl{k} \\ t' \wnf S'}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf S \\ t' \wnf \tunitl{k'}}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
 
   \end{mathpar}
   \caption{The term-first checker, at lazy types $L$ and in contexts of lazy types $\Xi$: rules for abstractions, pairs and $\tunitl{k}$. In each rule, the whnfs are computed from left to right, and $S$, $S'$ stand for whnes. In the rules for abstractions, the bound variable $x$ is chosen fresh. The rules for $\tunitl{k}$ require unit types to be present. The other rules are in \cref{fig:term-first-ne}.}
@@ -2150,67 +2154,67 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \begin{mathpar}
     \inferrule
     {t \wnf \zero \\ t' \wnf \zero}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Xi \vdash m \approx m' : \Nat}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Xi \vdashtm m \chk m' : \Nat}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf \Nat \\ t' \wnf \Nat}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x :_i A \vdash B \approx B' : \Univ{j}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\\\ \Xi \vdashtm A \chk A' : \Univ{i} \\ \Xi, x :_i A \vdashtm B \chk B' : \Univ{j}}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Xi \vdash A \approx A' : \Univ{i} \\ \Xi, x :_i A \vdash B \approx B' : \Univ{j}}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\\\ \Xi \vdashtm A \chk A' : \Univ{i} \\ \Xi, x :_i A \vdashtm B \chk B' : \Univ{j}}
+    {\Xi \vdashtm t \chk t' : L}
     \\
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \approx \app{i}{j}{x}{A}{B}{S'}{x} : B}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x :_i A \vdash \app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x} : B}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx \proj{1}{i}{j}{x}{A}{B}{S'} : A \\\\ \Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx \proj{2}{i}{j}{x}{A}{B}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Sigt{i}{j}{x}{A}{B} \\\\ \Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \chk \proj{1}{i}{j}{x}{A}{B}{S'} : A \\\\ \Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \chk \proj{2}{i}{j}{x}{A}{B}{S'} : B[\proj{1}{i}{j}{x}{A}{B}{S}/x]}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
     {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Unitl{l}}
-    {\Xi \vdash t \approx t' : L}
+    {\Xi \vdashtm t \chk t' : L}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\\\ \text{$C$ is a positive canonical type or a whne} \\ \Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash t \approx t' : L}
+    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\\\ \text{$C$ is a positive canonical type or a whne} \\ \Xi \vdashtm S \chkne S' : U}
+    {\Xi \vdashtm t \chk t' : L}
     \\
     \inferrule
     {(x :_l L) \in \Xi}
-    {\Xi \vdash x \approx_{\mathsf{ne}} x : L}
+    {\Xi \vdashtm x \chkne x : L}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi \vdash q \approx q' : \lpia{U}}
-    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
+    {\Xi \vdashtm S \chkne S' : U \\ \Xi \vdashtm q \chk q' : \lpia{U}}
+    {\Xi \vdash \app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'} : \lsiga{U}}
+    {\Xi \vdashtm S \chkne S' : U}
+    {\Xi \vdash \proj{1}{i}{j}{x}{A}{B}{S} \chkne \proj{1}{i'}{j'}{x}{A'}{B'}{S'} : \lsiga{U}}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U}
-    {\Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lsigb{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
+    {\Xi \vdashtm S \chkne S' : U}
+    {\Xi \vdash \proj{2}{i}{j}{x}{A}{B}{S} \chkne \proj{2}{i'}{j'}{x}{A'}{B'}{S'} : \lsigb{U}{\proj{1}{i}{j}{x}{A}{B}{S}}}
     \and
     \inferrule
-    {\Xi \vdash S \approx_{\mathsf{ne}} S' : U \\ \Xi, z :_0 \Nat \vdash P \approx P' : \Univ{l} \\\\ \Xi \vdash a \approx a' : P[\zero/z] \\ \Xi, x :_0 \Nat, y :_l P[x/z] \vdash b \approx b' : P[\suc\,x/z]}
-    {\Xi \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
+    {\Xi \vdashtm S \chkne S' : U \\ \Xi, z :_0 \Nat \vdashtm P \chk P' : \Univ{l} \\\\ \Xi \vdashtm a \chk a' : P[\zero/z] \\ \Xi, x :_0 \Nat, y :_l P[x/z] \vdashtm b \chk b' : P[\suc\,x/z]}
+    {\Xi \vdash \rec{l}{z}{P}{S}{a}{x}{y}{b} \chkne \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'} : P[S/z]}
   \end{mathpar}
   \caption{The term-first checker (continued): rules for $\zero$, successors, canonical types and whnes. In the rule for whnes at $\Pi$-types, the bound variable $x$ is chosen fresh. The rules for $\Unitl{k}$ and for whnes at unit types require unit types to be present.}
 \label{fig:term-first-ne}
@@ -2221,92 +2225,92 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \small
   \begin{mathpar}
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \approx m'}
-    {t \approx t'}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \chk m'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \approx \app{i}{j}{x}{A}{B}{S'}{x}}
-    {t \approx t'}
+    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \chk \app{i}{j}{x}{A}{B}{S'}{x}}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ \app{i'}{j'}{x}{A'}{B'}{S}{x} \approx m'}
-    {t \approx t'}
+    {t \wnf S \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ \app{i'}{j'}{x}{A'}{B'}{S}{x} \chk m'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\ m_1 \approx m_1' \\ m_2 \approx m_2'}
-    {t \approx t'}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\ m_1 \chk m_1' \\ m_2 \chk m_2'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ m_1 \approx \proj{1}{i}{j}{x}{A}{B}{S'} \\ m_2 \approx \proj{2}{i}{j}{x}{A}{B}{S'}}
-    {t \approx t'}
+    {t \wnf \pairt{i}{j}{x}{A}{B}{m_1}{m_2} \\ t' \wnf S' \\\\ m_1 \chk \proj{1}{i}{j}{x}{A}{B}{S'} \\ m_2 \chk \proj{2}{i}{j}{x}{A}{B}{S'}}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \proj{1}{i'}{j'}{x}{A'}{B'}{S} \approx m_1' \\ \proj{2}{i'}{j'}{x}{A'}{B'}{S} \approx m_2'}
-    {t \approx t'}
+    {t \wnf S \\ t' \wnf \pairt{i'}{j'}{x}{A'}{B'}{m_1'}{m_2'} \\\\ \proj{1}{i'}{j'}{x}{A'}{B'}{S} \chk m_1' \\ \proj{2}{i'}{j'}{x}{A'}{B'}{S} \chk m_2'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \tunitl{k} \\ t' \wnf \tunitl{k'}}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \tunitl{k} \\ t' \wnf S'}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf S \\ t' \wnf \tunitl{k'}}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \zero \\ t' \wnf \zero}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ m \approx m'}
-    {t \approx t'}
+    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ m \chk m'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \Univ{k} \\ t' \wnf \Univ{k}}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \Unitl{k} \\ t' \wnf \Unitl{k}}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
     {t \wnf \Nat \\ t' \wnf \Nat}
-    {t \approx t'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\ A \approx A' \\ B \approx B'}
-    {t \approx t'}
+    {t \wnf \Pit{i}{j}{x}{A}{B} \\ t' \wnf \Pit{i}{j}{x}{A'}{B'} \\ A \chk A' \\ B \chk B'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\ A \approx A' \\ B \approx B'}
-    {t \approx t'}
+    {t \wnf \Sigt{i}{j}{x}{A}{B} \\ t' \wnf \Sigt{i}{j}{x}{A'}{B'} \\ A \chk A' \\ B \chk B'}
+    {t \chk t'}
     \and
     \inferrule
-    {t \wnf S \\ t' \wnf S' \\ S \approx_{\mathsf{ne}} S'}
-    {t \approx t'}
+    {t \wnf S \\ t' \wnf S' \\ S \chkne S'}
+    {t \chk t'}
     \\
     \inferrule
     { }
-    {x \approx_{\mathsf{ne}} x}
+    {x \chkne x}
     \and
     \inferrule
-    {S \approx_{\mathsf{ne}} S' \\ q \approx q'}
-    {\app{i}{j}{x}{A}{B}{S}{q} \approx_{\mathsf{ne}} \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
+    {S \chkne S' \\ q \chk q'}
+    {\app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
     \and
     \inferrule
-    {S \approx_{\mathsf{ne}} S'}
-    {\proj{1}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{1}{i'}{j'}{x}{A'}{B'}{S'}}
+    {S \chkne S'}
+    {\proj{1}{i}{j}{x}{A}{B}{S} \chkne \proj{1}{i'}{j'}{x}{A'}{B'}{S'}}
     \and
     \inferrule
-    {S \approx_{\mathsf{ne}} S'}
-    {\proj{2}{i}{j}{x}{A}{B}{S} \approx_{\mathsf{ne}} \proj{2}{i'}{j'}{x}{A'}{B'}{S'}}
+    {S \chkne S'}
+    {\proj{2}{i}{j}{x}{A}{B}{S} \chkne \proj{2}{i'}{j'}{x}{A'}{B'}{S'}}
     \and
     \inferrule
-    {S \approx_{\mathsf{ne}} S' \\ P \approx P' \\ a \approx a' \\ b \approx b'}
-    {\rec{l}{z}{P}{S}{a}{x}{y}{b} \approx_{\mathsf{ne}} \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'}}
+    {S \chkne S' \\ P \chk P' \\ a \chk a' \\ b \chk b'}
+    {\rec{l}{z}{P}{S}{a}{x}{y}{b} \chkne \rec{l}{z}{P'}{S'}{a'}{x}{y}{b'}}
   \end{mathpar}
   \caption{The untyped checker. In each rule, the whnfs are computed from left to right, and $S$, $S'$ stand for whnes. In the rules for abstractions, the bound variable $x$ is chosen fresh. The rules for $\tunitl{k}$ require unit types to be present.}
   \label{fig:untyped}

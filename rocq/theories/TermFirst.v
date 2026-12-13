@@ -243,125 +243,125 @@ Qed.
 
 (** ** The checker (Figures 5 and 6)
 
-  [Ξ ⊩ t ≈ t' : L] means that the term-first checker accepts [t] and [t'] at the lazy
-  type [L], in the context of lazy types [Ξ], and [Ξ ⊩ S ≈ne S' : L] that it accepts the
+  [Ξ ⊢tm t ≅ t' : L] means that the term-first checker accepts [t] and [t'] at the lazy
+  type [L], in the context of lazy types [Ξ], and [Ξ ⊢tm S ≅ne S' : L] that it accepts the
   whnes [S] and [S'], synthesising the lazy type [L] from [S]. A whne compared to an
   abstraction or a pair is η-expanded along the annotations of the latter. In the rules
   for abstractions, the fresh variable is [var 0], and the terms are weakened. *)
 
-Reserved Notation "Ξ ⊩ t ≈ u : L" (at level 50, t, u, L at next level).
-Reserved Notation "Ξ ⊩ t ≈ne u : L" (at level 50, t, u, L at next level).
+Reserved Notation "Ξ ⊢tm t ≅ u : L" (at level 50, t, u, L at next level).
+Reserved Notation "Ξ ⊢tm t ≅ne u : L" (at level 50, t, u, L at next level).
 
-Inductive lz : lctx → term → term → ltype → Prop :=
-| lz_lam Ξ L t t' i j A B m i' j' A' B' m' :
+Inductive tm : lctx → term → term → ltype → Prop :=
+| tm_lam Ξ L t t' i j A B m i' j' A' B' m' :
     t ↘w lam i j A B m →
     t' ↘w lam i' j' A' B' m' →
-    ((i , LPi1 L) :: Ξ) ⊩ m ≈ m' : LPi2 (lren S L) (var 0) →
-    Ξ ⊩ t ≈ t' : L
-| lz_lam_ne Ξ L t t' i j A B m s' :
+    ((i , LPi1 L) :: Ξ) ⊢tm m ≅ m' : LPi2 (lren S L) (var 0) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_lam_ne Ξ L t t' i j A B m s' :
     t ↘w lam i j A B m →
     t' ↘w s' →
     whne s' →
-    ((i , LPi1 L) :: Ξ) ⊩ m ≈ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LPi2 (lren S L) (var 0) →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_lam Ξ L t t' s i' j' A' B' m' :
+    ((i , LPi1 L) :: Ξ) ⊢tm m ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LPi2 (lren S L) (var 0) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_lam Ξ L t t' s i' j' A' B' m' :
     t ↘w s →
     whne s →
     t' ↘w lam i' j' A' B' m' →
-    ((i' , LPi1 L) :: Ξ) ⊩ app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≈ m' : LPi2 (lren S L) (var 0) →
-    Ξ ⊩ t ≈ t' : L
-| lz_pair Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' :
+    ((i' , LPi1 L) :: Ξ) ⊢tm app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≅ m' : LPi2 (lren S L) (var 0) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_pair Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w pair i' j' A' B' m1' m2' →
-    Ξ ⊩ m1 ≈ m1' : LSig1 L →
-    Ξ ⊩ m2 ≈ m2' : LSig2 L (pi1 i j A B t) →
-    Ξ ⊩ t ≈ t' : L
-| lz_pair_ne Ξ L t t' i j A B m1 m2 s' :
+    Ξ ⊢tm m1 ≅ m1' : LSig1 L →
+    Ξ ⊢tm m2 ≅ m2' : LSig2 L (pi1 i j A B t) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_pair_ne Ξ L t t' i j A B m1 m2 s' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w s' →
     whne s' →
-    Ξ ⊩ m1 ≈ pi1 i j A B s' : LSig1 L →
-    Ξ ⊩ m2 ≈ pi2 i j A B s' : LSig2 L (pi1 i j A B t) →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_pair Ξ L t t' s i' j' A' B' m1' m2' :
+    Ξ ⊢tm m1 ≅ pi1 i j A B s' : LSig1 L →
+    Ξ ⊢tm m2 ≅ pi2 i j A B s' : LSig2 L (pi1 i j A B t) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_pair Ξ L t t' s i' j' A' B' m1' m2' :
     t ↘w s →
     whne s →
     t' ↘w pair i' j' A' B' m1' m2' →
-    Ξ ⊩ pi1 i' j' A' B' s ≈ m1' : LSig1 L →
-    Ξ ⊩ pi2 i' j' A' B' s ≈ m2' : LSig2 L (pi1 i' j' A' B' t) →
-    Ξ ⊩ t ≈ t' : L
-| lz_star Ξ L t t' k k' :
+    Ξ ⊢tm pi1 i' j' A' B' s ≅ m1' : LSig1 L →
+    Ξ ⊢tm pi2 i' j' A' B' s ≅ m2' : LSig2 L (pi1 i' j' A' B' t) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_star Ξ L t t' k k' :
     unit_on = true →
     t ↘w star k →
     t' ↘w star k' →
-    Ξ ⊩ t ≈ t' : L
-| lz_star_ne Ξ L t t' k s' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_star_ne Ξ L t t' k s' :
     unit_on = true →
     t ↘w star k →
     t' ↘w s' →
     whne s' →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_star Ξ L t t' s k' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_star Ξ L t t' s k' :
     unit_on = true →
     t ↘w s →
     whne s →
     t' ↘w star k' →
-    Ξ ⊩ t ≈ t' : L
-| lz_zero Ξ L t t' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_zero Ξ L t t' :
     t ↘w zero →
     t' ↘w zero →
-    Ξ ⊩ t ≈ t' : L
-| lz_succ Ξ L t t' m m' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_succ Ξ L t t' m m' :
     t ↘w succ m →
     t' ↘w succ m' →
-    Ξ ⊩ m ≈ m' : LT Nat →
-    Ξ ⊩ t ≈ t' : L
-| lz_sort Ξ L t t' k :
+    Ξ ⊢tm m ≅ m' : LT Nat →
+    Ξ ⊢tm t ≅ t' : L
+| tm_sort Ξ L t t' k :
     t ↘w Sort k →
     t' ↘w Sort k →
-    Ξ ⊩ t ≈ t' : L
-| lz_unit_ty Ξ L t t' k :
+    Ξ ⊢tm t ≅ t' : L
+| tm_unit_ty Ξ L t t' k :
     unit_on = true →
     t ↘w Unit k →
     t' ↘w Unit k →
-    Ξ ⊩ t ≈ t' : L
-| lz_nat Ξ L t t' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_nat Ξ L t t' :
     t ↘w Nat →
     t' ↘w Nat →
-    Ξ ⊩ t ≈ t' : L
-| lz_pi_ty Ξ L t t' i j A B A' B' :
+    Ξ ⊢tm t ≅ t' : L
+| tm_pi_ty Ξ L t t' i j A B A' B' :
     t ↘w Pi i j A B →
     t' ↘w Pi i j A' B' →
-    Ξ ⊩ A ≈ A' : LT (Sort i) →
-    ((i , LT A) :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
-    Ξ ⊩ t ≈ t' : L
-| lz_sigma_ty Ξ L t t' i j A B A' B' :
+    Ξ ⊢tm A ≅ A' : LT (Sort i) →
+    ((i , LT A) :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_sigma_ty Ξ L t t' i j A B A' B' :
     t ↘w Sigma i j A B →
     t' ↘w Sigma i j A' B' →
-    Ξ ⊩ A ≈ A' : LT (Sort i) →
-    ((i , LT A) :: Ξ) ⊩ B ≈ B' : LT (Sort j) →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_pi Ξ L t t' s s' F i j A B :
+    Ξ ⊢tm A ≅ A' : LT (Sort i) →
+    ((i , LT A) :: Ξ) ⊢tm B ≅ B' : LT (Sort j) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_pi Ξ L t t' s s' F i j A B :
     t ↘w s →
     t' ↘w s' →
     whne s →
     whne s' →
     force L F →
     F ↘w Pi i j A B →
-    ((i , LT A) :: Ξ) ⊩ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
-      ≈ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LT B →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_sigma Ξ L t t' s s' F i j A B :
+    ((i , LT A) :: Ξ) ⊢tm app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s) (var 0)
+      ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) : LT B →
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_sigma Ξ L t t' s s' F i j A B :
     t ↘w s →
     t' ↘w s' →
     whne s →
     whne s' →
     force L F →
     F ↘w Sigma i j A B →
-    Ξ ⊩ pi1 i j A B s ≈ pi1 i j A B s' : LT A →
-    Ξ ⊩ pi2 i j A B s ≈ pi2 i j A B s' : LT (B <[ (pi1 i j A B s) .. ]) →
-    Ξ ⊩ t ≈ t' : L
-| lz_ne_unit Ξ L t t' s s' F k :
+    Ξ ⊢tm pi1 i j A B s ≅ pi1 i j A B s' : LT A →
+    Ξ ⊢tm pi2 i j A B s ≅ pi2 i j A B s' : LT (B <[ (pi1 i j A B s) .. ]) →
+    Ξ ⊢tm t ≅ t' : L
+| tm_ne_unit Ξ L t t' s s' F k :
     unit_on = true →
     t ↘w s →
     t' ↘w s' →
@@ -369,8 +369,8 @@ Inductive lz : lctx → term → term → ltype → Prop :=
     whne s' →
     force L F →
     F ↘w Unit k →
-    Ξ ⊩ t ≈ t' : L
-| lz_whne Ξ L t t' s s' F C U :
+    Ξ ⊢tm t ≅ t' : L
+| tm_whne Ξ L t t' s s' F C U :
     t ↘w s →
     t' ↘w s' →
     whne s →
@@ -378,37 +378,37 @@ Inductive lz : lctx → term → term → ltype → Prop :=
     force L F →
     F ↘w C →
     pos_or_whne C →
-    Ξ ⊩ s ≈ne s' : U →
-    Ξ ⊩ t ≈ t' : L
+    Ξ ⊢tm s ≅ne s' : U →
+    Ξ ⊢tm t ≅ t' : L
 
-with lz_ne : lctx → term → term → ltype → Prop :=
-| lz_var Ξ x l L :
+with tm_ne : lctx → term → term → ltype → Prop :=
+| tm_var Ξ x l L :
     lvar Ξ x l L →
-    Ξ ⊩ var x ≈ne var x : L
-| lz_app Ξ i j A B i' j' A' B' m m' q q' U :
-    Ξ ⊩ m ≈ne m' : U →
-    Ξ ⊩ q ≈ q' : LPi1 U →
-    Ξ ⊩ app i j A B m q ≈ne app i' j' A' B' m' q' : LPi2 U q
-| lz_pi1 Ξ i j A B i' j' A' B' m m' U :
-    Ξ ⊩ m ≈ne m' : U →
-    Ξ ⊩ pi1 i j A B m ≈ne pi1 i' j' A' B' m' : LSig1 U
-| lz_pi2 Ξ i j A B i' j' A' B' m m' U :
-    Ξ ⊩ m ≈ne m' : U →
-    Ξ ⊩ pi2 i j A B m ≈ne pi2 i' j' A' B' m' : LSig2 U (pi1 i j A B m)
-| lz_rec Ξ l P P' m m' a a' b b' U :
-    Ξ ⊩ m ≈ne m' : U →
-    ((lzero , LT Nat) :: Ξ) ⊩ P ≈ P' : LT (Sort l) →
-    Ξ ⊩ a ≈ a' : LT (P <[ zero .. ]) →
-    ((l , LT P) :: (lzero , LT Nat) :: Ξ) ⊩ b ≈ b' : LT (P <[ psucc ]) →
-    Ξ ⊩ rec l P m a b ≈ne rec l P' m' a' b' : LT (P <[ m .. ])
+    Ξ ⊢tm var x ≅ne var x : L
+| tm_app Ξ i j A B i' j' A' B' m m' q q' U :
+    Ξ ⊢tm m ≅ne m' : U →
+    Ξ ⊢tm q ≅ q' : LPi1 U →
+    Ξ ⊢tm app i j A B m q ≅ne app i' j' A' B' m' q' : LPi2 U q
+| tm_pi1 Ξ i j A B i' j' A' B' m m' U :
+    Ξ ⊢tm m ≅ne m' : U →
+    Ξ ⊢tm pi1 i j A B m ≅ne pi1 i' j' A' B' m' : LSig1 U
+| tm_pi2 Ξ i j A B i' j' A' B' m m' U :
+    Ξ ⊢tm m ≅ne m' : U →
+    Ξ ⊢tm pi2 i j A B m ≅ne pi2 i' j' A' B' m' : LSig2 U (pi1 i j A B m)
+| tm_rec Ξ l P P' m m' a a' b b' U :
+    Ξ ⊢tm m ≅ne m' : U →
+    ((lzero , LT Nat) :: Ξ) ⊢tm P ≅ P' : LT (Sort l) →
+    Ξ ⊢tm a ≅ a' : LT (P <[ zero .. ]) →
+    ((l , LT P) :: (lzero , LT Nat) :: Ξ) ⊢tm b ≅ b' : LT (P <[ psucc ]) →
+    Ξ ⊢tm rec l P m a b ≅ne rec l P' m' a' b' : LT (P <[ m .. ])
 
-where "Ξ ⊩ t ≈ u : L" := (lz Ξ t u L)
-and "Ξ ⊩ t ≈ne u : L" := (lz_ne Ξ t u L).
+where "Ξ ⊢tm t ≅ u : L" := (tm Ξ t u L)
+and "Ξ ⊢tm t ≅ne u : L" := (tm_ne Ξ t u L).
 
-Scheme lz_mut := Induction for lz Sort Prop
-with lz_ne_mut := Induction for lz_ne Sort Prop.
+Scheme tm_mut := Induction for tm Sort Prop
+with tm_ne_mut := Induction for tm_ne Sort Prop.
 
-Combined Scheme lz_mutind from lz_mut, lz_ne_mut.
+Combined Scheme tm_mutind from tm_mut, tm_ne_mut.
 
 (** ** Contexts of lazy types and contexts
 
@@ -528,49 +528,49 @@ Qed.
 
 (** The induction hypotheses for the bodies of abstractions and the components of pairs,
   in the context and at the lazy types of the rules *)
-Ltac lz_lam_ih ih :=
+Ltac tm_lam_ih ih :=
   eapply ih ; [ econstructor ; [ eassumption | eapply force_pi1 ; eassumption
     | apply conv_refl ; assumption ]
   | eapply force_pi2_var ; eassumption | assumption .. ].
 
-Ltac lz_pair_ih ih1 ih2 :=
+Ltac tm_pair_ih ih1 ih2 :=
   split ; intros ;
   [ eapply ih1 ; [ eassumption | eapply force_sig1 ; eassumption | assumption .. ]
   | eapply ih2 ; [ eassumption | eapply force_sig2 ; eassumption | assumption .. ] ].
 
-Lemma lz_sound_gen :
-  (∀ Ξ t t' L, Ξ ⊩ t ≈ t' : L → ∀ Γ l T, lrel Ξ Γ → force L T →
+Lemma tm_sound_gen :
+  (∀ Ξ t t' L, Ξ ⊢tm t ≅ t' : L → ∀ Γ l T, lrel Ξ Γ → force L T →
     Γ ⊢< l > t : T → Γ ⊢< l > t' : T → Γ ⊢< l > t ≡ t' : T) ∧
-  (∀ Ξ S S' L, Ξ ⊩ S ≈ne S' : L → ∀ Γ l T l' T', lrel Ξ Γ →
+  (∀ Ξ S S' L, Ξ ⊢tm S ≅ne S' : L → ∀ Γ l T l' T', lrel Ξ Γ →
     Γ ⊢< l > S : T → Γ ⊢< l' > S' : T' →
     ∃ U, force L U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l ∧ Γ ⊢< l > S ≡ S' : T).
 Proof.
-  apply lz_mutind.
+  apply tm_mutind.
   all: try solve [ sound_leaf ].
   - (* abstractions *)
     intros Ξ L t t' i j A B m i' j' A' B' m' hw hw' h ih Γ l T hr hL ht ht'.
     eapply sound_lam. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor.
-    intros A0 B0 hT hA0 hm hm'. lz_lam_ih ih.
+    intros A0 B0 hT hA0 hm hm'. tm_lam_ih ih.
   - (* abstraction and whne *)
     intros Ξ L t t' i j A B m s' hw hw' hs' h ih Γ l T hr hL ht ht'.
     eapply sound_lam. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor. 1: assumption.
-    intros A0 B0 hT hA0 hm hm'. lz_lam_ih ih.
+    intros A0 B0 hT hA0 hm hm'. tm_lam_ih ih.
   - (* whne and abstraction *)
     intros Ξ L t t' s i' j' A' B' m' hw hs hw' h ih Γ l T hr hL ht ht'.
     eapply sound_lam. 1-4: eassumption. 1: (right ; reflexivity). 1,2: constructor. 1: assumption.
-    intros A0 B0 hT hA0 hm hm'. lz_lam_ih ih.
+    intros A0 B0 hT hA0 hm hm'. tm_lam_ih ih.
   - (* pairs *)
     intros Ξ L t t' i j A B m1 m2 i' j' A' B' m1' m2' hw hw' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     eapply sound_pair. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor.
-    intros A0 B0 hT hA0. lz_pair_ih ih1 ih2.
+    intros A0 B0 hT hA0. tm_pair_ih ih1 ih2.
   - (* pair and whne *)
     intros Ξ L t t' i j A B m1 m2 s' hw hw' hs' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     eapply sound_pair. 1-4: eassumption. 1: (left ; reflexivity). 1,2: constructor. 1: assumption.
-    intros A0 B0 hT hA0. lz_pair_ih ih1 ih2.
+    intros A0 B0 hT hA0. tm_pair_ih ih1 ih2.
   - (* whne and pair *)
     intros Ξ L t t' s i' j' A' B' m1' m2' hw hs hw' h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     eapply sound_pair. 1-4: eassumption. 1: (right ; reflexivity). 1,2: constructor. 1: assumption.
-    intros A0 B0 hT hA0. lz_pair_ih ih1 ih2.
+    intros A0 B0 hT hA0. tm_pair_ih ih1 ih2.
   - (* successor *)
     intros Ξ L t t' m m' hw hw' h ih Γ l T hr hL ht ht'.
     eapply sound_succ. 1-4: eassumption.
@@ -690,13 +690,13 @@ Proof.
 Qed.
 
 (** Soundness of the term-first checker (Section 8) *)
-Theorem lz_sound Γ l t t' T :
+Theorem tm_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
-  lctx_of Γ ⊩ t ≈ t' : LT T →
+  lctx_of Γ ⊢tm t ≅ t' : LT T →
   Γ ⊢< l > t ≡ t' : T.
 Proof.
-  intros ht ht' h. eapply (proj1 lz_sound_gen). 1: exact h. 2: constructor. 2,3: assumption.
+  intros ht ht' h. eapply (proj1 tm_sound_gen). 1: exact h. 2: constructor. 2,3: assumption.
   apply lrel_of. eapply validity_ty_ctx. eassumption.
 Qed.
 
@@ -784,13 +784,13 @@ Qed.
 Definition rfn_whn := ∀ Γ l t T, rfn Γ l t T → whn t.
 
 (** Statement (P) of the proof, for the term-first checker. *)
-Definition lz_compl u := ∀ Ξ Γ l L T t t',
+Definition tm_compl u := ∀ Ξ Γ l L T t t',
   lrel Ξ Γ →
   force L T →
   Γ ⊢nf< l > u : T →
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢< l > t' ≡ u : T →
-  Ξ ⊩ t ≈ t' : L.
+  Ξ ⊢tm t ≅ t' : L.
 
 Section Completeness.
 
@@ -798,11 +798,11 @@ Context (HW : rfn_whn).
 
 (** Statement (Q) of the proof, for the term-first checker, assuming (P) for smaller
   terms. *)
-Lemma lz_complete_ne :
+Lemma tm_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
-  (∀ u, size u < size n → lz_compl u) →
+  (∀ u, size u < size n → tm_compl u) →
   ∀ Ξ m m', lrel Ξ Γ → Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n →
-  ∃ LU U, Ξ ⊩ m ≈ne m' : LU ∧ force LU U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l.
+  ∃ LU U, Ξ ⊢tm m ≅ne m' : LU ∧ force LU U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l.
 Proof.
   induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
     | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
@@ -812,7 +812,7 @@ Proof.
     inversion hmn. inversion hmn'. subst.
     destruct (lrel_var_complete _ _ _ _ _ hr hx) as (L & A1 & hlv & hL & hA1).
     exists L, A1. split. 2: split. 2,3: assumption.
-    eapply lz_var. eassumption.
+    eapply tm_var. eassumption.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
     inversion hmn' as [| ? ? Am' Bm' m1' q' ? ? ? ? cAm' cBm' cm1' cq' | | | ]. subst.
@@ -823,7 +823,7 @@ Proof.
     assert (hq'v : Γ ⊢< i > q' ≡ v1 : A).
     { eapply conv_conv. 1: exact cq'. eapply conv_trans. 1: exact cAm'. apply conv_sym. exact hAA. }
     exists (LPi2 LU q), (B <[ q .. ]). split. 2: split.
-    + eapply lz_app. 1: exact hn.
+    + eapply tm_app. 1: exact hn.
       eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_pi1 ; eassumption).
       1: (eapply nf_conv ; [ exact hv1 | apply conv_sym ; exact hAA ]).
       1: exact hqv. exact hq'v.
@@ -835,7 +835,7 @@ Proof.
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & U & hn & hLU & hU).
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
     exists (LSig1 LU), A. split. 2: split.
-    + eapply lz_pi1. exact hn.
+    + eapply tm_pi1. exact hn.
     + eapply force_sig1. all: eassumption.
     + exact hAA.
   - (* second projection *)
@@ -845,7 +845,7 @@ Proof.
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
     pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) cm1) as hm1.
     exists (LSig2 LU (pi1 i j Am Bm m1)), (B <[ (pi1 i j Am Bm m1) .. ]). split. 2: split.
-    + eapply lz_pi2. exact hn.
+    + eapply tm_pi2. exact hn.
     + eapply force_sig2. all: eassumption.
     + eapply conv_subst1. 1: exact hBB. eapply conv_conv.
       * apply pi1_conv. 1,2: assumption.
@@ -863,7 +863,7 @@ Proof.
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
     exists (LT (Pm <[ m1 .. ])), (Pm <[ m1 .. ]). split. 2: split.
-    + eapply lz_rec. 1: exact hn.
+    + eapply tm_rec. 1: exact hn.
       * eapply (hsz P0 ltac:(cbn ; lia)). 1: exact hrN. 1: constructor. 1: exact hP0.
         1: exact cPm. exact cPm'.
       * eapply (hsz v1 ltac:(cbn ; lia)). 1: exact hr. 1: constructor.
@@ -890,7 +890,7 @@ Proof.
 Qed.
 
 (** Statement (P) of the proof, by induction on the size of [u]. *)
-Lemma lz_complete_gen u : lz_compl u.
+Lemma tm_complete_gen u : tm_compl u.
 Proof.
   induction u as [u ih] using (well_founded_ind (well_founded_ltof _ size)).
   unfold ltof in ih.
@@ -901,13 +901,13 @@ Proof.
     | i j A0 B0 v0 ? hA0 hB0 hv0 el hT | i j A0 B0 a b ? hA0 hB0 ha hb el hT | ? T0 ? hn hT0 hT ].
   all: subst.
   - (* universe *)
-    apply lz_sort with (k := k).
+    apply tm_sort with (k := k).
     + eapply whnf_sort. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_sort. eapply conv_conv. 1: exact ht'. exact hT.
   - (* Π *)
     destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
     destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply lz_pi_ty. 1: exact htw. 1: exact htw'.
+    eapply tm_pi_ty. 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
       * econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
@@ -918,7 +918,7 @@ Proof.
   - (* Σ *)
     destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
     destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply lz_sigma_ty. 1: exact htw. 1: exact htw'.
+    eapply tm_sigma_ty. 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
       * econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
@@ -927,12 +927,12 @@ Proof.
       * exact hBB.
       * eapply conv_conv_ext. 1: exact hBB'. eapply conv_trans. 1: exact hAA'. apply conv_sym. exact hAA.
   - (* unit type *)
-    apply lz_unit_ty with (k := k).
+    apply tm_unit_ty with (k := k).
     + eapply unit_on_unit. eapply nf_typing. exact hu.
     + eapply whnf_unit. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_unit. eapply conv_conv. 1: exact ht'. exact hT.
   - (* natural numbers *)
-    apply lz_nat.
+    apply tm_nat.
     + eapply whnf_nat. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_nat. eapply conv_conv. 1: exact ht'. exact hT.
   - (* unit *)
@@ -944,19 +944,19 @@ Proof.
     pose proof (red_w_typing _ _ _ _ _ (validity_conv_left _ _ _ _ _ ht') hw') as hw'T.
     destruct (whnf_unit_cases _ _ _ _ _ hwT hT (proj2 hw)) as [(k1 & ->) | hs].
     all: destruct (whnf_unit_cases _ _ _ _ _ hw'T hT (proj2 hw')) as [(k1' & ->) | hs'].
-    + eapply lz_star. 1: exact hon. 1: exact hw. exact hw'.
-    + eapply lz_star_ne. 1: exact hon. 1: exact hw. 1: exact hw'. exact hs'.
-    + eapply lz_ne_star. 1: exact hon. 1: exact hw. 1: exact hs. exact hw'.
-    + eapply lz_ne_unit. 1: exact hon. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'.
+    + eapply tm_star. 1: exact hon. 1: exact hw. exact hw'.
+    + eapply tm_star_ne. 1: exact hon. 1: exact hw. 1: exact hw'. exact hs'.
+    + eapply tm_ne_star. 1: exact hon. 1: exact hw. 1: exact hs. exact hw'.
+    + eapply tm_ne_unit. 1: exact hon. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'.
       1: exact hL. exact hTw.
   - (* zero *)
-    apply lz_zero.
+    apply tm_zero.
     + eapply zero_whnf. eapply conv_conv. 1: exact ht. exact hT.
     + eapply zero_whnf. eapply conv_conv. 1: exact ht'. exact hT.
   - (* successor *)
     destruct (succ_whnf Γ t v0) as (s & hts & hs). 1: (eapply conv_conv ; [ exact ht | exact hT ]).
     destruct (succ_whnf Γ t' v0) as (s' & hts' & hs'). 1: (eapply conv_conv ; [ exact ht' | exact hT ]).
-    eapply lz_succ. 1: exact hts. 1: exact hts'.
+    eapply tm_succ. 1: exact hts. 1: exact hts'.
     eapply (ih v0 ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hv0. 1: exact hs. exact hs'.
   - (* λ *)
     destruct (whnf_pi Γ (lmax i j) T i j A0 B0 hT) as (A & B & hTw & hAA & hBB).
@@ -995,17 +995,17 @@ Proof.
     { econstructor. 1: exact hr. 1: exact hL1. apply conv_refl. eapply validity_conv_left. exact hAA. }
     destruct (hcase t ht) as [(A1 & B1 & m & hw & hm & hA1 & hB1) | (s & hw & hs & hsP & hm)].
     all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm' & hA1' & hB1') | (s' & hw' & hs' & hs'P & hm')].
-    + eapply lz_lam. 1: exact hw. 1: exact hw'.
+    + eapply tm_lam. 1: exact hw. 1: exact hw'.
       eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm. exact hm'.
-    + eapply lz_lam_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
+    + eapply tm_lam_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
       eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 1: exact hm.
       eapply conv_trans. 2: exact hm'. apply conv_sym.
       apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hs'P.
-    + eapply lz_ne_lam. 1: exact hw. 1: exact hs. 1: exact hw'.
+    + eapply tm_ne_lam. 1: exact hw. 1: exact hs. 1: exact hw'.
       eapply (ih v0 ltac:(cbn ; lia)). 1: exact hrx. 1: exact hL2. 1: exact hv. 2: exact hm'.
       eapply conv_trans. 2: exact hm. apply conv_sym.
       apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hsP.
-    + eapply lz_ne_pi. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
+    + eapply tm_ne_pi. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
       eapply (ih v0 ltac:(cbn ; lia)). 2: constructor. 2: exact hv. 2: exact hm. 2: exact hm'.
       econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
   - (* pair *)
@@ -1073,7 +1073,7 @@ Proof.
     (* the second components, at the type given by [t] and other annotations *)
     assert (hsnd : ∀ A1 B1 x y, Γ ⊢< lsucc i > A ≡ A1 : Sort i → Γ ,, (i , A) ⊢< lsucc j > B ≡ B1 : Sort j →
       Γ ⊢< j > x ≡ b : B <[ (pi1 i j A B t) .. ] → Γ ⊢< j > y ≡ b : B <[ (pi1 i j A B t) .. ] →
-      Ξ ⊩ x ≈ y : LSig2 L (pi1 i j A1 B1 t)).
+      Ξ ⊢tm x ≅ y : LSig2 L (pi1 i j A1 B1 t)).
     { intros A1 B1 x y hA1 hB1 hx hy. pose proof (hB3 t A1 B1 hA1 hB1 htS) as e.
       eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: (eapply force_sig2 ; eassumption).
       - eapply nf_conv. 1: exact (hv2 t htS). exact e.
@@ -1082,18 +1082,18 @@ Proof.
     destruct (hcase t ht) as [(A1 & B1 & m1 & m2 & hw & hm1 & hm2 & hA1 & hB1) | (s & hw & hs & hsp)].
     all: destruct (hcase t' ht')
       as [(A1' & B1' & m1' & m2' & hw' & hm1' & hm2' & hA1' & hB1') | (s' & hw' & hs' & hs'p)].
-    + eapply lz_pair. 1: exact hw. 1: exact hw'.
+    + eapply tm_pair. 1: exact hw. 1: exact hw'.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hm1. exact hm1'.
       * apply hsnd. 1,2: assumption. 1: exact (hm2 t htS). exact (hm2' t htS).
     + destruct (hann s' A1 B1 hA1 hB1 hs'p) as (hn1 & hn2).
-      eapply lz_pair_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
+      eapply tm_pair_ne. 1: exact hw. 1: exact hw'. 1: exact hs'.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hm1. exact hn1.
       * apply hsnd. 1,2: assumption. 1: exact (hm2 t htS). exact (hn2 t htS).
     + destruct (hann s A1' B1' hA1' hB1' hsp) as (hn1 & hn2).
-      eapply lz_ne_pair. 1: exact hw. 1: exact hs. 1: exact hw'.
+      eapply tm_ne_pair. 1: exact hw. 1: exact hs. 1: exact hw'.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: exact hL1. 1: exact hv1. 1: exact hn1. exact hm1'.
       * apply hsnd. 1,2: assumption. 1: exact (hn2 t htS). exact (hm2' t htS).
-    + eapply lz_ne_sigma. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
+    + eapply tm_ne_sigma. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
       * eapply (ih a ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hv1.
         1: (apply hp1 ; exact hsp). apply hp1. exact hs'p.
       * eapply (ih b ltac:(cbn ; lia)). 1: exact hr. 1: constructor.
@@ -1104,20 +1104,20 @@ Proof.
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
     pose proof (proj1 (whne_cmp_whne _ _ _ hsn)) as hs.
     pose proof (proj1 (whne_cmp_whne _ _ _ hs'n)) as hs'.
-    destruct (lz_complete_ne _ _ _ _ hn ih Ξ s s' hr hsn hs'n) as (LU & U & hlz & _).
-    eapply lz_whne. 1: exact hts. 1: exact hts'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTC.
+    destruct (tm_complete_ne _ _ _ _ hn ih Ξ s s' hr hsn hs'n) as (LU & U & hlz & _).
+    eapply tm_whne. 1: exact hts. 1: exact hts'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTC.
     1: exact hC. exact hlz.
 Qed.
 
 (** Theorem 8.10: completeness of the term-first checker, assuming that every
   reduction-free normalisable term is weak head normalising. *)
-Theorem lz_complete Γ l t t' T :
+Theorem tm_complete Γ l t t' T :
   rfn Γ l t T →
   Γ ⊢< l > t ≡ t' : T →
-  lctx_of Γ ⊩ t ≈ t' : LT T.
+  lctx_of Γ ⊢tm t ≅ t' : LT T.
 Proof.
   intros (u & hu & htu) h.
-  eapply (lz_complete_gen u). 2: constructor. 2: exact hu. 2: exact htu.
+  eapply (tm_complete_gen u). 2: constructor. 2: exact hu. 2: exact htu.
   - apply lrel_of. eapply validity_conv_ctx. exact h.
   - eapply conv_trans. 1: (apply conv_sym ; exact h). exact htu.
 Qed.
@@ -1126,13 +1126,13 @@ End Completeness.
 
 (** Without unit types, the term-first checker is complete on reduction-free normalisable
   terms (Corollary 8.11), by Theorem 8.9. *)
-Corollary lz_complete_no_unit Γ l t t' T :
+Corollary tm_complete_no_unit Γ l t t' T :
   unit_on = false →
   rfn Γ l t T →
   Γ ⊢< l > t ≡ t' : T →
-  lctx_of Γ ⊩ t ≈ t' : LT T.
+  lctx_of Γ ⊢tm t ≅ t' : LT T.
 Proof.
-  intros hoff. apply lz_complete.
+  intros hoff. apply tm_complete.
   intros Γ' l' u U hu. eapply whn_no_unit. all: eassumption.
 Qed.
 

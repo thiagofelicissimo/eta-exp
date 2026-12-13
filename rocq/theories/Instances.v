@@ -80,10 +80,10 @@ Module NatAssumptions.
   Print Assumptions decide_conversion.
   Print Assumptions whnf_injectivity.
   Print Assumptions Lift_eta.
-  Print Assumptions tf_sound.
-  Print Assumptions tf_complete.
-  Print Assumptions lz_sound.
-  Print Assumptions lz_complete.
+  Print Assumptions ty_sound.
+  Print Assumptions ty_complete.
+  Print Assumptions tm_sound.
+  Print Assumptions tm_complete.
   Print Assumptions ut_sound.
 End NatAssumptions.
 
@@ -99,7 +99,7 @@ End TypeInTypeAssumptions.
 Module NatNoUnitAssumptions.
   Import DTTNatNoUnit.
   Print Assumptions whn_no_unit.
-  Print Assumptions lz_complete_no_unit.
-  Print Assumptions ut_of_lz.
+  Print Assumptions tm_complete_no_unit.
+  Print Assumptions ut_of_tm.
   Print Assumptions ut_complete.
 End NatNoUnitAssumptions.

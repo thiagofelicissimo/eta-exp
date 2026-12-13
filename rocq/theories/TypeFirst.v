@@ -21,112 +21,112 @@ Set Default Goal Selector "!".
 
 (** ** The checker (Figure 4)
 
-  [Γ ⊢ t ≈ t' : T] means that the checker accepts [t] and [t'] at type [T], and
-  [Γ ⊢ S ≈ne S' : U] that it accepts the whnes [S] and [S'], synthesising the type [U]
+  [Γ ⊢ty t ≅ t' : T] means that the checker accepts [t] and [t'] at type [T], and
+  [Γ ⊢ty S ≅ne S' : U] that it accepts the whnes [S] and [S'], synthesising the type [U]
   from [S]. As in the paper, each rule computes the whnf of the type, and the rules
   for whnes compute the whnf of the synthesised type of their principal argument. In
   the rule for dependent function types, the fresh variable is [var 0], and the terms
   are weakened. *)
 
-Reserved Notation "Γ ⊢ t ≈ u : A" (at level 50, t, u, A at next level).
-Reserved Notation "Γ ⊢ t ≈ne u : A" (at level 50, t, u, A at next level).
+Reserved Notation "Γ ⊢ty t ≅ u : A" (at level 50, t, u, A at next level).
+Reserved Notation "Γ ⊢ty t ≅ne u : A" (at level 50, t, u, A at next level).
 
-Inductive tf : ctx → term → term → term → Prop :=
-| tf_pi Γ T i j A B t t' :
+Inductive ty : ctx → term → term → term → Prop :=
+| ty_pi Γ T i j A B t t' :
     T ↘w Pi i j A B →
-    Γ ,, (i , A) ⊢ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0)
-      ≈ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t') (var 0) : B →
-    Γ ⊢ t ≈ t' : T
-| tf_sigma Γ T i j A B t t' :
+    Γ ,, (i , A) ⊢ty app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t) (var 0)
+      ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ t') (var 0) : B →
+    Γ ⊢ty t ≅ t' : T
+| ty_sigma Γ T i j A B t t' :
     T ↘w Sigma i j A B →
-    Γ ⊢ pi1 i j A B t ≈ pi1 i j A B t' : A →
-    Γ ⊢ pi2 i j A B t ≈ pi2 i j A B t' : B <[ (pi1 i j A B t) .. ] →
-    Γ ⊢ t ≈ t' : T
-| tf_unit Γ T l t t' :
+    Γ ⊢ty pi1 i j A B t ≅ pi1 i j A B t' : A →
+    Γ ⊢ty pi2 i j A B t ≅ pi2 i j A B t' : B <[ (pi1 i j A B t) .. ] →
+    Γ ⊢ty t ≅ t' : T
+| ty_unit Γ T l t t' :
     unit_on = true →
     T ↘w Unit l →
-    Γ ⊢ t ≈ t' : T
-| tf_zero Γ T t t' :
+    Γ ⊢ty t ≅ t' : T
+| ty_zero Γ T t t' :
     T ↘w Nat →
     t ↘w zero →
     t' ↘w zero →
-    Γ ⊢ t ≈ t' : T
-| tf_succ Γ T t t' m m' :
+    Γ ⊢ty t ≅ t' : T
+| ty_succ Γ T t t' m m' :
     T ↘w Nat →
     t ↘w succ m →
     t' ↘w succ m' →
-    Γ ⊢ m ≈ m' : Nat →
-    Γ ⊢ t ≈ t' : T
-| tf_sort Γ T l t t' k :
+    Γ ⊢ty m ≅ m' : Nat →
+    Γ ⊢ty t ≅ t' : T
+| ty_sort Γ T l t t' k :
     T ↘w Sort l →
     t ↘w Sort k →
     t' ↘w Sort k →
-    Γ ⊢ t ≈ t' : T
-| tf_unit_ty Γ T l t t' k :
+    Γ ⊢ty t ≅ t' : T
+| ty_unit_ty Γ T l t t' k :
     unit_on = true →
     T ↘w Sort l →
     t ↘w Unit k →
     t' ↘w Unit k →
-    Γ ⊢ t ≈ t' : T
-| tf_nat Γ T l t t' :
+    Γ ⊢ty t ≅ t' : T
+| ty_nat Γ T l t t' :
     T ↘w Sort l →
     t ↘w Nat →
     t' ↘w Nat →
-    Γ ⊢ t ≈ t' : T
-| tf_pi_ty Γ T l t t' i j A B A' B' :
+    Γ ⊢ty t ≅ t' : T
+| ty_pi_ty Γ T l t t' i j A B A' B' :
     T ↘w Sort l →
     t ↘w Pi i j A B →
     t' ↘w Pi i j A' B' →
-    Γ ⊢ A ≈ A' : Sort i →
-    Γ ,, (i , A) ⊢ B ≈ B' : Sort j →
-    Γ ⊢ t ≈ t' : T
-| tf_sigma_ty Γ T l t t' i j A B A' B' :
+    Γ ⊢ty A ≅ A' : Sort i →
+    Γ ,, (i , A) ⊢ty B ≅ B' : Sort j →
+    Γ ⊢ty t ≅ t' : T
+| ty_sigma_ty Γ T l t t' i j A B A' B' :
     T ↘w Sort l →
     t ↘w Sigma i j A B →
     t' ↘w Sigma i j A' B' →
-    Γ ⊢ A ≈ A' : Sort i →
-    Γ ,, (i , A) ⊢ B ≈ B' : Sort j →
-    Γ ⊢ t ≈ t' : T
-| tf_whne Γ T C t t' s s' U :
+    Γ ⊢ty A ≅ A' : Sort i →
+    Γ ,, (i , A) ⊢ty B ≅ B' : Sort j →
+    Γ ⊢ty t ≅ t' : T
+| ty_whne Γ T C t t' s s' U :
     T ↘w C →
     pos_or_whne C →
     t ↘w s →
     t' ↘w s' →
-    Γ ⊢ s ≈ne s' : U →
-    Γ ⊢ t ≈ t' : T
+    Γ ⊢ty s ≅ne s' : U →
+    Γ ⊢ty t ≅ t' : T
 
-with tf_ne : ctx → term → term → term → Prop :=
-| tf_var Γ x l A :
+with ty_ne : ctx → term → term → term → Prop :=
+| ty_var Γ x l A :
     Γ ∋< l > x : A →
-    Γ ⊢ var x ≈ne var x : A
-| tf_app Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' q q' U :
-    Γ ⊢ m ≈ne m' : U →
+    Γ ⊢ty var x ≅ne var x : A
+| ty_app Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' q q' U :
+    Γ ⊢ty m ≅ne m' : U →
     U ↘w Pi i j A B →
-    Γ ⊢ q ≈ q' : A →
-    Γ ⊢ app i' j' A' B' m q ≈ne app i'' j'' A'' B'' m' q' : B <[ q .. ]
-| tf_pi1 Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' U :
-    Γ ⊢ m ≈ne m' : U →
+    Γ ⊢ty q ≅ q' : A →
+    Γ ⊢ty app i' j' A' B' m q ≅ne app i'' j'' A'' B'' m' q' : B <[ q .. ]
+| ty_pi1 Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' U :
+    Γ ⊢ty m ≅ne m' : U →
     U ↘w Sigma i j A B →
-    Γ ⊢ pi1 i' j' A' B' m ≈ne pi1 i'' j'' A'' B'' m' : A
-| tf_pi2 Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' U :
-    Γ ⊢ m ≈ne m' : U →
+    Γ ⊢ty pi1 i' j' A' B' m ≅ne pi1 i'' j'' A'' B'' m' : A
+| ty_pi2 Γ i j A B i' j' A' B' i'' j'' A'' B'' m m' U :
+    Γ ⊢ty m ≅ne m' : U →
     U ↘w Sigma i j A B →
-    Γ ⊢ pi2 i' j' A' B' m ≈ne pi2 i'' j'' A'' B'' m' : B <[ (pi1 i j A B m) .. ]
-| tf_rec Γ l P P' m m' a a' b b' U :
-    Γ ⊢ m ≈ne m' : U →
+    Γ ⊢ty pi2 i' j' A' B' m ≅ne pi2 i'' j'' A'' B'' m' : B <[ (pi1 i j A B m) .. ]
+| ty_rec Γ l P P' m m' a a' b b' U :
+    Γ ⊢ty m ≅ne m' : U →
     U ↘w Nat →
-    Γ ,, (lzero , Nat) ⊢ P ≈ P' : Sort l →
-    Γ ⊢ a ≈ a' : P <[ zero .. ] →
-    Γ ,, (lzero , Nat) ,, (l , P) ⊢ b ≈ b' : P <[ psucc ] →
-    Γ ⊢ rec l P m a b ≈ne rec l P' m' a' b' : P <[ m .. ]
+    Γ ,, (lzero , Nat) ⊢ty P ≅ P' : Sort l →
+    Γ ⊢ty a ≅ a' : P <[ zero .. ] →
+    Γ ,, (lzero , Nat) ,, (l , P) ⊢ty b ≅ b' : P <[ psucc ] →
+    Γ ⊢ty rec l P m a b ≅ne rec l P' m' a' b' : P <[ m .. ]
 
-where "Γ ⊢ t ≈ u : A" := (tf Γ t u A)
-and "Γ ⊢ t ≈ne u : A" := (tf_ne Γ t u A).
+where "Γ ⊢ty t ≅ u : A" := (ty Γ t u A)
+and "Γ ⊢ty t ≅ne u : A" := (ty_ne Γ t u A).
 
-Scheme tf_mut := Induction for tf Sort Prop
-with tf_ne_mut := Induction for tf_ne Sort Prop.
+Scheme ty_mut := Induction for ty Sort Prop
+with ty_ne_mut := Induction for ty_ne Sort Prop.
 
-Combined Scheme tf_mutind from tf_mut, tf_ne_mut.
+Combined Scheme ty_mutind from ty_mut, ty_ne_mut.
 
 Section TypeFirst.
 
@@ -639,13 +639,13 @@ Context `{HI : Injectivity}.
   On well-typed terms, the checker only accepts convertible terms, and the type that it
   synthesises for a whne is one of its types. *)
 
-Lemma tf_sound_gen :
-  (∀ Γ t t' T, Γ ⊢ t ≈ t' : T → ∀ l, Γ ⊢< l > t : T → Γ ⊢< l > t' : T →
+Lemma ty_sound_gen :
+  (∀ Γ t t' T, Γ ⊢ty t ≅ t' : T → ∀ l, Γ ⊢< l > t : T → Γ ⊢< l > t' : T →
     Γ ⊢< l > t ≡ t' : T) ∧
-  (∀ Γ S S' U, Γ ⊢ S ≈ne S' : U → ∀ l T0 l' T0', Γ ⊢< l > S : T0 → Γ ⊢< l' > S' : T0' →
+  (∀ Γ S S' U, Γ ⊢ty S ≅ne S' : U → ∀ l T0 l' T0', Γ ⊢< l > S : T0 → Γ ⊢< l' > S' : T0' →
     Γ ⊢< lsucc l > U ≡ T0 : Sort l ∧ Γ ⊢< l > S ≡ S' : T0).
 Proof.
-  apply tf_mutind.
+  apply ty_mutind.
   all: try solve [ sound_leaf ].
   - (* Π *)
     intros Γ T i j A B t t' hT h ih l ht ht'.
@@ -751,13 +751,13 @@ Proof.
 Qed.
 
 (** Soundness of the type-first checker (Section 8) *)
-Theorem tf_sound Γ l t t' T :
+Theorem ty_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
-  Γ ⊢ t ≈ t' : T →
+  Γ ⊢ty t ≅ t' : T →
   Γ ⊢< l > t ≡ t' : T.
 Proof.
-  intros ht ht' h. eapply (proj1 tf_sound_gen). all: eassumption.
+  intros ht ht' h. eapply (proj1 ty_sound_gen). all: eassumption.
 Qed.
 
 (** ** Completeness (Theorem 8.2)
@@ -767,18 +767,18 @@ Qed.
   proof of Theorem 8.2. *)
 
 (** Statement (P) of the proof *)
-Definition tf_compl u := ∀ Γ l T t t',
+Definition ty_compl u := ∀ Γ l T t t',
   Γ ⊢nf< l > u : T →
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢< l > t' ≡ u : T →
-  Γ ⊢ t ≈ t' : T.
+  Γ ⊢ty t ≅ t' : T.
 
 (** Statement (Q) of the proof, assuming (P) for smaller terms *)
-Lemma tf_complete_ne :
+Lemma ty_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
-  (∀ u, size u < size n → tf_compl u) →
+  (∀ u, size u < size n → ty_compl u) →
   ∀ m m', Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n →
-  ∃ U, Γ ⊢ m ≈ne m' : U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l.
+  ∃ U, Γ ⊢ty m ≅ne m' : U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l.
 Proof.
   induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
     | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
@@ -786,7 +786,7 @@ Proof.
   all: intros hsz m m' hmn hmn'.
   - (* variable *)
     inversion hmn. inversion hmn'. subst.
-    exists A. split. 1: (eapply tf_var ; eassumption).
+    exists A. split. 1: (eapply ty_var ; eassumption).
     apply conv_refl. eapply validity_ty_ty. econstructor. all: eassumption.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
@@ -798,7 +798,7 @@ Proof.
     assert (hq'v : Γ ⊢< i > q' ≡ v1 : A).
     { eapply conv_conv. 1: exact cq'. eapply conv_trans. 1: exact cAm'. apply conv_sym. exact hAA. }
     exists (B <[ q .. ]). split.
-    + eapply tf_app. 1: exact hn. 1: exact hUw.
+    + eapply ty_app. 1: exact hn. 1: exact hUw.
       eapply (hsz v1 ltac:(cbn ; lia)). 2,3: eassumption.
       eapply nf_conv. 1: exact hv1. apply conv_sym. exact hAA.
     + eapply conv_subst1. 1: exact hBB. exact hqv.
@@ -807,14 +807,14 @@ Proof.
     inversion hmn' as [| | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | | ]. subst.
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
-    exists A. split. 2: exact hAA. eapply tf_pi1. all: eassumption.
+    exists A. split. 2: exact hAA. eapply ty_pi1. all: eassumption.
   - (* second projection *)
     inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     inversion hmn' as [| | | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | ]. subst.
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
     destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
     pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) cm1) as hm1.
-    exists (B <[ (pi1 i j A B m1) .. ]). split. 1: (eapply tf_pi2 ; eassumption).
+    exists (B <[ (pi1 i j A B m1) .. ]). split. 1: (eapply ty_pi2 ; eassumption).
     eapply conv_subst1. 1: exact hBB. apply pi1_conv. 1,2: assumption.
     eapply conv_conv. 1: exact hm1. apply conv_sym. apply conv_sigma'. all: assumption.
   - (* recursor *)
@@ -827,7 +827,7 @@ Proof.
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
     exists (Pm <[ m1 .. ]). split.
-    + eapply tf_rec. 1: exact hn. 1: (eapply whnf_nat ; exact hU).
+    + eapply ty_rec. 1: exact hn. 1: (eapply whnf_nat ; exact hU).
       * eapply (hsz P0 ltac:(cbn ; lia)). all: eassumption.
       * eapply (hsz v1 ltac:(cbn ; lia)).
         -- eapply nf_conv. 1: exact hv1.
@@ -848,7 +848,7 @@ Proof.
 Qed.
 
 (** Statement (P) of the proof, by induction on the size of [u] *)
-Lemma tf_complete_gen u : tf_compl u.
+Lemma ty_complete_gen u : ty_compl u.
 Proof.
   induction u as [u ih] using (well_founded_ind (well_founded_ltof _ size)).
   unfold ltof in ih.
@@ -859,13 +859,13 @@ Proof.
     | i j A0 B0 v0 ? hA0 hB0 hv0 el hT | i j A0 B0 a b ? hA0 hB0 ha hb el hT | ? T0 ? hn hT0 hT ].
   all: subst.
   - (* universe *)
-    eapply tf_sort with (k := k). 1: (eapply whnf_sort ; exact hT).
+    eapply ty_sort with (k := k). 1: (eapply whnf_sort ; exact hT).
     + eapply whnf_sort. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_sort. eapply conv_conv. 1: exact ht'. exact hT.
   - (* Π *)
     destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
     destruct (whnf_pi _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply tf_pi_ty. 1: (eapply whnf_sort ; exact hT). 1: exact htw. 1: exact htw'.
+    eapply ty_pi_ty. 1: (eapply whnf_sort ; exact hT). 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
       * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
@@ -874,39 +874,39 @@ Proof.
   - (* Σ *)
     destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht hT)) as (A & B & htw & hAA & hBB).
     destruct (whnf_sigma _ _ _ _ _ _ _ (conv_conv _ _ _ _ _ _ ht' hT)) as (A' & B' & htw' & hAA' & hBB').
-    eapply tf_sigma_ty. 1: (eapply whnf_sort ; exact hT). 1: exact htw. 1: exact htw'.
+    eapply ty_sigma_ty. 1: (eapply whnf_sort ; exact hT). 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
       * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
       * exact hBB.
       * eapply conv_conv_ext. 1: exact hBB'. eapply conv_trans. 1: exact hAA'. apply conv_sym. exact hAA.
   - (* unit type *)
-    eapply tf_unit_ty with (k := k).
+    eapply ty_unit_ty with (k := k).
     + eapply unit_on_unit. eapply nf_typing. exact hu.
     + eapply whnf_sort. exact hT.
     + eapply whnf_unit. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_unit. eapply conv_conv. 1: exact ht'. exact hT.
   - (* natural numbers *)
-    eapply tf_nat. 1: (eapply whnf_sort ; exact hT).
+    eapply ty_nat. 1: (eapply whnf_sort ; exact hT).
     + eapply whnf_nat. eapply conv_conv. 1: exact ht. exact hT.
     + eapply whnf_nat. eapply conv_conv. 1: exact ht'. exact hT.
   - (* unit *)
-    eapply tf_unit. 2: (eapply whnf_unit ; exact hT).
+    eapply ty_unit. 2: (eapply whnf_unit ; exact hT).
     eapply unit_on_unit. eapply validity_conv_right. exact hT.
   - (* zero *)
-    eapply tf_zero. 1: (eapply whnf_nat ; exact hT).
+    eapply ty_zero. 1: (eapply whnf_nat ; exact hT).
     + eapply zero_whnf. eapply conv_conv. 1: exact ht. exact hT.
     + eapply zero_whnf. eapply conv_conv. 1: exact ht'. exact hT.
   - (* successor *)
     destruct (succ_whnf Γ t v0) as (s & hts & hs). 1: (eapply conv_conv ; [ exact ht | exact hT ]).
     destruct (succ_whnf Γ t' v0) as (s' & hts' & hs'). 1: (eapply conv_conv ; [ exact ht' | exact hT ]).
-    eapply tf_succ. 1: (eapply whnf_nat ; exact hT). 1: exact hts. 1: exact hts'.
+    eapply ty_succ. 1: (eapply whnf_nat ; exact hT). 1: exact hts. 1: exact hts'.
     eapply (ih v0 ltac:(cbn ; lia)). all: eassumption.
   - (* λ *)
     destruct (whnf_pi Γ (lmax i j) T i j A0 B0 hT) as (A & B & hTw & hAA & hBB).
     assert (hTP : Γ ⊢< lsucc (lmax i j) > T ≡ Pi i j A B : Sort (lmax i j)).
     { eapply red_w_nf_conv. 2: exact hTw. eapply validity_conv_left. exact hT. }
-    eapply tf_pi. 1: exact hTw.
+    eapply ty_pi. 1: exact hTw.
     eapply (ih v0 ltac:(cbn ; lia)).
     + eapply nf_conv. 2: (apply conv_sym ; exact hBB).
       eapply nf_conv_ctx. 1: exact hv0. apply ctx_conv_ext. apply conv_sym. exact hAA.
@@ -918,7 +918,7 @@ Proof.
     { eapply red_w_nf_conv. 2: exact hTw. eapply validity_conv_left. exact hT. }
     assert (htS : Γ ⊢< lmax i j > t ≡ pair i j A0 B0 a b : Sigma i j A B) by (eapply conv_conv ; eassumption).
     assert (ht'S : Γ ⊢< lmax i j > t' ≡ pair i j A0 B0 a b : Sigma i j A B) by (eapply conv_conv ; eassumption).
-    eapply tf_sigma. 1: exact hTw.
+    eapply ty_sigma. 1: exact hTw.
     + eapply (ih a ltac:(cbn ; lia)).
       * eapply nf_conv. 1: exact ha. apply conv_sym. exact hAA.
       * eapply pi1_conv_pair. exact htS.
@@ -932,19 +932,19 @@ Proof.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn).
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
-    destruct (tf_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf & _).
-    eapply tf_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'. exact htf.
+    destruct (ty_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf & _).
+    eapply ty_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'. exact htf.
 Qed.
 
 (** Theorem 8.2: completeness of the type-first checker: it accepts convertible terms
   when the left one is reduction-free normalisable. *)
-Theorem tf_complete Γ l t t' T :
+Theorem ty_complete Γ l t t' T :
   rfn Γ l t T →
   Γ ⊢< l > t ≡ t' : T →
-  Γ ⊢ t ≈ t' : T.
+  Γ ⊢ty t ≅ t' : T.
 Proof.
   intros (u & hu & htu) h.
-  eapply (tf_complete_gen u). 1: exact hu. 1: exact htu.
+  eapply (ty_complete_gen u). 1: exact hu. 1: exact htu.
   eapply conv_trans. 1: (apply conv_sym ; exact h). exact htu.
 Qed.
 

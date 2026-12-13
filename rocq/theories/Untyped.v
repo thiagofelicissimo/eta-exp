@@ -21,125 +21,131 @@ Set Default Goal Selector "!".
 
 (** ** The untyped checker (Figure 7)
 
-  [ut t t'] and [ut_ne S S'] are the judgements [t ≈ t'] and [S ≈ne S']. A whne compared
+  The judgements [t ≅ t'] and [S ≅ne S'] are [ut t t'] and [ut_ne S S']. A whne compared
   to an abstraction is η-expanded along the annotations of the abstraction, and a whne
   compared to a pair along the annotations of the pair. *)
+
+Reserved Notation "t ≅ u" (at level 70, u at next level).
+Reserved Notation "t ≅ne u" (at level 70, u at next level).
 
 Inductive ut : term → term → Prop :=
 | ut_lam t t' i j A B m i' j' A' B' m' :
     t ↘w lam i j A B m →
     t' ↘w lam i' j' A' B' m' →
-    ut m m' →
-    ut t t'
+    m ≅ m' →
+    t ≅ t'
 | ut_lam_ne t t' i j A B m s' :
     t ↘w lam i j A B m →
     t' ↘w s' →
     whne s' →
-    ut m (app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0)) →
-    ut t t'
+    m ≅ app i j (S ⋅ A) (up_ren S ⋅ B) (S ⋅ s') (var 0) →
+    t ≅ t'
 | ut_ne_lam t t' s i' j' A' B' m' :
     t ↘w s →
     whne s →
     t' ↘w lam i' j' A' B' m' →
-    ut (app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0)) m' →
-    ut t t'
+    app i' j' (S ⋅ A') (up_ren S ⋅ B') (S ⋅ s) (var 0) ≅ m' →
+    t ≅ t'
 | ut_pair t t' i j A B m1 m2 i' j' A' B' m1' m2' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w pair i' j' A' B' m1' m2' →
-    ut m1 m1' →
-    ut m2 m2' →
-    ut t t'
+    m1 ≅ m1' →
+    m2 ≅ m2' →
+    t ≅ t'
 | ut_pair_ne t t' i j A B m1 m2 s' :
     t ↘w pair i j A B m1 m2 →
     t' ↘w s' →
     whne s' →
-    ut m1 (pi1 i j A B s') →
-    ut m2 (pi2 i j A B s') →
-    ut t t'
+    m1 ≅ pi1 i j A B s' →
+    m2 ≅ pi2 i j A B s' →
+    t ≅ t'
 | ut_ne_pair t t' s i' j' A' B' m1' m2' :
     t ↘w s →
     whne s →
     t' ↘w pair i' j' A' B' m1' m2' →
-    ut (pi1 i' j' A' B' s) m1' →
-    ut (pi2 i' j' A' B' s) m2' →
-    ut t t'
+    pi1 i' j' A' B' s ≅ m1' →
+    pi2 i' j' A' B' s ≅ m2' →
+    t ≅ t'
 | ut_star t t' k k' :
     unit_on = true →
     t ↘w star k →
     t' ↘w star k' →
-    ut t t'
+    t ≅ t'
 | ut_star_ne t t' k s' :
     unit_on = true →
     t ↘w star k →
     t' ↘w s' →
     whne s' →
-    ut t t'
+    t ≅ t'
 | ut_ne_star t t' s k' :
     unit_on = true →
     t ↘w s →
     whne s →
     t' ↘w star k' →
-    ut t t'
+    t ≅ t'
 | ut_zero t t' :
     t ↘w zero →
     t' ↘w zero →
-    ut t t'
+    t ≅ t'
 | ut_succ t t' m m' :
     t ↘w succ m →
     t' ↘w succ m' →
-    ut m m' →
-    ut t t'
+    m ≅ m' →
+    t ≅ t'
 | ut_sort t t' k :
     t ↘w Sort k →
     t' ↘w Sort k →
-    ut t t'
+    t ≅ t'
 | ut_unit_ty t t' k :
     t ↘w Unit k →
     t' ↘w Unit k →
-    ut t t'
+    t ≅ t'
 | ut_nat t t' :
     t ↘w Nat →
     t' ↘w Nat →
-    ut t t'
+    t ≅ t'
 | ut_pi_ty t t' i j A B A' B' :
     t ↘w Pi i j A B →
     t' ↘w Pi i j A' B' →
-    ut A A' →
-    ut B B' →
-    ut t t'
+    A ≅ A' →
+    B ≅ B' →
+    t ≅ t'
 | ut_sigma_ty t t' i j A B A' B' :
     t ↘w Sigma i j A B →
     t' ↘w Sigma i j A' B' →
-    ut A A' →
-    ut B B' →
-    ut t t'
+    A ≅ A' →
+    B ≅ B' →
+    t ≅ t'
 | ut_whne t t' s s' :
     t ↘w s →
     t' ↘w s' →
     whne s →
     whne s' →
-    ut_ne s s' →
-    ut t t'
+    s ≅ne s' →
+    t ≅ t'
 
 with ut_ne : term → term → Prop :=
 | ut_var x :
-    ut_ne (var x) (var x)
+    var x ≅ne var x
 | ut_app i j A B i' j' A' B' m m' q q' :
-    ut_ne m m' →
-    ut q q' →
-    ut_ne (app i j A B m q) (app i' j' A' B' m' q')
+    m ≅ne m' →
+    q ≅ q' →
+    app i j A B m q ≅ne app i' j' A' B' m' q'
 | ut_pi1 i j A B i' j' A' B' m m' :
-    ut_ne m m' →
-    ut_ne (pi1 i j A B m) (pi1 i' j' A' B' m')
+    m ≅ne m' →
+    pi1 i j A B m ≅ne pi1 i' j' A' B' m'
 | ut_pi2 i j A B i' j' A' B' m m' :
-    ut_ne m m' →
-    ut_ne (pi2 i j A B m) (pi2 i' j' A' B' m')
+    m ≅ne m' →
+    pi2 i j A B m ≅ne pi2 i' j' A' B' m'
 | ut_rec l P P' m m' a a' b b' :
-    ut_ne m m' →
-    ut P P' →
-    ut a a' →
-    ut b b' →
-    ut_ne (rec l P m a b) (rec l P' m' a' b').
+    m ≅ne m' →
+    P ≅ P' →
+    a ≅ a' →
+    b ≅ b' →
+    rec l P m a b ≅ne rec l P' m' a' b'
+
+where "t ≅ u" := (ut t u)
+and "t ≅ne u" := (ut_ne t u).
 
 Scheme ut_mut := Induction for ut Sort Prop
   with ut_ne_mut := Induction for ut_ne Sort Prop.
@@ -175,8 +181,8 @@ Qed.
 Lemma ut_whne_inv s s' :
   whne s →
   whne s' →
-  ut s s' →
-  ut_ne s s'.
+  s ≅ s' →
+  s ≅ne s'.
 Proof.
   intros hs hs' h. inversion h. all: subst.
   all: repeat match goal with
@@ -189,10 +195,10 @@ Qed.
 
 (** The untyped checker reflects injective renamings. *)
 Lemma ut_ren_inv :
-  (∀ t t', ut t t' → ∀ ρ t0 t0', (∀ x y, ρ x = ρ y → x = y) →
-    t = ρ ⋅ t0 → t' = ρ ⋅ t0' → ut t0 t0') ∧
-  (∀ s s', ut_ne s s' → ∀ ρ s0 s0', (∀ x y, ρ x = ρ y → x = y) →
-    s = ρ ⋅ s0 → s' = ρ ⋅ s0' → ut_ne s0 s0').
+  (∀ t t', t ≅ t' → ∀ ρ t0 t0', (∀ x y, ρ x = ρ y → x = y) →
+    t = ρ ⋅ t0 → t' = ρ ⋅ t0' → t0 ≅ t0') ∧
+  (∀ s s', s ≅ne s' → ∀ ρ s0 s0', (∀ x y, ρ x = ρ y → x = y) →
+    s = ρ ⋅ s0 → s' = ρ ⋅ s0' → s0 ≅ne s0').
 Proof.
   apply ut_mutind.
   all: intros.
@@ -232,12 +238,12 @@ Qed.
   for two whnes at a Π-type or a Σ-type, which the term-first checker η-expands: the
   untyped checker then succeeds on the expansions, hence, by inversion, on the whnes,
   using [ut_ren_inv] for the weakenings at Π-types. *)
-Lemma ut_of_lz :
+Lemma ut_of_tm :
   unit_on = false →
-  (∀ Ξ t t' L, Ξ ⊩ t ≈ t' : L → ut t t') ∧
-  (∀ Ξ S S' L, Ξ ⊩ S ≈ne S' : L → ut_ne S S').
+  (∀ Ξ t t' L, Ξ ⊢tm t ≅ t' : L → t ≅ t') ∧
+  (∀ Ξ S S' L, Ξ ⊢tm S ≅ne S' : L → S ≅ne S').
 Proof.
-  intros hoff. apply lz_mutind.
+  intros hoff. apply tm_mutind.
   all: intros.
   (* the rules for unit types require them *)
   all: try congruence.
@@ -255,7 +261,7 @@ Proof.
   - eapply ut_sigma_ty. all: eassumption.
   - (* whnes at Π-types *)
     eapply ut_whne. 1-4: eassumption.
-    match goal with h : ut (app _ _ _ _ _ _) (app _ _ _ _ _ _) |- _ =>
+    match goal with h : (app _ _ _ _ _ _) ≅ (app _ _ _ _ _ _) |- _ =>
       apply ut_whne_inv in h ; [ | constructor ; apply whne_ren ; assumption .. ] ;
       inversion h ; subst
     end.
@@ -263,7 +269,7 @@ Proof.
     intros x y e. injection e. auto.
   - (* whnes at Σ-types *)
     eapply ut_whne. 1-4: eassumption.
-    match goal with h : ut (pi1 _ _ _ _ _) (pi1 _ _ _ _ _) |- _ =>
+    match goal with h : (pi1 _ _ _ _ _) ≅ (pi1 _ _ _ _ _) |- _ =>
       apply ut_whne_inv in h ; [ | constructor ; assumption .. ] ;
       inversion h ; subst
     end.
@@ -283,9 +289,9 @@ Context `{HI : Injectivity}.
 (** ** Soundness (Section 8) *)
 
 Lemma ut_sound_gen :
-  (∀ t t', ut t t' → ∀ Γ l T,
+  (∀ t t', t ≅ t' → ∀ Γ l T,
     Γ ⊢< l > t : T → Γ ⊢< l > t' : T → Γ ⊢< l > t ≡ t' : T) ∧
-  (∀ S S', ut_ne S S' → ∀ Γ l T l' T',
+  (∀ S S', S ≅ne S' → ∀ Γ l T l' T',
     Γ ⊢< l > S : T → Γ ⊢< l' > S' : T' →
     Γ ⊢< l > S ≡ S' : T).
 Proof.
@@ -379,7 +385,7 @@ Qed.
 Theorem ut_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
-  ut t t' →
+  t ≅ t' →
   Γ ⊢< l > t ≡ t' : T.
 Proof.
   intros ht ht' h. eapply (proj1 ut_sound_gen). all: eassumption.
@@ -393,10 +399,10 @@ Theorem ut_complete Γ l t t' T :
   unit_on = false →
   rfn Γ l t T →
   Γ ⊢< l > t ≡ t' : T →
-  ut t t'.
+  t ≅ t'.
 Proof.
-  intros hoff ht h. eapply (proj1 (ut_of_lz hoff)).
-  eapply lz_complete_no_unit. all: eassumption.
+  intros hoff ht h. eapply (proj1 (ut_of_tm hoff)).
+  eapply tm_complete_no_unit. all: eassumption.
 Qed.
 
 End Untyped.
