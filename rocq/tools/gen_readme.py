@@ -86,7 +86,7 @@ TABLE = [
   ('Lemma 7.11 (expansions to whnfs)', [('KeyLemma.v', 'peta_whnf_head_cmp'), ('KeyLemma.v', 'peta_head_cmp_r'), ('KeyLemma.v', 'peta_whne_cmp')]),
   ('Lemma 7.12 (transport across backward η-steps)', [('KeyLemma.v', 'w_peta_star'), ('KeyLemma.v', 'w_eta_post')]),
   ('Section 8: conversion checkers', None),
-  ('Section 8 (soundness of the three checkers)', [('TypeFirst.v', 'ty_sound_gen'), ('TypeFirst.v', 'ty_sound'), ('TermFirst.v', 'tm_sound_gen'), ('TermFirst.v', 'tm_sound'), ('Untyped.v', 'ut_sound_gen'), ('Untyped.v', 'ut_sound')]),
+  ('Section 8 (soundness of the three checkers)', [('TypeFirst.v', 'ty_sound_gen'), ('TypeFirst.v', 'ty_sound'), ('TypeFirst.v', 'ty_ne_retype'), ('TermFirst.v', 'tm_sound_gen'), ('TermFirst.v', 'tm_sound'), ('TermFirst.v', 'tm_ne_retype'), ('Untyped.v', 'ut_sound_gen'), ('Untyped.v', 'ut_sound')]),
   ('Section 8.1: type-first checker', None),
   ('Definition 8.1 and Figure 4 (type-first checker)', [('TypeFirst.v', 'ty')]),
   ('Theorem 8.2 (completeness of the type-first checker)', [('TypeFirst.v', 'ty_complete_ne'), ('TypeFirst.v', 'ty_complete_gen'), ('TypeFirst.v', 'ty_complete')]),

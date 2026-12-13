@@ -775,12 +775,24 @@ Definition ty_compl u := ∀ Γ l T t t',
   Γ ⊢< l > t' ≡ u : T →
   Γ ⊢ty t ≅ t' : T.
 
-(** Statement (Q) of the proof, assuming (P) for smaller terms *)
+(** The type synthesised for whnes is convertible to any type of the left one (the
+  analogue of Lemma 4.5, by soundness). *)
+Lemma ty_ne_retype Γ l S S' U T0 l' T0' :
+  Γ ⊢ty S ≅ne S' : U →
+  Γ ⊢< l > S : T0 →
+  Γ ⊢< l' > S' : T0' →
+  Γ ⊢< lsucc l > U ≡ T0 : Sort l.
+Proof.
+  intros h hS hS'. exact (proj1 (proj2 ty_sound_gen _ _ _ _ h _ _ _ _ hS hS')).
+Qed.
+
+(** Statement (Q) of the proof, assuming (P) for smaller terms; as in Theorem 4.7, the
+  synthesised type is convertible to every type of [m], by [ty_ne_retype]. *)
 Lemma ty_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
   (∀ u, size u < size n → ty_compl u) →
   ∀ m m', Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n →
-  ∃ U, Γ ⊢ty m ≅ne m' : U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l.
+  ∃ U, Γ ⊢ty m ≅ne m' : U.
 Proof.
   induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
     | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn | Γ i j A0 B0 n1 hA0 hB0 hn1 ihn
@@ -788,65 +800,61 @@ Proof.
   all: intros hsz m m' hmn hmn'.
   - (* variable *)
     inversion hmn. inversion hmn'. subst.
-    exists A. split. 1: (eapply ty_var ; eassumption).
-    apply conv_refl. eapply validity_ty_ty. econstructor. all: eassumption.
+    exists A. eapply ty_var. eassumption.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
     inversion hmn' as [| ? ? Am' Bm' m1' q' ? ? ? ? cAm' cBm' cm1' cq' | | | ]. subst.
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
-    destruct (whnf_pi _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
-    assert (hqv : Γ ⊢< i > q ≡ v1 : A).
-    { eapply conv_conv. 1: exact cq. eapply conv_trans. 1: exact cAm. apply conv_sym. exact hAA. }
-    assert (hq'v : Γ ⊢< i > q' ≡ v1 : A).
-    { eapply conv_conv. 1: exact cq'. eapply conv_trans. 1: exact cAm'. apply conv_sym. exact hAA. }
-    exists (B <[ q .. ]). split.
-    + eapply ty_app. 1: exact hn. 1: exact hUw.
-      eapply (hsz v1 ltac:(cbn ; lia)). 2,3: eassumption.
-      eapply nf_conv. 1: exact hv1. apply conv_sym. exact hAA.
-    + eapply conv_subst1. 1: exact hBB. exact hqv.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1') as hm1'.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn).
+    destruct (whnf_pi _ _ _ _ _ _ _ (ty_ne_retype _ _ _ _ _ _ _ _ hn hm1 hm1')) as (A & B & hUw & hAA & hBB).
+    exists (B <[ q .. ]). eapply ty_app. 1: exact hn. 1: exact hUw.
+    eapply (hsz v1 ltac:(cbn ; lia)).
+    + eapply nf_conv. 1: exact hv1. apply conv_sym. exact hAA.
+    + eapply conv_conv. 1: exact cq. eapply conv_trans. 1: exact cAm. apply conv_sym. exact hAA.
+    + eapply conv_conv. 1: exact cq'. eapply conv_trans. 1: exact cAm'. apply conv_sym. exact hAA.
   - (* first projection *)
     inversion hmn as [| | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | | ]. subst.
     inversion hmn' as [| | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | | ]. subst.
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
-    destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
-    exists A. split. 2: exact hAA. eapply ty_pi1. all: eassumption.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1') as hm1'.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn).
+    destruct (whnf_sigma _ _ _ _ _ _ _ (ty_ne_retype _ _ _ _ _ _ _ _ hn hm1 hm1')) as (A & B & hUw & _ & _).
+    eexists. eapply ty_pi1. all: eassumption.
   - (* second projection *)
     inversion hmn as [| | | ? ? Am Bm m1 ? ? ? cAm cBm cm1 | ]. subst.
     inversion hmn' as [| | | ? ? Am' Bm' m1' ? ? ? cAm' cBm' cm1' | ]. subst.
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
-    destruct (whnf_sigma _ _ _ _ _ _ _ hU) as (A & B & hUw & hAA & hBB).
-    pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) cm1) as hm1.
-    exists (B <[ (pi1 i j A B m1) .. ]). split. 1: (eapply ty_pi2 ; eassumption).
-    eapply conv_subst1. 1: exact hBB. apply pi1_conv. 1,2: assumption.
-    eapply conv_conv. 1: exact hm1. apply conv_sym. apply conv_sigma'. all: assumption.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1') as hm1'.
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn).
+    destruct (whnf_sigma _ _ _ _ _ _ _ (ty_ne_retype _ _ _ _ _ _ _ _ hn hm1 hm1')) as (A & B & hUw & _ & _).
+    eexists. eapply ty_pi2. all: eassumption.
   - (* recursor *)
     inversion hmn as [| | | | ? Pm m1 a b ? ? ? ? cPm cm1 cav cbv]. subst.
     inversion hmn' as [| | | | ? Pm' m1' a' b' ? ? ? ? cPm' cm1' cav' cbv']. subst.
-    pose proof (ne_typing _ _ _ _ hn1) as hn1t.
-    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact hn1t).
-    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn & hU).
-    pose proof (whne_cmp_sound _ _ _ _ _ (whne_cmp_typing _ _ _ _ _ hn1t cm1) cm1) as hm1.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1) as hm1.
+    pose proof (whne_cmp_typing _ _ _ _ _ (ne_typing _ _ _ _ hn1) cm1') as hm1'.
+    assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact hm1).
+    destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) m1 m1' cm1 cm1') as (U & hn).
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
-    exists (Pm <[ m1 .. ]). split.
-    + eapply ty_rec. 1: exact hn. 1: (eapply whnf_nat ; exact hU).
-      * eapply (hsz P0 ltac:(cbn ; lia)). all: eassumption.
-      * eapply (hsz v1 ltac:(cbn ; lia)).
-        -- eapply nf_conv. 1: exact hv1.
-           eapply conv_subst1. 1: (apply conv_sym ; exact cPm). apply conv_refl. constructor. assumption.
-        -- exact cav.
-        -- eapply conv_conv. 1: exact cav'.
-           eapply conv_subst1. 1: exact hP'P. apply conv_refl. constructor. assumption.
-      * eapply (hsz v2 ltac:(cbn ; lia)).
-        -- eapply nf_conv_ctx. 2: (apply ctx_conv_rec ; apply conv_sym ; exact cPm).
-           eapply nf_conv. 1: exact hv2. apply conv_psucc. apply conv_sym. exact cPm.
-        -- exact cbv.
-        -- eapply conv_conv_ext. 2: exact hP'P.
-           eapply conv_conv. 1: exact cbv'. apply conv_psucc. exact hP'P.
-    + eapply conv_subst1. 1: exact cPm. exact hm1.
+    eexists. eapply ty_rec. 1: exact hn.
+    1: (eapply whnf_nat ; exact (ty_ne_retype _ _ _ _ _ _ _ _ hn hm1 hm1')).
+    + eapply (hsz P0 ltac:(cbn ; lia)). all: eassumption.
+    + eapply (hsz v1 ltac:(cbn ; lia)).
+      * eapply nf_conv. 1: exact hv1.
+        eapply conv_subst1. 1: (apply conv_sym ; exact cPm). apply conv_refl. constructor. assumption.
+      * exact cav.
+      * eapply conv_conv. 1: exact cav'.
+        eapply conv_subst1. 1: exact hP'P. apply conv_refl. constructor. assumption.
+    + eapply (hsz v2 ltac:(cbn ; lia)).
+      * eapply nf_conv_ctx. 2: (apply ctx_conv_rec ; apply conv_sym ; exact cPm).
+        eapply nf_conv. 1: exact hv2. apply conv_psucc. apply conv_sym. exact cPm.
+      * exact cbv.
+      * eapply conv_conv_ext. 2: exact hP'P.
+        eapply conv_conv. 1: exact cbv'. apply conv_psucc. exact hP'P.
   - (* conversion *)
-    destruct (ihn hsz m m' hmn hmn') as (U & h1 & h2).
-    exists U. split. 1: exact h1. eapply conv_trans. 1: exact h2. exact hTT'.
+    exact (ihn hsz m m' hmn hmn').
 Qed.
 
 (** Statement (P) of the proof, by induction on the size of [u] *)
@@ -934,7 +942,7 @@ Proof.
     destruct (neutral_type_whnf _ _ _ _ hT hT0) as (C & hTC & hC).
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht) as (s & hts & hsn).
     destruct (whne_of_ne _ _ _ _ _ _ hn hT hT0 ht') as (s' & hts' & hs'n).
-    destruct (ty_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf & _).
+    destruct (ty_complete_ne _ _ _ _ hn ih s s' hsn hs'n) as (U & htf).
     eapply ty_whne. 1: exact hTC. 1: exact hC. 1: exact hts. 1: exact hts'.
     1: exact (proj1 (whne_cmp_whne _ _ _ hsn)). 1: exact (proj1 (whne_cmp_whne _ _ _ hs'n)). exact htf.
 Qed.
