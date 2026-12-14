@@ -934,7 +934,7 @@ Proof.
   intros hs ht hb has.
   assert (hts : t ⇛β* s).
   { eapply rt_trans. 1: apply rt_step ; exact hb. apply red_w_star_pred_beta_star. assumption. }
-  destruct (w_factorisation _ _ hts) as (s' & hts' & hs's).
+  destruct (w_fact _ _ hts) as (s' & hts' & hs's).
   destruct (pred_iota_star_whnf _ _ hs's hs) as [hs' hs's'].
   exists s'. split. 1: assumption.
   eapply pbeta_star_head_cmp. 1: assumption. 2: eassumption.

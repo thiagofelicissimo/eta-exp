@@ -610,7 +610,7 @@ Proof.
 Qed.
 
 (** Proposition 6.7 *)
-Theorem w_factorisation t u :
+Theorem w_fact t u :
   t ⇛β* u →
   ∃ s, t →w* s ∧ s ⇛ι* u.
 Proof.

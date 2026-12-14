@@ -142,7 +142,7 @@ Line numbers refer to the current version of the files.
 | Lemma 6.4 (weak head factorisation of ⇛β) | [`w_factorisation_pbs`](rocq/theories/WeakHeadFactorisation.v#L500), [`w_factorisation_pred_beta`](rocq/theories/WeakHeadFactorisation.v#L572) |
 | Lemma 6.5 (merge) | [`pred_iota_red_w`](rocq/theories/WeakHeadFactorisation.v#L582) |
 | Lemma 6.6 (factorisation along weak head reductions) | [`pred_beta_red_w_star`](rocq/theories/WeakHeadFactorisation.v#L597) |
-| Proposition 6.7 (weak head factorisation) | [`w_factorisation`](rocq/theories/WeakHeadFactorisation.v#L613) |
+| Proposition 6.7 (weak head factorisation) | [`w_fact`](rocq/theories/WeakHeadFactorisation.v#L613) |
 | **Section 7: proof of the key lemma** | |
 | Lemma 7.1 (head comparison of β-reducts) | [`pbeta_whne_cmp`](rocq/theories/KeyLemma.v#L183), [`pbeta_head_cmp`](rocq/theories/KeyLemma.v#L206), [`pbeta_star_head_cmp`](rocq/theories/KeyLemma.v#L221) |
 | Lemma 7.2 (transport across backward β-steps) | [`w_factorisation_whnf`](rocq/theories/KeyLemma.v#L927) |

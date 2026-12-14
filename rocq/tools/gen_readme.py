@@ -71,7 +71,7 @@ TABLE = [
   ('Lemma 6.4 (weak head factorisation of ⇛β)', [('WeakHeadFactorisation.v', 'w_factorisation_pbs'), ('WeakHeadFactorisation.v', 'w_factorisation_pred_beta')]),
   ('Lemma 6.5 (merge)', [('WeakHeadFactorisation.v', 'pred_iota_red_w')]),
   ('Lemma 6.6 (factorisation along weak head reductions)', [('WeakHeadFactorisation.v', 'pred_beta_red_w_star')]),
-  ('Proposition 6.7 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_factorisation')]),
+  ('Proposition 6.7 (weak head factorisation)', [('WeakHeadFactorisation.v', 'w_fact')]),
   ('Section 7: proof of the key lemma', None),
   ('Lemma 7.1 (head comparison of β-reducts)', [('KeyLemma.v', 'pbeta_whne_cmp'), ('KeyLemma.v', 'pbeta_head_cmp'), ('KeyLemma.v', 'pbeta_star_head_cmp')]),
   ('Lemma 7.2 (transport across backward β-steps)', [('KeyLemma.v', 'w_factorisation_whnf')]),
