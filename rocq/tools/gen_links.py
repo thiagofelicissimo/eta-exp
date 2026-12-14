@@ -7,6 +7,9 @@ rocq/theories/Extra, which the report does not use, it emits
   \\rocqentry{name}{module}{anchor}{file}{line}
 where module is the coqdoc module name (DTT.File), anchor the coqdoc anchor (qualified by
 the enclosing modules, such as the functor Make of each file) and file and line locate the declaration in the source.
+For each file, it also emits
+  \\rocqfileentry{file}{module}{file}
+so that \\rocq{File.v} links to the whole file.
 """
 import os, re
 
@@ -15,6 +18,7 @@ DECL = re.compile(r'^(?:#\[[^\]]*\]\s*)?(Inductive|Instance|Lemma|Theorem|Coroll
                   r'Fixpoint|Class|Module Type|Module|Notation)\s+([A-Za-z_][A-Za-z0-9_\']*)')
 
 entries = {}
+files_seen = []
 for dirpath, dirs, files in os.walk(ROOT):
     dirs[:] = [d for d in dirs if d != 'Extra']
     for f in sorted(files):
@@ -23,6 +27,7 @@ for dirpath, dirs, files in os.walk(ROOT):
         path = os.path.join(dirpath, f)
         rel = os.path.relpath(path, ROOT)
         module = 'DTT.' + rel[:-2].replace('/', '.')
+        files_seen.append((rel, module))
         stack = []  # open modules and sections, innermost last
         for i, line in enumerate(open(path, encoding='utf-8'), 1):
             m = DECL.match(line)
@@ -59,3 +64,5 @@ for name in sorted(entries):
         continue
     module, anchor, rel, line = e
     print('\\rocqentry{%s}{%s}{%s}{%s}{%d}' % (name, module, anchor, rel, line))
+for rel, module in sorted(files_seen):
+    print('\\rocqfileentry{%s}{%s}{%s}' % (rel, module, rel))
