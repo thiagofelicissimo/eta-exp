@@ -77,7 +77,7 @@ Qed.
 
 (** ** Church–Rosser
 
-  Convertible terms are βη-equal (Lemma 5.14), and confluence turns such a sequence of
+  Convertible terms are βη-equal (Lemma 4.13), and confluence turns such a sequence of
   steps into a common reduct. *)
 
 Corollary church_rosser Γ l t u T :

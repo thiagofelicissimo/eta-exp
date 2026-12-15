@@ -1,7 +1,7 @@
 (** * The type-first checker (Section 8.1, Definition 8.1, Figure 4)
 
-  The type-first checker, its soundness (Section 8), and its completeness (Theorem 8.2),
-  proved as the completeness of the algorithm (Theorem 4.7). *)
+  The type-first checker, its soundness (Lemma 8.2), and its completeness (Theorem 8.3),
+  proved as the completeness of the algorithm (Theorem 7.4). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -23,7 +23,7 @@ Set Default Goal Selector "!".
 
   [Γ ⊢ty t ≅ t' : T] means that the checker accepts [t] and [t'] at type [T], and
   [Γ ⊢ty S ≅ne S' : U] that it accepts the whnes [S] and [S'], synthesising the type [U]
-  from [S]. As in the paper, each rule computes the whnf of the type, and the rules
+  from [S]. As in the report, each rule computes the whnf of the type, and the rules
   for whnes compute the whnf of the synthesised type of their principal argument. In
   the rule for dependent function types, the fresh variable is [var 0], and the terms
   are weakened. *)
@@ -636,7 +636,7 @@ Section TypeFirstChecker.
 
 Context `{HI : Injectivity}.
 
-(** ** Soundness (Section 8)
+(** ** Soundness (Lemma 8.2)
 
   On well-typed terms, the checker only accepts convertible terms, and the type that it
   synthesises for a whne is one of its types. *)
@@ -752,7 +752,7 @@ Proof.
         eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
-(** Soundness of the type-first checker (Section 8) *)
+(** Soundness of the type-first checker (Lemma 8.2) *)
 Theorem ty_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
@@ -762,11 +762,11 @@ Proof.
   intros ht ht' h. eapply (proj1 ty_sound_gen). all: eassumption.
 Qed.
 
-(** ** Completeness (Theorem 8.2)
+(** ** Completeness (Theorem 8.3)
 
-  As for the completeness of the algorithm (Theorem 4.7), by induction on the size of a
+  As for the completeness of the algorithm (Theorem 7.4), by induction on the size of a
   long normal form [u] of the terms compared, with the statements (P) and (Q) of the
-  proof of Theorem 8.2. *)
+  proof of Theorem 8.3. *)
 
 (** Statement (P) of the proof *)
 Definition ty_compl u := ∀ Γ l T t t',
@@ -776,7 +776,7 @@ Definition ty_compl u := ∀ Γ l T t t',
   Γ ⊢ty t ≅ t' : T.
 
 (** The type synthesised for whnes is convertible to any type of the left one (the
-  analogue of Lemma 4.5, by soundness). *)
+  analogue of Lemma 7.2, by soundness). *)
 Lemma ty_ne_retype Γ l S S' U T0 l' T0' :
   Γ ⊢ty S ≅ne S' : U →
   Γ ⊢< l > S : T0 →
@@ -786,7 +786,7 @@ Proof.
   intros h hS hS'. exact (proj1 (proj2 ty_sound_gen _ _ _ _ h _ _ _ _ hS hS')).
 Qed.
 
-(** Statement (Q) of the proof, assuming (P) for smaller terms; as in Theorem 4.7, the
+(** Statement (Q) of the proof, assuming (P) for smaller terms; as in Theorem 7.4, the
   synthesised type is convertible to every type of [m], by [ty_ne_retype]. *)
 Lemma ty_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
@@ -947,7 +947,7 @@ Proof.
     1: exact (proj1 (whne_cmp_whne _ _ _ hsn)). 1: exact (proj1 (whne_cmp_whne _ _ _ hs'n)). exact htf.
 Qed.
 
-(** Theorem 8.2: completeness of the type-first checker: it accepts convertible terms
+(** Theorem 8.3: completeness of the type-first checker: it accepts convertible terms
   when the left one is reduction-free normalisable. *)
 Theorem ty_complete Γ l t t' T :
   rfn Γ l t T →

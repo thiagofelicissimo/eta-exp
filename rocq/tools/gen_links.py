@@ -1,5 +1,5 @@
 """Generates rocqlinks.tex, the table used by the macro \\rocq of the report to link
-paper items to the declarations of the formalisation.
+report items to the declarations of the formalisation.
 
 Run from the root of the repository: python3 rocq/tools/gen_links.py > rocqlinks.tex
 For each top-level declaration of rocq/theories, except the extra results of

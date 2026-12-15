@@ -1,10 +1,10 @@
-(** * Weak head factorisation (Section 6)
+(** * Weak-head factorisation (Section 5)
 
   This section only concerns β-reduction, and is untyped. It adapts the
   development of the simply typed report: annotations and arguments of type
-  formers are treated like the other subterms that are not in weak head
-  position. As in the paper, the proof follows the proof of head factorisation of
-  Accattoli, Faggian and Guerrieri (APLAS 2019, Section 4), whose indexed parallel
+  formers are treated like the other subterms that are not in weak-head
+  position. As in the report, the proof follows the proof of head factorisation of
+  Accattoli, Faggian and Guerrieri (APLAS 2019, Section 7), whose indexed parallel
   β-reduction is the size [k] of [t ⇛β u # k]. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
@@ -25,7 +25,7 @@ Set Default Goal Selector "!".
 (** ** Occurrence counts
 
   [occ e t] is the number of free occurrences of variables in [t], including in its
-  annotations, where each occurrence of [x] is weighted by [e x]. The paper's [#ₓ(t)]
+  annotations, where each occurrence of [x] is weighted by [e x]. The report's [#ₓ(t)]
   is the case where [e] is [1] at [x] and [0] elsewhere; we use weights so that
   counts can be pushed under binders. *)
 
@@ -230,7 +230,7 @@ Qed.
 (** ** Parallel β-reduction with sizes
 
   [t ⇛β u # k] means that there is a derivation of [t ⇛β u] of size [k], in the sense
-  of Section 6.2. *)
+  of Section 5.1. *)
 
 Reserved Notation "t ⇛β u # k" (at level 70, u at next level, k at next level).
 
@@ -365,7 +365,7 @@ Ltac pbs_ih hσ :=
     destruct (IH _ _ _ hσ) as (k & d & hk) ; clear IH
   end.
 
-(** Substitution with size (Lemma 6.3). The sizes of the derivations relating the
+(** Substitution with size (Lemma 5.2). The sizes of the derivations relating the
   values of the substitutions are given by [e]. *)
 Theorem pbs_subst σ τ e t t' k :
   t ⇛β t' # k →
@@ -430,7 +430,7 @@ Proof.
   - rewrite <- (occ_zero t') at 1. apply occ_ext. intros []. all: reflexivity.
 Qed.
 
-(** ** Weak head reduction is included in parallel β-reduction *)
+(** ** Weak-head reduction is included in parallel β-reduction *)
 
 Lemma red_w_pred_beta t u :
   t →w u →
@@ -453,7 +453,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Internal parallel reduction (Definition 6.1) *)
+(** ** Internal parallel reduction (Definition 5.3) *)
 
 Reserved Notation "t ⇛ι u" (at level 70).
 
@@ -486,7 +486,7 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 6.2(1) *)
+(** Lemma 5.4(1) *)
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
   t ⇛β u.
@@ -496,7 +496,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Lemma 6.4, by induction on the size of the derivation and then on its height. *)
+(** Lemma 5.5, by induction on the size of the derivation and then on its height. *)
 Lemma w_factorisation_pbs k :
   ∀ t u j,
     t ⇛β u # j →
@@ -578,7 +578,7 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 6.5 *)
+(** Lemma 5.6 *)
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
   s →w s' →
@@ -593,7 +593,7 @@ Proof.
   all: econstructor. all: eauto.
 Qed.
 
-(** Lemma 6.6 *)
+(** Lemma 5.7 *)
 Lemma pred_beta_red_w_star t a a' :
   t ⇛β a →
   a →w* a' →
@@ -609,7 +609,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Proposition 6.7 *)
+(** Proposition 5.8 *)
 Theorem w_fact t u :
   t ⇛β* u →
   ∃ s, t →w* s ∧ s ⇛ι* u.
@@ -623,7 +623,7 @@ Proof.
     apply rt_step. assumption.
 Qed.
 
-(** ** Sources of internal steps to whnfs (Lemma 6.2(2)) *)
+(** ** Sources of internal steps to whnfs (Lemma 5.4(2)) *)
 
 Lemma pred_iota_shape s u :
   s ⇛ι u →
@@ -658,7 +658,7 @@ Proof.
   - apply whnf_ne. eapply pred_iota_whne. all: eassumption.
 Qed.
 
-(** Lemma 6.2, along a sequence of steps *)
+(** Lemma 5.4, along a sequence of steps *)
 Lemma pred_iota_star_whnf s u :
   s ⇛ι* u →
   whnf u →

@@ -52,15 +52,15 @@ Module DTTNatNoUnit := Untyped.Make NatLevels UnitsOff.
 (** Type-in-type *)
 Module DTTTypeInType := Untyped.Make TypeInType UnitsOn.
 
-(** In the type-in-type instance, the universe has itself as type. Theorem 4.7 for this
-  instance is the result of Remark 4.8. *)
+(** In the type-in-type instance, the universe has itself as type: since the hierarchy of
+  levels is a parameter, Theorem 7.4 also holds for type-in-type. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
   Example type_in_type : ∙ ⊢< tt > Sort tt : Sort tt.
   Proof. apply type_sort. constructor. Qed.
 End TypeInTypeExample.
 
-(** For natural numbers, the order of Remark 2.5 is the usual order. *)
+(** For natural numbers, the order of Remark 2.7 is the usual order. *)
 Module NatLift.
   Import DTTNat.
   Lemma lle_nat i j : lle i j ↔ i ≤ j.

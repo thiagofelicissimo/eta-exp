@@ -5,7 +5,7 @@
   of long normal forms are removed. Each file of the development from Typing.v on is a
   functor over this interface and the levels (Levels.v); the syntax does not depend on
   it. Every result holds for both values, with the same proofs, except the results of
-  Section 8, which assume that there are no unit types, and the lifts of Remark 2.5
+  Section 8, which assume that there are no unit types, and the lifts of Remark 2.7
   (Lift.v), which use them. *)
 
 Module Type UnitTypes.

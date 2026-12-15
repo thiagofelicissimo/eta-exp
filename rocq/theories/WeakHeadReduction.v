@@ -1,6 +1,6 @@
-(** * Weak head reduction (Section 2.5)
+(** * Weak-head reduction (Section 2.5)
 
-  Weak head neutral terms (whnes) and weak head normal forms (whnfs), weak head reduction
+  Weak-head neutral terms (whnes) and weak-head normal forms (whnfs), weak-head reduction
   (Definition 2.11), its determinism, and its subject reduction (Lemma 2.12). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
@@ -19,7 +19,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** Weak head neutral terms (whnes): variables and eliminations whose principal
+(** Weak-head neutral terms (whnes): variables and eliminations whose principal
   argument is a whne. *)
 Inductive whne : term → Prop :=
 | whne_var x : whne (var x)
@@ -28,10 +28,10 @@ Inductive whne : term → Prop :=
 | whne_pi2 i j A B t : whne t → whne (pi2 i j A B t)
 | whne_rec l P t a b : whne t → whne (rec l P t a b).
 
-(** ** Weak head normal forms (whnfs)
+(** ** Weak-head normal forms (whnfs)
 
   Whnfs, defined syntactically: canonical types, introductions and
-  whnes. They have no weak head reduction step ([whnf_red_w]). *)
+  whnes. They have no weak-head reduction step ([whnf_red_w]). *)
 
 Inductive whnf : term → Prop :=
 | whnf_can C : canonical C → whnf C
@@ -44,7 +44,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Weak head reduction (Definition 2.11) *)
+(** ** Weak-head reduction (Definition 2.11) *)
 
 Reserved Notation "t →w u" (at level 70).
 
@@ -87,10 +87,10 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Weak head normalisation (Section 2.5)
+(** ** Weak-head normalisation (Section 2.5)
 
-  Whnfs have no [→w]-step, and weak head reduction is deterministic.
-  Weak head normalisation [t ↘w u] is [t →w* u] where [u] is a whnf, so
+  Whnfs have no [→w]-step, and weak-head reduction is deterministic.
+  Weak-head normalisation [t ↘w u] is [t →w* u] where [u] is a whnf, so
   the whnf of a term is unique. *)
 Definition red_w_nf (t u : term) : Prop :=
   t →w* u ∧ whnf u.
@@ -165,9 +165,9 @@ Proof.
   intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
 Qed.
 
-(** ** Subject reduction for weak head reduction (Lemma 2.12)
+(** ** Subject reduction for weak-head reduction (Lemma 2.12)
 
-  Weak head reduction ignores the annotations of the redexes it contracts: on
+  Weak-head reduction ignores the annotations of the redexes it contracts: on
   well-typed terms, they are convertible by Hypothesis 2.9. *)
 
 Section SubjectReduction.

@@ -1,4 +1,4 @@
-(** * Properties of parallel η-expansion (Section 5.3) *)
+(** * Properties of parallel η-expansion (Section 4.2) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators Operators_Properties.
@@ -17,7 +17,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Substitution (Lemma 5.9(3)) *)
+(** ** Substitution (Lemma 4.5(3)) *)
 
 (** Parallel η-expansion, extended pointwise to substitutions. *)
 Reserved Notation "Γ ⊢s σ ⇛η τ : Δ" (at level 50, σ, τ, Δ at next level).
@@ -148,7 +148,7 @@ Ltac peta_subst_ih :=
 Ltac peta_subst_conv :=
   eapply subst_conv ; [ eauto with binders | eauto with binders | eassumption | try reflexivity ].
 
-(** Lemma 5.9(3) *)
+(** Lemma 4.5(3) *)
 Lemma peta_subst Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ σ τ,
@@ -245,7 +245,7 @@ Proof.
   intros. eapply peta_conv. 1: eassumption. apply conv_sym. assumption.
 Qed.
 
-(** ** Stacking expansions (Lemma 5.10) *)
+(** ** Stacking expansions (Lemma 4.6) *)
 
 Lemma peta_stack_r Γ l t t' T H :
   Γ ⊢< l > t ⇛η t' : T →
@@ -256,9 +256,9 @@ Proof.
   cbn. eapply peta_expand. all: assumption.
 Qed.
 
-(** ** Inversion (Lemma 5.11)
+(** ** Inversion (Lemma 4.7)
 
-  [pcong Γ l t c T] is the inner step [Γ ⊢< l > t ⇛η° c : T] of Section 5.3:
+  [pcong Γ l t c T] is the inner step [Γ ⊢< l > t ⇛η° c : T] of Section 4.2:
   [Γ ⊢< l > t ⇛η c : T] is derivable by a compatibility rule followed by conversion
   rules: [c] has the same constructor and levels as [t],
   its immediate subterms are reducts of the ones of [t] at the premises of [t], and
@@ -377,7 +377,7 @@ Proof.
   all: econstructor ; eauto using conv_trans, conv_sym.
 Qed.
 
-(** Lemma 5.11 *)
+(** Lemma 4.7 *)
 Lemma peta_inv Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →
   ∃ H c, v = etas H c ∧ neg_forms Γ T H ∧ pcong Γ l t c T.
@@ -484,11 +484,11 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** ** Further properties (Section 5.3)
+(** ** Further properties (Section 4.2)
 
-  Substitution (Lemma 5.9(3)) is shown at the beginning of this file. *)
+  Substitution (Lemma 4.5(3)) is shown at the beginning of this file. *)
 
-(** ** No expansions at [Nat] (Lemma 5.12) *)
+(** ** No expansions at [Nat] (Lemma 4.8) *)
 
 Lemma peta_nat_cong `{HI : Injectivity} Γ l t v T :
   Γ ⊢< l > t ⇛η v : T →

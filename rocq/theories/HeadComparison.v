@@ -1,4 +1,4 @@
-(** * Head comparison (Section 4.1) *)
+(** * Head comparison (Section 3.4) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties RelationClasses.
@@ -17,7 +17,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Whne comparison and head comparison (Definition 4.1)
+(** ** Whne comparison and head comparison (Definition 3.6)
 
   Whne comparison relates whnes: their principal arguments are compared by whne
   comparison, and their other immediate subterms by conversion, at the premises of the
@@ -113,7 +113,7 @@ Proof.
   - pose proof (whne_cmp_whne_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
-(** ** Basic properties (Lemma 4.2) *)
+(** ** Basic properties (Lemma 3.7) *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -132,7 +132,7 @@ Proof.
   intros h. induction h. all: split. all: constructor. all: apply IHh.
 Qed.
 
-(** Lemma 4.2(2), for whne comparison: it is a partial equivalence relation, that is,
+(** Lemma 3.7(2), for whne comparison: it is a partial equivalence relation, that is,
   symmetric and transitive. *)
 #[export] Instance whne_cmp_per Γ : PER (whne_cmp Γ).
 Proof.
@@ -196,7 +196,7 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
-(** Lemma 4.2(3), with Lemma 4.2(2): a whne compared to a well-typed whne has its types. *)
+(** Lemma 3.7(3), with Lemma 3.7(2): a whne compared to a well-typed whne has its types. *)
 Lemma whne_cmp_typing Γ l t u T :
   Γ ⊢< l > u : T →
   Γ ⊢ t ∼ne u →
@@ -206,7 +206,7 @@ Proof.
 Qed.
 
 (** Symmetry and transitivity of componentwise conversion, used for the canonical
-  types in Lemma 4.2(2). *)
+  types in Lemma 3.7(2). *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -228,7 +228,7 @@ Proof.
   all: eapply conv_conv_ext ; [ eassumption | apply conv_sym ; assumption ].
 Qed.
 
-(** Lemma 4.2(1) *)
+(** Lemma 3.7(1) *)
 
 Lemma head_cmp_whne Γ t u :
   Γ ⊢ t ∼ u →
@@ -259,7 +259,7 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 4.2(2), for head comparison: it is a partial equivalence relation. *)
+(** Lemma 3.7(2), for head comparison: it is a partial equivalence relation. *)
 #[export] Instance head_cmp_per Γ : PER (head_cmp Γ).
 Proof.
   split.

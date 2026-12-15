@@ -2,16 +2,16 @@
 # Extra results: confluence and η-postponement
 
 The files of this folder (library `DTT.Extra`) formalise results about the rewriting theory of the report which the report does not use: the **confluence** of βη-reduction, with the Church–Rosser property, and the **postponement of η-expansions** after β-reductions.
-An earlier version of the proof of the key lemma (Lemma 4.3) relied on them; we found since a shorter proof, which only needs the weak head factorisation of β-reduction and the commutation of weak head reduction with the parallel reductions (Sections 6 and 7).
+An earlier version of the proof of the key lemma (Lemma 6.1) relied on them; we found since a shorter proof, which only needs the weak-head factorisation of β-reduction and the commutation of weak-head reduction with the parallel reductions (Sections 5 and 6).
 We keep them because we find them interesting in their own right.
 
 ## Setting
 
-The results are stated for the relations of Section 5 of the report: parallel β-reduction `t ⇛β u` (Definition 5.1), which is untyped, typed parallel η-expansion `Γ ⊢< l > t ⇛η u : T` (Definition 5.8), which η-expands along negative canonical types and compares the type annotations of abstractions, applications, pairs and projections by conversion, and the reflexive-transitive closure `Γ ⊢< l > t ⇛βη* u : T` of the βη-steps of Definition 5.13, which the report does not use.
+The results are stated for the relations of Section 4 of the report: parallel β-reduction `t ⇛β u` (Definition 4.9), which is untyped, typed parallel η-expansion `Γ ⊢< l > t ⇛η u : T` (Definition 4.4), which η-expands along negative canonical types and compares the type annotations of abstractions, applications, pairs and projections by conversion, and the reflexive-transitive closure `Γ ⊢< l > t ⇛βη* u : T` of the βη-steps of Definition 4.12, which the report does not use.
 
 **Confluence.** If `t ⇛βη* t1` and `t ⇛βη* t2` (at a fixed context and type), then `t1` and `t2` have a common reduct.
 It follows from the Hindley–Rosen lemma: `⇛β` and `⇛η` both have the diamond property, by complete developments for `⇛β`, and they commute.
-Since conversion is βη-equality (Lemma 5.14), convertible terms have a common reduct (Church–Rosser).
+Since conversion is βη-equality (Lemma 4.13), convertible terms have a common reduct (Church–Rosser).
 
 **η-postponement.** η-expansions can be postponed after β-reductions, but only up to type annotations, since the two orders of reduction do not produce the same annotations: β-rules ignore the annotations of the redexes they contract, while η-expansions choose the annotations of the terms they create.
 The results are therefore stated up to *annotation irrelevance* `Γ ⊢< l > t ≈ u : T` ([`AnnotIrr.v`](AnnotIrr.v)), which relates terms with the same structure whose annotations of abstractions, applications, pairs and projections are convertible, and the reductions are transported along it ([`Simulation.v`](Simulation.v)).
@@ -20,7 +20,7 @@ For a target `v` which is a long normal form (Definition 3.2), this gives the us
 
 ## Structure
 
-The files form a chain of functors over the universe levels, like the rest of the formalisation, starting from [`ParallelBeta.v`](../ParallelBeta.v): [`AnnotIrr.v`](AnnotIrr.v), [`Diamond.v`](Diamond.v), [`Commutation.v`](Commutation.v), [`Confluence.v`](Confluence.v), [`Simulation.v`](Simulation.v) and [`Postponement.v`](Postponement.v), with the generic lemmas of [`AbstractRewriting.v`](AbstractRewriting.v).
+The files form a chain of functors over the universe levels, like the rest of the formalisation, starting from [`BetaEta.v`](../BetaEta.v): [`AnnotIrr.v`](AnnotIrr.v), [`Diamond.v`](Diamond.v), [`Commutation.v`](Commutation.v), [`Confluence.v`](Confluence.v), [`Simulation.v`](Simulation.v) and [`Postponement.v`](Postponement.v), with the generic lemmas of [`AbstractRewriting.v`](AbstractRewriting.v).
 [`Instances.v`](Instances.v) instantiates them with natural-number levels and checks that the main results use no axioms.
 
 ## Results

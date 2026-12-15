@@ -1,7 +1,7 @@
-(** * The untyped checker (Section 8.3, Definition 8.13, Figure 7)
+(** * The untyped checker (Section 8.3, Definition 8.11, Figure 7)
 
-  The untyped checker, its soundness (Section 8), and its completeness without unit types
-  (Corollary 8.16), derived from that of the term-first checker (Theorem 8.15). *)
+  The untyped checker, its soundness (Lemma 8.12), and its completeness without unit types
+  (Corollary 8.15), derived from that of the term-first checker (Theorem 8.14). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -151,7 +151,7 @@ Scheme ut_mut := Induction for ut Sort Prop
   with ut_ne_mut := Induction for ut_ne Sort Prop.
 Combined Scheme ut_mutind from ut_mut, ut_ne_mut.
 
-(** ** Inversion for whnes and renamings (Lemma 8.14) *)
+(** ** Inversion for whnes and renamings (Lemma 8.13) *)
 
 Ltac rinv :=
   repeat match goal with
@@ -231,7 +231,7 @@ Proof.
     end.
 Qed.
 
-(** ** The term-first checker and the untyped checker (Theorem 8.15)
+(** ** The term-first checker and the untyped checker (Theorem 8.14)
 
   Without unit types, the untyped checker succeeds whenever the term-first checker does,
   by induction on the derivation of the latter. The rules correspond one to one, except
@@ -286,7 +286,7 @@ Section Untyped.
 
 Context `{HI : Injectivity}.
 
-(** ** Soundness (Section 8) *)
+(** ** Soundness (Lemma 8.12) *)
 
 Lemma ut_sound_gen :
   (∀ t t', t ≅ t' → ∀ Γ l T,
@@ -381,7 +381,7 @@ Proof.
       eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
-(** Soundness of the untyped checker (Section 8) *)
+(** Soundness of the untyped checker (Lemma 8.12) *)
 Theorem ut_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
@@ -391,7 +391,7 @@ Proof.
   intros ht ht' h. eapply (proj1 ut_sound_gen). all: eassumption.
 Qed.
 
-(** ** Completeness without unit types (Corollary 8.16)
+(** ** Completeness without unit types (Corollary 8.15)
 
   Without unit types, the untyped checker is complete on reduction-free normalisable
   terms, since it succeeds whenever the term-first checker does. *)

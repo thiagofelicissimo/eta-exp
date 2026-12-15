@@ -1,10 +1,9 @@
-(** * Lifts of types to higher universes (Remark 2.5)
+(** * Lifts of types to higher universes (Remark 2.7)
 
   With unit types at every level, a type [A] at level [i] can be lifted to any level [j]
   above [i], as the dependent pair type of the unit type at level [j] and of [A]. The
-  levels are those of any level structure, ordered by [i ≤ j] when [j ∨ i = j]. This
-  file comes after BasicMetaTheory.v (Proposition 2.6), whose weakening and validity it
-  uses. *)
+  levels are those of any level structure, ordered by [i ≤ j] when [j ∨ i = j]. It uses
+  the weakening and validity of BasicMetaTheory.v (Proposition 2.5). *)
 
 From Stdlib Require Import Utf8.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -41,14 +40,14 @@ Proof. eapply meta_conv; [eapply ty_weak; [exact hA | apply Unit_ty] | reflexivi
 Lemma A_weak_subst u : (S ⋅ A) <[ u .. ] = A.
 Proof. rasimpl. reflexivity. Qed.
 
-(** Remark 2.5: [Γ ⊢ Lift^j(A) : U_j] *)
+(** Remark 2.7: [Γ ⊢ Lift^j(A) : U_j] *)
 Lemma type_Lift : Γ ⊢< lsucc j > Lift i j A : Sort j.
 Proof.
   pose proof (type_sigma _ _ _ _ _ Unit_ty A_weak_ty) as h.
   rewrite hle in h. exact h.
 Qed.
 
-(** Remark 2.5: [Γ ⊢_j lift^j(a) : Lift^j(A)] *)
+(** Remark 2.7: [Γ ⊢_j lift^j(a) : Lift^j(A)] *)
 Lemma type_lift a : Γ ⊢< i > a : A → Γ ⊢< j > lift i j A a : Lift i j A.
 Proof.
   intros ha.
@@ -64,7 +63,7 @@ Qed.
 Lemma Lift_lmax t : Γ ⊢< j > t : Lift i j A → Γ ⊢< lmax j i > t : Lift i j A.
 Proof. rewrite hle. auto. Qed.
 
-(** Remark 2.5: [Γ ⊢_i lower^j(t) : A] *)
+(** Remark 2.7: [Γ ⊢_i lower^j(t) : A] *)
 Lemma type_lower t : Γ ⊢< j > t : Lift i j A → Γ ⊢< i > lower i j A t : A.
 Proof.
   intros ht. eapply meta_conv.
@@ -72,7 +71,7 @@ Proof.
   - apply A_weak_subst.
 Qed.
 
-(** Remark 2.5: the β-rule [Γ ⊢_i lower^j(lift^j(a)) ≡ a : A], which is the β-rule of
+(** Remark 2.7: the β-rule [Γ ⊢_i lower^j(lift^j(a)) ≡ a : A], which is the β-rule of
   the second projection *)
 Lemma Lift_beta a : Γ ⊢< i > a : A → Γ ⊢< i > lower i j A (lift i j A a) ≡ a : A.
 Proof.
@@ -85,7 +84,7 @@ Proof.
   - apply A_weak_subst.
 Qed.
 
-(** Remark 2.5: the η-rule [Γ ⊢_j lift^j(lower^j(t)) ≡ t : Lift^j(A)], by the η-rules
+(** Remark 2.7: the η-rule [Γ ⊢_j lift^j(lower^j(t)) ≡ t : Lift^j(A)], by the η-rules
   of Σ and of the unit type *)
 Lemma Lift_eta t : Γ ⊢< j > t : Lift i j A → Γ ⊢< j > lift i j A (lower i j A t) ≡ t : Lift i j A.
 Proof.

@@ -1,7 +1,7 @@
-(** * Injectivity and non-confusion of type formers, and negative types (Section 2.4)
+(** * Injectivity and disjointness of type formers, and negative types (Section 2.4)
 
   The hypothesis is stated as a class, so that the results that rely on it take an
-  instance as argument, in the same way as the paper starts them with
+  instance as argument, in the same way as the report starts them with
   "Assume Hypothesis 2.9". *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
@@ -96,7 +96,7 @@ End Injectivity.
 
 (** ** Inversion of introductions and of β-redexes
 
-  The typing inversion of Proposition 2.6(5), combined with Hypothesis 2.9: the
+  The typing inversion of Proposition 2.5(5), combined with Hypothesis 2.9: the
   annotations of an introduction are convertible to the ones of its type, and of the
   elimination of which it is the principal argument. *)
 

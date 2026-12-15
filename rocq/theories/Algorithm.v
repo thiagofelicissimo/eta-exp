@@ -28,9 +28,9 @@ Inductive pos_or_whne : term → Prop :=
 (** ** The algorithm (Definition 3.1)
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
-  [t] normalises to [v] at the weak head normal type [C], [Γ ⊢ m ↘ne n : T] that the
+  [t] normalises to [v] at the weak-head normal type [C], [Γ ⊢ m ↘ne n : T] that the
   whne [m] normalises to [n] and has type [T], and [Γ ⊢ m ↘new n : C] that the whne
-  [m] normalises to [n] and has the weak head normal type [C]. The rules have no
+  [m] normalises to [n] and has the weak-head normal type [C]. The rules have no
   typing premises. In the rule for dependent function types, the fresh variable is
   [var 0], and the term is weakened. *)
 

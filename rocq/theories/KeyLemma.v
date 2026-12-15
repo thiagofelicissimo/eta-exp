@@ -1,11 +1,11 @@
-(** * Proof of the key lemma (Section 7)
+(** * Proof of the key lemma (Section 6)
 
   A term convertible to a whnf [w] at a non-negative type reduces by
-  weak head reduction to a whnf related to [w] by head comparison
-  (Lemma 4.3, the key lemma). The proof follows the conversion step by step: β-steps are handled by
-  weak head factorisation (Section 6, through Lemma 7.2) and by the commutation of [→w]
-  with [⇛β] (Lemmas 7.3 and 7.4), and η-steps by the commutation of [→w] with [⇛η]
-  (Lemmas 7.6 and 7.9) and by the postponement of [⇛η] after [→w] (Lemmas 7.10 and
+  weak-head reduction to a whnf related to [w] by head comparison
+  (Lemma 6.1, the key lemma). The proof follows the conversion step by step: β-steps are handled by
+  weak-head factorisation (Section 5, through Lemma 6.3) and by the commutation of [→w]
+  with [⇛β] (Lemmas 6.4 and 6.5), and η-steps by the commutation of [→w] with [⇛η]
+  (Lemmas 6.7 and 6.9) and by the postponement of [⇛η] after [→w] (Lemmas 6.10 and
   7.12). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
@@ -24,7 +24,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Commutation with parallel β-reduction (Lemma 7.3) *)
+(** ** Commutation with parallel β-reduction (Lemma 6.4) *)
 
 Notation "t →w= u" := (clos_refl term red_w t u) (at level 70).
 
@@ -63,7 +63,7 @@ Proof.
   intros h. inversion h.
 Qed.
 
-(** Lemma 7.3, one step. *)
+(** Lemma 6.4, one step. *)
 Lemma w_pbeta a a' t :
   a →w a' →
   a ⇛β t →
@@ -138,7 +138,7 @@ Proof.
     constructor. 2: exact h1. all: assumption.
 Qed.
 
-(** Lemma 7.3, along a weak head reduction. *)
+(** Lemma 6.4, along a weak-head reduction. *)
 Lemma w_pbeta_star a s t :
   a →w* s →
   a ⇛β t →
@@ -178,7 +178,7 @@ Proof.
   - auto.
 Qed.
 
-(** ** Head comparison of reducts (Lemmas 7.1, 7.8 and 7.11) *)
+(** ** Head comparison of reducts (Lemmas 6.2, 6.8 and 6.11) *)
 
 Lemma pbeta_whne_cmp Γ l t u T :
   whne t →
@@ -217,7 +217,7 @@ Proof.
   all: constructor. all: eapply pred_beta_conv. all: eassumption.
 Qed.
 
-(** Lemma 7.1, along a sequence of steps *)
+(** Lemma 6.2, along a sequence of steps *)
 Lemma pbeta_star_head_cmp Γ l t u T :
   whnf t →
   Γ ⊢< l > t : T →
@@ -234,7 +234,7 @@ Proof.
     apply ih. 2: exact ha. exact (proj2 (head_cmp_whnf _ _ _ c)).
 Qed.
 
-(** The claim in the proof of Lemma 7.11: a step of [⇛η] towards a whne, at any type, is related by whne comparison. *)
+(** The claim in the proof of Lemma 6.11: a step of [⇛η] towards a whne, at any type, is related by whne comparison. *)
 Lemma peta_whne_cmp Γ l v S T :
   whne S →
   Γ ⊢< l > v ⇛η S : T →
@@ -260,7 +260,7 @@ Proof.
   - exfalso. eapply hT. exact hh.
 Qed.
 
-(** The non-whne cases of Lemmas 7.8 and 7.11: at a non-negative type, a step of [⇛η] from or towards a canonical type,
+(** The non-whne cases of Lemmas 6.8 and 6.11: at a non-negative type, a step of [⇛η] from or towards a canonical type,
   [zero] or a successor relates the two terms by head comparison. *)
 Lemma peta_head_cmp_l Γ l w u T :
   (∀ h, ¬ neg Γ T h) →
@@ -288,7 +288,7 @@ Proof.
   all: first [ eassumption | eapply peta_conv_sound ; eassumption ].
 Qed.
 
-(** ** Commutation with parallel η-expansion (Lemmas 7.5 to 7.9) *)
+(** ** Commutation with parallel η-expansion (Lemmas 6.6 to 6.9) *)
 
 (** Composition of conversions between annotations, the second one in the context
   extended with the intermediate annotation. *)
@@ -306,9 +306,9 @@ Proof.
   apply ctx_conv_refl. eapply validity_ty_ctx. eapply validity_conv_left. exact hA.
 Qed.
 
-(** ** Eliminations of iterated expansions (Lemma 7.5)
+(** ** Eliminations of iterated expansions (Lemma 6.6)
 
-  A well-typed application of an iterated expansion reduces by weak head reduction to
+  A well-typed application of an iterated expansion reduces by weak-head reduction to
   an application of the expanded term, with annotations convertible to the original
   ones: by typing and Hypothesis 2.9, each element of the list is a Π-type whose
   components are convertible to the annotations, and the redex it creates is
@@ -392,7 +392,7 @@ Proof.
   intros hΓ. apply conv_refl. constructor. assumption.
 Qed.
 
-(** Lemma 7.6 *)
+(** Lemma 6.7 *)
 Lemma peta_w Γ l a a' c T :
   a →w a' →
   pcong Γ l a c T →
@@ -509,7 +509,7 @@ Proof.
            eapply red_w_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** The claim in the proof of Lemma 7.8: inner steps from a whne. *)
+(** The claim in the proof of Lemma 6.8: inner steps from a whne. *)
 Lemma whne_expansions Γ k S c U :
   whne S →
   pcong Γ k S c U →
@@ -559,7 +559,7 @@ Proof.
     + constructor. 2: assumption. all: eapply peta_conv_sound ; eassumption.
 Qed.
 
-(** Lemma 7.6 along a weak head reduction, at a non-negative type (proof of Lemma 7.9). *)
+(** Lemma 6.7 along a weak-head reduction, at a non-negative type (proof of Lemma 6.9). *)
 Lemma peta_w_star Γ l T a a' c :
   (∀ h, ¬ neg Γ T h) →
   a →w* a' →
@@ -574,7 +574,7 @@ Proof.
     exists c'. split. 2: assumption. eapply rt_trans. all: eassumption.
 Qed.
 
-(** Lemma 7.8 (expansions of whnfs) *)
+(** Lemma 6.8 (expansions of whnfs) *)
 Lemma peta_whnf_expansions Γ l T s c :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -592,7 +592,7 @@ Proof.
     apply hc_ne. assumption.
 Qed.
 
-(** Lemma 7.9 (transport across forward η-steps) *)
+(** Lemma 6.9 (transport across forward η-steps) *)
 Lemma w_eta_comm Γ l T a t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -606,7 +606,7 @@ Proof.
   exists s'. split. 2: auto. eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Postponement of parallel η-expansion (Lemmas 7.10 to 7.12) *)
+(** ** Postponement of parallel η-expansion (Lemmas 6.10 to 6.12) *)
 
 (** Inversion of [pcong] on the target. *)
 
@@ -715,7 +715,7 @@ Proof.
   intros ht []. 1: (eapply red_w_conv ; eassumption). apply conv_refl. assumption.
 Qed.
 
-(** Lemma 7.10, for an inner step, by induction on [a]; the general case follows
+(** Lemma 6.10, for an inner step, by induction on [a]; the general case follows
   below. The term [a] is an elimination, and so is [v], whose principal argument
   expands to the one of [a]. Either the step of [a] contracts a β-redex: then the
   principal argument of [v] is itself an introduction, whose β-redex is contracted, or
@@ -870,7 +870,7 @@ Proof.
            eapply red_w_refl_conv. 2: eassumption. eauto using peta_typing_l.
 Qed.
 
-(** Lemma 7.10: a term with a [→w]-step is not an introduction, so every step of
+(** Lemma 6.10: a term with a [→w]-step is not an introduction, so every step of
   [⇛η] towards it is an inner step. *)
 Lemma w_peta Γ l v a a' T :
   a →w a' →
@@ -881,7 +881,7 @@ Proof.
   exact (peta_nointro _ _ _ _ _ hva (red_w_is_intro _ _ h)).
 Qed.
 
-(** Lemma 7.10 along a weak head reduction (proof of Lemma 7.12). *)
+(** Lemma 6.10 along a weak-head reduction (proof of Lemma 6.12). *)
 Lemma w_peta_star Γ l T t a a' :
   a →w* a' →
   Γ ⊢< l > t ⇛η a : T →
@@ -896,7 +896,7 @@ Proof.
     eapply rt_trans. 2: eassumption. apply red_w_refl_star. assumption.
 Qed.
 
-(** Lemma 7.11 (expansions to whnfs) *)
+(** Lemma 6.11 (expansions to whnfs) *)
 Lemma peta_whnf_head_cmp Γ l T t s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -909,7 +909,7 @@ Proof.
   all: eapply peta_head_cmp_r ; [ exact hT | | exact ht ] ; eauto.
 Qed.
 
-(** Lemma 7.12 (transport across backward η-steps) *)
+(** Lemma 6.12 (transport across backward η-steps) *)
 Lemma w_eta_post Γ l T t a s :
   (∀ h, ¬ neg Γ T h) →
   whnf s →
@@ -923,7 +923,7 @@ Proof.
   exists t'. split. all: assumption.
 Qed.
 
-(** Lemma 7.2 (transport across backward β-steps) *)
+(** Lemma 6.3 (transport across backward β-steps) *)
 Lemma w_factorisation_whnf Γ l T t a s :
   whnf s →
   Γ ⊢< l > t : T →
@@ -941,7 +941,7 @@ Proof.
   eapply validity_conv_right. eapply (red_w_star_conv _ _ t). all: eassumption.
 Qed.
 
-(** Lemma 7.4 (transport across forward β-steps) *)
+(** Lemma 6.5 (transport across forward β-steps) *)
 Lemma w_pbeta_whnf Γ l T a t s :
   whnf s →
   Γ ⊢< l > a : T →
@@ -957,7 +957,7 @@ Proof.
   exists s'. split. all: assumption.
 Qed.
 
-(** ** Terms convertible to a whnf (Lemma 4.3, the key lemma) *)
+(** ** Terms convertible to a whnf (Lemma 6.1, the key lemma) *)
 
 Lemma known_head_whnf Γ l T t w :
   (∀ h, ¬ neg Γ T h) →
@@ -982,15 +982,15 @@ Proof.
       { destruct hs as (s & hts & hssa). exists s. split. 1: assumption.
         etransitivity. all: eassumption. }
       destruct hta as [[[_ hb] | he] | [[_ hb] | he]].
-      + (* β-step from t to a: factorisation (Lemma 7.2) *)
+      + (* β-step from t to a: factorisation (Lemma 6.3) *)
         exact (w_factorisation_whnf _ _ _ _ _ _ hsa ht hb has).
-      + (* η-step from t to a: postponement (Lemma 7.12) *)
+      + (* η-step from t to a: postponement (Lemma 6.12) *)
         eapply w_eta_post. all: eassumption.
-      + (* β-step from a to t: commutation with ⇛β (Lemma 7.4) *)
+      + (* β-step from a to t: commutation with ⇛β (Lemma 6.5) *)
         destruct (w_pbeta_whnf _ _ _ _ _ _ hsa ha hb has) as (s & hts & c).
         exists s. split. 1: assumption.
         symmetry. assumption.
-      + (* η-step from a to t: commutation with ⇛η (Lemma 7.9) *)
+      + (* η-step from a to t: commutation with ⇛η (Lemma 6.9) *)
         destruct (w_eta_comm _ _ _ _ _ _ hT hsa he has) as (s & hts & c).
         exists s. split. 1: assumption.
         symmetry. assumption. }

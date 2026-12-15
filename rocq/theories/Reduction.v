@@ -1,4 +1,4 @@
-(** * Parallel β-reduction and parallel η-expansion (Definitions 5.1 and 5.8, Lemma 5.9) *)
+(** * Parallel β-reduction and parallel η-expansion (Definitions 4.4 and 4.9, Lemma 4.5) *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -16,7 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Parallel β-reduction (Definition 5.1)
+(** ** Parallel β-reduction (Definition 4.9)
 
   The β-rules ignore the annotations of the redexes. *)
 
@@ -83,14 +83,14 @@ Proof.
   intros ???? ->. constructor. all: assumption.
 Qed.
 
-(** Reflexivity, by induction on terms (Section 5.1) *)
+(** Reflexivity, by induction on terms (Section 4.3) *)
 Lemma pred_beta_refl t :
   t ⇛β t.
 Proof.
   induction t. all: constructor. all: assumption.
 Qed.
 
-(** ** Parallel η-expansion (Definition 5.8) *)
+(** ** Parallel η-expansion (Definition 4.4) *)
 
 Reserved Notation "Γ ⊢< l > t ⇛η u : T" (at level 50, l, t, u, T at next level).
 
@@ -193,9 +193,9 @@ Inductive peta : ctx → level → term → term → term → Prop :=
 
 where "Γ ⊢< l > t ⇛η u : T" := (peta Γ l t u T).
 
-(** ** Basic properties of parallel η-expansion (Lemma 5.9) *)
+(** ** Basic properties of parallel η-expansion (Lemma 4.5) *)
 
-(** Lemma 5.9(1) *)
+(** Lemma 4.5(1) *)
 Lemma peta_refl Γ l t T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t ⇛η t : T.
@@ -204,7 +204,7 @@ Proof.
   all: eauto using peta, conv_refl.
 Qed.
 
-(** Lemma 5.9(2) *)
+(** Lemma 4.5(2) *)
 Lemma peta_conv_sound Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   Γ ⊢< l > t ≡ u : T.
@@ -264,7 +264,7 @@ Ltac conv_typing :=
     end
   end.
 
-(** ** Weakening (claim in the proof of Lemma 5.9(3)) *)
+(** ** Weakening, used to show Lemma 4.5(3) *)
 
 Lemma neg_ren Γ Δ ρ T h :
   neg Γ T h →
@@ -291,8 +291,7 @@ Ltac peta_ren_side :=
   solve [ eauto using conv_ren, type_ren with sidecond
         | eapply meta_conv_peta ; [ eauto using conv_ren, type_ren with sidecond | eqtac ] ].
 
-(** The claim in the proof of Lemma 5.9(3): weakening, as stability under well-typed
-  renamings. *)
+(** Weakening, as stability under well-typed renamings, used to show Lemma 4.5(3). *)
 Lemma peta_ren Γ l t u T :
   Γ ⊢< l > t ⇛η u : T →
   ∀ Δ ρ,

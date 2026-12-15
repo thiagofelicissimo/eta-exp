@@ -1,4 +1,4 @@
-(** * Basic metatheory (Section 2.3, Proposition 2.6)
+(** * Basic metatheory (Section 2.3, Proposition 2.5)
 
   Weakening, substitution, context conversion, validity, inversion and uniqueness of
   types. The proofs follow the ones of the typed-confluence project. The file ends with
@@ -206,7 +206,7 @@ Ltac ren_side :=
   solve [ eauto using typing with sidecond
         | meta_conv ; [ eauto 6 using typing with sidecond | eqtac ] ].
 
-(** ** Weakening (Proposition 2.6(1)), as stability under well-typed renamings *)
+(** ** Weakening (Proposition 2.5(1)), as stability under well-typed renamings *)
 
 Lemma typing_conversion_ren :
   (∀ Γ l t A,
@@ -264,7 +264,7 @@ Proof.
   intros. subst. eapply typing_conversion_ren in H; eauto.
 Qed.
 
-(** ** Substitution (Proposition 2.6(2)) *)
+(** ** Substitution (Proposition 2.5(2)) *)
 
 #[export] Instance WellSubst_morphism :
   Proper (eq ==> eq ==> (`=1`) ==> iff) WellSubst.
@@ -745,7 +745,7 @@ Proof.
     eapply vartyS_eq. 1: constructor. reflexivity.
 Qed.
 
-(** ** Validity (Proposition 2.6(4)) *)
+(** ** Validity (Proposition 2.5(4)) *)
 
 Lemma validity_gen :
   (∀ Γ l t A,
@@ -897,7 +897,7 @@ Proof.
   intros h. induction h; eauto using validity_conv_left, WellSubst.
 Qed.
 
-(** Stability of conversion under convertible substitutions (Proposition 2.6(2)). *)
+(** Stability of conversion under convertible substitutions (Proposition 2.5(2)). *)
 Theorem subst_conv Γ l t u A Δ σ τ A' :
   ⊢ Δ →
   Δ ⊢s σ ≡ τ : Γ →
@@ -908,7 +908,7 @@ Proof.
   intros. eauto using pre_subst_conv, validity_conv_left, validity_conv_right, validity_subst_conv_left.
 Qed.
 
-(** ** Context conversion (Proposition 2.6(3)) *)
+(** ** Context conversion (Proposition 2.5(3)) *)
 
 Lemma validity_ctx_conv_left Γ Δ :
   ⊢ Γ ≡ Δ →
@@ -955,7 +955,7 @@ Proof.
   eapply pre_conv_in_ctx_conv; eauto using validity_ctx_conv_right, ctx_conv_sym.
 Qed.
 
-(** ** Inversion (Proposition 2.6(5)) *)
+(** ** Inversion (Proposition 2.5(5)) *)
 
 Inductive type_inv_data : ctx → level → term → term → Prop :=
   | inv_data_var Γ l x A T
@@ -1058,7 +1058,7 @@ Proof.
   inversion ih ; subst ; econstructor ; eauto using conv_sym, conv_trans.
 Qed.
 
-(** ** Uniqueness of types (Proposition 2.6(6)) *)
+(** ** Uniqueness of types (Proposition 2.5(6)) *)
 
 Theorem var_unique Γ l x A l' A' :
   Γ ∋< l > x : A →
@@ -1103,7 +1103,7 @@ Qed.
 
 (** ** Derived rules
 
-  Consequences of Proposition 2.6 used throughout the development, which the paper does
+  Consequences of Proposition 2.5 used throughout the development, which the report does
   not state. *)
 
 Lemma subst_ty_sort Γ Δ σ i A :
