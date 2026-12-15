@@ -127,7 +127,7 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \newcommand{\nfw}[4]{#1 \vdash #2 \searrow_{\mathsf{nf}}^{\mathsf{w}} #3 : #4}
 \newcommand{\nfne}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}} #3 : #4}
 \newcommand{\nfnew}[4]{#1 \vdash #2 \searrow_{\mathsf{ne}}^{\mathsf{w}} #3 : #4}
-\newcommand{\wnf}{\mathrel{\searrow_{\mathsf{w}}}} % weak head normalisation
+\newcommand{\wnf}{\mathrel{\searrow_{\mathsf{w}}}} % weak-head normalisation
 \colorlet{lazycolor}{green!40!black}
 \newcommand{\lpia}[1]{{\color{lazycolor}\Pi_1}(#1)} % lazy types (term-first checker)
 \newcommand{\lpib}[2]{{\color{lazycolor}\Pi_2}(#1, #2)}
@@ -157,11 +157,13 @@ top=58pt, bottom=44pt, inner=46pt, outer=46pt
 \section{Conventions}\label{sec:conventions}
 
 All the results of this report are formalised in the Rocq proof assistant, without axioms; \cref{hyp:injectivity} is an explicit assumption of the results that use it. Each definition and result is followed by links to the corresponding declarations of the formalisation, such as \rocq{algo_complete}, or to a whole file, such as \rocq{BasicMetaTheory.v}.
-The formalisation uses de Bruijn indices; here, we use named variables, and leave the usual details of capture-avoiding substitution implicit.
+The sections of this report follow the files of the formalisation, in the same order, and each of them starts with links to its files. The formalisation uses de Bruijn indices; here, we use named variables, and leave the usual details of capture-avoiding substitution implicit.
 The results stated without proof are routine, and their proofs can be found in the formalisation. For the proofs that consist of many similar cases, we only detail the representative ones.
 
 
-\section{The type system}\label{sec:spec}
+\section{The type theory}\label{sec:spec}
+
+We define the type theory, state its basic properties and the hypothesis of injectivity and disjointness of type formers, and define weak-head reduction. \rocq{Typing.v,BasicMetaTheory.v,Lift.v,Injectivity.v,WeakHeadReduction.v}
 
 \subsection{Syntax}
 
@@ -385,24 +387,6 @@ The $\eta$-rules expand a term along the type former of its type, read off its s
 
 Unlike the other base types, the unit type is universe polymorphic: there is a unit type $\Unitl{l}$ at every level $l$, with its own introduction $\tunitl{l}$ and $\eta$-rule.
 
-\begin{remark}[Lifting]\label{rem:lift} \rocq{lle,Lift,type_Lift,type_lift,type_lower,Lift_beta,Lift_eta}
-  The unit types allow us to define lifts of types to higher universes. We order the levels by $i \leq j$ when $j \vee i = j$; when the levels are the natural numbers, this is the usual order. For $\Gamma \vdash A : \Univ{i}$ and $i \leq j$, for instance $j = i^+$ when the levels are the natural numbers, let
-  \[
-    \mathsf{Lift}^j(A) := \Sigt{j}{i}{x}{\Unitl{j}}{A}
-    \qquad
-    \mathsf{lift}^j(a) := \pairt{j}{i}{x}{\Unitl{j}}{A}{\tunitl{j}}{a}
-    \qquad
-    \mathsf{lower}^j(t) := \proj{2}{j}{i}{x}{\Unitl{j}}{A}{t}
-  \]
-  where $x$ is not free in $A$. Then $\Gamma \vdash \mathsf{Lift}^j(A) : \Univ{j}$, and if $\Gamma \vdash_i a : A$ and $\Gamma \vdash_j t : \mathsf{Lift}^j(A)$, then $\Gamma \vdash_j \mathsf{lift}^j(a) : \mathsf{Lift}^j(A)$ and $\Gamma \vdash_i \mathsf{lower}^j(t) : A$. These derived constructs satisfy both a $\beta$-rule and an $\eta$-rule:
-  \[
-    \Gamma \vdash_i \mathsf{lower}^j(\mathsf{lift}^j(a)) \equiv a : A
-    \qquad
-    \Gamma \vdash_j \mathsf{lift}^j(\mathsf{lower}^j(t)) \equiv t : \mathsf{Lift}^j(A)
-  \]
-  Hence $\mathsf{lift}^j$ and $\mathsf{lower}^j$ form an isomorphism between $A$ and $\mathsf{Lift}^j(A)$, up to conversion.
-\end{remark}
-
 \subsection{Basic metatheory}\label{sec:metatheory}
 
 A \emph{substitution} $\sigma$ is a map from variables to terms that is the identity on all but finitely many variables, and $t[\sigma]$ is the capture-avoiding substitution of $\sigma$ in $t$, so that $t[u/x]$ is the case of the substitution mapping $x$ to $u$.
@@ -436,7 +420,25 @@ The premises are stable under the replacement of the immediate subterms by conve
 Let $\Gamma \vdash_l c : T$, and let $c'$ be obtained from $c$ by replacing each immediate subterm $s$ by a term $s'$ such that $\Delta \vdash_k s \equiv s' : S$, where $\Delta \vdash_k s : S$ is the corresponding premise of $c$.
 Then the premises of $c'$ are the ones of $c$ up to the conversion of their contexts and types, they hold, and $\Gamma \vdash T_c \equiv T_{c'} : \Univ{l}$. We use this fact without mention.
 
-\subsection{Injectivity and non-confusion of type formers}\label{sec:injectivity}
+\begin{remark}[Lifting]\label{rem:lift} \rocq{lle,Lift,type_Lift,type_lift,type_lower,Lift_beta,Lift_eta}
+  The unit types allow us to define lifts of types to higher universes. We order the levels by $i \leq j$ when $j \vee i = j$; when the levels are the natural numbers, this is the usual order. For $\Gamma \vdash A : \Univ{i}$ and $i \leq j$, for instance $j = i^+$ when the levels are the natural numbers, let
+  \[
+    \mathsf{Lift}^j(A) := \Sigt{j}{i}{x}{\Unitl{j}}{A}
+    \qquad
+    \mathsf{lift}^j(a) := \pairt{j}{i}{x}{\Unitl{j}}{A}{\tunitl{j}}{a}
+    \qquad
+    \mathsf{lower}^j(t) := \proj{2}{j}{i}{x}{\Unitl{j}}{A}{t}
+  \]
+  where $x$ is not free in $A$. Then $\Gamma \vdash \mathsf{Lift}^j(A) : \Univ{j}$, and if $\Gamma \vdash_i a : A$ and $\Gamma \vdash_j t : \mathsf{Lift}^j(A)$, then $\Gamma \vdash_j \mathsf{lift}^j(a) : \mathsf{Lift}^j(A)$ and $\Gamma \vdash_i \mathsf{lower}^j(t) : A$. These derived constructs satisfy both a $\beta$-rule and an $\eta$-rule:
+  \[
+    \Gamma \vdash_i \mathsf{lower}^j(\mathsf{lift}^j(a)) \equiv a : A
+    \qquad
+    \Gamma \vdash_j \mathsf{lift}^j(\mathsf{lower}^j(t)) \equiv t : \mathsf{Lift}^j(A)
+  \]
+  Hence $\mathsf{lift}^j$ and $\mathsf{lower}^j$ form an isomorphism between $A$ and $\mathsf{Lift}^j(A)$, up to conversion.
+\end{remark}
+
+\subsection{Injectivity and disjointness of type formers}\label{sec:injectivity}
 
 We call \emph{canonical types} the terms built with a type former, that is, the terms of the form $\Univ{l}$, $\Pit{i}{j}{x}{A}{B}$, $\Sigt{i}{j}{x}{A}{B}$, $\Unitl{l}$ or $\Nat$, and \emph{negative canonical types} the canonical types built with a negative type former:
 \[
@@ -455,7 +457,7 @@ Negative canonical types describe a negative type former together with its argum
   \end{itemize}
 \end{definition}
 
-\begin{hypothesis}[Injectivity and non-confusion of type formers]\label{hyp:injectivity} \rocq{Injectivity}
+\begin{hypothesis}[Injectivity and disjointness of type formers]\label{hyp:injectivity} \rocq{Injectivity}
   If $C$ and $C'$ are canonical types such that $\Gamma \vdash C \equiv C' : \Univ{l}$, then $\cconv{\Gamma}{C}{C'}$.
 \end{hypothesis}
 
@@ -473,19 +475,19 @@ In other words, $\negh{\Gamma}{T}{\nu}$ states that $T$ is convertible to the ne
 A negative type can have several canonical forms, whose components are only determined up to conversion. When the context is clear, we just say that $T$ is negative. A type is \emph{non-negative} in $\Gamma$ if it is not negative. Assuming \cref{hyp:injectivity}, the types convertible to $\Nat$ or to a universe are non-negative.
 If $\Gamma \vdash T : \Univ{l}$, then $l_\nu = l$ for every canonical form $\nu$ of $T$, by uniqueness of types.
 
-\subsection{Weak head reduction}\label{sec:whr}
+\subsection{Weak-head reduction}\label{sec:whr}
 
-We call \emph{weak head neutral terms}, or \emph{whnes} for short, the variables and the eliminations whose principal argument is a whne, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
+We call \emph{weak-head neutral terms}, or \emph{whnes} for short, the variables and the eliminations whose principal argument is a whne, that is, the terms $S$ of the following grammar, where $t$, $A$, $B$, $P$, $a$ and $b$ are arbitrary terms and $k \in \{1, 2\}$:
 \[
   S ::= x \mid \app{i}{j}{z}{A}{B}{S}{t} \mid \proj{k}{i}{j}{z}{A}{B}{S} \mid \rec{l}{z}{P}{S}{a}{x}{y}{b}
 \]
-We call \emph{weak head normal forms}, or \emph{whnfs} for short, the canonical types (\cref{sec:injectivity}), the introductions and the whnes, that is, the terms $w$ of the following grammar, where $C$ is a canonical type, $S$ a whne, and $t$, $A$, $B$, $a$ and $b$ are arbitrary terms: \rocq{whne,whnf}
+We call \emph{weak-head normal forms}, or \emph{whnfs} for short, the canonical types (\cref{sec:injectivity}), the introductions and the whnes, that is, the terms $w$ of the following grammar, where $C$ is a canonical type, $S$ a whne, and $t$, $A$, $B$, $a$ and $b$ are arbitrary terms: \rocq{whne,whnf}
 \[
   w ::= C \mid \lam{i}{j}{x}{A}{B}{t} \mid \pairt{i}{j}{x}{A}{B}{a}{b} \mid \tunitl{l} \mid \zero \mid \suc\,t \mid S
 \]
 In rules, $S$ and $S'$ stand for whnes: a premise $t \wnf S$ states that the whnf of $t$ is a whne.
 
-\begin{definition}[Weak head reduction]\label{def:w} \rocq{red_w}
+\begin{definition}[Weak-head reduction]\label{def:w} \rocq{red_w}
   The relation $\red_{\mathsf{w}}$ is defined by the following rules, where $k \in \{1, 2\}$.
   \begin{mathpar}
     \inferrule
@@ -519,24 +521,24 @@ In rules, $S$ and $S'$ stand for whnes: a premise $t \wnf S$ states that the whn
   We write $\red_{\mathsf{w}}^*$ for its reflexive-transitive closure, and $\red_{\mathsf{w}}^{=}$ for its reflexive closure.
 \end{definition}
 
-Weak head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak head normal. By induction on whnes, whnfs have no $\red_{\mathsf{w}}$-step.
+Weak-head reduction ignores the annotations of the redexes it contracts, and it never reduces inside annotations, nor inside the arguments of type formers: type formers, like introductions, are weak-head normal. By induction on whnes, whnfs have no $\red_{\mathsf{w}}$-step.
 
 We write $t \wnf s$ when $t \red_{\mathsf{w}}^* s$ and $s$ is a whnf, in which case we call $s$ a whnf of $t$. The relation $\red_{\mathsf{w}}$ is deterministic, by induction on the derivation of a first step and inversion of the second: the principal arguments of the redexes contracted by the $\beta$-rules are introductions, which have no $\red_{\mathsf{w}}$-step. Hence the whnf of a term is unique: if $t \wnf a$ and $t \wnf b$, then $a = b$, since $a$ and $b$ have no $\red_{\mathsf{w}}$-step. \rocq{whnf_red_w,red_w_nf,red_w_nf_det}
 
-Weak head reduction preserves typing. Since it ignores the annotations of the redexes it contracts, this relies on \cref{hyp:injectivity}.
+Weak-head reduction preserves typing. Since it ignores the annotations of the redexes it contracts, this relies on \cref{hyp:injectivity}.
 
-\begin{lemma}[Subject reduction for weak head reduction]\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
+\begin{lemma}[Subject reduction for weak-head reduction]\label{lem:w-sr} \rocq{red_w_conv,red_w_star_conv}
   Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \red_{\mathsf{w}}^* t'$, then $\Gamma \vdash_l t \equiv t' : T$.
 \end{lemma}
 
 \section{Algorithmic normalisation}\label{sec:algorithm}
 
-We define a type-directed normalisation algorithm, and the $\eta$-long $\beta$-normal forms that it returns.
+We define a type-directed normalisation algorithm, the $\eta$-long $\beta$-normal forms that it returns, and head comparison, the relation between whnfs used to state the key lemma (\cref{lem:known-head-whnf}). \rocq{Algorithm.v,LongNormalForms.v,Erasure.v,HeadComparison.v}
 
 \subsection{The algorithm}\label{sec:algo-def}
 
 \begin{definition}[Normalisation algorithm]\label{def:algorithm} \rocq{algo}
-  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the whne $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the whne $m$ normalises to $n$, and has the weak head normal type $C$}) by the following rules.
+  We define the judgements $\nf{\Gamma}{t}{v}{T}$ (\emph{$t$ normalises to $v$ at type $T$}), $\nfw{\Gamma}{t}{v}{C}$ (\emph{$t$ normalises to $v$ at the weak-head normal type $C$}), $\nfne{\Gamma}{m}{n}{T}$ (\emph{the whne $m$ normalises to $n$, and has type $T$}) and $\nfnew{\Gamma}{m}{n}{C}$ (\emph{the whne $m$ normalises to $n$, and has the weak-head normal type $C$}) by the following rules.
   \begin{mathpar}
     \inferrule
     {T \wnf C \\ \nfw{\Gamma}{t}{v}{C}}
@@ -738,10 +740,6 @@ The proof of the following proposition is the one of a similar result of Felicis
   \end{enumerate}
 \end{proposition}
 
-\section{Completeness of the algorithm}\label{sec:completeness}
-
-We show that the algorithm is sound, deterministic and complete. Completeness rests on the key lemma (\cref{lem:known-head-whnf}), proved in \cref{sec:known-head}.
-
 \subsection{Head comparison}\label{sec:whne-cmp}
 
 \begin{definition}[Whne comparison and head comparison]\label{def:whne-cmp} \rocq{whne_cmp,head_cmp}
@@ -790,163 +788,9 @@ and the rules for constructors without arguments, such as $\Gamma \vdash \zero \
   \end{enumerate}
 \end{lemma}
 
-\subsection{The key lemma}\label{sec:key}
+\section{Rewriting}\label{sec:reduction}
 
-\begin{restatable}[Key lemma: weak head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
-  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a whnf. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
-  \[
-    \begin{tikzcd}[column sep=2.2em, row sep=2.4em, ampersand replacement=\&]
-      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\mathsf{w}^*"'] \& \& w \\
-      \& s \arrow[ur, dashed, no head, "\sim"'] \&
-    \end{tikzcd}
-  \]
-\end{restatable}
-
-In particular, since universes are non-negative, if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since head comparison is componentwise conversion on canonical types.
-
-\begin{corollary}[Injectivity of whnfs]\label{cor:whnf-injectivity} \rocq{whnf_injectivity}
-  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $w$ and $w'$ are whnfs with $\Gamma \vdash_l w \equiv w' : T$, then $\Gamma \vdash w \sim w'$.
-\end{corollary}
-\begin{proof}
-  By \cref{lem:known-head-whnf}, $w \wnf s$ for some $s$ with $\Gamma \vdash s \sim w'$, and $s = w$, since whnfs have no $\red_{\mathsf{w}}$-step.
-\end{proof}
-
-Moreover, since universes are non-negative, a whne is not convertible to a canonical type, which is not a whne (\cref{lem:whne-cmp-basic}(1)). Hence the types convertible to a positive canonical type or to a whne, such as the types of the neutral long normal forms (\cref{def:long-nf}), are non-negative. \rocq{whne_canonical_conv,pos_or_whne_nonneg}
-
-\subsection{Soundness and determinism}\label{sec:sound-det}
-
-\begin{lemma}[Soundness of the algorithm]\label{lem:algorithm-soundness} \rocq{algo_sound_gen,algo_sound}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $\Gamma \vdash_l t : T$ and $\nf{\Gamma}{t}{v}{T}$, then $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l t \equiv v : T$.
-    \item If $\Gamma \vdash_l t : C$ and $\nfw{\Gamma}{t}{v}{C}$, then $\Gamma \vdashnf_l v : C$ and $\Gamma \vdash_l t \equiv v : C$.
-    \item If $\Gamma \vdash_l m : T_0$ and $\nfne{\Gamma}{m}{n}{T}$, then $\Gamma \vdashne_l n : T$ and $\Gamma \vdash_l m \equiv n : T$.
-    \item If $\Gamma \vdash_l m : T_0$ and $\nfnew{\Gamma}{m}{n}{C}$, then $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l m \equiv n : C$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  By simultaneous induction on the derivations of the algorithm, using \cref{lem:w-sr}, the $\eta$-rules for the negative types, and \cref{hyp:injectivity} to relate the annotations of the eliminations to the whnfs of the synthesised types of their principal arguments. In the rule for neutral terms, the premise that $C$ is a positive canonical type or a whne gives the side condition of the rule from neutral to long normal forms.
-\end{proof}
-
-\begin{lemma}[Determinism of the algorithm]\label{lem:algorithm-det} \rocq{algo_det}~
-  \begin{enumerate}
-    \item If $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t}{v'}{T}$, then $v = v'$.
-    \item If $\nfw{\Gamma}{t}{v}{C}$ and $\nfw{\Gamma}{t}{v'}{C}$, then $v = v'$.
-    \item If $\nfne{\Gamma}{m}{n}{T}$ and $\nfne{\Gamma}{m}{n'}{T'}$, then $n = n'$ and $T = T'$.
-    \item If $\nfnew{\Gamma}{m}{n}{C}$ and $\nfnew{\Gamma}{m}{n'}{C'}$, then $n = n'$ and $C = C'$.
-  \end{enumerate}
-\end{lemma}
-\begin{proof}
-  By simultaneous induction on the first derivations, inverting the second ones: since whnfs are unique, the rule that applies and its premises are determined by the inputs.
-\end{proof}
-
-\subsection{Completeness}\label{sec:whnf-types}
-
-Our main result is the completeness of the algorithm with respect to $\eta$-long $\beta$-normal forms.
-
-\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_ne,algo_complete}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
-\end{theorem}
-\begin{proof}
-  We consider the following two statements.
-  \begin{enumerate}
-    \item[(P)] If $\Gamma \vdashnf_l u : T$ and $\Gamma \vdash_l t \equiv u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
-    \item[(Q)] If $\Gamma \vdashne_l n : T$ and $\Gamma \vdash m \simne n$, then $\nfne{\Gamma}{m}{n''}{T'}$ and $|n''| = |n|$ for some $n''$ and $T'$.
-  \end{enumerate}
-  The theorem is (P), which we show by induction on the size of $u$, that is, its number of constructors. We first show that (Q) holds for $n$ when (P) holds for all terms smaller than $n$. In (Q), the synthesised type $T'$ is convertible to every type of $m$, by \cref{lem:algorithm-soundness} and uniqueness of types, so that (Q) does not need to state it.
-  We use without mention that conversion is compatible, and that $\red_{\mathsf{w}}$ preserves typing and conversion (\cref{lem:w-sr}). In each case, the erasure of the result is the one of the given normal form, since erasure removes the annotations, and the induction hypotheses give the equality of the erasures of the other immediate subterms.
-
-  (Q) By induction on the derivation of $\Gamma \vdashne_l n : T$. The principal argument of $n$ is in the same context as $n$, and the induction hypothesis applies to it, since the terms smaller than it are smaller than $n$. The other immediate subterms of $n$ are smaller than $n$, so that (P) holds for them. The case of the conversion rule follows from the induction hypothesis, since the conclusion of (Q) does not mention $T$. In the other cases:
-  \begin{itemize}
-    \item Case $n = x$ with $(x :_l T) \in \Gamma$. Then $m = x$, by definition of whne comparison, and we conclude with the variable rule.
-    \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash m \simne n$, we have $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $A_m$ and $B_m$ convertible to $A_0$ and $B_0$, $\Gamma \vdash m_1 \simne n_1$ and $\Gamma \vdash_i q \equiv v_1 : A_m$. Since $n_1$ has type $\Pit{i}{j}{x}{A_0}{B_0}$, so does $m_1$, by \cref{lem:whne-cmp-basic}(2,3).
-    By the induction hypothesis for $n_1$, $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $|n_1''| = |n_1|$, and $\Gamma \vdash T_1 \equiv \Pit{i}{j}{x}{A_0}{B_0} : \Univ{i \vee j}$ by the remark above. By \cref{lem:known-head-whnf}, $T_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, so $\nfnew{\Gamma}{m_1}{n_1''}{\Pit{i}{j}{x}{A}{B}}$.
-    Moreover, $\Gamma \vdash_i q \equiv v_1 : A$ by the conversion rule, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $|v_1''| = |v_1|$.
-    By the application rule, $\nfne{\Gamma}{m}{\app{i}{j}{x}{A}{B}{n_1''}{v_1''}}{B[q/x]}$, whose erasure is the one of $n$.
-    \item Case of projections and recursors. Similar, with the type $\Sigt{i}{j}{x}{A}{B}$, respectively $\Nat$, given by \cref{lem:known-head-whnf}, and, for recursors, (P) for the motive, which gives the motive of the result.
-  \end{itemize}
-
-  (P) By induction on the size of $u$. By inversion, the derivation of $\Gamma \vdashnf_l u : T$ ends with the rule of the constructor of $u$, or with the rule for neutral terms, followed by applications of the conversion rule, so the premises of this rule hold and $T$ is convertible to the type $T_0$ of its conclusion. These premises may be in contexts and at types that are only convertible to the ones where we apply the induction hypothesis: we first move them there by context conversion and the conversion rule, under which long normal forms are stable. This is why we proceed by induction on the size of $u$ rather than on derivations. We distinguish cases according to this rule.
-  \begin{itemize}
-    \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{u'}$ with $\Gamma, x :_i A_0 \vdashnf_j u' : B_0$, where we may assume $x \notin \FV(t)$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By weakening, compatibility and the $\beta$-rule of conversion, preceded by the conversion of the annotations, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv u' : B$. By (P) for $u'$, in the context $\Gamma, x :_i A$, we get $\nf{\Gamma, x :_i A}{\app{i}{j}{x}{A}{B}{t}{x}}{v'}{B}$ with $|v'| = |u'|$, and we conclude with the rule for dependent function types.
-    \item Case $u = \suc\,u_1$. By \cref{lem:known-head-whnf}, $T \wnf \Nat$, and, applied at type $\Nat$, which is non-negative, $t \wnf s$ with $\Gamma \vdash s \sim \suc\,u_1$, that is, $s = \suc\,s_1$ with $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $|v_1''| = |u_1|$, and we conclude with the rule for successors.
-    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a whne. By \cref{lem:known-head-whnf}, $T \wnf C$ with $\Gamma \vdash C \sim T_0$, so that $C$ is $T_0$ if $T_0$ is a positive canonical type, and a whne otherwise, by \cref{lem:whne-cmp-basic}(1). Moreover, $T$ is non-negative, by the remark following \cref{cor:whnf-injectivity}, and $n$ is a whne, so by \cref{lem:known-head-whnf}, $t \wnf s$ with $\Gamma \vdash s \sim n$, so that $s$ is a whne and $\Gamma \vdash s \simne n$, by \cref{lem:whne-cmp-basic}(1). By (Q) for $n$, which applies by the induction hypothesis, $\nfne{\Gamma}{s}{n''}{T'}$ with $|n''| = |n|$, and we conclude with the rule for neutral terms.
-  \end{itemize}
-  The other cases are similar: those of pairs and of $\tunitl{k}$ to the one of abstractions, and those of $\zero$ and of type formers to the one of successors, applying \cref{lem:known-head-whnf} to $T$ and to $t$.
-\end{proof}
-
-\subsection{Consequences}\label{sec:consequences}
-
-\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique} \rocq{long_unique,erasure_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
-\end{corollary}
-\begin{proof}
-  The converse implication is \cref{prop:erasure}(1). For the direct implication, by \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
-\end{proof}
-
-\begin{corollary}[Deciding conversion]\label{cor:decide-conversion} \rocq{decide_conversion}
-  Assume \cref{hyp:injectivity}, and let $t$ and $t'$ be reduction-free normalisable terms of type $T$ in $\Gamma$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. They are long normal forms convertible to $t$ and $t'$ respectively, and $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
-\end{corollary}
-
-\begin{proof}
-  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique}, if and only if $|v| = |v'|$.
-\end{proof}
-
-\section{Reduction}\label{sec:reduction}
-
-We orient the $\beta$-rules of conversion as reductions and the $\eta$-rules as expansions, and define parallel versions of both, which reduce or expand several positions at once. Unlike $\beta$-reduction, $\eta$-expansion is a typed relation. Together, they generate conversion (\cref{lem:conv-red}).
-
-\subsection{Parallel $\beta$-reduction}\label{sec:parallel-beta}
-
-\begin{definition}[Parallel $\beta$-reduction]\label{def:pbeta} \rocq{pred_beta}
-  Parallel $\beta$-reduction $t \Redb t'$ is defined on raw terms by the following rules, where $k \in \{1, 2\}$.
-  \begin{itemize}
-    \item \emph{Compatibility rules}: $x \Redb x$, and for every constructor, a rule reducing all its immediate subterms in parallel, including annotations and the arguments of type formers. For instance,
-    \begin{mathpar}
-      \inferrule
-      {A \Redb A' \\ B \Redb B' \\ t \Redb t'}
-      {\lam{i}{j}{x}{A}{B}{t} \Redb \lam{i}{j}{x}{A'}{B'}{t'}}
-      \and
-      \inferrule
-      {A \Redb A' \\ B \Redb B' \\ t \Redb t' \\ u \Redb u'}
-      {\app{i}{j}{x}{A}{B}{t}{u} \Redb \app{i}{j}{x}{A'}{B'}{t'}{u'}}
-    \end{mathpar}
-    and $\Univ{l} \Redb \Univ{l}$, $\Unitl{l} \Redb \Unitl{l}$, $\tunitl{l} \Redb \tunitl{l}$, $\Nat \Redb \Nat$ and $\zero \Redb \zero$.
-    \item \emph{$\beta$-rules}:
-    \begin{mathpar}
-      \inferrule
-      {t \Redb t' \\ u \Redb u'}
-      {\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \Redb t'[u'/x]}
-      \and
-      \inferrule
-      {t_k \Redb t_k'}
-      {\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \Redb t_k'}
-      \\
-      \inferrule
-      {a \Redb a'}
-      {\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \Redb a'}
-      \and
-      \inferrule
-      {P \Redb P' \\ t \Redb t' \\ a \Redb a' \\ b \Redb b'}
-      {\rec{l}{z}{P}{\suc\,t}{a}{x}{y}{b} \Redb b'[t'/x, \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}/y]}
-    \end{mathpar}
-  \end{itemize}
-\end{definition}
-
-By induction on terms, $\Redb$ is reflexive. Unlike the $\beta$-rules of conversion, the $\beta$-rules of $\Redb$ ignore the annotations of the introduction and of the elimination, which need not coincide, so that preservation of typing relies on \cref{hyp:injectivity}.
-
-\begin{lemma}[Basic properties of $\Redb$]\label{lem:pbeta-basic} \rocq{pred_beta_lam_inv,pred_beta_subst}~
-  \begin{enumerate}
-    \item \emph{Inversion.} If $t \Redb v$ and $t$ is an introduction or a type former, then $v$ is built with the same constructor and the same levels, and its immediate subterms are $\Redb$-reducts of the ones of $t$.
-    \item \emph{Substitution.} If $t \Redb t'$ and $\sigma(x) \Redb \sigma'(x)$ for every variable $x$, then $t[\sigma] \Redb t'[\sigma']$.
-  \end{enumerate}
-\end{lemma}
-
-\begin{lemma}[Subject reduction]\label{lem:pbeta-sr} \rocq{pred_beta_conv}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \Redb t'$, then $\Gamma \vdash_l t \equiv t' : T$.
-\end{lemma}
-
-Weak head reduction (\cref{def:w}) is included in parallel $\beta$-reduction, since each rule of $\red_{\mathsf{w}}$ is an instance of a rule of $\Redb$, with reflexivity for the other subterms. \rocq{red_w_pred_beta}
+We orient the $\beta$-rules of conversion as reductions and the $\eta$-rules as expansions, and define parallel versions of both, which reduce or expand several positions at once. Unlike $\beta$-reduction, $\eta$-expansion is a typed relation. Together, they generate conversion (\cref{lem:conv-red}). \rocq{NegativeTypes.v,Reduction.v,ParallelEta.v,ParallelBeta.v,BetaEta.v}
 
 \subsection{$\eta$-expansion along negative canonical types}\label{sec:heads}
 
@@ -1037,6 +881,58 @@ By definition of inner steps, $c$ then has the same constructor and levels as $t
 
 In particular, if $\Gamma \vdash_0 \zero \Rede v : T$, then $v = \zero$, and if $\Gamma \vdash_0 \suc\,n \Rede v : T$, then $v = \suc\,n_1$ with $\Gamma \vdash_0 n \Rede n_1 : \Nat$, since the inferred type of $\zero$ and $\suc\,n$ is $\Nat$.
 
+\subsection{Parallel $\beta$-reduction}\label{sec:parallel-beta}
+
+\begin{definition}[Parallel $\beta$-reduction]\label{def:pbeta} \rocq{pred_beta}
+  Parallel $\beta$-reduction $t \Redb t'$ is defined on raw terms by the following rules, where $k \in \{1, 2\}$.
+  \begin{itemize}
+    \item \emph{Compatibility rules}: $x \Redb x$, and for every constructor, a rule reducing all its immediate subterms in parallel, including annotations and the arguments of type formers. For instance,
+    \begin{mathpar}
+      \inferrule
+      {A \Redb A' \\ B \Redb B' \\ t \Redb t'}
+      {\lam{i}{j}{x}{A}{B}{t} \Redb \lam{i}{j}{x}{A'}{B'}{t'}}
+      \and
+      \inferrule
+      {A \Redb A' \\ B \Redb B' \\ t \Redb t' \\ u \Redb u'}
+      {\app{i}{j}{x}{A}{B}{t}{u} \Redb \app{i}{j}{x}{A'}{B'}{t'}{u'}}
+    \end{mathpar}
+    and $\Univ{l} \Redb \Univ{l}$, $\Unitl{l} \Redb \Unitl{l}$, $\tunitl{l} \Redb \tunitl{l}$, $\Nat \Redb \Nat$ and $\zero \Redb \zero$.
+    \item \emph{$\beta$-rules}:
+    \begin{mathpar}
+      \inferrule
+      {t \Redb t' \\ u \Redb u'}
+      {\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \Redb t'[u'/x]}
+      \and
+      \inferrule
+      {t_k \Redb t_k'}
+      {\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \Redb t_k'}
+      \\
+      \inferrule
+      {a \Redb a'}
+      {\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \Redb a'}
+      \and
+      \inferrule
+      {P \Redb P' \\ t \Redb t' \\ a \Redb a' \\ b \Redb b'}
+      {\rec{l}{z}{P}{\suc\,t}{a}{x}{y}{b} \Redb b'[t'/x, \rec{l}{z}{P'}{t'}{a'}{x}{y}{b'}/y]}
+    \end{mathpar}
+  \end{itemize}
+\end{definition}
+
+By induction on terms, $\Redb$ is reflexive. Unlike the $\beta$-rules of conversion, the $\beta$-rules of $\Redb$ ignore the annotations of the introduction and of the elimination, which need not coincide, so that preservation of typing relies on \cref{hyp:injectivity}.
+
+\begin{lemma}[Basic properties of $\Redb$]\label{lem:pbeta-basic} \rocq{pred_beta_lam_inv,pred_beta_subst}~
+  \begin{enumerate}
+    \item \emph{Inversion.} If $t \Redb v$ and $t$ is an introduction or a type former, then $v$ is built with the same constructor and the same levels, and its immediate subterms are $\Redb$-reducts of the ones of $t$.
+    \item \emph{Substitution.} If $t \Redb t'$ and $\sigma(x) \Redb \sigma'(x)$ for every variable $x$, then $t[\sigma] \Redb t'[\sigma']$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Subject reduction]\label{lem:pbeta-sr} \rocq{pred_beta_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$ and $t \Redb t'$, then $\Gamma \vdash_l t \equiv t' : T$.
+\end{lemma}
+
+Weak-head reduction (\cref{def:w}) is included in parallel $\beta$-reduction, since each rule of $\red_{\mathsf{w}}$ is an instance of a rule of $\Redb$, with reflexivity for the other subterms. \rocq{red_w_pred_beta}
+
 \subsection{$\beta\eta$-reduction and conversion}\label{sec:betaeta}
 
 \begin{definition}[$\beta\eta$-reduction]\label{def:betaeta} \rocq{tpbeta,pred_be,stc}
@@ -1053,9 +949,40 @@ The $\beta$-steps are thus restricted to convertible terms of type $T$, as are t
   The converse implication follows from the remark above. The direct one is by induction on the derivation of conversion: the $\beta$-rules and $\eta$-rules of conversion are $\beta$-steps and expansion steps, and for the congruence rules, we replace the immediate subterms one after the other, those below a binder before the type of the binder, so that each step takes place in the context of the original term and is lifted by a compatibility rule \rocq{stc_red_ind}.
 \end{proof}
 
-\section{Weak head factorisation}\label{sec:w}
+\section{Weak-head factorisation}\label{sec:w}
 
-We show that every $\beta$-reduction factorises into weak head reduction steps followed by internal steps, which do not change the top-level structure of the term. We follow the proof of head factorisation of Accattoli, Faggian and Guerrieri~\cite[Section~4]{accattoli2019factorization}, adapted to weak head reduction and extended to the $\beta$-rules of projections and recursors: the size of derivations (\cref{def:size}) is their index, and \cref{lem:subst-size,lem:w-factorisation,lem:iota-w} are their substitutivity, split and merge properties. This section does not involve typing.
+We show that every $\beta$-reduction factorises into weak-head reduction steps followed by internal steps, which do not change the top-level structure of the term. We follow the proof of head factorisation of Accattoli, Faggian and Guerrieri~\cite[Section~4]{accattoli2019factorization}, adapted to weak-head reduction and extended to the $\beta$-rules of projections and recursors: the size of derivations (\cref{def:size}) is their index, and \cref{lem:subst-size,lem:w-factorisation,lem:iota-w} are their substitutivity, split and merge properties. This section does not involve typing. \rocq{WeakHeadFactorisation.v}
+
+\subsection{Parallel $\beta$-reduction with size}\label{sec:size}
+
+Contracting a redex in weak-head position, such as $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \red_{\mathsf{w}} t[u/x]$, copies the reduction of $u$ performed by a parallel step, so that the remaining parallel step $t[u/x] \Redb t'[u'/x]$ is not smaller than the original one in general. We thus measure derivations of $\Redb$ by a size that counts these copies.
+
+\begin{definition}[Size of derivations]\label{def:size} \rocq{pbs}
+We write $\#_x(t)$ for the number of free occurrences of $x$ in $t$, including in its annotations.
+For a derivation $D$ of $t \Redb t'$, we define its \emph{size} $|D| \in \mathbb{N}$ by induction on $D$: it is $0$ for the rules of variables and of constructors without arguments; it is the sum of the sizes of the premises for the other compatibility rules, including the premises for annotations and for arguments of type formers; and
+\begin{gather*}
+  \left|\inferrule{D_1 : t \Redb t' \\ D_2 : u \Redb u'}{\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \Redb t'[u'/x]}\right| := |D_1| + \#_x(t')\cdot|D_2| + 1
+  \\[1ex]
+  \left|\inferrule{D_1 : t_k \Redb t_k'}{\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \Redb t_k'}\right| := |D_1| + 1
+  \qquad
+  \left|\inferrule{D_1 : a \Redb a'}{\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \Redb a'}\right| := |D_1| + 1
+\end{gather*}
+and, for the second recursor $\beta$-rule, with premises $D_0 : P \Redb P'$, $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, and conclusion $\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \Redb b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y]$,
+\[
+  |D| := |D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot\big(|D_0| + |D_1| + |D_2| + |D_3|\big) + 1.
+\]
+The weights account for the copies of the derivations of $n \Redb n'$ and of $\rec{l}{z}{P}{n}{a}{x}{y}{b} \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, which has size $|D_0| + |D_1| + |D_2| + |D_3|$, that are made by the substitutions.
+\end{definition}
+
+\begin{lemma}[Substitution with size]\label{lem:subst-size} \rocq{pbs_subst}
+  If $D : t \Redb t'$ and $E_x : \sigma(x) \Redb \sigma'(x)$ for every variable $x$, then there is a derivation $D' : t[\sigma] \Redb t'[\sigma']$ with $|D'| \leq |D| + \sum_{x} \#_x(t')\cdot|E_x|$.
+\end{lemma}
+
+The sum is finite, since $t'$ has finitely many free variables. In particular, if $E_1 : u_1 \Redb u_1'$ and $E_2 : u_2 \Redb u_2'$, then, taking the rule for variables, of size $0$, for the other variables, there is a derivation $D' : t[u_1/x_1, u_2/x_2] \Redb t'[u_1'/x_1, u_2'/x_2]$ with $|D'| \leq |D| + \#_{x_1}(t')\cdot|E_1| + \#_{x_2}(t')\cdot|E_2|$, and similarly for a single variable.
+
+\begin{proof}
+  By induction on $D$, as for \cref{lem:pbeta-basic}(2). Writing $\#(r) := \sum_x \#_x(r)\cdot|E_x|$, which is additive over the immediate subterms of $r$, the case of variables takes $D' := E_x$, and the compatibility rules follow from the induction hypotheses. In the $\beta$-rules that substitute, the induction hypotheses bound the sizes of the new premises, and the weights of the substituted premises are unchanged, since the bound variables are not free in the values of $\sigma'$: for instance, for the functional $\beta$-rule, $|D'| \leq |D_1| + \#(s') + \#_y(s')\cdot(|D_2| + \#(q')) + 1 = |D| + \#(s'[q'/y])$.
+\end{proof}
 
 \subsection{Internal parallel reduction}
 
@@ -1095,7 +1022,7 @@ We show that every $\beta$-reduction factorises into weak head reduction steps f
   We write $\mathrel{\Red_\iota^*}$ for its reflexive-transitive closure.
 \end{definition}
 
-In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak head position, if any, is not contracted.
+In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the redex in weak-head position, if any, is not contracted.
 
 \begin{lemma}[Basic properties of $\mathrel{\Red_\iota}$]\label{lem:iota-basic} \rocq{pred_iota_pred_beta,pred_iota_whnf,pred_iota_star_whnf}~
   \begin{enumerate}
@@ -1104,38 +1031,9 @@ In other words, $\mathrel{\Red_\iota}$ is parallel $\beta$-reduction where the r
   \end{enumerate}
 \end{lemma}
 
-\subsection{Factorisation}
+\subsection{Factorisation}\label{sec:factorisation}
 
-Contracting a redex in weak head position, such as $\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \red_{\mathsf{w}} t[u/x]$, copies the reduction of $u$ performed by a parallel step, so that the remaining parallel step $t[u/x] \Redb t'[u'/x]$ is not smaller than the original one in general. We thus measure derivations of $\Redb$ by a size that counts these copies.
-
-\begin{definition}[Size of derivations]\label{def:size} \rocq{pbs}
-We write $\#_x(t)$ for the number of free occurrences of $x$ in $t$, including in its annotations.
-For a derivation $D$ of $t \Redb t'$, we define its \emph{size} $|D| \in \mathbb{N}$ by induction on $D$: it is $0$ for the rules of variables and of constructors without arguments; it is the sum of the sizes of the premises for the other compatibility rules, including the premises for annotations and for arguments of type formers; and
-\begin{gather*}
-  \left|\inferrule{D_1 : t \Redb t' \\ D_2 : u \Redb u'}{\app{i}{j}{x}{A}{B}{(\lam{i'}{j'}{x}{A'}{B'}{t})}{u} \Redb t'[u'/x]}\right| := |D_1| + \#_x(t')\cdot|D_2| + 1
-  \\[1ex]
-  \left|\inferrule{D_1 : t_k \Redb t_k'}{\proj{k}{i}{j}{x}{A}{B}{\pairt{i'}{j'}{x}{A'}{B'}{t_1}{t_2}} \Redb t_k'}\right| := |D_1| + 1
-  \qquad
-  \left|\inferrule{D_1 : a \Redb a'}{\rec{l}{z}{P}{\zero}{a}{x}{y}{b} \Redb a'}\right| := |D_1| + 1
-\end{gather*}
-and, for the second recursor $\beta$-rule, with premises $D_0 : P \Redb P'$, $D_1 : n \Redb n'$, $D_2 : a \Redb a'$ and $D_3 : b \Redb b'$, and conclusion $\rec{l}{z}{P}{\suc\,n}{a}{x}{y}{b} \Redb b'[n'/x, \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}/y]$,
-\[
-  |D| := |D_3| + \#_x(b')\cdot|D_1| + \#_y(b')\cdot\big(|D_0| + |D_1| + |D_2| + |D_3|\big) + 1.
-\]
-The weights account for the copies of the derivations of $n \Redb n'$ and of $\rec{l}{z}{P}{n}{a}{x}{y}{b} \Redb \rec{l}{z}{P'}{n'}{a'}{x}{y}{b'}$, which has size $|D_0| + |D_1| + |D_2| + |D_3|$, that are made by the substitutions.
-\end{definition}
-
-\begin{lemma}[Substitution with size]\label{lem:subst-size} \rocq{pbs_subst}
-  If $D : t \Redb t'$ and $E_x : \sigma(x) \Redb \sigma'(x)$ for every variable $x$, then there is a derivation $D' : t[\sigma] \Redb t'[\sigma']$ with $|D'| \leq |D| + \sum_{x} \#_x(t')\cdot|E_x|$.
-\end{lemma}
-
-The sum is finite, since $t'$ has finitely many free variables. In particular, if $E_1 : u_1 \Redb u_1'$ and $E_2 : u_2 \Redb u_2'$, then, taking the rule for variables, of size $0$, for the other variables, there is a derivation $D' : t[u_1/x_1, u_2/x_2] \Redb t'[u_1'/x_1, u_2'/x_2]$ with $|D'| \leq |D| + \#_{x_1}(t')\cdot|E_1| + \#_{x_2}(t')\cdot|E_2|$, and similarly for a single variable.
-
-\begin{proof}
-  By induction on $D$, as for \cref{lem:pbeta-basic}(2). Writing $\#(r) := \sum_x \#_x(r)\cdot|E_x|$, which is additive over the immediate subterms of $r$, the case of variables takes $D' := E_x$, and the compatibility rules follow from the induction hypotheses. In the $\beta$-rules that substitute, the induction hypotheses bound the sizes of the new premises, and the weights of the substituted premises are unchanged, since the bound variables are not free in the values of $\sigma'$: for instance, for the functional $\beta$-rule, $|D'| \leq |D_1| + \#(s') + \#_y(s')\cdot(|D_2| + \#(q')) + 1 = |D| + \#(s'[q'/y])$.
-\end{proof}
-
-\begin{lemma}[Weak head factorisation of $\Redb$]\label{lem:w-factorisation} \rocq{w_factorisation_pbs}
+\begin{lemma}[Weak-head factorisation of $\Redb$]\label{lem:w-factorisation} \rocq{w_factorisation_pbs}
   If $t \Redb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota} u$ for some $s$.
 \end{lemma}
 \begin{proof}
@@ -1149,24 +1047,35 @@ The sum is finite, since $t'$ has finitely many free variables. In particular, i
   By induction on the derivation of $s \red_{\mathsf{w}} s'$, inverting $t \mathrel{\Red_\iota} s$. If $s \red_{\mathsf{w}} s'$ contracts a redex, then $t$ is a redex with the same constructors, whose immediate subterms reduce by $\Redb$ to the ones of $s$, and $t \Redb s'$ by the corresponding $\beta$-rule, which ignores the annotations. For the compatibility rules of $\red_{\mathsf{w}}$, we apply the induction hypothesis to the principal argument, and conclude by a compatibility rule of $\Redb$.
 \end{proof}
 
-\begin{lemma}[Factorisation along weak head reductions]\label{lem:iota-w-star} \rocq{pred_beta_red_w_star}
+\begin{lemma}[Factorisation along weak-head reductions]\label{lem:iota-w-star} \rocq{pred_beta_red_w_star}
   If $t \Redb a \red_{\mathsf{w}}^* a'$, then $t \red_{\mathsf{w}}^* t' \mathrel{\Red_\iota} a'$ for some $t'$.
 \end{lemma}
 \begin{proof}
   By induction on the length of $a \red_{\mathsf{w}}^* a'$, generalising over $t$, using \cref{lem:w-factorisation}, and \cref{lem:iota-w} to turn $t \red_{\mathsf{w}}^* t_0 \mathrel{\Red_\iota} a \red_{\mathsf{w}} a_1$ into $t_0 \Redb a_1$.
 \end{proof}
 
-\begin{proposition}[Weak head factorisation]\label{prop:w-factorisation} \rocq{w_fact}
+\begin{proposition}[Weak-head factorisation]\label{prop:w-factorisation} \rocq{w_fact}
   If $t \Reddb u$, then $t \red_{\mathsf{w}}^* s \mathrel{\Red_\iota^*} u$ for some $s$.
 \end{proposition}
 \begin{proof}
   By induction on the number of steps of $t \Reddb u$, using \cref{lem:iota-w-star}.
 \end{proof}
 
-\section{Proof of the key lemma}\label{sec:known-head}
+\section{The key lemma}\label{sec:known-head}
 
-We prove the key lemma (\cref{lem:known-head-whnf}).
-By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak head reduction to a whnf related to $w$ by head comparison. Given a step between $a$ and $t$, we \emph{transport} a whnf reached from $a$ to one reached from $t$, related to it by head comparison. The step is \emph{forward} if it goes from $a$ to $t$, in the direction of the transport, and \emph{backward} if it goes from $t$ to $a$. We transport across backward $\beta$-steps by weak head factorisation (\cref{sec:w-fact-whnf}), across forward $\beta$-steps by the commutation of weak head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across forward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across backward $\eta$-steps by the postponement of $\eta$-expansions after weak head steps (\cref{sec:w-post}).
+We prove the key lemma, that weak-head reduction is complete at non-negative types. \rocq{KeyLemma.v}
+
+\begin{restatable}[Key lemma: weak-head normalisation at non-negative types]{lemma}{lemknownhead}\label{lem:known-head-whnf} \rocq{known_head_whnf}
+  Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $w$ a whnf. If $\Gamma \vdash_l t \equiv w : T$, then $t \wnf s$ for some $s$ with $\Gamma \vdash s \sim w$:
+  \[
+    \begin{tikzcd}[column sep=2.2em, row sep=2.4em, ampersand replacement=\&]
+      t \arrow[rr, no head, "\equiv"] \arrow[dr, dashed, "\mathsf{w}^*"'] \& \& w \\
+      \& s \arrow[ur, dashed, no head, "\sim"'] \&
+    \end{tikzcd}
+  \]
+\end{restatable}
+
+By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\eta$-steps, forward or backward, and we show that each of them preserves the property of reducing by weak-head reduction to a whnf related to $w$ by head comparison. Given a step between $a$ and $t$, we \emph{transport} a whnf reached from $a$ to one reached from $t$, related to it by head comparison. The step is \emph{forward} if it goes from $a$ to $t$, in the direction of the transport, and \emph{backward} if it goes from $t$ to $a$. We transport across backward $\beta$-steps by weak-head factorisation (\cref{sec:w-fact-whnf}), across forward $\beta$-steps by the commutation of weak-head reduction with parallel $\beta$-reduction (\cref{sec:w-beta}), across forward $\eta$-steps by its commutation with parallel $\eta$-expansion (\cref{sec:w-eta}), and across backward $\eta$-steps by the postponement of $\eta$-expansions after weak-head steps (\cref{sec:w-post}).
 
 \subsection{Transport across backward $\beta$-steps}\label{sec:w-fact-whnf}
 
@@ -1220,7 +1129,7 @@ By \cref{lem:conv-red}, conversion is a finite sequence of $\beta$-steps and $\e
 
 \subsection{Transport across forward $\eta$-steps}\label{sec:w-eta}
 
-We transport across forward $\eta$-steps by commuting weak head reduction with parallel $\eta$-expansion. The expansions of the principal argument of an elimination create redexes, which weak head reduction contracts, replacing the annotations of the elimination by convertible ones.
+We transport across forward $\eta$-steps by commuting weak-head reduction with parallel $\eta$-expansion. The expansions of the principal argument of an elimination create redexes, which weak-head reduction contracts, replacing the annotations of the elimination by convertible ones.
 
 \begin{lemma}[Eliminations of iterated expansions]\label{lem:w-etas} \rocq{app_etas_w,pi1_etas_w,pi2_etas_w}
   Assume \cref{hyp:injectivity}.
@@ -1237,7 +1146,7 @@ We transport across forward $\eta$-steps by commuting weak head reduction with p
   which is well typed by \cref{lem:w-sr}, and we conclude by the induction hypothesis and transitivity of conversion. Projections are similar, with $\nu$ a $\Sigma$-type and the step $\proj{k}{i}{j}{x}{A}{B}{\etaexp{\nu}{s}} \red_{\mathsf{w}} \proj{k}{i}{j}{y}{A_1}{B_1}{s}$.
 \end{proof}
 
-Weak head reduction commutes with the steps of $\Rede$ that are not expansions at the root, that is, with the inner steps $\Gamma \vdash_l a \Redec c : T$ of \cref{lem:peta-inversion}.
+Weak-head reduction commutes with the steps of $\Rede$ that are not expansions at the root, that is, with the inner steps $\Gamma \vdash_l a \Redec c : T$ of \cref{lem:peta-inversion}.
 
 \begin{lemma}[Commutation of $\red_{\mathsf{w}}$ with inner steps of $\Rede$]\label{lem:peta-w} \rocq{peta_w}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l a \Redec c : T$. If $a \red_{\mathsf{w}} a'$, then $c \red_{\mathsf{w}}^* c'$ and $\Gamma \vdash_l a' \Rede c' : T$ for some $c'$.
@@ -1265,7 +1174,7 @@ Weak head reduction commutes with the steps of $\Rede$ that are not expansions a
   \end{itemize}
 \end{proof}
 
-To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a whnf related to $s$ by head comparison, which is the purpose of the next lemma.
+To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T$, along a weak-head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:peta-w} to each step of this reduction: all the steps of $\Rede$ at type $T$ are inner steps, by \cref{lem:peta-inversion}, so this gives $t \red_{\mathsf{w}}^* c$ with $s \Rede c$. It remains to reduce $c$ to a whnf related to $s$ by head comparison, which is the purpose of the next lemma.
 
 \begin{lemma}[Expansions of whnfs]\label{lem:whne-expansions} \rocq{peta_whnf_expansions,peta_head_cmp_l,whne_expansions}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l s \Rede c : T$, then $c \red_{\mathsf{w}}^* s'$ for some $s'$ with $\Gamma \vdash s \sim s'$.
@@ -1277,7 +1186,7 @@ To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T
   \begin{quote}
     \emph{Claim.} If $S$ is a whne and $\Gamma \vdash_k S \Redec c : U$, then $c \red_{\mathsf{w}}^* S'$ for some $S'$ with $\Gamma \vdash S \simne S'$.
   \end{quote}
-  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a whne $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for some $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, with $\Gamma \vdash S \simne S'$.
+  By induction on $S$, generalising over $c$ and $U$. If $S$ is a variable, then $c = S$, and $\Gamma \vdash S \simne S$. Otherwise, $S$ is an elimination of a whne $S_1$, and $c$ is the same elimination of a term $u_1$ with $\Gamma \vdash S_1 \Rede u_1 : U_1$, where $U_1$ is the type of the principal argument in the typing rule of this elimination, and its other immediate subterms are convertible to the ones of $S$, by the premises of the compatibility rule and \cref{lem:peta-basic}(2). By \cref{lem:peta-inversion}, $u_1 = \etaexp{\overline{\mu}}{c_1}$ with $\negh{\Gamma}{U_1}{\overline{\mu}}$ and $\Gamma \vdash S_1 \Redec c_1 : U_1$, and by the induction hypothesis, $c_1 \red_{\mathsf{w}}^* S_1'$ for some $S_1'$ with $\Gamma \vdash S_1 \simne S_1'$. For recursors, $\overline{\mu}$ is empty, since $\Nat$ is not negative. For the other eliminations, $c$ is well typed by \cref{lem:peta-basic}(2), so by \cref{lem:w-etas}, $c$ reduces by weak-head reduction to the same elimination of $c_1$, whose annotations are convertible to the ones of $c$, hence to the ones of $S$, and then, by the compatibility rules of $\red_{\mathsf{w}}$, to the same elimination $S'$ of $S_1'$, with $\Gamma \vdash S \simne S'$.
 \end{proof}
 
 \begin{lemma}[Transport across forward $\eta$-steps]\label{lem:w-eta-comm} \rocq{peta_w_star,w_eta_comm}
@@ -1303,7 +1212,7 @@ To transport across a forward $\eta$-step $a \Rede t$, at a non-negative type $T
 
 \subsection{Transport across backward $\eta$-steps}\label{sec:w-post}
 
-We transport across backward $\eta$-steps by postponing parallel $\eta$-expansion after weak head reduction: a weak head step of an expanded term comes from at most one weak head step of the original term.
+We transport across backward $\eta$-steps by postponing parallel $\eta$-expansion after weak-head reduction: a weak-head step of an expanded term comes from at most one weak-head step of the original term.
 
 \begin{lemma}[Postponement of $\Rede$ after $\red_{\mathsf{w}}$]\label{lem:w-peta} \rocq{w_peta,w_peta_cong}
   Assume \cref{hyp:injectivity}, and let $\Gamma \vdash_l t \Rede a : T$. If $a \red_{\mathsf{w}} a'$, then $t \red_{\mathsf{w}}^{=} t'$ and $\Gamma \vdash_l t' \Rede a' : T$ for some $t'$.
@@ -1327,7 +1236,7 @@ We transport across backward $\eta$-steps by postponing parallel $\eta$-expansio
   \end{itemize}
 \end{proof}
 
-Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:w-peta} to each step of this reduction, which gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$. It then remains to relate $t'$ to $s$ by head comparison, which is the purpose of the next lemma.
+Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-negative type, along a weak-head reduction $a \red_{\mathsf{w}}^* s$ to a whnf, we apply \cref{lem:w-peta} to each step of this reduction, which gives $t \red_{\mathsf{w}}^* t'$ with $t' \Rede s$. It then remains to relate $t'$ to $s$ by head comparison, which is the purpose of the next lemma.
 
 \begin{lemma}[Expansions to whnfs]\label{lem:head-cmp-peta} \rocq{peta_whnf_head_cmp,peta_head_cmp_r,peta_whne_cmp}
   Assume \cref{hyp:injectivity}, let $T$ be a non-negative type and $s$ a whnf. If $\Gamma \vdash_l t \Rede s : T$, then $\Gamma \vdash t \sim s$.
@@ -1358,7 +1267,7 @@ Similarly, to transport across a backward $\eta$-step $t \Rede a$, at a non-nega
   By \cref{lem:w-peta}, applied to each step of $a \red_{\mathsf{w}}^* s$, $t \red_{\mathsf{w}}^* t'$ and $\Gamma \vdash_l t' \Rede s : T$ for some $t'$. By \cref{lem:head-cmp-peta}, $\Gamma \vdash t' \sim s$, and we take $s' := t'$.
 \end{proof}
 
-\subsection{Terms convertible to a whnf}
+\subsection{Proof of the key lemma}\label{sec:key-proof}
 
 We can now prove the key lemma, which we recall.
 
@@ -1399,217 +1308,112 @@ We can now prove the key lemma, which we recall.
   \]
 \end{proof}
 
-\section{Conversion checkers}\label{sec:lazy}
+\section{Completeness of the algorithm}\label{sec:completeness}
 
-We define three conversion checkers by inference rules, whose judgements state that the checker succeeds on two terms, and which are given in full in \cref{app:checkers}. As for the algorithm, the rules are deterministic, since the rule that applies and its premises are determined by the unique whnfs of the terms and types, so that a derivation corresponds to a successful run of the checker. Like the algorithm, the checkers never read the type and level annotations of the terms they compare.
-The proofs of soundness of the checkers are by induction on their derivations, using \cref{lem:w-sr}, \cref{lem:eta-typing} and \cref{hyp:injectivity}, which relates the annotations of the terms to the types read off the whnfs of types.
+We show that the algorithm is sound, deterministic and complete. The proofs of this section only use the statement of the key lemma (\cref{lem:known-head-whnf}), and the results of \cref{sec:spec,sec:algorithm}. \rocq{Completeness.v}
 
-\subsection{The type-first checker}\label{sec:typed-checkers}
+\subsection{Consequences of the key lemma}\label{sec:key}
 
-\begin{definition}[Type-first checker]\label{def:type-first} \rocq{ty}
-  The \emph{type-first checker} is given by the judgements $\Gamma \vdashty t \chk t' : T$, stating that it succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdashty S \chkne S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$, defined by the rules of \cref{fig:type-first}. For instance, its rules for $\Pi$-types, unit types, successors and whnes, and its rules for variables and applications, are
-  \begin{mathpar}
-    \inferrule
-    {T \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Gamma, x :_i A \vdash \app{i}{j}{x}{A}{B}{t}{x} \chk \app{i}{j}{x}{A}{B}{t'}{x} : B}
-    {\Gamma \vdashty t \chk t' : T}
-    \and
-    \inferrule
-    {T \wnf \Unitl{l}}
-    {\Gamma \vdashty t \chk t' : T}
-    \and
-    \inferrule
-    {T \wnf \Nat \\ t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Gamma \vdashty m \chk m' : \Nat}
-    {\Gamma \vdashty t \chk t' : T}
-    \and
-    \inferrule
-    {T \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ t \wnf S \\ t' \wnf S' \\ \Gamma \vdashty S \chkne S' : U}
-    {\Gamma \vdashty t \chk t' : T}
-    \and
-    \inferrule
-    {(x :_l A) \in \Gamma}
-    {\Gamma \vdashty x \chkne x : A}
-    \and
-    \inferrule
-    {\Gamma \vdashty S \chkne S' : U \\ U \wnf \Pit{i}{j}{x}{A}{B} \\ \Gamma \vdashty q \chk q' : A}
-    {\Gamma \vdash \app{i'}{j'}{x}{A'}{B'}{S}{q} \chkne \app{i''}{j''}{x}{A''}{B''}{S'}{q'} : B[q/x]}
-  \end{mathpar}
-\end{definition}
-\begin{lemma}[Soundness of the type-first checker]\label{lem:ty-sound} \rocq{ty_sound,ty_ne_retype}
+Since universes are non-negative, if $\Gamma \vdash T \equiv C : \Univ{l}$ with $C$ a canonical type, then $T \wnf C'$ for a canonical type $C'$ with $\cconv{\Gamma}{C'}{C}$, since head comparison is componentwise conversion on canonical types.
+
+\begin{corollary}[Injectivity of whnfs]\label{cor:whnf-injectivity} \rocq{whnf_injectivity}
+  Assume \cref{hyp:injectivity}, and let $T$ be a non-negative type. If $w$ and $w'$ are whnfs with $\Gamma \vdash_l w \equiv w' : T$, then $\Gamma \vdash w \sim w'$.
+\end{corollary}
+\begin{proof}
+  By \cref{lem:known-head-whnf}, $w \wnf s$ for some $s$ with $\Gamma \vdash s \sim w'$, and $s = w$, since whnfs have no $\red_{\mathsf{w}}$-step.
+\end{proof}
+
+Moreover, since universes are non-negative, a whne is not convertible to a canonical type, which is not a whne (\cref{lem:whne-cmp-basic}(1)). Hence the types convertible to a positive canonical type or to a whne, such as the types of the neutral long normal forms (\cref{def:long-nf}), are non-negative. \rocq{whne_canonical_conv,pos_or_whne_nonneg}
+
+\subsection{Soundness and determinism}\label{sec:sound-det}
+
+\begin{lemma}[Soundness of the algorithm]\label{lem:algorithm-soundness} \rocq{algo_sound_gen,algo_sound}
   Assume \cref{hyp:injectivity}.
   \begin{enumerate}
-    \item If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdashty t \chk t' : T$, then $\Gamma \vdash_l t \equiv t' : T$.
-    \item If $\Gamma \vdashty S \chkne S' : U$, $\Gamma \vdash_l S : T_0$ and $\Gamma \vdash_{l'} S' : T_0'$, then $\Gamma \vdash U \equiv T_0 : \Univ{l}$.
+    \item If $\Gamma \vdash_l t : T$ and $\nf{\Gamma}{t}{v}{T}$, then $\Gamma \vdashnf_l v : T$ and $\Gamma \vdash_l t \equiv v : T$.
+    \item If $\Gamma \vdash_l t : C$ and $\nfw{\Gamma}{t}{v}{C}$, then $\Gamma \vdashnf_l v : C$ and $\Gamma \vdash_l t \equiv v : C$.
+    \item If $\Gamma \vdash_l m : T_0$ and $\nfne{\Gamma}{m}{n}{T}$, then $\Gamma \vdashne_l n : T$ and $\Gamma \vdash_l m \equiv n : T$.
+    \item If $\Gamma \vdash_l m : T_0$ and $\nfnew{\Gamma}{m}{n}{C}$, then $\Gamma \vdashne_l n : C$ and $\Gamma \vdash_l m \equiv n : C$.
   \end{enumerate}
 \end{lemma}
+\begin{proof}
+  By simultaneous induction on the derivations of the algorithm, using \cref{lem:w-sr}, the $\eta$-rules for the negative types, and \cref{hyp:injectivity} to relate the annotations of the eliminations to the whnfs of the synthesised types of their principal arguments. In the rule for neutral terms, the premise that $C$ is a positive canonical type or a whne gives the side condition of the rule from neutral to long normal forms.
+\end{proof}
 
-\begin{theorem}[Completeness of the type-first checker]\label{thm:tf-complete} \rocq{ty_complete_ne,ty_complete_gen,ty_complete}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashty t \chk t' : T$.
+\begin{lemma}[Determinism of the algorithm]\label{lem:algorithm-det} \rocq{algo_det}~
+  \begin{enumerate}
+    \item If $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t}{v'}{T}$, then $v = v'$.
+    \item If $\nfw{\Gamma}{t}{v}{C}$ and $\nfw{\Gamma}{t}{v'}{C}$, then $v = v'$.
+    \item If $\nfne{\Gamma}{m}{n}{T}$ and $\nfne{\Gamma}{m}{n'}{T'}$, then $n = n'$ and $T = T'$.
+    \item If $\nfnew{\Gamma}{m}{n}{C}$ and $\nfnew{\Gamma}{m}{n'}{C'}$, then $n = n'$ and $C = C'$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  By simultaneous induction on the first derivations, inverting the second ones: since whnfs are unique, the rule that applies and its premises are determined by the inputs.
+\end{proof}
+
+\subsection{Completeness}\label{sec:whnf-types}
+
+Our main result is the completeness of the algorithm with respect to $\eta$-long $\beta$-normal forms.
+
+\begin{theorem}[Completeness of the algorithm]\label{thm:algorithm} \rocq{algo_complete_ne,algo_complete}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdashnf_l u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
 \end{theorem}
 \begin{proof}
   We consider the following two statements.
   \begin{enumerate}
-    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Gamma \vdashty t \chk t' : T$.
-    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Gamma \vdashty S \chkne S' : U'$ for some $U'$.
+    \item[(P)] If $\Gamma \vdashnf_l u : T$ and $\Gamma \vdash_l t \equiv u : T$, then $\nf{\Gamma}{t}{v}{T}$ and $|v| = |u|$ for some $v$.
+    \item[(Q)] If $\Gamma \vdashne_l n : T$ and $\Gamma \vdash m \simne n$, then $\nfne{\Gamma}{m}{n''}{T'}$ and $|n''| = |n|$ for some $n''$ and $T'$.
   \end{enumerate}
-  The theorem follows from (P), with $u$ a long normal form of $t$. The proof is the one of \cref{thm:algorithm}, applied to two terms in parallel: we show (P) by induction on the size of $u$, and (Q) for $n$ when (P) holds for all terms smaller than $n$, by induction on the derivation of $\Gamma \vdashne_l n : U$, and each step made on $t$ in the proof of \cref{thm:algorithm} is made on $t$ and on $t'$. As there, (Q) does not need to state that $U'$ is convertible to $U$, since this follows from \cref{lem:ty-sound}(2). No new ingredient is needed, since the checker reduces the type exactly when the algorithm does. At negative types, it $\eta$-expands or projects both terms, as the algorithm does with $t$, and at unit types it accepts both terms without looking at them. At non-negative types, \cref{lem:known-head-whnf} gives the whnfs of both terms and their heads. In (Q), as in the algorithm, the types of the arguments other than the principal one are read off the whnf of the synthesised type of the principal argument, and \cref{lem:known-head-whnf} makes them convertible to the annotations of $n$. We detail three representative cases; the others are adapted from the proof of \cref{thm:algorithm} in the same way.
+  The theorem is (P), which we show by induction on the size of $u$, that is, its number of constructors. We first show that (Q) holds for $n$ when (P) holds for all terms smaller than $n$. In (Q), the synthesised type $T'$ is convertible to every type of $m$, by \cref{lem:algorithm-soundness} and uniqueness of types, so that (Q) does not need to state it.
+  We use without mention that conversion is compatible, and that $\red_{\mathsf{w}}$ preserves typing and conversion (\cref{lem:w-sr}). In each case, the erasure of the result is the one of the given normal form, since erasure removes the annotations, and the induction hypotheses give the equality of the erasures of the other immediate subterms.
+
+  (Q) By induction on the derivation of $\Gamma \vdashne_l n : T$. The principal argument of $n$ is in the same context as $n$, and the induction hypothesis applies to it, since the terms smaller than it are smaller than $n$. The other immediate subterms of $n$ are smaller than $n$, so that (P) holds for them. The case of the conversion rule follows from the induction hypothesis, since the conclusion of (Q) does not mention $T$. In the other cases:
   \begin{itemize}
-    \item (Q), case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash S \simne n$, we have $S = \app{i'}{j'}{x}{A_1}{B_1}{S_1}{q}$ with $\Gamma \vdash S_1 \simne n_1$ and $q$ convertible to $v_1$ at $A_0$, and similarly $S' = \app{i''}{j''}{x}{A_1'}{B_1'}{S_1'}{q'}$. By the induction hypothesis for $n_1$, $\Gamma \vdashty S_1 \chkne S_1' : U_1$, and $U_1$ is convertible to $\Pit{i}{j}{x}{A_0}{B_0}$ by \cref{lem:ty-sound}(2), so that $U_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, by \cref{lem:known-head-whnf}. By (P) for $v_1$, $\Gamma \vdashty q \chk q' : A$, and we conclude with the application rule, since $B[q/x]$ is convertible to $B_0[v_1/x]$.
-    \item (P), case $u = \lam{i}{j}{x}{A_0}{B_0}{v}$ with $\Gamma, x :_i A_0 \vdashnf_j v : B_0$, where we may assume $x \notin \FV(t) \cup \FV(t')$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. As in the proof of \cref{thm:algorithm}, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv v : B$, and similarly for $t'$. By (P) for $v$, in the context $\Gamma, x :_i A$, the $\eta$-expansions of $t$ and $t'$ are compared at $B$, and we conclude with the rule for $\Pi$-types.
-    \item (P), case $u = n$ with $\Gamma \vdashne_l n : T_0$. As in the proof of \cref{thm:algorithm}, $T \wnf C$ with $C$ a positive canonical type or a whne, and $T$ is non-negative, so that, by \cref{lem:known-head-whnf}, $t \wnf S$ and $t' \wnf S'$ with $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$. By (Q) for $n$, $\Gamma \vdashty S \chkne S' : U'$, and we conclude with the rule for whnes. \qedhere
+    \item Case $n = x$ with $(x :_l T) \in \Gamma$. Then $m = x$, by definition of whne comparison, and we conclude with the variable rule.
+    \item Case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash m \simne n$, we have $m = \app{i}{j}{x}{A_m}{B_m}{m_1}{q}$ with $A_m$ and $B_m$ convertible to $A_0$ and $B_0$, $\Gamma \vdash m_1 \simne n_1$ and $\Gamma \vdash_i q \equiv v_1 : A_m$. Since $n_1$ has type $\Pit{i}{j}{x}{A_0}{B_0}$, so does $m_1$, by \cref{lem:whne-cmp-basic}(2,3).
+    By the induction hypothesis for $n_1$, $\nfne{\Gamma}{m_1}{n_1''}{T_1}$ with $|n_1''| = |n_1|$, and $\Gamma \vdash T_1 \equiv \Pit{i}{j}{x}{A_0}{B_0} : \Univ{i \vee j}$ by the remark above. By \cref{lem:known-head-whnf}, $T_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, so $\nfnew{\Gamma}{m_1}{n_1''}{\Pit{i}{j}{x}{A}{B}}$.
+    Moreover, $\Gamma \vdash_i q \equiv v_1 : A$ by the conversion rule, and by (P) for $v_1$, $\nf{\Gamma}{q}{v_1''}{A}$ with $|v_1''| = |v_1|$.
+    By the application rule, $\nfne{\Gamma}{m}{\app{i}{j}{x}{A}{B}{n_1''}{v_1''}}{B[q/x]}$, whose erasure is the one of $n$.
+    \item Case of projections and recursors. Similar, with the type $\Sigt{i}{j}{x}{A}{B}$, respectively $\Nat$, given by \cref{lem:known-head-whnf}, and, for recursors, (P) for the motive, which gives the motive of the result.
   \end{itemize}
-\end{proof}
 
-\subsection{The term-first checker}\label{sec:term-first}
-
-The term-first checker reduces the terms first, and represents the types of their subterms lazily.
-
-\begin{definition}[Lazy types]\label{def:lazy-types} \rocq{ltype,force,lctx}
-  \emph{Lazy types} and \emph{contexts of lazy types} are given by the grammars
-  \[
-    L ::= T \mid \lpia{L} \mid \lpib{L}{u} \mid \lsiga{L} \mid \lsigb{L}{u}
-    \qquad\qquad
-    \Xi ::= \cdot \mid \Xi, x : L
-  \]
-  where $T$ and $u$ are terms. The \emph{forced type} $\force{L}$ of $L$, when it is defined, is given by $\force{T} := T$, and, when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$, by $\force{\lpia{L}} := A$ and $\force{\lpib{L}{u}} := B[u/x]$, and similarly for $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$. A context of lazy types $\Xi$ \emph{represents} a context $\Gamma$ if they have the same variables, and the forced type of each entry of $\Xi$ is convertible to the type of the corresponding entry of $\Gamma$ \rocq{lrel}.
-\end{definition}
-Forcing is deterministic, since whnfs are unique. Unlike contexts, contexts of lazy types record no levels. Every type is a lazy type, and every context, with its levels erased, a context of lazy types, which represents itself when it is well formed \rocq{lrel_of}.
-
-\begin{definition}[Term-first checker]\label{def:term-first} \rocq{tm}
-  The \emph{term-first checker} is given by the judgements $\Xi \vdashtm t \chk t' : L$ and $\Xi \vdashtm S \chkne S' : L$, at lazy types and in contexts of lazy types, defined by the rules of \cref{fig:term-first,fig:term-first-ne}. For instance, its rules for two abstractions, an abstraction and a whne, two successors and two whnes, and its rules for variables and applications, are
-  \begin{mathpar}
-    \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\\\ \Xi, x : \lpia{L} \vdashtm m \chk m' : \lpib{L}{x}}
-    {\Xi \vdashtm t \chk t' : L}
-    \and
-    \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\\\ \Xi, x : \lpia{L} \vdashtm m \chk \app{i}{j}{x}{A}{B}{S'}{x} : \lpib{L}{x}}
-    {\Xi \vdashtm t \chk t' : L}
-    \and
-    \inferrule
-    {t \wnf \suc\,m \\ t' \wnf \suc\,m' \\ \Xi \vdashtm m \chk m' : \Nat}
-    {\Xi \vdashtm t \chk t' : L}
-    \and
-    \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf \Pit{i}{j}{x}{A}{B} \\\\ \Xi, x : A \vdashtm \app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x} : B}
-    {\Xi \vdashtm t \chk t' : L}
-    \and
-    \inferrule
-    {t \wnf S \\ t' \wnf S' \\ \force{L} \wnf C \\ \text{$C$ is a positive canonical type or a whne} \\\\ \Xi \vdashtm S \chkne S' : U}
-    {\Xi \vdashtm t \chk t' : L}
-    \and
-    \inferrule
-    {(x : L) \in \Xi}
-    {\Xi \vdashtm x \chkne x : L}
-    \and
-    \inferrule
-    {\Xi \vdashtm S \chkne S' : U \\ \Xi \vdashtm q \chk q' : \lpia{U}}
-    {\Xi \vdashtm \app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'} : \lpib{U}{q}}
-  \end{mathpar}
-\end{definition}
-When one of the two terms is an abstraction or a pair and the other one a whne, the checker $\eta$-expands the whne along the annotations of the abstraction or the pair. It only forces a lazy type when it compares two whnes at it.
-
-\begin{lemma}[Soundness of the term-first checker]\label{lem:tm-sound} \rocq{tm_sound,tm_ne_retype}
-  Assume \cref{hyp:injectivity}.
-  \begin{enumerate}
-    \item If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type, then $\Gamma \vdash_l t \equiv t' : T$.
-    \item If $\Xi \vdashtm S \chkne S' : L$, $\Xi$ represents $\Gamma$, $\Gamma \vdash_l S : T_0$ and $\Gamma \vdash_{l'} S' : T_0'$, then $\force{L}$ is defined and $\Gamma \vdash \force{L} \equiv T_0 : \Univ{l}$.
-  \end{enumerate}
-\end{lemma}
-
-\begin{definition}[Weak head normalisation]\label{def:whn} \rocq{whn}
-  A term $t$ is \emph{weak head normalising} if $t \wnf s$ for some $s$.
-\end{definition}
-
-\begin{theorem}[Weak head normalisation without unit types]\label{thm:whn} \rocq{algo_whn,whn_no_unit}
-  In the variant without unit types, assume \cref{hyp:injectivity}. Every reduction-free normalisable term is weak head normalising.
-\end{theorem}
-\begin{proof}
-  Let $t$ be reduction-free normalisable, of type $T$ in $\Gamma$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, and we show by induction on the derivations of the algorithm that $t$ is weak head normalising. The rules at $\Nat$, at universes and for neutral terms compute a whnf of $t$. At a $\Pi$-type, the induction hypothesis gives a whnf of $\app{i}{j}{x}{A}{B}{t}{x}$, whose weak head reduction reduces $t$ until it reaches an abstraction or a whne, and similarly with $\proj{1}{i}{j}{x}{A}{B}{t}$ at a $\Sigma$-type. Without unit types, there is no rule for unit types, which returns $\tunitl{l}$ without reducing $t$.
-\end{proof}
-
-\begin{theorem}[Completeness of the term-first checker]\label{thm:lz-complete} \rocq{tm_complete_ne,tm_complete_gen,tm_complete}
-  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$, that is, $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
-\end{theorem}
-\begin{proof}
-  We consider the statements of the proof of \cref{thm:tf-complete}, read in a context of lazy types and at lazy types.
-  \begin{enumerate}
-    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$, $\Gamma \vdash_l t' \equiv u : T$, $\Xi$ represents $\Gamma$ and $\force{L} = T$, then $\Xi \vdashtm t \chk t' : L$.
-    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdashtm S \chkne S' : L$ for some $L$.
-  \end{enumerate}
-  The theorem follows from (P), with $u$ a long normal form of $t$, $\Xi := \Gamma$ and $L := T$. We follow the proof of \cref{thm:tf-complete}, maintaining the invariant that $\Xi$ represents $\Gamma$ and that the forced type of the lazy type is the type. With $\force{L}$ in place of $T$, the proof of (Q) and the cases of (P) at non-negative types, those of $\zero$, successors, type formers and neutral terms, carry over unchanged, since they only use the whnfs of the forced types and, at non-negative types, \cref{lem:known-head-whnf}. For instance, in the case of an application, $\force{U_1}$ is defined and convertible to $\Pit{i}{j}{x}{A_0}{B_0}$ by \cref{lem:tm-sound}(2), so that $\force{U_1} \wnf \Pit{i}{j}{x}{A}{B}$, so that $\force{\lpia{U_1}} = A$ and $\force{\lpib{U_1}{q}} = B[q/x]$. The proof differs in the cases of abstractions, pairs and $\tunitl{k}$, at negative types, in three respects.
-  \begin{enumerate}
-    \item The checker reduces the terms before looking at the type, so it needs whnfs of $t$ and $t'$ at $\Pi$-types, $\Sigma$-types and unit types, which \cref{lem:known-head-whnf} does not give at negative types. This is the only use of the hypothesis that reduction-free normalisable terms are weak head normalising: $t$ and $t'$ are reduction-free normalisable, since they are convertible to $u$, so they have whnfs $w$ and $w'$, which are convertible to $u$ (\cref{lem:w-sr}). Without unit types, this hypothesis holds (\cref{thm:whn}).
-    \item The whnfs $w$ and $w'$ may have different shapes, for instance an abstraction and a whne at a $\Pi$-type. When one of them is an abstraction, its body is related to the body of $u$ by the $\beta$-rule and the $\eta$-rule, and its annotations to those of $u$ by inversion of typing and \cref{hyp:injectivity}. Neither \cref{thm:algorithm} nor \cref{thm:tf-complete} meets this situation, since they $\eta$-expand first.
-    \item Under binders, $\Xi$ is extended with lazy types, as $\Xi, x : \lpia{L}$, which represents $\Gamma, x :_i A_0$ when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ convertible to $A_0$.
-  \end{enumerate}
-  We detail the case of abstractions; those of pairs and of $\tunitl{k}$ are similar.
+  (P) By induction on the size of $u$. By inversion, the derivation of $\Gamma \vdashnf_l u : T$ ends with the rule of the constructor of $u$, or with the rule for neutral terms, followed by applications of the conversion rule, so the premises of this rule hold and $T$ is convertible to the type $T_0$ of its conclusion. These premises may be in contexts and at types that are only convertible to the ones where we apply the induction hypothesis: we first move them there by context conversion and the conversion rule, under which long normal forms are stable. This is why we proceed by induction on the size of $u$ rather than on derivations. We distinguish cases according to this rule.
   \begin{itemize}
-    \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{v}$ with $\Gamma, x :_i A_0 \vdashnf_j v : B_0$. By \cref{lem:known-head-whnf}, $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, so that $\force{\lpia{L}} = A$, $\force{\lpib{L}{x}} = B$, and $\Xi, x : \lpia{L}$ represents $\Gamma, x :_i A_0$. Since $T$ is convertible to a $\Pi$-type, $w$ and $w'$ are abstractions or whnes, by \cref{hyp:injectivity}. If $w = \lam{i}{j}{x}{A_1}{B_1}{m}$, then $A_1$ and $B_1$ are convertible to $A_0$ and $B_0$, by inversion of typing and \cref{hyp:injectivity}, and $m$ is convertible to $v$, by the $\beta$-rule and the $\eta$-rule: $m \equiv \app{i}{j}{x}{A_0}{B_0}{w}{x} \equiv \app{i}{j}{x}{A_0}{B_0}{u}{x} \equiv v$. If moreover $w'$ is a whne $S'$, then $\app{i}{j}{x}{A_1}{B_1}{S'}{x}$ is convertible to $v$ too, by the conversion of the annotations. In these two cases, and in the symmetric ones, we conclude by (P) for $v$ and the rules for abstractions. If $w$ and $w'$ are whnes $S$ and $S'$, then $\app{i}{j}{x}{A}{B}{S}{x}$ and $\app{i}{j}{x}{A}{B}{S'}{x}$ are convertible to $v$ at $B$, and we conclude by (P) for $v$, in $\Xi, x : A$, and the rule for whnes at $\Pi$-types.
-    \item Case of a pair $u$ of $v_1$ and $v_2$. Similarly, the components and projections compared are convertible to $v_1$ and $v_2$ at the forced types of the lazy types of the rules, for $\lsigb{L}{\proj{1}{i}{j}{x}{A_1}{B_1}{w}}$ because $\proj{1}{i}{j}{x}{A_1}{B_1}{w}$ is convertible to $v_1$.
-    \item Case $u = \tunitl{k}$. Then $w$ and $w'$ are $\tunitl{k'}$ or whnes, by \cref{hyp:injectivity}, and the rules for $\tunitl{k}$ and for whnes at unit types apply. \qedhere
+    \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{u'}$ with $\Gamma, x :_i A_0 \vdashnf_j u' : B_0$, where we may assume $x \notin \FV(t)$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. By weakening, compatibility and the $\beta$-rule of conversion, preceded by the conversion of the annotations, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv u' : B$. By (P) for $u'$, in the context $\Gamma, x :_i A$, we get $\nf{\Gamma, x :_i A}{\app{i}{j}{x}{A}{B}{t}{x}}{v'}{B}$ with $|v'| = |u'|$, and we conclude with the rule for dependent function types.
+    \item Case $u = \suc\,u_1$. By \cref{lem:known-head-whnf}, $T \wnf \Nat$, and, applied at type $\Nat$, which is non-negative, $t \wnf s$ with $\Gamma \vdash s \sim \suc\,u_1$, that is, $s = \suc\,s_1$ with $\Gamma \vdash_0 s_1 \equiv u_1 : \Nat$. By (P) for $u_1$, $\nf{\Gamma}{s_1}{v_1''}{\Nat}$ with $|v_1''| = |u_1|$, and we conclude with the rule for successors.
+    \item Case $u = n$ with $\Gamma \vdashne_l n : T_0$, where $T_0$ is a positive canonical type or a whne. By \cref{lem:known-head-whnf}, $T \wnf C$ with $\Gamma \vdash C \sim T_0$, so that $C$ is $T_0$ if $T_0$ is a positive canonical type, and a whne otherwise, by \cref{lem:whne-cmp-basic}(1). Moreover, $T$ is non-negative, by the remark following \cref{cor:whnf-injectivity}, and $n$ is a whne, so by \cref{lem:known-head-whnf}, $t \wnf s$ with $\Gamma \vdash s \sim n$, so that $s$ is a whne and $\Gamma \vdash s \simne n$, by \cref{lem:whne-cmp-basic}(1). By (Q) for $n$, which applies by the induction hypothesis, $\nfne{\Gamma}{s}{n''}{T'}$ with $|n''| = |n|$, and we conclude with the rule for neutral terms.
   \end{itemize}
+  The other cases are similar: those of pairs and of $\tunitl{k}$ to the one of abstractions, and those of $\zero$ and of type formers to the one of successors, applying \cref{lem:known-head-whnf} to $T$ and to $t$.
 \end{proof}
 
-\begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{tm_complete_no_unit}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$.
+\subsection{Consequences}\label{sec:consequences}
+
+\begin{corollary}[Uniqueness of $\eta$-long $\beta$-normal forms]\label{cor:long-unique} \rocq{long_unique,erasure_conv}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdashnf_l v : T$ and $\Gamma \vdashnf_l v' : T$, then $\Gamma \vdash_l v \equiv v' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
 \begin{proof}
-  By \cref{thm:whn,thm:lz-complete}.
+  The converse implication is \cref{prop:erasure}(1). For the direct implication, by \cref{thm:algorithm}, applied to $v$ and the long normal forms $v$ and $v'$, we have $\nf{\Gamma}{v}{w}{T}$ with $|w| = |v|$, and $\nf{\Gamma}{v}{w'}{T}$ with $|w'| = |v'|$. By \cref{lem:algorithm-det}, $w = w'$.
 \end{proof}
 
-\subsection{The untyped checker}\label{sec:untyped-checkers}
-
-\begin{definition}[Untyped checker]\label{def:untyped} \rocq{ut}
-  The \emph{untyped checker} is given by the judgements $t \chk t'$ and $S \chkne S'$, without contexts and types, defined by the rules of \cref{fig:untyped}. For instance, its rules for abstractions, for whnes and for applications are
-  \begin{mathpar}
-    \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf \lam{i'}{j'}{x}{A'}{B'}{m'} \\ m \chk m'}
-    {t \chk t'}
-    \and
-    \inferrule
-    {t \wnf \lam{i}{j}{x}{A}{B}{m} \\ t' \wnf S' \\ m \chk \app{i}{j}{x}{A}{B}{S'}{x}}
-    {t \chk t'}
-    \and
-    \inferrule
-    {t \wnf S \\ t' \wnf S' \\ S \chkne S'}
-    {t \chk t'}
-    \and
-    \inferrule
-    {S \chkne S' \\ q \chk q'}
-    {\app{i}{j}{x}{A}{B}{S}{q} \chkne \app{i'}{j'}{x}{A'}{B'}{S'}{q'}}
-  \end{mathpar}
-\end{definition}
-\begin{lemma}[Soundness of the untyped checker]\label{lem:ut-sound} \rocq{ut_sound}
-  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $t \chk t'$, then $\Gamma \vdash_l t \equiv t' : T$.
-\end{lemma}
-
-\begin{lemma}[Inversion]\label{lem:ut-inv} \rocq{ut_whne_inv,ut_ren_inv}
-  \begin{enumerate}
-    \item If $S$ and $S'$ are whnes and $S \chk S'$, then $S \chkne S'$.
-    \item If $\rho$ is an injective renaming and $\rho \cdot t \chk \rho \cdot t'$, then $t \chk t'$, and similarly for $\chkne$.
-  \end{enumerate}
-\end{lemma}
-The second point is immediate with named variables, but is needed in the formalisation, which uses de Bruijn indices.
-
-\begin{theorem}[The untyped checker extends the term-first checker]\label{thm:ut-of-lz} \rocq{ut_of_tm}
-  In the variant without unit types, if $\Xi \vdashtm t \chk t' : L$, then $t \chk t'$, and if $\Xi \vdashtm S \chkne S' : L$, then $S \chkne S'$.
-\end{theorem}
-\begin{proof}
-  By induction on the derivation of the term-first checker. Without unit types, the rules correspond one to one, since both checkers $\eta$-expand a whne compared to an abstraction or a pair along the annotations of the latter, except for the rules comparing two whnes $S$ and $S'$ at a negative type, which the term-first checker $\eta$-expands. At a $\Pi$-type, by the induction hypothesis, $\app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x}$, where $x$ is fresh, so that $\app{i}{j}{x}{A}{B}{S}{x} \chkne \app{i}{j}{x}{A}{B}{S'}{x}$, by \cref{lem:ut-inv}(1), and thus $S \chkne S'$, by inversion and \cref{lem:ut-inv}(2), since $S$ and $S'$ are weakened in the premise. We conclude with the rule for whnes. At a $\Sigma$-type, similarly with the first projections, without extending the context.
-\end{proof}
-
-\begin{corollary}[Completeness of the untyped checker without unit types]\label{cor:ut-complete} \rocq{ut_complete}
-  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $t \chk t'$.
+\begin{corollary}[Deciding conversion]\label{cor:decide-conversion} \rocq{decide_conversion}
+  Assume \cref{hyp:injectivity}, and let $t$ and $t'$ be reduction-free normalisable terms of type $T$ in $\Gamma$. Then there exist unique $v$ and $v'$ such that $\nf{\Gamma}{t}{v}{T}$ and $\nf{\Gamma}{t'}{v'}{T}$. They are long normal forms convertible to $t$ and $t'$ respectively, and $\Gamma \vdash_l t \equiv t' : T$ if and only if $|v| = |v'|$.
 \end{corollary}
+
 \begin{proof}
-  By \cref{cor:lz-complete-no-unit,thm:ut-of-lz}.
+  Let $u$ be a long normal form convertible to $t$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, which is unique by \cref{lem:algorithm-det}, and which is a long normal form convertible to $t$ by \cref{lem:algorithm-soundness}; similarly for $t'$. Hence $t$ and $t'$ are convertible if and only if $v$ and $v'$ are, that is, by \cref{cor:long-unique}, if and only if $|v| = |v'|$.
 \end{proof}
 
-\appendix
+\section{Conversion checkers}\label{sec:lazy}
 
-\section{Rules of the checkers}\label{app:checkers}
+We define three conversion checkers by inference rules, whose judgements state that the checker succeeds on two terms. As for the algorithm, the rules are deterministic, since the rule that applies and its premises are determined by the unique whnfs of the terms and types, so that a derivation corresponds to a successful run of the checker. Like the algorithm, the checkers never read the type and level annotations of the terms they compare.
+The proofs of soundness of the checkers are by induction on their derivations, using \cref{lem:w-sr}, \cref{lem:eta-typing} and \cref{hyp:injectivity}, which relates the annotations of the terms to the types read off the whnfs of types. \rocq{TypeFirst.v,TermFirst.v,Untyped.v}
 
-This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-first checker (\cref{fig:type-first}) \rocq{ty}, the term-first checker (\cref{fig:term-first,fig:term-first-ne}) \rocq{tm} and the untyped checker (\cref{fig:untyped}) \rocq{ut}.
+\subsection{The type-first checker}\label{sec:typed-checkers}
+
+\begin{definition}[Type-first checker]\label{def:type-first} \rocq{ty}
+  The \emph{type-first checker} is given by the judgements $\Gamma \vdashty t \chk t' : T$, stating that it succeeds on $t$ and $t'$ at $T$, and $\Gamma \vdashty S \chkne S' : U$, stating that it succeeds on the whnes $S$ and $S'$ and synthesises the type $U$, defined by the rules of \cref{fig:type-first}.
+\end{definition}
 
 \begin{figure}
   \centering
@@ -1682,6 +1486,50 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \caption{The type-first checker. The rules for unit types and for $\Unitl{k}$ require unit types to be present, and in the rule for $\Pi$-types, $x$ is chosen fresh.}
   \label{fig:type-first}
 \end{figure}
+
+\begin{lemma}[Soundness of the type-first checker]\label{lem:ty-sound} \rocq{ty_sound,ty_ne_retype}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdashty t \chk t' : T$, then $\Gamma \vdash_l t \equiv t' : T$.
+    \item If $\Gamma \vdashty S \chkne S' : U$, $\Gamma \vdash_l S : T_0$ and $\Gamma \vdash_{l'} S' : T_0'$, then $\Gamma \vdash U \equiv T_0 : \Univ{l}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Completeness of the type-first checker]\label{thm:tf-complete} \rocq{ty_complete_ne,ty_complete_gen,ty_complete}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $\Gamma \vdashty t \chk t' : T$.
+\end{theorem}
+\begin{proof}
+  We consider the following two statements.
+  \begin{enumerate}
+    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$ and $\Gamma \vdash_l t' \equiv u : T$, then $\Gamma \vdashty t \chk t' : T$.
+    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$, then $\Gamma \vdashty S \chkne S' : U'$ for some $U'$.
+  \end{enumerate}
+  The theorem follows from (P), with $u$ a long normal form of $t$. The proof is the one of \cref{thm:algorithm}, applied to two terms in parallel: we show (P) by induction on the size of $u$, and (Q) for $n$ when (P) holds for all terms smaller than $n$, by induction on the derivation of $\Gamma \vdashne_l n : U$, and each step made on $t$ in the proof of \cref{thm:algorithm} is made on $t$ and on $t'$. As there, (Q) does not need to state that $U'$ is convertible to $U$, since this follows from \cref{lem:ty-sound}(2). No new ingredient is needed, since the checker reduces the type exactly when the algorithm does. At negative types, it $\eta$-expands or projects both terms, as the algorithm does with $t$, and at unit types it accepts both terms without looking at them. At non-negative types, \cref{lem:known-head-whnf} gives the whnfs of both terms and their heads. In (Q), as in the algorithm, the types of the arguments other than the principal one are read off the whnf of the synthesised type of the principal argument, and \cref{lem:known-head-whnf} makes them convertible to the annotations of $n$. We detail three representative cases; the others are adapted from the proof of \cref{thm:algorithm} in the same way.
+  \begin{itemize}
+    \item (Q), case $n = \app{i}{j}{x}{A_0}{B_0}{n_1}{v_1}$ with $\Gamma \vdashne_{i \vee j} n_1 : \Pit{i}{j}{x}{A_0}{B_0}$ and $\Gamma \vdashnf_i v_1 : A_0$. Since $\Gamma \vdash S \simne n$, we have $S = \app{i'}{j'}{x}{A_1}{B_1}{S_1}{q}$ with $\Gamma \vdash S_1 \simne n_1$ and $q$ convertible to $v_1$ at $A_0$, and similarly $S' = \app{i''}{j''}{x}{A_1'}{B_1'}{S_1'}{q'}$. By the induction hypothesis for $n_1$, $\Gamma \vdashty S_1 \chkne S_1' : U_1$, and $U_1$ is convertible to $\Pit{i}{j}{x}{A_0}{B_0}$ by \cref{lem:ty-sound}(2), so that $U_1 \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, by \cref{lem:known-head-whnf}. By (P) for $v_1$, $\Gamma \vdashty q \chk q' : A$, and we conclude with the application rule, since $B[q/x]$ is convertible to $B_0[v_1/x]$.
+    \item (P), case $u = \lam{i}{j}{x}{A_0}{B_0}{v}$ with $\Gamma, x :_i A_0 \vdashnf_j v : B_0$, where we may assume $x \notin \FV(t) \cup \FV(t')$. By \cref{lem:known-head-whnf}, $T \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$. As in the proof of \cref{thm:algorithm}, $\Gamma, x :_i A \vdash_j \app{i}{j}{x}{A}{B}{t}{x} \equiv \app{i}{j}{x}{A}{B}{u}{x} \equiv v : B$, and similarly for $t'$. By (P) for $v$, in the context $\Gamma, x :_i A$, the $\eta$-expansions of $t$ and $t'$ are compared at $B$, and we conclude with the rule for $\Pi$-types.
+    \item (P), case $u = n$ with $\Gamma \vdashne_l n : T_0$. As in the proof of \cref{thm:algorithm}, $T \wnf C$ with $C$ a positive canonical type or a whne, and $T$ is non-negative, so that, by \cref{lem:known-head-whnf}, $t \wnf S$ and $t' \wnf S'$ with $\Gamma \vdash S \simne n$ and $\Gamma \vdash S' \simne n$. By (Q) for $n$, $\Gamma \vdashty S \chkne S' : U'$, and we conclude with the rule for whnes. \qedhere
+  \end{itemize}
+\end{proof}
+
+\subsection{The term-first checker}\label{sec:term-first}
+
+The term-first checker reduces the terms first, and represents the types of their subterms lazily.
+
+\begin{definition}[Lazy types]\label{def:lazy-types} \rocq{ltype,force,lctx}
+  \emph{Lazy types} and \emph{contexts of lazy types} are given by the grammars
+  \[
+    L ::= T \mid \lpia{L} \mid \lpib{L}{u} \mid \lsiga{L} \mid \lsigb{L}{u}
+    \qquad\qquad
+    \Xi ::= \cdot \mid \Xi, x : L
+  \]
+  where $T$ and $u$ are terms. The \emph{forced type} $\force{L}$ of $L$, when it is defined, is given by $\force{T} := T$, and, when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$, by $\force{\lpia{L}} := A$ and $\force{\lpib{L}{u}} := B[u/x]$, and similarly for $\lsiga{L}$ and $\lsigb{L}{u}$ when $\force{L} \wnf \Sigt{i}{j}{x}{A}{B}$. A context of lazy types $\Xi$ \emph{represents} a context $\Gamma$ if they have the same variables, and the forced type of each entry of $\Xi$ is convertible to the type of the corresponding entry of $\Gamma$ \rocq{lrel}.
+\end{definition}
+Forcing is deterministic, since whnfs are unique. Unlike contexts, contexts of lazy types record no levels. Every type is a lazy type, and every context, with its levels erased, a context of lazy types, which represents itself when it is well formed \rocq{lrel_of}.
+
+\begin{definition}[Term-first checker]\label{def:term-first} \rocq{tm}
+  The \emph{term-first checker} is given by the judgements $\Xi \vdashtm t \chk t' : L$ and $\Xi \vdashtm S \chkne S' : L$, at lazy types and in contexts of lazy types, defined by the rules of \cref{fig:term-first,fig:term-first-ne}.
+\end{definition}
 
 \begin{figure}
   \centering
@@ -1800,6 +1648,63 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
 \label{fig:term-first-ne}
 \end{figure}
 
+When one of the two terms is an abstraction or a pair and the other one a whne, the checker $\eta$-expands the whne along the annotations of the abstraction or the pair. It only forces a lazy type when it compares two whnes at it.
+
+\begin{lemma}[Soundness of the term-first checker]\label{lem:tm-sound} \rocq{tm_sound,tm_ne_retype}
+  Assume \cref{hyp:injectivity}.
+  \begin{enumerate}
+    \item If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type, then $\Gamma \vdash_l t \equiv t' : T$.
+    \item If $\Xi \vdashtm S \chkne S' : L$, $\Xi$ represents $\Gamma$, $\Gamma \vdash_l S : T_0$ and $\Gamma \vdash_{l'} S' : T_0'$, then $\force{L}$ is defined and $\Gamma \vdash \force{L} \equiv T_0 : \Univ{l}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{definition}[Weak-head normalisation]\label{def:whn} \rocq{whn}
+  A term $t$ is \emph{weak-head normalising} if $t \wnf s$ for some $s$.
+\end{definition}
+
+\begin{theorem}[Weak-head normalisation without unit types]\label{thm:whn} \rocq{algo_whn,whn_no_unit}
+  In the variant without unit types, assume \cref{hyp:injectivity}. Every reduction-free normalisable term is weak-head normalising.
+\end{theorem}
+\begin{proof}
+  Let $t$ be reduction-free normalisable, of type $T$ in $\Gamma$. By \cref{thm:algorithm}, $\nf{\Gamma}{t}{v}{T}$ for some $v$, and we show by induction on the derivations of the algorithm that $t$ is weak-head normalising. The rules at $\Nat$, at universes and for neutral terms compute a whnf of $t$. At a $\Pi$-type, the induction hypothesis gives a whnf of $\app{i}{j}{x}{A}{B}{t}{x}$, whose weak-head reduction reduces $t$ until it reaches an abstraction or a whne, and similarly with $\proj{1}{i}{j}{x}{A}{B}{t}$ at a $\Sigma$-type. Without unit types, there is no rule for unit types, which returns $\tunitl{l}$ without reducing $t$.
+\end{proof}
+
+\begin{theorem}[Completeness of the term-first checker]\label{thm:lz-complete} \rocq{tm_complete_ne,tm_complete_gen,tm_complete}
+  Assume \cref{hyp:injectivity}, and that every reduction-free normalisable term is weak-head normalising. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$, that is, $\Gamma \vdashtm t \chk t' : T$, where $\Gamma$ and $T$ are read as a context of lazy types and a lazy type.
+\end{theorem}
+\begin{proof}
+  We consider the statements of the proof of \cref{thm:tf-complete}, read in a context of lazy types and at lazy types.
+  \begin{enumerate}
+    \item[(P)] If $\Gamma \vdashnf_l u : T$, $\Gamma \vdash_l t \equiv u : T$, $\Gamma \vdash_l t' \equiv u : T$, $\Xi$ represents $\Gamma$ and $\force{L} = T$, then $\Xi \vdashtm t \chk t' : L$.
+    \item[(Q)] If $\Gamma \vdashne_l n : U$, $\Gamma \vdash S \simne n$, $\Gamma \vdash S' \simne n$ and $\Xi$ represents $\Gamma$, then $\Xi \vdashtm S \chkne S' : L$ for some $L$.
+  \end{enumerate}
+  The theorem follows from (P), with $u$ a long normal form of $t$, $\Xi := \Gamma$ and $L := T$. We follow the proof of \cref{thm:tf-complete}, maintaining the invariant that $\Xi$ represents $\Gamma$ and that the forced type of the lazy type is the type. With $\force{L}$ in place of $T$, the proof of (Q) and the cases of (P) at non-negative types, those of $\zero$, successors, type formers and neutral terms, carry over unchanged, since they only use the whnfs of the forced types and, at non-negative types, \cref{lem:known-head-whnf}. For instance, in the case of an application, $\force{U_1}$ is defined and convertible to $\Pit{i}{j}{x}{A_0}{B_0}$ by \cref{lem:tm-sound}(2), so that $\force{U_1} \wnf \Pit{i}{j}{x}{A}{B}$, so that $\force{\lpia{U_1}} = A$ and $\force{\lpib{U_1}{q}} = B[q/x]$. The proof differs in the cases of abstractions, pairs and $\tunitl{k}$, at negative types, in three respects.
+  \begin{enumerate}
+    \item The checker reduces the terms before looking at the type, so it needs whnfs of $t$ and $t'$ at $\Pi$-types, $\Sigma$-types and unit types, which \cref{lem:known-head-whnf} does not give at negative types. This is the only use of the hypothesis that reduction-free normalisable terms are weak-head normalising: $t$ and $t'$ are reduction-free normalisable, since they are convertible to $u$, so they have whnfs $w$ and $w'$, which are convertible to $u$ (\cref{lem:w-sr}). Without unit types, this hypothesis holds (\cref{thm:whn}).
+    \item The whnfs $w$ and $w'$ may have different shapes, for instance an abstraction and a whne at a $\Pi$-type. When one of them is an abstraction, its body is related to the body of $u$ by the $\beta$-rule and the $\eta$-rule, and its annotations to those of $u$ by inversion of typing and \cref{hyp:injectivity}. Neither \cref{thm:algorithm} nor \cref{thm:tf-complete} meets this situation, since they $\eta$-expand first.
+    \item Under binders, $\Xi$ is extended with lazy types, as $\Xi, x : \lpia{L}$, which represents $\Gamma, x :_i A_0$ when $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ convertible to $A_0$.
+  \end{enumerate}
+  We detail the case of abstractions; those of pairs and of $\tunitl{k}$ are similar.
+  \begin{itemize}
+    \item Case $u = \lam{i}{j}{x}{A_0}{B_0}{v}$ with $\Gamma, x :_i A_0 \vdashnf_j v : B_0$. By \cref{lem:known-head-whnf}, $\force{L} \wnf \Pit{i}{j}{x}{A}{B}$ with $A$ and $B$ convertible to $A_0$ and $B_0$, so that $\force{\lpia{L}} = A$, $\force{\lpib{L}{x}} = B$, and $\Xi, x : \lpia{L}$ represents $\Gamma, x :_i A_0$. Since $T$ is convertible to a $\Pi$-type, $w$ and $w'$ are abstractions or whnes, by \cref{hyp:injectivity}. If $w = \lam{i}{j}{x}{A_1}{B_1}{m}$, then $A_1$ and $B_1$ are convertible to $A_0$ and $B_0$, by inversion of typing and \cref{hyp:injectivity}, and $m$ is convertible to $v$, by the $\beta$-rule and the $\eta$-rule: $m \equiv \app{i}{j}{x}{A_0}{B_0}{w}{x} \equiv \app{i}{j}{x}{A_0}{B_0}{u}{x} \equiv v$. If moreover $w'$ is a whne $S'$, then $\app{i}{j}{x}{A_1}{B_1}{S'}{x}$ is convertible to $v$ too, by the conversion of the annotations. In these two cases, and in the symmetric ones, we conclude by (P) for $v$ and the rules for abstractions. If $w$ and $w'$ are whnes $S$ and $S'$, then $\app{i}{j}{x}{A}{B}{S}{x}$ and $\app{i}{j}{x}{A}{B}{S'}{x}$ are convertible to $v$ at $B$, and we conclude by (P) for $v$, in $\Xi, x : A$, and the rule for whnes at $\Pi$-types.
+    \item Case of a pair $u$ of $v_1$ and $v_2$. Similarly, the components and projections compared are convertible to $v_1$ and $v_2$ at the forced types of the lazy types of the rules, for $\lsigb{L}{\proj{1}{i}{j}{x}{A_1}{B_1}{w}}$ because $\proj{1}{i}{j}{x}{A_1}{B_1}{w}$ is convertible to $v_1$.
+    \item Case $u = \tunitl{k}$. Then $w$ and $w'$ are $\tunitl{k'}$ or whnes, by \cref{hyp:injectivity}, and the rules for $\tunitl{k}$ and for whnes at unit types apply. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{corollary}[Completeness of the term-first checker without unit types]\label{cor:lz-complete-no-unit} \rocq{tm_complete_no_unit}
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then the term-first checker succeeds on $t$ and $t'$ at $T$ in $\Gamma$.
+\end{corollary}
+\begin{proof}
+  By \cref{thm:whn,thm:lz-complete}.
+\end{proof}
+
+\subsection{The untyped checker}\label{sec:untyped-checkers}
+
+\begin{definition}[Untyped checker]\label{def:untyped} \rocq{ut}
+  The \emph{untyped checker} is given by the judgements $t \chk t'$ and $S \chkne S'$, without contexts and types, defined by the rules of \cref{fig:untyped}.
+\end{definition}
+
 \begin{figure}
   \centering
   \small
@@ -1895,6 +1800,32 @@ This appendix gives all the rules of the checkers of \cref{sec:lazy}: the type-f
   \caption{The untyped checker. In each rule, the whnfs are computed from left to right, and $S$, $S'$ stand for whnes. In the rules for abstractions, the bound variable $x$ is chosen fresh. The rules for $\tunitl{k}$ require unit types to be present.}
   \label{fig:untyped}
 \end{figure}
+
+\begin{lemma}[Soundness of the untyped checker]\label{lem:ut-sound} \rocq{ut_sound}
+  Assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t : T$, $\Gamma \vdash_l t' : T$ and $t \chk t'$, then $\Gamma \vdash_l t \equiv t' : T$.
+\end{lemma}
+
+\begin{lemma}[Inversion]\label{lem:ut-inv} \rocq{ut_whne_inv,ut_ren_inv}
+  \begin{enumerate}
+    \item If $S$ and $S'$ are whnes and $S \chk S'$, then $S \chkne S'$.
+    \item If $\rho$ is an injective renaming and $\rho \cdot t \chk \rho \cdot t'$, then $t \chk t'$, and similarly for $\chkne$.
+  \end{enumerate}
+\end{lemma}
+The second point is immediate with named variables, but is needed in the formalisation, which uses de Bruijn indices.
+
+\begin{theorem}[The untyped checker extends the term-first checker]\label{thm:ut-of-lz} \rocq{ut_of_tm}
+  In the variant without unit types, if $\Xi \vdashtm t \chk t' : L$, then $t \chk t'$, and if $\Xi \vdashtm S \chkne S' : L$, then $S \chkne S'$.
+\end{theorem}
+\begin{proof}
+  By induction on the derivation of the term-first checker. Without unit types, the rules correspond one to one, since both checkers $\eta$-expand a whne compared to an abstraction or a pair along the annotations of the latter, except for the rules comparing two whnes $S$ and $S'$ at a negative type, which the term-first checker $\eta$-expands. At a $\Pi$-type, by the induction hypothesis, $\app{i}{j}{x}{A}{B}{S}{x} \chk \app{i}{j}{x}{A}{B}{S'}{x}$, where $x$ is fresh, so that $\app{i}{j}{x}{A}{B}{S}{x} \chkne \app{i}{j}{x}{A}{B}{S'}{x}$, by \cref{lem:ut-inv}(1), and thus $S \chkne S'$, by inversion and \cref{lem:ut-inv}(2), since $S$ and $S'$ are weakened in the premise. We conclude with the rule for whnes. At a $\Sigma$-type, similarly with the first projections, without extending the context.
+\end{proof}
+
+\begin{corollary}[Completeness of the untyped checker without unit types]\label{cor:ut-complete} \rocq{ut_complete}
+  In the variant without unit types, assume \cref{hyp:injectivity}. If $\Gamma \vdash_l t \equiv t' : T$ and $t$ is reduction-free normalisable, then $t \chk t'$.
+\end{corollary}
+\begin{proof}
+  By \cref{cor:lz-complete-no-unit,thm:ut-of-lz}.
+\end{proof}
 
 \clearpage
 

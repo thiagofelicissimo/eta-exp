@@ -3,11 +3,11 @@
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms Relation_Definitions
   Relation_Operators Operators_Properties.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
-From DTT Require BetaEta.
+From DTT Require Reduction.
 
 Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export BetaEtaL := BetaEta.Make L U.
+Module Export ReductionL := Reduction.Make L U.
 
 
 Import ListNotations.

@@ -16,7 +16,7 @@ Module Make (Import L : Levels) (Import U : UnitTypes).
   to 7 that it uses is the key lemma, [K.known_head_whnf]. *)
 Module K := KeyLemma.Make L U.
 Module Export Shared :=
-  K.WeakHeadFactorisationL.ParallelBetaL.ParallelEtaL.BetaEtaL.ReductionL.NegativeTypesL.HeadComparisonL.
+  K.WeakHeadFactorisationL.BetaEtaL.ParallelBetaL.ParallelEtaL.ReductionL.NegativeTypesL.HeadComparisonL.
 
 Import ListNotations.
 Import CombineNotations.

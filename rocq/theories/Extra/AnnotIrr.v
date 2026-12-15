@@ -5,11 +5,11 @@
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
-From DTT Require ParallelBeta.
+From DTT Require BetaEta.
 
 Module Make (Import L : Levels) (Import U : UnitTypes).
 
-Module Export ParallelBetaL := ParallelBeta.Make L U.
+Module Export BetaEtaL := BetaEta.Make L U.
 
 
 Import ListNotations.
