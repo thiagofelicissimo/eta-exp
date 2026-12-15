@@ -89,8 +89,8 @@ Line numbers refer to the current version of the files.
 | Proposition 2.5(2) (substitution) | [`subst_ty`](rocq/theories/BasicMetaTheory.v#L395), [`subst_conv`](rocq/theories/BasicMetaTheory.v#L901) |
 | Proposition 2.5(3) (context conversion) | [`conv_in_ctx_ty`](rocq/theories/BasicMetaTheory.v#L940), [`conv_in_ctx_conv`](rocq/theories/BasicMetaTheory.v#L949) |
 | Proposition 2.5(4) (validity) | [`validity_ty_ctx`](rocq/theories/BasicMetaTheory.v#L151), [`validity_ty_ty`](rocq/theories/BasicMetaTheory.v#L885), [`validity_conv_left`](rocq/theories/BasicMetaTheory.v#L871), [`validity_conv_right`](rocq/theories/BasicMetaTheory.v#L878) |
-| Proposition 2.5(5) (inversion) | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L960), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1048) |
-| Proposition 2.5(6) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1063), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1078) |
+| Inversion of typing | [`type_inv_data`](rocq/theories/BasicMetaTheory.v#L960), [`type_inv`](rocq/theories/BasicMetaTheory.v#L1048) |
+| Proposition 2.5(5) (uniqueness of types) | [`var_unique`](rocq/theories/BasicMetaTheory.v#L1063), [`type_sort_unique`](rocq/theories/BasicMetaTheory.v#L1078) |
 | Remark 2.7 (lifting) | [`lle`](rocq/theories/Lift.v#L21), [`lle_nat`](rocq/theories/Instances.v#L66), [`Lift`](rocq/theories/Lift.v#L25), [`type_Lift`](rocq/theories/Lift.v#L44), [`type_lift`](rocq/theories/Lift.v#L51), [`type_lower`](rocq/theories/Lift.v#L67), [`Lift_beta`](rocq/theories/Lift.v#L76), [`Lift_eta`](rocq/theories/Lift.v#L89) |
 | Definition 2.8 (componentwise conversion) | [`canonical_conv`](rocq/theories/Injectivity.v#L42) |
 | Hypothesis 2.9 (injectivity and disjointness of type formers) | [`canonical`](rocq/theories/Injectivity.v#L24), [`is_neg_canonical`](rocq/theories/Injectivity.v#L34), [`Injectivity`](rocq/theories/Injectivity.v#L56) |

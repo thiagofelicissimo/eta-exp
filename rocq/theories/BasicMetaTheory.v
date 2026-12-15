@@ -955,7 +955,7 @@ Proof.
   eapply pre_conv_in_ctx_conv; eauto using validity_ctx_conv_right, ctx_conv_sym.
 Qed.
 
-(** ** Inversion (Proposition 2.5(5)) *)
+(** ** Inversion of typing *)
 
 Inductive type_inv_data : ctx → level → term → term → Prop :=
   | inv_data_var Γ l x A T
@@ -1058,7 +1058,7 @@ Proof.
   inversion ih ; subst ; econstructor ; eauto using conv_sym, conv_trans.
 Qed.
 
-(** ** Uniqueness of types (Proposition 2.5(6)) *)
+(** ** Uniqueness of types (Proposition 2.5(5)) *)
 
 Theorem var_unique Γ l x A l' A' :
   Γ ∋< l > x : A →

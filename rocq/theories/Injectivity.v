@@ -96,7 +96,7 @@ End Injectivity.
 
 (** ** Inversion of introductions and of β-redexes
 
-  The typing inversion of Proposition 2.5(5), combined with Hypothesis 2.9: the
+  The inversion of typing, combined with Hypothesis 2.9: the
   annotations of an introduction are convertible to the ones of its type, and of the
   elimination of which it is the principal argument. *)
 
