@@ -161,7 +161,7 @@ Inductive pred_eta : ctx → term → term → ty → Prop :=
 
 where "Γ ⊢ t ⇛η u : A" := (pred_eta Γ t u A).
 
-(** ** Basic properties (Lemma 6.2) *)
+(** ** Basic properties *)
 
 Lemma pred_eta_refl Γ t A :
   Γ ⊢ t : A →
@@ -258,7 +258,7 @@ Proof.
     + apply rt_step. constructor. all: assumption.
 Qed.
 
-(** ** Renaming and substitution (Lemma 6.5) *)
+(** ** Renaming and substitution *)
 
 Theorem pred_eta_ren Γ Δ ρ t t' A :
   Γ ⊢ t ⇛η t' : A →
@@ -329,7 +329,7 @@ Proof.
   - constructor. exact hx.
 Qed.
 
-(** ** Stacking expansions (Lemma 6.3) *)
+(** ** Stacking expansions *)
 
 (** The last rule, extended to non-negative types, where [eta_exp] is the
     identity. *)
@@ -394,7 +394,7 @@ Proof.
   - apply pred_beta_eta_exp_cong. assumption.
 Qed.
 
-(** ** Inversion (Lemma 6.4)
+(** ** Inversion
 
   [pred_eta_cong Γ t c A] means that [c] is obtained from [t] by a
   congruence rule of [⇛η], that is, by one of the rules other than the
@@ -481,7 +481,7 @@ Proof.
   intros h. inversion h.
 Qed.
 
-(** ** Diamond property (Proposition 6.6) *)
+(** ** Diamond property *)
 
 (** Joining [ηⁿ(c₁)] and [ηᵐ(c₂)] at [ηᵐ⁺ⁿ(c₃)]. *)
 

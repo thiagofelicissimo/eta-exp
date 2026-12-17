@@ -1,4 +1,4 @@
-(** * The algorithm (Section 3.1, Definition 3.1) *)
+(** * The algorithm *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -25,7 +25,7 @@ Inductive pos_or_whne : term → Prop :=
 
 #[export] Hint Constructors pos_or_whne : core.
 
-(** ** The algorithm (Definition 3.1)
+(** ** The algorithm
 
   [Γ ⊢ t ↘nf v : T] means that [t] normalises to [v] at type [T], [Γ ⊢ t ↘nfw v : C] that
   [t] normalises to [v] at the weak-head normal type [C], [Γ ⊢ m ↘ne n : T] that the

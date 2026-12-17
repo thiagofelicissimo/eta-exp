@@ -1,4 +1,4 @@
-(** * Head comparison (Section 3.4) *)
+(** * Head comparison *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties RelationClasses.
@@ -17,12 +17,12 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Whne comparison and head comparison (Definition 3.6)
+(** ** Whne comparison and head comparison
 
   Whne comparison relates whnes: their principal arguments are compared by whne
   comparison, and their other immediate subterms by conversion, at the premises of the
   typing rule. Head comparison relates whnfs: whnes are compared by
-  whne comparison, canonical types by componentwise conversion (Definition 2.8), and
+  whne comparison, canonical types by componentwise conversion, and
   introductions by converting their immediate subterms, at the premises of the typing
   rule. *)
 
@@ -113,7 +113,7 @@ Proof.
   - pose proof (whne_cmp_whne_r _ _ _ h) as hs. destruct hC. all: inversion hs.
 Qed.
 
-(** ** Basic properties (Lemma 3.7) *)
+(** ** Basic properties *)
 
 Lemma conv_zero_subst Γ l P P' :
   Γ ,, (lzero , Nat) ⊢< lsucc l > P ≡ P' : Sort l →
@@ -132,7 +132,7 @@ Proof.
   intros h. induction h. all: split. all: constructor. all: apply IHh.
 Qed.
 
-(** Lemma 3.7(2), for whne comparison: it is a partial equivalence relation, that is,
+(** Whne comparison is a partial equivalence relation, that is,
   symmetric and transitive. *)
 #[export] Instance whne_cmp_per Γ : PER (whne_cmp Γ).
 Proof.
@@ -196,7 +196,7 @@ Proof.
   - econstructor. all: eauto.
 Qed.
 
-(** Lemma 3.7(3), with Lemma 3.7(2): a whne compared to a well-typed whne has its types. *)
+(** A whne compared to a well-typed whne has its types. *)
 Lemma whne_cmp_typing Γ l t u T :
   Γ ⊢< l > u : T →
   Γ ⊢ t ∼ne u →
@@ -206,7 +206,7 @@ Proof.
 Qed.
 
 (** Symmetry and transitivity of componentwise conversion, used for the canonical
-  types in Lemma 3.7(2). *)
+  types in the partial equivalence of head comparison. *)
 
 Lemma canonical_conv_sym Γ C C' :
   canonical_conv Γ C C' →
@@ -228,7 +228,6 @@ Proof.
   all: eapply conv_conv_ext ; [ eassumption | apply conv_sym ; assumption ].
 Qed.
 
-(** Lemma 3.7(1) *)
 
 Lemma head_cmp_whne Γ t u :
   Γ ⊢ t ∼ u →
@@ -259,7 +258,7 @@ Proof.
   all: split. all: first [ apply whnf_lam | apply whnf_pair | apply whnf_star | apply whnf_zero | apply whnf_succ ].
 Qed.
 
-(** Lemma 3.7(2), for head comparison: it is a partial equivalence relation. *)
+(** Head comparison is a partial equivalence relation. *)
 #[export] Instance head_cmp_per Γ : PER (head_cmp Γ).
 Proof.
   split.

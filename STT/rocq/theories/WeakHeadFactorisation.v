@@ -9,17 +9,17 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Weak head factorisation (Section 12)
+(** * Weak head factorisation
 
-  This section only concerns β-reduction, and is untyped. The normalisation
-  of leftmost-outermost reduction, which follows from the factorisation
-  (Remark 12.10), is not needed and not formalised. *)
+  This section only concerns β-reduction, and is untyped. The normalisation of
+  leftmost-outermost reduction, which follows from the factorisation, is not needed
+  and not formalised. *)
 
 (** ** Occurrence counts
 
   [occ e t] is the number of free occurrences of variables in [t], where
-  each occurrence of [x] is weighted by [e x]. The paper's [#ₓ(t)] is the
-  case where [e] is [1] at [x] and [0] elsewhere; we use weights so that
+  each occurrence of [x] is weighted by [e x]. The number of occurrences of [x]
+  is the case where [e] is [1] at [x] and [0] elsewhere; we use weights so that
   counts can be pushed under binders. *)
 
 Fixpoint occ (e : nat → nat) (t : term) : nat :=
@@ -191,8 +191,9 @@ Qed.
 
 (** ** Parallel β-reduction with sizes
 
-  [t ⇛β u # k] means that there is a derivation of [t ⇛β u] of size [k],
-  in the sense of the paper. *)
+  [t ⇛β u # k] means that there is a derivation of [t ⇛β u] of size [k], where
+  the size counts the β-steps of the derivation, each weighted by the number of copies
+  of the redex that it contracts. *)
 
 Reserved Notation "t ⇛β u # k" (at level 70, u at next level, k at next level).
 
@@ -336,7 +337,7 @@ Proof.
   - cbn. unfold funcomp. apply pbs_ren, pbs_ren, hσ.
 Qed.
 
-(** Substitution with size (Lemma 12.4), generalised to substitutions
+(** Substitution with size, generalised to substitutions
     related pointwise by derivations of sizes [e x]. *)
 
 Theorem pbs_subst σ τ e t t' k :
@@ -588,7 +589,6 @@ where "t ⇛ι u" := (pred_iota t u).
 
 Notation "t ⇛ι* u" := (clos_refl_trans term pred_iota t u) (at level 70).
 
-(** Lemma 12.3 *)
 
 Lemma pred_iota_pred_beta t u :
   t ⇛ι u →
@@ -744,7 +744,7 @@ Qed.
 
 (** ** Factorisation *)
 
-(** Weak head factorisation of [⇛β] (Lemma 12.5), by induction on the size
+(** Weak head factorisation of [⇛β], by induction on the size
     of the derivation and then on its height. *)
 
 Lemma w_factorisation_pbs k :
@@ -830,7 +830,6 @@ Proof.
   constructor.
 Qed.
 
-(** Lemma 12.6 *)
 
 Lemma pred_iota_red_w t s s' :
   t ⇛ι s →
@@ -860,7 +859,6 @@ Proof.
   - constructor. 1: eauto. all: assumption.
 Qed.
 
-(** Lemma 12.7 *)
 
 Lemma pred_iota_red_w_star t a a' :
   t ⇛ι a →
@@ -877,7 +875,7 @@ Proof.
     eapply rt_trans. all: eassumption.
 Qed.
 
-(** Weak head factorisation (Theorem 12.8) *)
+(** Weak head factorisation *)
 
 Theorem w_factorisation t u :
   t →β* u →

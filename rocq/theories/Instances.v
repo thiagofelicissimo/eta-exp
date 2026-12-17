@@ -1,9 +1,9 @@
-(** * Instances of the levels (Remark 2.2)
+(** * Instances of the levels
 
   The development is a functor over the universe levels (Levels.v) and the presence of
-  unit types (UnitTypes.v). We instantiate it with the hierarchy of the report, where
-  levels are natural numbers, with the same hierarchy without unit types (the variant of
-  Section 8), and with a single universe containing itself (type-in-type). *)
+  unit types (UnitTypes.v). We instantiate it with the hierarchy where levels are
+  natural numbers, with the same hierarchy without unit types (the variant used by the
+  checkers), and with a single universe containing itself (type-in-type). *)
 
 From Stdlib Require Import Utf8 Arith.
 From DTT Require Import Levels UnitTypes.
@@ -11,7 +11,7 @@ From DTT Require Untyped.
 
 (** ** Levels *)
 
-(** The hierarchy of the report *)
+(** Natural numbers *)
 Module NatLevels <: Levels.
   Definition level := nat.
   Definition lzero : level := 0.
@@ -43,24 +43,24 @@ End UnitsOff.
 
 (** ** The instances *)
 
-(** The hierarchy of the report *)
+(** Natural numbers *)
 Module DTTNat := Untyped.Make NatLevels UnitsOn.
 
-(** The hierarchy of the report, without unit types (Section 8) *)
+(** Natural numbers, without unit types *)
 Module DTTNatNoUnit := Untyped.Make NatLevels UnitsOff.
 
 (** Type-in-type *)
 Module DTTTypeInType := Untyped.Make TypeInType UnitsOn.
 
 (** In the type-in-type instance, the universe has itself as type: since the hierarchy of
-  levels is a parameter, Theorem 7.4 also holds for type-in-type. *)
+  levels is a parameter, the completeness of the algorithm also holds for type-in-type. *)
 Module TypeInTypeExample.
   Import DTTTypeInType.
   Example type_in_type : ∙ ⊢< tt > Sort tt : Sort tt.
   Proof. apply type_sort. constructor. Qed.
 End TypeInTypeExample.
 
-(** For natural numbers, the order of Remark 2.7 is the usual order. *)
+(** For natural numbers, the order of Lift.v is the usual order. *)
 Module NatLift.
   Import DTTNat.
   Lemma lle_nat i j : lle i j ↔ i ≤ j.
@@ -68,7 +68,7 @@ Module NatLift.
 End NatLift.
 
 (** The main results are closed under the global context, in all instances:
-  no axioms. Hypothesis 2.9 appears as the argument [HI]. Each instance is imported
+  no axioms. The injectivity of type formers appears as the argument [HI]. Each instance is imported
   in a module of its own, since the results are declared in the submodules of the
   instance given by the files of the development. *)
 

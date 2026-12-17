@@ -1,7 +1,6 @@
-(** * Weak-head reduction (Section 2.5)
+(** * Weak-head reduction
 
-  Weak-head neutral terms (whnes) and weak-head normal forms (whnfs), weak-head reduction
-  (Definition 2.11), its determinism, and its subject reduction (Lemma 2.12). *)
+  Weak-head neutral terms (whnes) and weak-head normal forms (whnfs), weak-head reduction, its determinism, and its subject reduction. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -44,7 +43,7 @@ Inductive whnf : term → Prop :=
 
 #[export] Hint Constructors whnf : core.
 
-(** ** Weak-head reduction (Definition 2.11) *)
+(** ** Weak-head reduction *)
 
 Reserved Notation "t →w u" (at level 70).
 
@@ -87,7 +86,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** Weak-head normalisation (Section 2.5)
+(** ** Weak-head normalisation
 
   Whnfs have no [→w]-step, and weak-head reduction is deterministic.
   Weak-head normalisation [t ↘w u] is [t →w* u] where [u] is a whnf, so
@@ -165,16 +164,16 @@ Proof.
   intros [ha na] [hb nb]. eapply whnf_unique. all: eassumption.
 Qed.
 
-(** ** Subject reduction for weak-head reduction (Lemma 2.12)
+(** ** Subject reduction for weak-head reduction
 
   Weak-head reduction ignores the annotations of the redexes it contracts: on
-  well-typed terms, they are convertible by Hypothesis 2.9. *)
+  well-typed terms, they are convertible by injectivity of type formers. *)
 
 Section SubjectReduction.
 
 Context `{HI : Injectivity}.
 
-(** Lemma 2.12, for one step; the typing of the reduct follows by validity. *)
+(** Subject reduction, for one step; the typing of the reduct follows by validity. *)
 Lemma red_w_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t →w t' →
@@ -184,7 +183,7 @@ Proof.
   (* compatibility rules: by the congruence rules of conversion *)
   6-9: apply type_inv in ht ; inversion ht ; subst ;
     eapply conv_conv ; [ econstructor ; eauto using conv_refl | apply conv_sym ; eassumption ].
-  (* β-rules: by inversion, Hypothesis 2.9, the congruence rules and the β-rules of
+  (* β-rules: by inversion, injectivity of type formers, the congruence rules and the β-rules of
      conversion *)
   - apply type_inv in ht. inversion ht. subst.
     destruct (lam_pi_inv _ _ _ _ _ _ _ _ _ _ t_Wt) as (<- & <- & hA & hB & hs).
@@ -219,7 +218,6 @@ Proof.
     eapply conv_rec_succ. all: assumption.
 Qed.
 
-(** Lemma 2.12 *)
 Lemma red_w_star_conv Γ l t u T :
   Γ ⊢< l > t : T →
   t →w* u →

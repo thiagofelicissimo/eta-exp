@@ -1,6 +1,6 @@
 (** * Diamond properties of the parallel reductions
 
-  Not used by the report: complete developments and the diamond property of parallel
+  Not used by the main development: complete developments and the diamond property of parallel
   β-reduction, and the diamond property of parallel η-expansion. They are used to show
   the confluence of βη-reduction (Confluence.v) and η-postponement (Postponement.v). *)
 

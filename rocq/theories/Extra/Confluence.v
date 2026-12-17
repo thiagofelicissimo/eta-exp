@@ -1,6 +1,6 @@
 (** * Confluence of βη-reduction
 
-  Not used by the report. *)
+  Not used by the main development. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -23,7 +23,7 @@ Set Default Goal Selector "!".
 (** ** Sequences of βη-steps
 
   The reflexive-transitive closures of the typed reductions, at fixed context, level and
-  type, which the report does not use. *)
+  type, which the main development does not use. *)
 
 Definition rtc (R : trel) Γ l T : relation term :=
   clos_refl_trans term (λ t u, R Γ l t u T).
@@ -77,7 +77,7 @@ Qed.
 
 (** ** Church–Rosser
 
-  Convertible terms are βη-equal (Lemma 4.13), and confluence turns such a sequence of
+  Convertible terms are βη-equal, and confluence turns such a sequence of
   steps into a common reduct. *)
 
 Corollary church_rosser Γ l t u T :

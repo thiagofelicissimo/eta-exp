@@ -1,6 +1,6 @@
 (** * Transporting reductions along annotation irrelevance
 
-  Not used by the report. *)
+  Not used by the main development. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.

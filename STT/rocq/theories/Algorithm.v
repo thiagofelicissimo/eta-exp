@@ -10,7 +10,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Completeness of type-directed normalisation (Section 13) *)
+(** * Completeness of type-directed normalisation *)
 
 (** ** The algorithm
 
@@ -88,7 +88,7 @@ with algo_ne_mut := Induction for algo_ne Sort Prop.
 
 Combined Scheme algo_algo_ne_mut from algo_mut, algo_ne_mut.
 
-(** ** Inversion of [→η*] (Lemma 13.2)
+(** ** Inversion of [→η*]
 
   We state it for typed targets, and also give the types of the
   components. *)
@@ -277,7 +277,7 @@ Proof.
       apply rt_step. assumption.
 Qed.
 
-(** ** Completeness (Theorem 13.3) *)
+(** ** Completeness *)
 
 Lemma pred_iota_star_typing Γ s u A :
   Γ ⊢ s : A →
@@ -455,7 +455,7 @@ Proof.
   apply conv_eqbe. assumption.
 Qed.
 
-(** ** Soundness (Lemma 13.4) *)
+(** ** Soundness *)
 
 (** A derivation for a spine determines the type of the spine. This relies
     on the type annotation of recursors. *)
@@ -609,8 +609,7 @@ Proof.
   apply eqbe_conv. all: assumption.
 Qed.
 
-(** ** Reduction-free normalisation implies algorithmic normalisation
-    (Corollary 13.6) *)
+(** ** Reduction-free normalisation implies algorithmic normalisation *)
 
 Corollary algo_total :
   (∀ Γ t A, Γ ⊢ t : A → ∃ u, Γ ⊢nf u : A ∧ Γ ⊢ t ≡ u : A) →

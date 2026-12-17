@@ -2,9 +2,9 @@
 
 level : Type
 
--- Raw terms of the dependent type theory of the report DTT/doc.tex.
+-- Raw terms of the dependent type theory.
 -- Introductions and eliminations carry level and type annotations.
--- The recursor takes its principal argument first, as in the report:
+-- The recursor takes its principal argument first:
 -- rec l P t a b stands for rec^l_{z.P}(t, a, x.y.b).
 
 term(var) : Type

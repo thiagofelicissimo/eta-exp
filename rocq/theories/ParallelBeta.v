@@ -1,4 +1,4 @@
-(** * Properties of parallel β-reduction (Section 4.3, Lemmas 4.10 and 4.11) *)
+(** * Properties of parallel β-reduction *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -16,9 +16,7 @@ Open Scope subst_scope.
 
 Set Default Goal Selector "!".
 
-(** ** Lemma 4.10 *)
-
-(** Lemma 4.10(1): inversion on introductions and type formers. *)
+(** ** Inversion on introductions and type formers *)
 
 Lemma pred_beta_lam_inv i j A B t v :
   lam i j A B t ⇛β v →
@@ -51,7 +49,7 @@ Proof.
   intros h. destruct h. all: reflexivity.
 Qed.
 
-(** Lemma 4.10(2): substitution. *)
+(** ** Substitution *)
 
 Lemma pred_beta_ren ρ t t' :
   t ⇛β t' →
@@ -119,13 +117,12 @@ Proof.
   - constructor.
 Qed.
 
-(** ** Subject reduction (Lemma 4.11) *)
+(** ** Subject reduction *)
 
 Section SubjectReduction.
 
 Context `{HI : Injectivity}.
 
-(** Lemma 4.11 *)
 Lemma pred_beta_conv Γ l t t' T :
   Γ ⊢< l > t : T →
   t ⇛β t' →
@@ -133,7 +130,7 @@ Lemma pred_beta_conv Γ l t t' T :
 Proof.
   intros ht h. induction h in Γ, l, T, ht |- *.
   (* β-rules: the source weak-head reduces to the contractum, convertible by
-     Lemma 2.12 *)
+     subject reduction for weak-head reduction *)
   16:{ destruct (app_lam_inv _ _ _ _ _ _ _ _ _ _ _ _ _ ht) as (-> & hs & hu & hT).
        eapply conv_trans. 1: (eapply red_w_conv ; [ exact ht | constructor ]).
        eapply conv_conv. 2: (apply conv_sym ; eassumption).

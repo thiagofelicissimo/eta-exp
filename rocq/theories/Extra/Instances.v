@@ -1,6 +1,6 @@
 (** * Instance of the extra results
 
-  The extra results are instantiated with the hierarchy of the report, where levels are
+  The extra results are instantiated with the hierarchy where levels are
   natural numbers (Instances.v). *)
 
 From Stdlib Require Import Utf8.

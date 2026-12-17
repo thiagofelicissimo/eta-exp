@@ -10,7 +10,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * Reducts of η-long β-normal forms (Section 11) *)
+(** * Reducts of η-long β-normal forms *)
 
 (** ** η-long β-normal forms
 
@@ -72,8 +72,7 @@ Proof.
   apply long_nf_neutral_beta_normal.
 Qed.
 
-(** ** Complete developments undo expansions of long normal forms
-    (Lemma 11.2) *)
+(** ** Complete developments undo expansions of long normal forms *)
 
 Lemma eta_n_intro A k c :
   is_intro c →
@@ -249,7 +248,6 @@ Section LongBack.
 
 Context (Γ : ctx) (A : ty).
 
-(** Lemma 11.3 *)
 
 Lemma long_back t u :
   Γ ⊢nf t : A →
@@ -276,7 +274,6 @@ Proof.
       apply pred_beta_cd.
 Qed.
 
-(** Theorem 11.4 *)
 
 Theorem long_nf_back t u :
   Γ ⊢nf t : A →
@@ -290,7 +287,7 @@ Proof.
   apply red_beta_eta_pred_beta_eta.
 Qed.
 
-(** Church–Rosser (Lemma 11.5) *)
+(** Church–Rosser *)
 
 Lemma church_rosser_eqbe t u :
   Γ ⊢ t =βη u : A →
@@ -315,7 +312,7 @@ Proof.
   intros h. apply church_rosser_eqbe, conv_eqbe. assumption.
 Qed.
 
-(** Uniqueness of η-long β-normal forms (Corollary 11.6) *)
+(** Uniqueness of η-long β-normal forms *)
 
 Corollary long_nf_unique v v' :
   Γ ⊢nf v : A →
@@ -333,7 +330,7 @@ Proof.
   congruence.
 Qed.
 
-(** Long factorisation (Theorem 11.7) *)
+(** Long factorisation *)
 
 Theorem long_factorisation t u :
   Γ ⊢ t ≡ u : A →

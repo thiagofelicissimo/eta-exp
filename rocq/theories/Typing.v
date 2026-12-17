@@ -1,9 +1,8 @@
-(** * Typing and conversion (Section 2.2, Definition 2.4)
+(** * Typing and conversion
 
-  The type system of the report: judgements are indexed by the level of the type, and
-  conversion is typed. The formalisation is adapted from the typed-confluence project.
-  Levels are given by the parameter [L] (Levels.v), and [lsucc l] is the level [l⁺] of
-  the report; the parameter [U] (UnitTypes.v) says whether there are unit types. *)
+  Judgements are indexed by the level of the type, and conversion is typed. The
+  formalisation is adapted from the typed-confluence project. Levels are given by the
+  parameter [L] (Levels.v), and [lsucc l] is the successor of the level [l]; the parameter [U] (UnitTypes.v) says whether there are unit types. *)
 
 From Stdlib Require Import Utf8 List Arith.
 From DTT Require Import core unscoped RAsimpl Levels UnitTypes.
@@ -55,7 +54,6 @@ Definition psucc := succ (var 1) .: (shift >> (shift >> var)).
 
 Inductive typing : ctx → level → term → term → Prop :=
 
-(** Figure 1 *)
 
 | type_var :
     ∀ Γ x l A,
@@ -160,7 +158,7 @@ Inductive typing : ctx → level → term → term → Prop :=
 
 with conversion : ctx → level → term → term → term → Prop :=
 
-(** Figure 2: congruence rules *)
+(** Congruence rules *)
 
 | conv_pi :
     ∀ Γ i j A B A' B',
@@ -232,7 +230,7 @@ with conversion : ctx → level → term → term → term → Prop :=
       Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b ≡ b' : P <[ psucc ] →
       Γ ⊢< l > rec l P t a b ≡ rec l P' t' a' b' : P <[ t .. ]
 
-(** Figure 3: computation rules *)
+(** Computation rules *)
 
 | conv_beta :
     ∀ Γ i j A B t u,
@@ -273,7 +271,7 @@ with conversion : ctx → level → term → term → term → Prop :=
       Γ ,, (lzero , Nat) ,, (l , P) ⊢< l > b : P <[ psucc ] →
       Γ ⊢< l > rec l P (succ t) a b ≡ b <[ (rec l P t a b) .: t .. ] : P <[ (succ t) .. ]
 
-(** Figure 3: extensionality rules *)
+(** Extensionality rules *)
 
 | conv_eta_pi :
     ∀ Γ i j A B t,
@@ -295,7 +293,7 @@ with conversion : ctx → level → term → term → term → Prop :=
       Γ ⊢< l > t : Unit l →
       Γ ⊢< l > t ≡ star l : Unit l
 
-(** Figure 2: equivalence and conversion of types. They come last, so that [econstructor]
+(** Equivalence and conversion of types. They come last, so that [econstructor]
     tries the other rules first. *)
 
 | conv_refl :
@@ -336,8 +334,8 @@ and   "Γ ⊢< l > t ≡ u : A" := (conversion Γ l t u A)
 and   "⊢ Γ" := (ctx_typing Γ).
 
 (** Well-typed renamings, substitutions and convertible substitutions, and convertible
-  contexts. The judgements [Δ ⊢s σ : Γ] and [Δ ⊢s σ ≡ τ : Γ] are the ones of Section 2.3,
-  without the well-formedness of [Δ], which is assumed separately when needed. *)
+  contexts. The judgements [Δ ⊢s σ : Γ] and [Δ ⊢s σ ≡ τ : Γ] do not include
+  the well-formedness of [Δ], which is assumed separately when needed. *)
 
 Reserved Notation "Γ ⊢r ρ : Δ" (at level 50, ρ, Δ at next level).
 

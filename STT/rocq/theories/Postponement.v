@@ -10,7 +10,7 @@ Set Default Goal Selector "!".
 
 Open Scope subst_scope.
 
-(** * η-postponement (Section 10) *)
+(** * η-postponement *)
 
 (** ** Postponement for parallel reductions *)
 
@@ -122,7 +122,7 @@ Proof.
   all: first [ rasimpl ; reflexivity | asimpl ; reflexivity ].
 Qed.
 
-(** *** Complete developments absorb expansions (Lemma 10.2) *)
+(** *** Complete developments absorb expansions *)
 
 Definition is_intro t :=
   match t with
@@ -227,9 +227,9 @@ Proof.
   - rewrite eta_n_S. cbn. assumption.
 Qed.
 
-(** *** Complete developments preserve parallel expansion (Proposition 10.3)
+(** *** Complete developments preserve parallel expansion
 
-  As in the paper, we proceed by induction on the size of [t], because the
+  We proceed by induction on the size of [t], because the
   induction hypothesis is applied to subterms of subterms (the body of the
   abstraction in a β-redex, and the predecessor in [rec (succ m) a b]). *)
 
@@ -381,7 +381,7 @@ Proof.
   constructor.
 Qed.
 
-(** *** Parallel η-postponement (Theorem 10.4) *)
+(** *** Parallel η-postponement *)
 
 Theorem parallel_postponement Γ t t1 u A :
   Γ ⊢ t ⇛η t1 : A →
@@ -402,7 +402,6 @@ Qed.
 Definition beta_normal (t : term) :=
   ∀ u, ¬ t →β u.
 
-(** Lemma 10.5 *)
 
 Lemma beta_normal_pred_beta u w :
   beta_normal u →
@@ -423,7 +422,6 @@ Context (Γ : ctx) (A : ty).
 Notation "t ⇛βᵗ u" := (pred_beta_ty Γ A t u) (at level 70).
 Notation "t ⇛ηᵗ u" := (pred_eta_ty Γ A t u) (at level 70).
 
-(** Lemma 10.6 *)
 
 Lemma postpone_normal n t t1 b u :
   t ⇛ηᵗ t1 →
@@ -483,7 +481,6 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** Theorem 10.7 *)
 
 Theorem normal_postponement t u :
   Γ ⊢ t →βη* u : A →

@@ -1,22 +1,6 @@
 # macOS
 .DS_Store
 
-# LaTeX
-*.aux
-*.bbl
-*.blg
-*.dvi
-*.fdb_latexmk
-*.fls
-*.log
-*.nav
-*.out
-*.snm
-*.synctex.gz
-*.toc
-*.vrb
-*.auctex-auto
-
 # Rocq build artifacts
 *.vo
 *.vok
@@ -42,7 +26,6 @@ STT/rocq/.Makefile.coq.d
 rocq/Makefile.coq
 rocq/Makefile.coq.conf
 rocq/.Makefile.coq.d
-*.pdf
 
 # Old formalization, kept locally for reference only
 STT/rocq/old/

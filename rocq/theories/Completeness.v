@@ -1,7 +1,7 @@
-(** * Completeness of the algorithm (Section 7)
+(** * Completeness of the algorithm
 
-  Section 7 only depends on Sections 2 and 3 and on the statement of the key lemma
-  (Lemma 6.1), proved in Sections 4 to 6. *)
+  This file only depends on the files up to HeadComparison.v and on the statement of the
+  key lemma, proved in KeyLemma.v. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Wf_nat Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -10,10 +10,10 @@ From DTT Require KeyLemma.
 
 Module Make (Import L : Levels) (Import U : UnitTypes).
 
-(** Sections 4 to 6 come before this file, but are not imported: their functor is
-  applied as [K], of which this file only imports Sections 2 and 3 (the files up to
-  HeadComparison.v), and the only declaration of Sections 4 to 6 that it uses is the
-  key lemma, [K.known_head_whnf]. *)
+(** The files from NegativeTypes.v to KeyLemma.v come before this file, but are not
+  imported: their functor is applied as [K], of which this file only imports the files
+  up to HeadComparison.v, and the only declaration of the other files that it uses is
+  the key lemma, [K.known_head_whnf]. *)
 Module K := KeyLemma.Make L U.
 Module Export Shared :=
   K.WeakHeadFactorisationL.BetaEtaL.ParallelBetaL.ParallelEtaL.ReductionL.NegativeTypesL.HeadComparisonL.
@@ -27,7 +27,7 @@ Section Algorithm.
 
 Context `{HI : Injectivity}.
 
-(** ** The key lemma (Lemma 6.1), proved in KeyLemma.v *)
+(** ** The key lemma, proved in KeyLemma.v *)
 
 Lemma key_lemma Γ l T t w :
   (∀ h, ¬ neg Γ T h) →
@@ -38,9 +38,8 @@ Proof.
   exact (K.known_head_whnf Γ l T t w).
 Qed.
 
-(** ** Injectivity of whnfs (Corollary 7.1) *)
+(** ** Injectivity of whnfs *)
 
-(** Corollary 7.1 *)
 Corollary whnf_injectivity Γ l T w w' :
   (∀ h, ¬ neg Γ T h) →
   whnf w →
@@ -54,8 +53,7 @@ Proof.
   exact hsw'.
 Qed.
 
-(** Disjointness of whnes and canonical types, a consequence of Corollary 7.1
-  (Section 7.1). *)
+(** Disjointness of whnes and canonical types, a consequence of the injectivity of whnfs. *)
 
 Lemma whne_canonical_conv Γ l S C :
   Γ ⊢< lsucc l > S ≡ C : Sort l →
@@ -90,7 +88,7 @@ Proof.
 Qed.
 
 
-(** ** Weak-head normalisation at non-negative types (Lemma 6.1) *)
+(** ** Weak-head normalisation at non-negative types *)
 
 Lemma red_w_nf_conv Γ l t u T :
   Γ ⊢< l > t : T →
@@ -100,7 +98,7 @@ Proof.
   intros ht [h _]. eapply red_w_star_conv. all: eassumption.
 Qed.
 
-(** Instances of Lemma 6.1 used in the proof of completeness. *)
+(** Instances of the key lemma used in the proof of completeness. *)
 
 Lemma canonical_whnf Γ l T C :
   Γ ⊢< lsucc l > T ≡ C : Sort l →
@@ -155,7 +153,7 @@ Proof.
   intros hT h hS. eapply key_lemma. 1,3: eassumption. apply whnf_ne. assumption.
 Qed.
 
-(** The types of neutral long normal forms (neutral case of the proof of Theorem 7.4). *)
+(** The types of neutral long normal forms (neutral case of the proof of completeness). *)
 Lemma neutral_type_whnf Γ l T V :
   Γ ⊢< lsucc l > T ≡ V : Sort l →
   pos_or_whne V →
@@ -238,7 +236,7 @@ Proof.
   - apply ren_up_subst_var0.
 Qed.
 
-(** ** Soundness (Lemma 7.2) *)
+(** ** Soundness *)
 
 Lemma ebody_typing Γ i j A B t :
   Γ ⊢< lmax i j > t : Pi i j A B →
@@ -526,7 +524,6 @@ Proof.
     + eapply conv_conv. all: eassumption.
 Qed.
 
-(** Lemma 7.2 *)
 Lemma algo_sound Γ l t v T :
   Γ ⊢< l > t : T →
   Γ ⊢ t ↘nf v : T →
@@ -535,7 +532,7 @@ Proof.
   intros ht h. eapply (proj1 algo_sound_gen). all: eassumption.
 Qed.
 
-(** ** Determinism of the algorithm (Lemma 7.3) *)
+(** ** Determinism of the algorithm *)
 
 (** Two whnfs of the same term are equal; when they have different
   shapes, or when one of them is a whne and the other is not, this is a
@@ -554,7 +551,6 @@ Ltac wcontra :=
 Ltac not_ntype :=
   exfalso ; match goal with h : pos_or_whne _ |- _ => inversion h as [ | | ? hsp ] ; inversion hsp end.
 
-(** Lemma 7.3 *)
 Lemma algo_det :
   (∀ Γ t v T, Γ ⊢ t ↘nf v : T → ∀ v', Γ ⊢ t ↘nf v' : T → v = v') ∧
   (∀ Γ t v C, Γ ⊢ t ↘nfw v : C → ∀ v', Γ ⊢ t ↘nfw v' : C → v = v') ∧
@@ -676,7 +672,7 @@ Proof.
     eapply red_w_nf_det. all: eassumption.
 Qed.
 
-(** ** Completeness (Theorem 7.4) *)
+(** ** Completeness *)
 
 Lemma ebody_lam i j A B i' j' A' B' v :
   ebody i j A B (lam i' j' A' B' v) →w v.
@@ -747,7 +743,7 @@ Proof.
   apply head_cmp_whne_cmp. 2: exact hsn. apply (proj2 (head_cmp_whne _ _ _ hsn)). exact hsn0.
 Qed.
 
-(** The type synthesised for a whne is convertible to any of its types (Lemma 7.2). *)
+(** The type synthesised for a whne is convertible to any of its types. *)
 Lemma algo_ne_retype Γ l m n T T0 :
   Γ ⊢ m ↘ne n : T →
   Γ ⊢< l > m : T0 →
@@ -768,13 +764,13 @@ Fixpoint size (t : term) : nat :=
   | rec _ P t a b => S (size P + size t + size a + size b)
   end.
 
-(** Statement (P) of the proof of Theorem 7.4. *)
+(** Statement (P) of the proof of completeness. *)
 Definition compl_nf u := ∀ Γ l T t,
   Γ ⊢nf< l > u : T →
   Γ ⊢< l > t ≡ u : T →
   ∃ v, Γ ⊢ t ↘nf v : T ∧ erase v = erase u.
 
-(** Statement (Q) of the proof of Theorem 7.4, assuming (P) for smaller terms. *)
+(** Statement (Q) of the proof of completeness, assuming (P) for smaller terms. *)
 Lemma algo_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
   (∀ u, size u < size n → compl_nf u) →
@@ -838,7 +834,7 @@ Proof.
     apply ihn. all: assumption.
 Qed.
 
-(** Theorem 7.4, that is, statement (P) of its proof, by induction on the size of [u]. *)
+(** Completeness, that is, statement (P), by induction on the size of [u]. *)
 Theorem algo_complete Γ l t u T :
   Γ ⊢< l > t ≡ u : T →
   Γ ⊢nf< l > u : T →
@@ -941,7 +937,7 @@ Qed.
 
 (** ** Uniqueness of long normal forms *)
 
-(** Corollary 7.5, direct implication *)
+(** Uniqueness of long normal forms, direct implication *)
 Corollary long_unique Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -956,7 +952,6 @@ Proof.
   congruence.
 Qed.
 
-(** Corollary 7.5 *)
 Corollary erasure_conv Γ l v v' T :
   Γ ⊢nf< l > v : T →
   Γ ⊢nf< l > v' : T →
@@ -970,7 +965,7 @@ Qed.
 (** ** Corollaries *)
 
 (** Normalisation by the algorithm of a reduction-free normalisable term, used in the
-  proof of Corollary 7.6. *)
+  proof of the corollaries below. *)
 Corollary algo_total Γ l t T :
     rfn Γ l t T →
     ∃ v,
@@ -989,7 +984,6 @@ Proof.
   - assumption.
 Qed.
 
-(** Corollary 7.6 *)
 Corollary decide_conversion Γ l t t' T :
     rfn Γ l t T →
     rfn Γ l t' T →

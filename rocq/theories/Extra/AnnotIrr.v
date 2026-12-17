@@ -1,6 +1,6 @@
 (** * Annotation irrelevance
 
-  Not used by the report: a relation between terms which differ in their type
+  Not used by the main development: a relation between terms which differ in their type
   annotations, used to state η-postponement (Postponement.v). *)
 
 From Stdlib Require Import Utf8 List Arith Lia Setoid Morphisms.
@@ -43,7 +43,7 @@ Qed.
 
 (** ** Auxiliary lemmas
 
-  Properties of iterated expansions which the report does not use: their typing, their
+  Properties of iterated expansions which the main development does not use: their typing, their
   stacking under [⇛β] and [⇛η], and the uniqueness of canonical forms. *)
 
 Lemma etas_typing Γ l t T H :

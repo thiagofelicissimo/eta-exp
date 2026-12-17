@@ -1,4 +1,4 @@
-(** * βη-reduction and conversion (Section 4.4, Definition 4.12 and Lemma 4.13) *)
+(** * βη-reduction and conversion *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -51,7 +51,7 @@ Proof.
   - eapply rt_trans. all: eassumption.
 Qed.
 
-(** ** βη-reduction (Definition 4.12)
+(** ** βη-reduction
 
   A β-step is a parallel β-reduction between convertible terms of type [T], and an
   η-step is a parallel η-expansion. *)
@@ -128,7 +128,7 @@ Proof.
   intros h. eapply validity_conv_right. eapply stc_sound. eassumption.
 Qed.
 
-(** βη-equality is reflexive on well-typed terms, by an η-step (Lemma 4.5(1)). *)
+(** βη-equality is reflexive on well-typed terms, by an η-step. *)
 Lemma stc_refl Γ l t T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t =βη t : T.
@@ -356,7 +356,7 @@ Proof.
   lift_last (λ x, x <[ t' .. ]) (λ x, rec l x t' a' b') hPP.
 Qed.
 
-(** ** Conversion equals βη-equality (Lemma 4.13)
+(** ** Conversion equals βη-equality
 
   By induction on conversion, using the congruence rules of βη-equality. *)
 
@@ -420,7 +420,6 @@ Proof.
     intros. eapply stc_conv. all: eassumption.
 Qed.
 
-(** Lemma 4.13 *)
 Lemma conv_convr Γ l t u T :
   Γ ⊢< l > t ≡ u : T ↔ Γ ⊢< l > t =βη u : T.
 Proof.

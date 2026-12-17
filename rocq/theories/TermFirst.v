@@ -1,9 +1,9 @@
-(** * The term-first checker (Section 8.2, Definition 8.5, Figures 5 and 6)
+(** * The term-first checker
 
-  Lazy types and their forcing, the term-first checker, its soundness (Lemma 8.6), and
-  its completeness (Theorem 8.9), as for the algorithm (Theorem 7.4), assuming that
+  Lazy types and their forcing, the term-first checker, its soundness, and
+  its completeness, as for the algorithm, assuming that
   every reduction-free normalisable term is weak-head normalising, which holds without
-  unit types (Theorem 8.8). *)
+  unit types. *)
 
 From Stdlib Require Import Utf8 List Arith Lia Relation_Definitions Relation_Operators
   Operators_Properties.
@@ -139,7 +139,7 @@ Proof.
   exists s0. split. 1: reflexivity. split. 1: assumption. eapply whnf_ren_inv. eassumption.
 Qed.
 
-(** ** Lazy types (Definition 8.4)
+(** ** Lazy types
 
   [LPi1 L], [LPi2 L u], [LSig1 L] and [LSig2 L u] are the lazy types [Π₁(L)], [Π₂(L,u)],
   [Σ₁(L)] and [Σ₂(L,u)]. Forcing is a relation: [force L T] states that the forced type of
@@ -241,7 +241,7 @@ Proof.
   apply (red_w_nf_ren S) in hT. exact hT.
 Qed.
 
-(** ** The checker (Figures 5 and 6)
+(** ** The checker
 
   [Ξ ⊢tm t ≅ t' : L] means that the term-first checker accepts [t] and [t'] at the lazy
   type [L], in the context of lazy types [Ξ], and [Ξ ⊢tm S ≅ne S' : L] that it accepts the
@@ -524,7 +524,7 @@ Proof.
   all: eauto.
 Qed.
 
-(** ** Soundness (Lemma 8.6) *)
+(** ** Soundness *)
 
 (** The induction hypotheses for the bodies of abstractions and the components of pairs,
   in the context and at the lazy types of the rules *)
@@ -689,7 +689,7 @@ Proof.
            eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
 Qed.
 
-(** Soundness of the term-first checker (Lemma 8.6) *)
+(** Soundness of the term-first checker *)
 Theorem tm_sound Γ l t t' T :
   Γ ⊢< l > t : T →
   Γ ⊢< l > t' : T →
@@ -700,10 +700,9 @@ Proof.
   apply lrel_of. eapply validity_ty_ctx. eassumption.
 Qed.
 
-(** ** Weak-head normalisation without unit types (Theorem 8.8) *)
+(** ** Weak-head normalisation without unit types *)
 
-(** A term is weak-head normalising if it has a whnf
-  (Definition 8.7). *)
+(** A term is weak-head normalising if it has a whnf. *)
 Definition whn (t : term) : Prop := ∃ s, t ↘w s.
 
 (** An elimination whose weak-head reduction terminates has a principal argument whose
@@ -726,7 +725,7 @@ Proof.
     + exists t. split. 1: apply rt_refl. assumption.
 Qed.
 
-(** The statement shown in the proof of Theorem 8.8: without unit types, a term with a derivation
+(** Without unit types, a term with a derivation
   of the algorithm is weak-head normalising. *)
 Lemma algo_whn :
   unit_on = false →
@@ -762,7 +761,6 @@ Proof.
       inversion hsp. subst. apply whnf_ne. assumption.
 Qed.
 
-(** Theorem 8.8 *)
 Theorem whn_no_unit Γ l t T :
   unit_on = false →
   rfn Γ l t T →
@@ -773,13 +771,13 @@ Proof.
   eapply (proj1 (algo_whn hoff)). eassumption.
 Qed.
 
-(** ** Completeness (Theorem 8.9)
+(** ** Completeness
 
-  As for the type-first checker (Theorem 8.3), by induction on the size of a long normal
+  As for the type-first checker, by induction on the size of a long normal
   form [u] of the terms compared, assuming that every reduction-free
-  normalisable term is weak-head normalising (as is the case without unit types, Theorem 8.8). The context
-  and the type are those of the term-first checker: [Ξ] represents [Γ] ([lrel], Definition
-  8.4), and the forced type of [L] is [T]. *)
+  normalisable term is weak-head normalising (as is the case without unit types). The
+  context and the type are those of the term-first checker: [Ξ] represents [Γ]
+  ([lrel]), and the forced type of [L] is [T]. *)
 
 Definition rfn_whn := ∀ Γ l t T, rfn Γ l t T → whn t.
 
@@ -797,7 +795,7 @@ Section Completeness.
 Context (HW : rfn_whn).
 
 (** The lazy type synthesised for whnes has a forced type convertible to any type of the
-  left one (the analogue of Lemma 7.2, by soundness). *)
+  left one (the analogue of [algo_ne_retype], by soundness). *)
 Lemma tm_ne_retype Ξ Γ S S' L l T0 l' T0' :
   Ξ ⊢tm S ≅ne S' : L →
   lrel Ξ Γ →
@@ -811,7 +809,7 @@ Proof.
 Qed.
 
 (** Statement (Q) of the proof, for the term-first checker, assuming (P) for smaller
-  terms; as in Theorem 7.4, the forced synthesised type is convertible to every type of
+  terms; as for the algorithm, the forced synthesised type is convertible to every type of
   [m], by [tm_ne_retype]. *)
 Lemma tm_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
@@ -1101,7 +1099,7 @@ Proof.
     1: exact hC. exact hlz.
 Qed.
 
-(** Theorem 8.9: completeness of the term-first checker, assuming that every
+(** Completeness of the term-first checker, assuming that every
   reduction-free normalisable term is weak-head normalising. *)
 Theorem tm_complete Γ l t t' T :
   rfn Γ l t T →
@@ -1117,7 +1115,7 @@ Qed.
 End Completeness.
 
 (** Without unit types, the term-first checker is complete on reduction-free normalisable
-  terms (Corollary 8.10), by Theorem 8.8. *)
+  terms, by [whn_no_unit]. *)
 Corollary tm_complete_no_unit Γ l t t' T :
   unit_on = false →
   rfn Γ l t T →

@@ -108,7 +108,7 @@ Definition eta_exp (A : ty) (t : term) : term :=
   | _ => t
   end.
 
-(** As in the paper, η-expansion is unrestricted: the root rule applies
+(** η-expansion is unrestricted: the root rule applies
     to every term of negative type, including introductions and the
     principal arguments of eliminations, and in particular we have the
     trivial step [star →η star].

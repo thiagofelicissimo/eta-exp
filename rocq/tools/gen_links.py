@@ -1,9 +1,9 @@
-"""Generates rocqlinks.tex, the table used by the macro \\rocq of the report to link
-report items to the declarations of the formalisation.
+"""Generates rocqlinks.tex, the table used by the macro \\rocq (rocqlinks-macros.tex) to
+link a LaTeX document to the declarations of the formalisation.
 
 Run from the root of the repository: python3 rocq/tools/gen_links.py > rocqlinks.tex
 For each top-level declaration of rocq/theories, except the extra results of
-rocq/theories/Extra, which the report does not use, it emits
+rocq/theories/Extra, which the main development does not use, it emits
   \\rocqentry{name}{module}{anchor}{file}{line}
 where module is the coqdoc module name (DTT.File), anchor the coqdoc anchor (qualified by
 the enclosing modules, such as the functor Make of each file) and file and line locate the declaration in the source.

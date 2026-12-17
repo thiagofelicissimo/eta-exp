@@ -1,8 +1,7 @@
-(** * Injectivity and disjointness of type formers, and negative types (Section 2.4)
+(** * Injectivity and disjointness of type formers, and negative types
 
   The hypothesis is stated as a class, so that the results that rely on it take an
-  instance as argument, in the same way as the report starts them with
-  "Assume Hypothesis 2.9". *)
+  instance as argument. *)
 
 From Stdlib Require Import Utf8 List Arith Lia.
 From DTT Require Import core unscoped Util RAsimpl Levels UnitTypes.
@@ -38,7 +37,7 @@ Inductive is_neg_canonical : term → Prop :=
 
 #[export] Hint Constructors is_neg_canonical : core.
 
-(** Componentwise conversion of canonical types (Definition 2.8). *)
+(** Componentwise conversion of canonical types. *)
 Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
 | cc_pi i j A B A' B' :
     Γ ⊢< lsucc i > A ≡ A' : Sort i →
@@ -52,7 +51,6 @@ Inductive canonical_conv (Γ : ctx) : term → term → Prop :=
 | cc_unit k : canonical_conv Γ (Unit k) (Unit k)
 | cc_nat : canonical_conv Γ Nat Nat.
 
-(** Hypothesis 2.9 *)
 Class Injectivity : Prop :=
   injectivity :
     ∀ Γ l C C',
@@ -61,7 +59,7 @@ Class Injectivity : Prop :=
       Γ ⊢< lsucc l > C ≡ C' : Sort l →
       canonical_conv Γ C C'.
 
-(** Applies Hypothesis 2.9 to a conversion between canonical types in the hypothesis
+(** Applies the injectivity of type formers to a conversion between canonical types in the hypothesis
   [h], and inverts the result: contradictory cases are discharged, and the levels are
   identified. *)
 Ltac inj h :=
@@ -96,7 +94,7 @@ End Injectivity.
 
 (** ** Inversion of introductions and of β-redexes
 
-  The inversion of typing, combined with Hypothesis 2.9: the
+  The inversion of typing, combined with the injectivity of type formers: the
   annotations of an introduction are convertible to the ones of its type, and of the
   elimination of which it is the principal argument. *)
 
@@ -217,7 +215,7 @@ Qed.
 
 End Inversion.
 
-(** ** Negative types (Definition 2.10)
+(** ** Negative types
 
   Canonical forms are negative canonical types ([is_neg_canonical]), so that
   substitution applies to them directly. *)
@@ -260,8 +258,7 @@ Proof.
   all: apply type_inv in hT ; inversion hT ; auto.
 Qed.
 
-(** The level of a negative type is the level of its canonical forms (stated after
-  Definition 2.10). *)
+(** The level of a negative type is the level of its canonical forms. *)
 Lemma neg_lvl Γ l t T h :
   Γ ⊢< l > t : T →
   neg Γ T h →
@@ -272,8 +269,8 @@ Proof.
   eapply sort_unique in ht. 2: exact hT. lvl.
 Qed.
 
-(** Assuming Hypothesis 2.9, no type convertible to [Nat] or to a universe is negative
-  (stated after Definition 2.10). *)
+(** Assuming the injectivity of type formers, no type convertible to [Nat] or to a
+  universe is negative. *)
 
 Section NonNegative.
 
