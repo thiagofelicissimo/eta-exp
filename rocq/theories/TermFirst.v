@@ -412,16 +412,14 @@ Combined Scheme tm_mutind from tm_mut, tm_ne_mut.
 
 (** ** Contexts of lazy types and contexts
 
-  [lrel Ξ Γ]: the forced types of the entries of [Ξ] are convertible to the types of
-  [Γ]. *)
+  [lforce Ξ Γ]: the forced types of the entries of [Ξ] are the types of [Γ]. *)
 
-Inductive lrel : lctx → ctx → Prop :=
-| lrel_nil : lrel [] ∙
-| lrel_cons Ξ Γ L l A A0 :
-    lrel Ξ Γ →
-    force L A0 →
-    Γ ⊢< lsucc l > A0 ≡ A : Sort l →
-    lrel (L :: Ξ) (Γ ,, (l , A)).
+Inductive lforce : lctx → ctx → Prop :=
+| lforce_nil : lforce [] ∙
+| lforce_cons Ξ Γ L l A :
+    lforce Ξ Γ →
+    force L A →
+    lforce (L :: Ξ) (Γ ,, (l , A)).
 
 (** The context of lazy types of a context, with its levels erased *)
 Definition lctx_of (Γ : ctx) : lctx := map (λ d, LT (snd d)) Γ.
@@ -430,48 +428,33 @@ Section TermFirst.
 
 Context `{HI : Injectivity}.
 
-Lemma lrel_of Γ :
-  ⊢ Γ →
-  lrel (lctx_of Γ) Γ.
+Lemma lforce_of Γ : lforce (lctx_of Γ) Γ.
 Proof.
-  intros hΓ. induction hΓ. all: cbn. 1: constructor.
-  econstructor. 1: assumption. 1: constructor. apply conv_refl. assumption.
+  induction Γ as [| [l A] Γ ih]. all: cbn. all: constructor. 1: exact ih. constructor.
 Qed.
 
-Lemma lrel_var_sound Ξ Γ x L :
-  lrel Ξ Γ →
+Lemma lforce_var_sound Ξ Γ x L :
+  lforce Ξ Γ →
   lvar Ξ x L →
-  ∃ l A A0, Γ ∋< l > x : A ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  ∃ l A, Γ ∋< l > x : A ∧ force L A.
 Proof.
   intros hr hx. induction hx in Γ, hr |- *.
-  all: inversion hr as [ | ? Γ0 ? l0 A1 A2 hr' hL hA ]. all: subst.
-  - exists l0, (S ⋅ A1), (S ⋅ A2). split. 2: split.
-    + constructor.
-    + apply force_ren. assumption.
-    + eapply conv_weak in hA. 2: (eapply validity_conv_right ; exact hA). exact hA.
-  - destruct (IHhx _ hr') as (l & A & A0 & hx' & hL' & hA0).
-    exists l, (S ⋅ A), (S ⋅ A0). split. 2: split.
-    + constructor. assumption.
-    + apply force_ren. assumption.
-    + eapply conv_weak in hA0. 2: (eapply validity_conv_right ; exact hA). exact hA0.
+  all: inversion hr as [ | ? Γ0 ? l0 A1 hr' hL ]. all: subst.
+  - exists l0, (S ⋅ A1). split. 1: constructor. apply force_ren. assumption.
+  - destruct (IHhx _ hr') as (l & A & hx' & hL').
+    exists l, (S ⋅ A). split. 1: (constructor ; assumption). apply force_ren. assumption.
 Qed.
 
-Lemma lrel_var_complete Ξ Γ x l A :
-  lrel Ξ Γ →
+Lemma lforce_var_complete Ξ Γ x l A :
+  lforce Ξ Γ →
   Γ ∋< l > x : A →
-  ∃ L A0, lvar Ξ x L ∧ force L A0 ∧ Γ ⊢< lsucc l > A0 ≡ A : Sort l.
+  ∃ L, lvar Ξ x L ∧ force L A.
 Proof.
   intros hr hx. induction hx in Ξ, hr |- *.
-  all: inversion hr as [ | Ξ0 ? L0 ? ? A2 hr' hL hA ]. all: subst.
-  - exists (lren S L0), (S ⋅ A2). split. 2: split.
-    + constructor.
-    + apply force_ren. assumption.
-    + eapply conv_weak in hA. 2: (eapply validity_conv_right ; exact hA). exact hA.
-  - destruct (IHhx _ hr') as (L & A0 & hx' & hL' & hA0).
-    exists (lren S L), (S ⋅ A0). split. 2: split.
-    + constructor. assumption.
-    + apply force_ren. assumption.
-    + eapply conv_weak in hA0. 2: (eapply validity_conv_right ; exact hA). exact hA0.
+  all: inversion hr as [ | Ξ0 ? L0 ? ? hr' hL ]. all: subst.
+  - exists (lren S L0). split. 1: constructor. apply force_ren. assumption.
+  - destruct (IHhx _ hr') as (L & hx' & hL').
+    exists (lren S L). split. 1: (constructor ; assumption). apply force_ren. assumption.
 Qed.
 
 (** ** Auxiliary lemmas *)
@@ -529,8 +512,7 @@ Qed.
 (** The induction hypotheses for the bodies of abstractions and the components of pairs,
   in the context and at the lazy types of the rules *)
 Ltac tm_lam_ih ih :=
-  eapply ih ; [ econstructor ; [ eassumption | eapply force_pi1 ; eassumption
-    | apply conv_refl ; assumption ]
+  eapply ih ; [ constructor ; [ eassumption | eapply force_pi1 ; eassumption ]
   | eapply force_pi2_var ; eassumption | assumption .. ].
 
 Ltac tm_pair_ih ih1 ih2 :=
@@ -539,9 +521,9 @@ Ltac tm_pair_ih ih1 ih2 :=
   | eapply ih2 ; [ eassumption | eapply force_sig2 ; eassumption | assumption .. ] ].
 
 Lemma tm_sound_gen :
-  (∀ Ξ t t' L, Ξ ⊢tm t ≅ t' : L → ∀ Γ l T, lrel Ξ Γ → force L T →
+  (∀ Ξ t t' L, Ξ ⊢tm t ≅ t' : L → ∀ Γ l T, lforce Ξ Γ → force L T →
     Γ ⊢< l > t : T → Γ ⊢< l > t' : T → Γ ⊢< l > t ≡ t' : T) ∧
-  (∀ Ξ S S' L, Ξ ⊢tm S ≅ne S' : L → ∀ Γ l T l' T', lrel Ξ Γ →
+  (∀ Ξ S S' L, Ξ ⊢tm S ≅ne S' : L → ∀ Γ l T l' T', lforce Ξ Γ →
     Γ ⊢< l > S : T → Γ ⊢< l' > S' : T' →
     ∃ U, force L U ∧ Γ ⊢< lsucc l > U ≡ T : Sort l ∧ Γ ⊢< l > S ≡ S' : T).
 Proof.
@@ -579,12 +561,12 @@ Proof.
     intros Ξ L t t' i j A B A' B' hw hw' hA ihA hB ihB Γ l T hr hL ht ht'.
     eapply sound_pi_ty. 1-4: eassumption. all: intros. 1: (eapply ihA ; [ exact hr | constructor | assumption .. ]).
     eapply ihB. 2: constructor. 2,3: assumption.
-    econstructor. 1: exact hr. 1: constructor. apply conv_refl. assumption.
+    constructor. 1: exact hr. constructor.
   - (* Σ types *)
     intros Ξ L t t' i j A B A' B' hw hw' hA ihA hB ihB Γ l T hr hL ht ht'.
     eapply sound_sigma_ty. 1-4: eassumption. all: intros. 1: (eapply ihA ; [ exact hr | constructor | assumption .. ]).
     eapply ihB. 2: constructor. 2,3: assumption.
-    econstructor. 1: exact hr. 1: constructor. apply conv_refl. assumption.
+    constructor. 1: exact hr. constructor.
   - (* whnes at Π types *)
     intros Ξ L t t' s s' F i j A B hw hw' hs hs' hF hFw h ih Γ l T hr hL ht ht'.
     pose proof (force_det _ _ _ hF hL). subst.
@@ -593,7 +575,7 @@ Proof.
     destruct (pi_ty_inv _ _ _ _ _ _ (validity_conv_right _ _ _ _ _ (red_w_ty_conv _ _ _ _ _ ht hFw)))
       as (_ & hA & _).
     eapply ih. 2: constructor. 2,3: assumption.
-    econstructor. 1: exact hr. 1: constructor. apply conv_refl. assumption.
+    constructor. 1: exact hr. constructor.
   - (* whnes at Σ types *)
     intros Ξ L t t' s s' F i j A B hw hw' hs hs' hF hFw h1 ih1 h2 ih2 Γ l T hr hL ht ht'.
     pose proof (force_det _ _ _ hF hL). subst.
@@ -609,11 +591,11 @@ Proof.
     intros hsT hsT'. destruct (ih Γ l T l T hr hsT hsT') as (U0 & _ & _ & hss'). exact hss'.
   - (* variable *)
     intros Ξ x L hx Γ l T l' T' hr hS hS'.
-    destruct (lrel_var_sound _ _ _ _ hr hx) as (l0 & A & A0 & hx' & hL & hA).
+    destruct (lforce_var_sound _ _ _ _ hr hx) as (l0 & A & hx' & hL).
     pose proof hS as hS0. apply type_inv in hS0. inversion hS0. subst.
     destruct (var_unique _ _ _ _ _ _ hx' var_in_ctx) as [<- <-].
-    exists A0. split. 1: assumption. split.
-    + eapply conv_trans. 1: exact hA. apply conv_sym. assumption.
+    exists A. split. 1: assumption. split.
+    + apply conv_sym. assumption.
     + apply conv_refl. assumption.
   - (* application *)
     intros Ξ i j A B i' j' A' B' m m' q q' U hm ihm hq ihq Γ l T l' T' hr hS hS'.
@@ -672,8 +654,7 @@ Proof.
     apply type_inv in hS'. inversion hS'. subst. clear hS'.
     destruct (ihm _ _ _ _ _ hr t_Wt t_Wt0) as (U0 & _ & _ & hmm').
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; eassumption).
-    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
-    { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
+    assert (hrN : lforce (LT Nat :: Ξ) (Γ ,, (lzero , Nat))) by (constructor ; [ exact hr | constructor ]).
     pose proof (ihP _ _ _ hrN (force_T _) P_Wt P_Wt0) as hPP.
     exists (P <[ m .. ]). split. 2: split.
     + constructor.
@@ -684,7 +665,7 @@ Proof.
         eapply type_conv. 1: eassumption.
         eapply conv_subst1. 1: (apply conv_sym ; eassumption). apply conv_refl. constructor. assumption.
       * eapply ihb. 2: constructor. 2: assumption.
-        -- econstructor. 1: exact hrN. 1: constructor. apply conv_refl. assumption.
+        -- constructor. 1: exact hrN. constructor.
         -- eapply ty_conv_ext. 2: (apply conv_sym ; exact hPP).
            eapply type_conv. 1: exact b_Wt0. apply conv_psucc. apply conv_sym. assumption.
 Qed.
@@ -697,7 +678,7 @@ Theorem tm_sound Γ l t t' T :
   Γ ⊢< l > t ≡ t' : T.
 Proof.
   intros ht ht' h. eapply (proj1 tm_sound_gen). 1: exact h. 2: constructor. 2,3: assumption.
-  apply lrel_of. eapply validity_ty_ctx. eassumption.
+  apply lforce_of.
 Qed.
 
 (** ** Weak-head normalisation without unit types *)
@@ -777,13 +758,13 @@ Qed.
   form [u] of the terms compared, assuming that every reduction-free
   normalisable term is weak-head normalising (as is the case without unit types). The
   context and the type are those of the term-first checker: [Ξ] represents [Γ]
-  ([lrel]), and the forced type of [L] is [T]. *)
+  ([lforce]), and the forced type of [L] is [T]. *)
 
 Definition rfn_whn := ∀ Γ l t T, rfn Γ l t T → whn t.
 
 (** Statement (P) of the proof, for the term-first checker. *)
 Definition tm_compl u := ∀ Ξ Γ l L T t t',
-  lrel Ξ Γ →
+  lforce Ξ Γ →
   force L T →
   Γ ⊢nf< l > u : T →
   Γ ⊢< l > t ≡ u : T →
@@ -798,7 +779,7 @@ Context (HW : rfn_whn).
   left one (the analogue of [algo_ne_retype], by soundness). *)
 Lemma tm_ne_retype Ξ Γ S S' L l T0 l' T0' :
   Ξ ⊢tm S ≅ne S' : L →
-  lrel Ξ Γ →
+  lforce Ξ Γ →
   Γ ⊢< l > S : T0 →
   Γ ⊢< l' > S' : T0' →
   ∃ U, force L U ∧ Γ ⊢< lsucc l > U ≡ T0 : Sort l.
@@ -814,7 +795,7 @@ Qed.
 Lemma tm_complete_ne :
   ∀ Γ l n T, Γ ⊢ne< l > n : T →
   (∀ u, size u < size n → tm_compl u) →
-  ∀ Ξ m m', lrel Ξ Γ → Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n →
+  ∀ Ξ m m', lforce Ξ Γ → Γ ⊢ m ∼ne n → Γ ⊢ m' ∼ne n →
   ∃ LU, Ξ ⊢tm m ≅ne m' : LU.
 Proof.
   induction 1 as [ Γ x l A hΓ hx | Γ i j A0 B0 n1 v1 hA0 hB0 hn1 ihn hv1
@@ -823,7 +804,7 @@ Proof.
   all: intros hsz Ξ m m' hr hmn hmn'.
   - (* variable *)
     inversion hmn. inversion hmn'. subst.
-    destruct (lrel_var_complete _ _ _ _ _ hr hx) as (L & _ & hlv & _ & _).
+    destruct (lforce_var_complete _ _ _ _ _ hr hx) as (L & hlv & _).
     exists L. eapply tm_var. exact hlv.
   - (* application *)
     inversion hmn as [| ? ? Am Bm m1 q ? ? ? ? cAm cBm cm1 cq | | | ]. subst.
@@ -853,8 +834,7 @@ Proof.
     inversion hmn' as [| | | | ? Pm' m1' a' b' ? ? ? ? cPm' cm1' cav' cbv']. subst.
     assert (hΓ : ⊢ Γ) by (eapply validity_ty_ctx ; exact (ne_typing _ _ _ _ hn1)).
     destruct (ihn (λ u hu, hsz u ltac:(cbn ; lia)) Ξ m1 m1' hr cm1 cm1') as (LU & hn).
-    assert (hrN : lrel (LT Nat :: Ξ) (Γ ,, (lzero , Nat))).
-    { econstructor. 1: exact hr. 1: constructor. apply conv_refl. constructor. assumption. }
+    assert (hrN : lforce (LT Nat :: Ξ) (Γ ,, (lzero , Nat))) by (constructor ; [ exact hr | constructor ]).
     assert (hP'P : Γ ,, (lzero , Nat) ⊢< lsucc k > Pm' ≡ Pm : Sort k).
     { eapply conv_trans. 1: exact cPm'. apply conv_sym. exact cPm. }
     eexists. eapply tm_rec. 1: exact hn.
@@ -867,8 +847,7 @@ Proof.
       * eapply conv_conv. 1: exact cav'.
         eapply conv_subst1. 1: exact hP'P. apply conv_refl. constructor. assumption.
     + eapply (hsz v2 ltac:(cbn ; lia)).
-      * econstructor. 1: exact hrN. 1: constructor.
-        apply conv_refl. eapply validity_conv_left. exact cPm.
+      * constructor. 1: exact hrN. constructor.
       * constructor.
       * eapply nf_conv_ctx. 2: (apply ctx_conv_rec ; apply conv_sym ; exact cPm).
         eapply nf_conv. 1: exact hv2. apply conv_psucc. apply conv_sym. exact cPm.
@@ -900,7 +879,7 @@ Proof.
     eapply tm_pi_ty. 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
-      * econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
+      * constructor. 1: exact hr. constructor.
       * constructor.
       * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
       * exact hBB.
@@ -911,7 +890,7 @@ Proof.
     eapply tm_sigma_ty. 1: exact htw. 1: exact htw'.
     + eapply (ih A0 ltac:(cbn ; lia)). 1: exact hr. 1: constructor. 1: exact hA0. 1: exact hAA. exact hAA'.
     + eapply (ih B0 ltac:(cbn ; lia)).
-      * econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
+      * constructor. 1: exact hr. constructor.
       * constructor.
       * eapply nf_conv_ctx. 1: exact hB0. apply ctx_conv_ext. apply conv_sym. exact hAA.
       * exact hBB.
@@ -981,8 +960,7 @@ Proof.
         + eapply conv_trans. 2: exact he. apply ebody_conv. apply conv_sym. exact hxw. }
     pose proof (force_pi1 _ _ _ _ _ _ hL hTw) as hL1.
     pose proof (force_pi2_var _ _ _ _ _ _ hL hTw) as hL2.
-    assert (hrx : lrel (LPi1 L :: Ξ) (Γ ,, (i , A))).
-    { econstructor. 1: exact hr. 1: exact hL1. apply conv_refl. eapply validity_conv_left. exact hAA. }
+    assert (hrx : lforce (LPi1 L :: Ξ) (Γ ,, (i , A))) by (constructor ; assumption).
     destruct (hcase t ht) as [(A1 & B1 & m & hw & hm & hA1 & hB1) | (s & hw & hs & hsP & hm)].
     all: destruct (hcase t' ht') as [(A1' & B1' & m' & hw' & hm' & hA1' & hB1') | (s' & hw' & hs' & hs'P & hm')].
     + eapply tm_lam. 1: exact hw. 1: exact hw'.
@@ -997,7 +975,7 @@ Proof.
       apply ebody_conv_annot. 1,2: assumption. apply conv_refl. exact hsP.
     + eapply tm_ne_pi. 1: exact hw. 1: exact hw'. 1: exact hs. 1: exact hs'. 1: exact hL. 1: exact hTw.
       eapply (ih v0 ltac:(cbn ; lia)). 2: constructor. 2: exact hv. 2: exact hm. 2: exact hm'.
-      econstructor. 1: exact hr. 1: constructor. apply conv_refl. eapply validity_conv_left. exact hAA.
+      constructor. 1: exact hr. constructor.
   - (* pair *)
     destruct (whnf_sigma Γ (lmax i j) T i j A0 B0 hT) as (A & B & hTw & hAA & hBB).
     assert (hTS : Γ ⊢< lsucc (lmax i j) > T ≡ Sigma i j A B : Sort (lmax i j)).
@@ -1108,7 +1086,7 @@ Theorem tm_complete Γ l t t' T :
 Proof.
   intros (u & hu & htu) h.
   eapply (tm_complete_gen u). 2: constructor. 2: exact hu. 2: exact htu.
-  - apply lrel_of. eapply validity_conv_ctx. exact h.
+  - apply lforce_of.
   - eapply conv_trans. 1: (apply conv_sym ; exact h). exact htu.
 Qed.
 
