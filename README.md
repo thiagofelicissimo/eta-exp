@@ -4,6 +4,7 @@ Proof assistants decide conversion with type-directed normalisation algorithms, 
 
 This repository contains its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
 The history of its development, with Claude (an AI model by Anthropic), and the respective contributions of its author and of Claude, are described in [`HISTORY.md`](HISTORY.md).
+It is distributed under the MIT license ([`LICENSE`](LICENSE)).
 
 **Contents**
 
