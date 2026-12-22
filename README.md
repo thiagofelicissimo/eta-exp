@@ -1,10 +1,6 @@
 # From Reduction-Free to Algorithmic Normalisation in Dependent Type Theory
 
-Proof assistants decide conversion with type-directed normalisation algorithms, which compute weak-head normal forms and η-expand at negative types. We show, by purely syntactic means and without assuming that reduction is normalising, that such an algorithm is complete as soon as the type theory enjoys *reduction-free* normalisation (the kind of property given by semantic methods) and the injectivity and disjointness of type formers: if a term is convertible to an η-long β-normal form, the algorithm terminates on it and returns this normal form, up to annotations. The type theory has typed conversion, a hierarchy of universes, dependent functions and pairs, unit types and natural numbers.
-
-This repository contains its formalisation in the [Rocq prover](https://rocq-prover.org/) ([`rocq/`](rocq/)).
-The history of its development, with Claude (an AI model by Anthropic), and the respective contributions of its author and of Claude, are described in [`HISTORY.md`](HISTORY.md).
-It is distributed under the MIT license ([`LICENSE`](LICENSE)).
+This repository contains the formalisation for the paper [From Reduction-Free to Algorithmic Normalisation in Dependent Type Theory](https://arxiv.org/abs/2612.35042).
 
 **Contents**
 
